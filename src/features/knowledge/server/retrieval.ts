@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 
 import type { Db } from "@/lib/db/client";
 import { getDb } from "@/lib/db/client";
@@ -24,6 +24,60 @@ type KnowledgeContext = {
   revisionNumber: number | null;
 };
 type SearchKnowledge = typeof searchCloudflareIndex;
+
+const lexicalStopWords = new Set([
+  "a",
+  "an",
+  "and",
+  "about",
+  "are",
+  "as",
+  "at",
+  "be",
+  "can",
+  "could",
+  "do",
+  "does",
+  "for",
+  "from",
+  "how",
+  "i",
+  "in",
+  "is",
+  "it",
+  "me",
+  "more",
+  "my",
+  "need",
+  "of",
+  "on",
+  "or",
+  "our",
+  "please",
+  "the",
+  "tell",
+  "to",
+  "we",
+  "what",
+  "when",
+  "where",
+  "which",
+  "who",
+  "why",
+  "with",
+  "would",
+  "you",
+  "your",
+]);
+
+function getLexicalSearchTerms(query: string) {
+  const terms = query
+    .toLowerCase()
+    .match(/[\p{L}\p{N}]+/gu)
+    ?.filter((term) => term.length >= 2 && !lexicalStopWords.has(term));
+
+  return [...new Set(terms ?? [])].slice(0, 8);
+}
 
 function readSearchMetadataString(metadata: Record<string, unknown> | undefined, key: string) {
   const value = metadata?.[key] ?? metadata?.[key.toLowerCase()];
@@ -145,13 +199,27 @@ export async function retrieveKnowledgeContextWith({
     if (contexts.length > 0) return contexts.slice(0, safeLimit);
   }
 
-  const fetchExactMatches = (documentIdBatch: string[] | null) =>
-    db
+  const lexicalTerms = getLexicalSearchTerms(normalized);
+  const fallbackTerms = lexicalTerms.length > 0 ? lexicalTerms : [normalized.slice(0, 120)];
+
+  const fetchLexicalMatches = (documentIdBatch: string[] | null) => {
+    const termMatches = fallbackTerms.map(
+      (term) =>
+        sql`lower(${documentChunkTable.content}) like ${`%${escapeLikePattern(term)}%`} escape '\\'`,
+    );
+    const lexicalScore = sql<number>`(${sql.join(
+      termMatches.map((match) => sql`case when ${match} then 1 else 0 end`),
+      sql` + `,
+    )})`;
+    const minimumMatches = Math.max(1, Math.ceil(fallbackTerms.length * 0.6));
+
+    return db
       .select({
         documentId: documentTable.id,
         title: documentTable.title,
         content: documentChunkTable.content,
         position: documentChunkTable.position,
+        score: lexicalScore,
         revisionId: documentRevision.id,
         revisionNumber: documentRevision.revisionNumber,
       })
@@ -169,25 +237,26 @@ export async function retrieveKnowledgeContextWith({
         and(
           eq(documentTable.workspaceId, workspaceId),
           eq(documentTable.status, "READY"),
-          sql`lower(${documentChunkTable.content}) like ${`%${escapeLikePattern(normalized.slice(0, 120).toLowerCase())}%`} escape '\\'`,
+          sql`${lexicalScore} >= ${minimumMatches}`,
           ...(documentIdBatch ? [inArray(documentTable.id, documentIdBatch)] : []),
         ),
       )
-      .orderBy(asc(documentChunkTable.position))
+      .orderBy(desc(lexicalScore), asc(documentChunkTable.position))
       .limit(safeLimit);
+  };
 
-  const exactMatches = requestedDocumentIds
+  const lexicalMatches = requestedDocumentIds
     ? (
         await Promise.all(
-          chunkArray(requestedDocumentIds, 80).map((idBatch) => fetchExactMatches(idBatch)),
+          chunkArray(requestedDocumentIds, 70).map((idBatch) => fetchLexicalMatches(idBatch)),
         )
       )
         .flat()
-        .sort((left, right) => left.position - right.position)
+        .sort((left, right) => right.score - left.score || left.position - right.position)
         .slice(0, safeLimit)
-    : await fetchExactMatches(null);
+    : await fetchLexicalMatches(null);
 
-  return exactMatches.map((match) => {
+  return lexicalMatches.map((match) => {
     const hasCurrentRevision =
       match.revisionId !== null &&
       match.revisionId !== undefined &&

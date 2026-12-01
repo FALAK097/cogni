@@ -9,11 +9,6 @@ function ConversationRowsSkeleton() {
         <Skeleton className="h-9 flex-1 rounded-lg" />
         <Skeleton className="size-9 rounded-lg" />
       </div>
-      <div aria-hidden="true" className="flex gap-1 px-2 pb-1">
-        <Skeleton className="h-6 w-12 rounded-full" />
-        <Skeleton className="h-6 w-16 rounded-full" />
-        <Skeleton className="h-6 w-14 rounded-full" />
-      </div>
       <div aria-hidden="true" className="space-y-1">
         {Array.from({ length: 6 }).map((_, index) => (
           <ConversationRowSkeleton key={index} />
@@ -28,10 +23,10 @@ function ConversationThreadSkeleton() {
     <div className="flex h-full min-h-0 flex-col">
       <div
         aria-hidden="true"
-        className="flex items-center gap-3 border-b border-border/60 px-4 py-3"
+        className="flex items-center gap-3 border-b border-border px-4 py-4 sm:px-6"
       >
-        <Skeleton className="size-9 shrink-0 rounded-full" />
-        <div className="min-w-0 flex-1 space-y-2">
+        <Skeleton className="size-7 shrink-0 rounded-full" />
+        <div className="min-w-0 flex-1 space-y-1.5">
           <Skeleton className="h-4 w-32 max-w-full" />
           <Skeleton className="h-3 w-24 max-w-full" />
         </div>
@@ -42,12 +37,12 @@ function ConversationThreadSkeleton() {
         aria-hidden="true"
         className="flex min-h-0 flex-1 flex-col justify-end gap-5 overflow-hidden p-4 sm:p-6"
       >
-        <Skeleton className="mx-auto h-3 w-32" />
+        <Skeleton className="mx-auto h-3 w-28" />
         <Skeleton className="h-14 w-3/4 max-w-[420px] rounded-xl" />
         <Skeleton className="ml-auto h-12 w-2/3 max-w-[360px] rounded-xl" />
         <Skeleton className="h-20 w-4/5 max-w-[460px] rounded-xl" />
       </div>
-      <div aria-hidden="true" className="border-t border-border/60 p-3 sm:p-4">
+      <div aria-hidden="true" className="border-t border-border p-3 sm:p-4">
         <Skeleton className="h-24 w-full rounded-xl" />
         <div className="mt-2 flex items-center justify-between">
           <div className="flex gap-2">
@@ -63,26 +58,24 @@ function ConversationThreadSkeleton() {
 
 function ContactDetailsSkeleton() {
   return (
-    <div aria-hidden="true" className="space-y-4 p-4">
-      <div className="border-b border-border/60 pb-4">
-        <Skeleton className="size-10 rounded-full" />
-        <Skeleton className="mt-3 h-4 w-28" />
-        <Skeleton className="mt-2 h-3 w-40 max-w-full" />
+    <div aria-hidden="true" className="divide-y divide-border">
+      <div className="space-y-3 px-4 py-4">
+        <Skeleton className="h-3.5 w-16" />
+        <div className="flex items-center gap-3">
+          <Skeleton className="size-10 rounded-full" />
+          <div className="space-y-1.5">
+            <Skeleton className="h-4 w-28" />
+            <Skeleton className="h-3 w-36 max-w-full" />
+          </div>
+        </div>
       </div>
-      <Skeleton className="h-4 w-24" />
-      <div className="space-y-3 py-2">
-        <Skeleton className="h-3 w-20" />
-        <Skeleton className="h-8 w-full rounded-md" />
-        <Skeleton className="h-3 w-28" />
+      <div className="space-y-3 px-4 py-4">
+        <Skeleton className="h-4 w-28" />
+        <Skeleton className="h-3.5 w-full" />
+        <Skeleton className="h-3.5 w-4/5" />
       </div>
-      <div className="space-y-3 py-2">
-        <Skeleton className="h-3 w-16" />
-        <Skeleton className="h-3 w-full" />
-        <Skeleton className="h-3 w-4/5" />
-      </div>
-      <div className="space-y-3 py-2">
-        <Skeleton className="h-3 w-28" />
-        <Skeleton className="h-8 w-full rounded-lg" />
+      <div className="space-y-3 px-4 py-4">
+        <Skeleton className="h-4 w-32" />
         <Skeleton className="h-8 w-full rounded-lg" />
         <Skeleton className="h-8 w-full rounded-lg" />
       </div>
@@ -95,16 +88,25 @@ export default function InboxLoading() {
     <output
       aria-busy="true"
       aria-label="Loading Inbox"
-      className="flex h-full min-h-0 flex-col overflow-hidden bg-sidebar"
+      className="flex h-full min-h-0 flex-col overflow-hidden bg-card"
     >
-      <div aria-hidden="true" className="shrink-0 space-y-3 px-4 pt-3 sm:px-5 sm:pt-4">
+      <div aria-hidden="true" className="shrink-0 space-y-2 px-4 py-3 sm:px-5 xl:hidden">
         <Skeleton className="h-6 w-16" />
-        <Skeleton className="h-10 w-full rounded-xl" />
+        <Skeleton className="h-10 w-full rounded-lg" />
       </div>
-      <div className="flex min-h-0 flex-1 gap-2.5 p-2 sm:px-4 sm:pb-4">
+      <div className="flex min-h-0 flex-1 border-t border-border xl:border-t-0">
         <div
           aria-hidden="true"
-          className={`${panelBoxClassName} w-full shrink-0 lg:w-[300px] xl:w-[320px]`}
+          className="hidden w-44 shrink-0 flex-col gap-1 border-r border-border bg-background px-3 py-5 xl:flex 2xl:w-48"
+        >
+          <Skeleton className="mx-3 mb-2 h-3.5 w-20" />
+          {Array.from({ length: 5 }).map((_, index) => (
+            <Skeleton key={index} className="h-9 w-full rounded-xl" />
+          ))}
+        </div>
+        <div
+          aria-hidden="true"
+          className={`${panelBoxClassName} w-full shrink-0 lg:w-[300px] xl:w-[304px]`}
         >
           <ConversationRowsSkeleton />
         </div>
@@ -116,7 +118,7 @@ export default function InboxLoading() {
         </section>
         <section
           aria-hidden="true"
-          className={`${panelBoxClassName} hidden w-[280px] shrink-0 xl:block`}
+          className="hidden w-[264px] shrink-0 border-l border-border bg-card min-[1440px]:block"
         >
           <ContactDetailsSkeleton />
         </section>

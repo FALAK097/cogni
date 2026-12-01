@@ -2,11 +2,8 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { AlertCircle, Info } from "@/components/icons";
 import { EmptyState } from "@/components/ui/empty-state";
 import { useToast } from "@/components/ui/use-toast";
 import { queryKeys } from "@/lib/query-keys";
@@ -70,28 +67,22 @@ export function PendingActionsCard({ canManage }: { canManage: boolean }) {
 
   if (query.isLoading) {
     return (
-      <output aria-busy="true" aria-label="Checking pending approvals" className="block py-5">
-        <div aria-hidden="true" className="space-y-4">
-          <div className="space-y-2">
-            <Skeleton className="h-5 w-52 max-w-full" />
-            <Skeleton className="h-4 w-72 max-w-full" />
-          </div>
-          <Skeleton className="h-16 w-full rounded-xl" />
-        </div>
+      <output
+        aria-busy="true"
+        aria-label="Checking pending approvals"
+        className="block space-y-3 border-b border-border pb-6"
+      >
+        <Skeleton className="h-4 w-36" />
+        <Skeleton className="h-12 w-full" />
       </output>
     );
   }
 
   if (query.isError && !query.data) {
     return (
-      <EmptyState
-        mode="error"
-        title="Pending approvals could not be loaded"
-        titleAs="p"
-        description="Try again to check for agent actions that need your review."
-      >
-        <Button variant="outline" onClick={() => void query.refetch()}>
-          Try again
+      <EmptyState mode="error" title="Pending approvals unavailable" titleAs="p">
+        <Button variant="outline" size="sm" onClick={() => void query.refetch()}>
+          Retry
         </Button>
       </EmptyState>
     );
@@ -100,77 +91,70 @@ export function PendingActionsCard({ canManage }: { canManage: boolean }) {
   if (!query.data || query.data.approvals.length === 0) return null;
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">Actions awaiting approval</CardTitle>
-        <p className="text-sm text-muted-foreground">
-          Review external writes requested by the widget or an automated workflow.
-        </p>
-      </CardHeader>
+    <section
+      aria-labelledby="pending-actions-heading"
+      className="space-y-3 border-b border-border pb-6"
+    >
+      <h3 id="pending-actions-heading" className="text-sm font-semibold text-foreground">
+        Pending approvals
+      </h3>
+
       {query.isError ? (
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 px-6 py-3 text-sm text-muted-foreground"
+          className="flex flex-wrap items-center justify-between gap-3 border-l-2 border-destructive py-1 pl-3 text-sm text-destructive"
         >
-          <p>Approvals may be out of date. The latest review status could not be checked.</p>
+          <p>Couldn&apos;t refresh pending approvals.</p>
           <Button variant="outline" size="sm" onClick={() => void query.refetch()}>
-            Try again
+            Retry
           </Button>
         </div>
       ) : null}
-      <CardContent className="space-y-3">
+
+      <div className="divide-y divide-border">
         {query.data.approvals.map((approval) => {
           const isPending = decision.isPending && decision.variables.approval.id === approval.id;
           const outcomeUnknown = approval.actionStatus === "UNKNOWN";
           const notSent = approval.actionStatus === "NOT_SENT";
+
           return (
             <div
               key={approval.id}
-              className="flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between"
+              className="flex flex-col gap-3 py-3.5 sm:flex-row sm:items-center sm:justify-between"
             >
               <div className="min-w-0 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-medium">{approval.summary}</p>
-                  <Badge variant={approval.riskLevel === "HIGH" ? "destructive" : "secondary"}>
+                  <p className="text-sm font-medium text-foreground">{approval.summary}</p>
+                  <span
+                    className={
+                      approval.riskLevel === "HIGH"
+                        ? "text-xs font-medium text-destructive"
+                        : "text-xs text-muted-foreground"
+                    }
+                  >
                     {approval.riskLevel.toLowerCase()} risk
-                  </Badge>
+                  </span>
                   {outcomeUnknown ? (
-                    <Badge
-                      variant="outline"
-                      className="border-amber-500/25 bg-amber-500/10 text-amber-800 dark:text-amber-300"
-                    >
-                      <AlertCircle aria-hidden="true" />
+                    <span className="text-xs font-medium text-amber-700 dark:text-amber-300">
                       Outcome unknown
-                    </Badge>
+                    </span>
                   ) : null}
-                  {notSent ? (
-                    <Badge variant="outline">
-                      <Info aria-hidden="true" />
-                      Not sent
-                    </Badge>
-                  ) : null}
+                  {notSent ? <span className="text-xs text-muted-foreground">Not sent</span> : null}
                 </div>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-muted-foreground tabular-nums">
                   {approval.actionType} · expires {new Date(approval.expiresAt).toLocaleString()}
                 </p>
                 {outcomeUnknown || notSent ? (
-                  <p
-                    className={
-                      outcomeUnknown
-                        ? "max-w-2xl text-sm text-amber-900 dark:text-amber-200"
-                        : "max-w-2xl text-sm text-muted-foreground"
-                    }
-                  >
+                  <p className="max-w-2xl text-xs text-muted-foreground">
                     {outcomeUnknown
                       ? (approval.actionErrorMessage ?? "Check the provider before trying again.")
-                      : `This action was not sent. ${approval.actionErrorMessage ?? "You can safely retry it."}`}
+                      : (approval.actionErrorMessage ?? "Safe to retry.")}
                   </p>
                 ) : null}
               </div>
+
               {!canManage ? (
-                <p className="max-w-48 text-right text-xs text-muted-foreground">
-                  Owner approval required
-                </p>
+                <p className="text-xs text-muted-foreground">Owner approval required</p>
               ) : outcomeUnknown ? null : (
                 <div className="flex shrink-0 gap-2">
                   {approval.status === "PENDING" ? (
@@ -190,18 +174,14 @@ export function PendingActionsCard({ canManage }: { canManage: boolean }) {
                     disabled={isPending}
                     onClick={() => decision.mutate({ approval, value: "APPROVED" })}
                   >
-                    {isPending
-                      ? "Running…"
-                      : approval.status === "APPROVED"
-                        ? "Retry action"
-                        : "Approve and run"}
+                    {isPending ? "Running…" : approval.status === "APPROVED" ? "Retry" : "Approve"}
                   </Button>
                 </div>
               )}
             </div>
           );
         })}
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   );
 }

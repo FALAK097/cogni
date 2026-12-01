@@ -12,18 +12,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { getQueryClient } from "@/lib/query-client";
 
-const DASHBOARD_ROUTE_PREFIXES = [
-  "/agent",
-  "/inbox",
-  "/insights",
-  "/settings",
-  "/dashboard",
-  "/playground",
-  "/conversations",
-  "/knowledge-base",
-  "/integrations",
-  "/docs",
-] as const;
+const DASHBOARD_ROUTE_PREFIXES = ["/agent", "/inbox", "/insights", "/settings", "/docs"] as const;
 
 function isDashboardPath(pathname: string): boolean {
   return DASHBOARD_ROUTE_PREFIXES.some(

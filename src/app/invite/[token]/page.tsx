@@ -27,8 +27,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
   return (
     <main className="mx-auto flex min-h-svh w-full max-w-xl items-center p-4">
       <section className="w-full p-6 sm:p-8">
-        <p className="text-sm text-muted-foreground">workspace invite</p>
-        <h1 className="mt-2 font-display text-4xl tracking-tight">Join workspace</h1>
+        <h1 className="font-display text-4xl tracking-tight">Join workspace</h1>
 
         {!invite ? (
           <p className="mt-4 text-sm text-destructive">This invite does not exist.</p>
@@ -40,10 +39,11 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
           <>
             <p className="mt-4 text-sm text-muted-foreground">
               <strong>{invite.email}</strong> has been invited to{" "}
-              <strong>{invite.workspace.name}</strong> as <strong>{invite.role}</strong>.
+              <strong>{invite.workspace.name}</strong> as{" "}
+              <strong>{invite.role === "OWNER" ? "Owner" : "Member"}</strong>.
             </p>
-            <p className="mt-2 text-xs text-muted-foreground">
-              Expires on {new Date(invite.expiresAt).toLocaleString()}.
+            <p className="mt-2 text-xs text-muted-foreground tabular-nums">
+              Expires {new Date(invite.expiresAt).toLocaleString()}
             </p>
             {!session ? (
               <div className="mt-5 space-y-3">

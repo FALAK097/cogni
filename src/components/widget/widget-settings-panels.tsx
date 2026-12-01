@@ -6,7 +6,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { useRef, useState } from "react";
 
-import { Check, Copy, Moon, RotateCcw, Shield, ShieldCheck, Sun, Trash2 } from "@/components/icons";
+import { Check, Copy, Moon, RotateCcw, Sun, Trash2 } from "@/components/icons";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -36,12 +36,7 @@ import type {
   WidgetPublicationVersion,
 } from "@/features/widget/domain";
 import { normalizeLogoUrl, widgetModelOptions } from "@/features/widget/domain";
-import type {
-  AgentPublicationReadiness,
-  AgentLaunchChecklist,
-} from "@/features/widget/agent-readiness";
-import type { AgentTab } from "@/features/navigation/app-routes";
-import { AgentLaunchChecklistCard } from "./agent-launch-checklist-card";
+import type { AgentPublicationReadiness } from "@/features/widget/agent-readiness";
 import { BRAND_COLOR } from "@/lib/widget-accent";
 import { cn } from "@/lib/utils";
 
@@ -99,22 +94,10 @@ const INPUT_NO_RING_CLASS = cn(
   "h-8 flex-1 border-0 bg-transparent px-1 text-sm text-foreground shadow-none focus-visible:ring-0",
 );
 
-function SettingsPanelHeader({
-  title,
-  description,
-  action,
-}: {
-  title: string;
-  description: string;
-  action?: ReactNode;
-}) {
+function SettingsPanelHeader({ title, action }: { title: string; action?: ReactNode }) {
   return (
-    <div className="mb-6 flex items-start justify-between gap-4">
-      <div>
-        <h2 className="text-lg font-medium text-foreground" title={description}>
-          {title}
-        </h2>
-      </div>
+    <div className="mb-4 flex items-center justify-between gap-4">
+      <h2 className="text-base font-semibold tracking-tight text-foreground">{title}</h2>
       {action}
     </div>
   );
@@ -257,7 +240,6 @@ export function WidgetAppearancePanel({
     <>
       <SettingsPanelHeader
         title="Appearance"
-        description="Customize the look and feel of your widget."
         action={
           <Button
             type="button"
@@ -266,18 +248,16 @@ export function WidgetAppearancePanel({
             onClick={onReset}
             className="h-8 shrink-0 gap-1.5 rounded-lg border-border bg-card px-3 text-xs font-medium text-muted-foreground shadow-none hover:bg-muted hover:text-foreground"
           >
-            <RotateCcw className="size-3.5" />
-            Reset to defaults
+            <RotateCcw className="size-3.5" aria-hidden="true" />
+            Reset defaults
           </Button>
         }
       />
 
-      <div className="space-y-8">
-        <section className="space-y-4">
-          <h3 className="text-sm font-medium text-foreground">Widget Design</h3>
-
+      <div className="space-y-6">
+        <div className="space-y-4">
           <div className="space-y-1.5">
-            <Label className="text-sm font-medium text-foreground">Widget Icon</Label>
+            <Label className="text-sm font-medium text-foreground">Widget icon</Label>
             <div className="flex items-center gap-3">
               <div
                 className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border"
@@ -301,7 +281,7 @@ export function WidgetAppearancePanel({
                     strokeWidth="2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    aria-hidden
+                    aria-hidden="true"
                   >
                     <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
                   </svg>
@@ -338,7 +318,7 @@ export function WidgetAppearancePanel({
 
           <WidgetColorInput
             id="widget-color"
-            label="Widget Color"
+            label="Accent color"
             value={config.primaryColor}
             onChange={(value) => {
               if (onBatchUpdate) {
@@ -359,7 +339,7 @@ export function WidgetAppearancePanel({
 
           <div className="grid grid-cols-1 gap-6 @md:grid-cols-2">
             <div className="space-y-1.5">
-              <Label className="text-sm font-medium text-foreground">Position on screen</Label>
+              <Label className="text-sm font-medium text-foreground">Position</Label>
               <WidgetSegmentedControl
                 label="Widget position"
                 value={config.position}
@@ -383,125 +363,124 @@ export function WidgetAppearancePanel({
               />
             </div>
           </div>
-        </section>
+        </div>
 
-        <section className="space-y-4 border-t border-border pt-8">
-          <h3 className="text-sm font-medium text-foreground">Customize Colors</h3>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <WidgetColorInput
-              id="bg-color"
-              label="Background color (Widget)"
-              value={config.backgroundColor}
-              onChange={(value) => onUpdate("backgroundColor", value)}
-            />
-            <WidgetColorInput
-              id="header-bg"
-              label="Header background"
-              value={config.headerGradientFrom}
-              onChange={(value) => onUpdate("headerGradientFrom", value)}
-            />
-            <WidgetColorInput
-              id="user-msg"
-              label="User message color"
-              value={config.userBubbleColor}
-              onChange={(value) => onUpdate("userBubbleColor", value)}
-            />
-            <WidgetColorInput
-              id="ai-msg-bg"
-              label="AI message background"
-              value={config.botBubbleColor}
-              onChange={(value) => onUpdate("botBubbleColor", value)}
-            />
-            <WidgetColorInput
-              id="text-color"
-              label="Text color"
-              value={config.textColor}
-              onChange={(value) => onUpdate("textColor", value)}
-            />
-            <WidgetColorInput
-              id="secondary-text"
-              label="Secondary text color"
-              value={config.secondaryTextColor}
-              onChange={(value) => onUpdate("secondaryTextColor", value)}
-            />
-            <WidgetColorInput
-              id="border-color"
-              label="Border color"
-              value={config.borderColor}
-              onChange={(value) => onUpdate("borderColor", value)}
-            />
-            <WidgetColorInput
-              id="link-color"
-              label="Link color"
-              value={config.linkColor}
-              onChange={(value) => {
-                if (onBatchUpdate) {
-                  onBatchUpdate({ linkColor: value, primaryColor: value });
-                  return;
-                }
-                onUpdate("linkColor", value);
-                onUpdate("primaryColor", value);
-              }}
-            />
-          </div>
-        </section>
-
-        <section className="space-y-4 border-t border-border pt-8">
-          <h3 className="text-sm font-medium text-foreground">Typography</h3>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label className="text-sm font-medium text-foreground">Font family</Label>
-              <Select
-                value={fontFamily}
-                onValueChange={(value) => value && onUpdate("fontFamily", value)}
-              >
-                <SelectTrigger className={FIELD_CLASS}>
-                  <SelectValue placeholder={APPEARANCE_DEFAULTS.fontFamily} />
-                </SelectTrigger>
-                <SelectContent className="rounded-lg">
-                  {FONT_FAMILIES.map((font) => (
-                    <SelectItem key={font} value={font}>
-                      {font}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+        <details className="border-t border-border pt-4">
+          <summary className="cursor-pointer list-none text-sm font-medium text-foreground [&::-webkit-details-marker]:hidden">
+            More colors &amp; typography
+          </summary>
+          <div className="mt-4 space-y-6">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <WidgetColorInput
+                id="bg-color"
+                label="Background color"
+                value={config.backgroundColor}
+                onChange={(value) => onUpdate("backgroundColor", value)}
+              />
+              <WidgetColorInput
+                id="header-bg"
+                label="Header background"
+                value={config.headerGradientFrom}
+                onChange={(value) => onUpdate("headerGradientFrom", value)}
+              />
+              <WidgetColorInput
+                id="user-msg"
+                label="User message"
+                value={config.userBubbleColor}
+                onChange={(value) => onUpdate("userBubbleColor", value)}
+              />
+              <WidgetColorInput
+                id="ai-msg-bg"
+                label="Assistant message"
+                value={config.botBubbleColor}
+                onChange={(value) => onUpdate("botBubbleColor", value)}
+              />
+              <WidgetColorInput
+                id="text-color"
+                label="Text color"
+                value={config.textColor}
+                onChange={(value) => onUpdate("textColor", value)}
+              />
+              <WidgetColorInput
+                id="secondary-text"
+                label="Secondary text"
+                value={config.secondaryTextColor}
+                onChange={(value) => onUpdate("secondaryTextColor", value)}
+              />
+              <WidgetColorInput
+                id="border-color"
+                label="Border color"
+                value={config.borderColor}
+                onChange={(value) => onUpdate("borderColor", value)}
+              />
+              <WidgetColorInput
+                id="link-color"
+                label="Link color"
+                value={config.linkColor}
+                onChange={(value) => {
+                  if (onBatchUpdate) {
+                    onBatchUpdate({ linkColor: value, primaryColor: value });
+                    return;
+                  }
+                  onUpdate("linkColor", value);
+                  onUpdate("primaryColor", value);
+                }}
+              />
             </div>
-            <div className="space-y-1.5">
-              <Label className="text-sm font-medium text-foreground">Font size</Label>
-              <Select
-                value={fontSize}
-                onValueChange={(value) => value && onUpdate("fontSize", value)}
-              >
-                <SelectTrigger className={FIELD_CLASS}>
-                  <SelectValue placeholder={APPEARANCE_DEFAULTS.fontSize} />
-                </SelectTrigger>
-                <SelectContent className="rounded-lg">
-                  {FONT_SIZES.map((size) => (
-                    <SelectItem key={size} value={size}>
-                      {size}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label className="text-sm font-medium text-foreground">Font family</Label>
+                <Select
+                  value={fontFamily}
+                  onValueChange={(value) => value && onUpdate("fontFamily", value)}
+                >
+                  <SelectTrigger className={FIELD_CLASS}>
+                    <SelectValue placeholder={APPEARANCE_DEFAULTS.fontFamily} />
+                  </SelectTrigger>
+                  <SelectContent className="rounded-lg">
+                    {FONT_FAMILIES.map((font) => (
+                      <SelectItem key={font} value={font}>
+                        {font}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-sm font-medium text-foreground">Font size</Label>
+                <Select
+                  value={fontSize}
+                  onValueChange={(value) => value && onUpdate("fontSize", value)}
+                >
+                  <SelectTrigger className={FIELD_CLASS}>
+                    <SelectValue placeholder={APPEARANCE_DEFAULTS.fontSize} />
+                  </SelectTrigger>
+                  <SelectContent className="rounded-lg">
+                    {FONT_SIZES.map((size) => (
+                      <SelectItem key={size} value={size}>
+                        {size}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
           </div>
-        </section>
+        </details>
 
-        <section className="flex items-center justify-between gap-4 py-3.5">
-          <div>
-            <p className="text-sm font-medium text-foreground">Remove branding</p>
-            <p className="mt-0.5 text-sm text-muted-foreground">
-              Remove &apos;Powered by cogni&apos; from the widget
-            </p>
-          </div>
+        <div className="flex items-center justify-between gap-4 border-t border-border pt-4">
+          <Label htmlFor="hide-cogni-branding" className="text-sm font-medium text-foreground">
+            Hide &ldquo;Powered by Cogni&rdquo;
+          </Label>
           <Switch
-            aria-label="Remove branding"
+            id="hide-cogni-branding"
+            aria-label="Hide Powered by Cogni"
             checked={!config.showBranding}
             onCheckedChange={(checked) => onUpdate("showBranding", !checked)}
             className="data-checked:bg-[var(--widget-accent)]"
           />
-        </section>
+        </div>
       </div>
     </>
   );
@@ -530,15 +509,12 @@ export function WidgetAgentPanel({
 
   return (
     <>
-      <SettingsPanelHeader
-        title="Identity & instructions"
-        description="Configure your AI assistant's identity and behavior instructions."
-      />
-      <div className="space-y-6">
-        <div className="grid grid-cols-1 gap-6 @md:grid-cols-2">
+      <SettingsPanelHeader title="Agent" />
+      <div className="space-y-5">
+        <div className="grid grid-cols-1 gap-4 @md:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="model-provider" className="text-sm font-medium text-foreground">
-              Model Provider
+              Model provider
             </Label>
             <Select
               value={provider}
@@ -563,7 +539,7 @@ export function WidgetAgentPanel({
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="model-name" className="text-sm font-medium text-foreground">
-              Model Name
+              Model
             </Label>
             <Select
               value={modelName}
@@ -671,147 +647,147 @@ export function WidgetBehaviourPanel({
   onKeywordsChange: (value: string) => void;
 }) {
   return (
-    <>
-      <SettingsPanelHeader
-        title="Behaviour"
-        description="Control how your widget interacts with visitors."
-      />
-      <div className="space-y-6">
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div className="space-y-1.5">
-            <Label htmlFor="input-placeholder" className="text-sm font-medium text-foreground">
-              Input placeholder
-            </Label>
-            <Input
-              id="input-placeholder"
-              value={inputPlaceholder}
-              onChange={(event) => onUpdate("inputPlaceholder", event.target.value)}
-              className={FIELD_CLASS}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="auto-show-delay" className="text-sm font-medium text-foreground">
-              Auto show delay (ms)
-            </Label>
-            <Input
-              id="auto-show-delay"
-              type="number"
-              value={autoShowPreviewDelay}
-              onChange={(event) =>
-                onUpdate("autoShowPreviewDelay", parseInt(event.target.value, 10) || 0)
-              }
-              className={FIELD_CLASS}
-            />
-          </div>
+    <div className="space-y-5">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label htmlFor="input-placeholder" className="text-sm font-medium text-foreground">
+            Input placeholder
+          </Label>
+          <Input
+            id="input-placeholder"
+            value={inputPlaceholder}
+            onChange={(event) => onUpdate("inputPlaceholder", event.target.value)}
+            className={FIELD_CLASS}
+          />
         </div>
-        <div className="flex items-center justify-between gap-4 py-4">
-          <div>
-            <p className="text-sm font-medium text-foreground">Hide suggestions on interact</p>
-            <p className="mt-0.5 text-sm text-muted-foreground">
-              Hide suggested questions after the user sends a message
-            </p>
-          </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="auto-show-delay" className="text-sm font-medium text-foreground">
+            Auto-open delay (ms)
+          </Label>
+          <Input
+            id="auto-show-delay"
+            type="number"
+            value={autoShowPreviewDelay}
+            onChange={(event) =>
+              onUpdate("autoShowPreviewDelay", parseInt(event.target.value, 10) || 0)
+            }
+            className={cn(FIELD_CLASS, "tabular-nums")}
+          />
+        </div>
+      </div>
+
+      <div className="divide-y divide-border">
+        <div className="flex items-center justify-between gap-4 py-3.5">
+          <Label htmlFor="hide-suggestions-switch" className="text-sm font-medium text-foreground">
+            Hide suggestions after first message
+          </Label>
           <Switch
-            aria-label="Hide suggestions on interact"
+            id="hide-suggestions-switch"
+            aria-label="Hide suggestions after first message"
             checked={hideSuggestionsOnInteract}
             onCheckedChange={(checked) => onUpdate("hideSuggestionsOnInteract", checked)}
             className="data-checked:bg-[var(--widget-accent)]"
           />
         </div>
-        <div className="flex items-center justify-between gap-4 py-4">
-          <div>
-            <p className="text-sm font-medium text-foreground">Enable lead capture</p>
-            <p className="mt-0.5 text-sm text-muted-foreground">
-              Prompt visitors for contact info when they show buying intent
-            </p>
-          </div>
-          <Switch
-            aria-label="Enable lead capture"
-            checked={enableLeadCapture}
-            onCheckedChange={(checked) => onUpdate("enableLeadCapture", checked)}
-            className="data-checked:bg-[var(--widget-accent)]"
-          />
-        </div>
-        {enableLeadCapture ? (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label className="text-sm font-medium text-foreground">
-                Session duration (minutes)
-              </Label>
-              <Input
-                type="number"
-                min={1}
-                max={60}
-                value={leadCaptureMinutesThreshold}
-                onChange={(event) =>
-                  onUpdate("leadCaptureMinutesThreshold", parseInt(event.target.value, 10) || 1)
-                }
-                className={FIELD_CLASS}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label className="text-sm font-medium text-foreground">Message count threshold</Label>
-              <Input
-                type="number"
-                min={1}
-                max={50}
-                value={leadCaptureMessageThreshold}
-                onChange={(event) =>
-                  onUpdate("leadCaptureMessageThreshold", parseInt(event.target.value, 10) || 1)
-                }
-                className={FIELD_CLASS}
-              />
-            </div>
-            <div className="space-y-1.5 md:col-span-2">
-              <Label className="text-sm font-medium text-foreground">
-                Trigger keywords (one per line)
-              </Label>
-              <Textarea
-                value={leadCaptureKeywords.join("\n")}
-                onChange={(event) => onKeywordsChange(event.target.value)}
-                rows={4}
-                className={cn(TEXTAREA_FIELD_CLASS, "min-h-[100px]")}
-              />
-            </div>
-          </div>
-        ) : null}
-        <div className="flex items-center justify-between gap-4 py-4">
-          <div>
-            <p className="text-sm font-medium text-foreground">Enable brochure feature</p>
-            <p className="mt-0.5 text-sm text-muted-foreground">
-              Let visitors request downloadable documents in chat
-            </p>
-          </div>
-          <Switch
-            aria-label="Enable brochure feature"
-            checked={enableBrochure}
-            onCheckedChange={(checked) => onUpdate("enableBrochure", checked)}
-            className="data-checked:bg-[var(--widget-accent)]"
-          />
-        </div>
-        {enableBrochure ? (
-          <div className="space-y-1.5">
-            <Label className="text-sm font-medium text-foreground">Brochure button text</Label>
-            <Input
-              value={brochureSuggestionText}
-              onChange={(event) => onUpdate("brochureSuggestionText", event.target.value)}
-              className={FIELD_CLASS}
+
+        <div className="space-y-4 py-3.5">
+          <div className="flex items-center justify-between gap-4">
+            <Label
+              htmlFor="enable-lead-capture-switch"
+              className="text-sm font-medium text-foreground"
+            >
+              Capture visitor leads
+            </Label>
+            <Switch
+              id="enable-lead-capture-switch"
+              aria-label="Capture visitor leads"
+              checked={enableLeadCapture}
+              onCheckedChange={(checked) => onUpdate("enableLeadCapture", checked)}
+              className="data-checked:bg-[var(--widget-accent)]"
             />
           </div>
-        ) : null}
-        <div className="space-y-1.5">
-          <Label htmlFor="privacy-url" className="text-sm font-medium text-foreground">
-            Privacy policy URL
-          </Label>
-          <Input
-            id="privacy-url"
-            value={privacyPolicyUrl}
-            onChange={(event) => onUpdate("privacyPolicyUrl", event.target.value)}
-            className={FIELD_CLASS}
-          />
+          {enableLeadCapture ? (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label className="text-sm font-medium text-foreground">
+                  Session duration (minutes)
+                </Label>
+                <Input
+                  type="number"
+                  min={1}
+                  max={60}
+                  value={leadCaptureMinutesThreshold}
+                  onChange={(event) =>
+                    onUpdate("leadCaptureMinutesThreshold", parseInt(event.target.value, 10) || 1)
+                  }
+                  className={cn(FIELD_CLASS, "tabular-nums")}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-sm font-medium text-foreground">Message threshold</Label>
+                <Input
+                  type="number"
+                  min={1}
+                  max={50}
+                  value={leadCaptureMessageThreshold}
+                  onChange={(event) =>
+                    onUpdate("leadCaptureMessageThreshold", parseInt(event.target.value, 10) || 1)
+                  }
+                  className={cn(FIELD_CLASS, "tabular-nums")}
+                />
+              </div>
+              <div className="space-y-1.5 md:col-span-2">
+                <Label className="text-sm font-medium text-foreground">Trigger keywords</Label>
+                <Textarea
+                  value={leadCaptureKeywords.join("\n")}
+                  onChange={(event) => onKeywordsChange(event.target.value)}
+                  rows={3}
+                  placeholder={"pricing\ndemo\ncontact"}
+                  className={cn(TEXTAREA_FIELD_CLASS, "min-h-[88px]")}
+                />
+              </div>
+            </div>
+          ) : null}
+        </div>
+
+        <div className="space-y-4 py-3.5">
+          <div className="flex items-center justify-between gap-4">
+            <Label htmlFor="enable-brochure-switch" className="text-sm font-medium text-foreground">
+              Offer downloadable brochure
+            </Label>
+            <Switch
+              id="enable-brochure-switch"
+              aria-label="Offer downloadable brochure"
+              checked={enableBrochure}
+              onCheckedChange={(checked) => onUpdate("enableBrochure", checked)}
+              className="data-checked:bg-[var(--widget-accent)]"
+            />
+          </div>
+          {enableBrochure ? (
+            <div className="space-y-1.5">
+              <Label className="text-sm font-medium text-foreground">Brochure button label</Label>
+              <Input
+                value={brochureSuggestionText}
+                onChange={(event) => onUpdate("brochureSuggestionText", event.target.value)}
+                className={FIELD_CLASS}
+              />
+            </div>
+          ) : null}
         </div>
       </div>
-    </>
+
+      <div className="space-y-1.5">
+        <Label htmlFor="privacy-url" className="text-sm font-medium text-foreground">
+          Privacy policy URL
+        </Label>
+        <Input
+          id="privacy-url"
+          value={privacyPolicyUrl}
+          onChange={(event) => onUpdate("privacyPolicyUrl", event.target.value)}
+          className={FIELD_CLASS}
+        />
+      </div>
+    </div>
   );
 }
 
@@ -820,24 +796,21 @@ export function WidgetConversationStarterPanel({
   previewMessages,
   onUpdateWelcome,
   onPreviewMessagesChange,
+  mode = "all",
 }: {
   welcomeMessage: string;
   previewMessages: string[];
   onUpdateWelcome: (value: string) => void;
   onPreviewMessagesChange: (value: string) => void;
+  mode?: "all" | "welcome" | "preview";
 }) {
   return (
-    <>
-      <SettingsPanelHeader
-        title="Conversation Starter"
-        description="Set the opening message and preview bubbles shown before chat opens."
-      />
-      <div className="space-y-6">
+    <div className="space-y-5">
+      {mode !== "preview" ? (
         <div className="space-y-1.5">
           <Label htmlFor="starter-welcome" className="text-sm font-medium text-foreground">
             Welcome message
           </Label>
-          <p className="text-sm text-muted-foreground">The first message users will see.</p>
           <div className="relative">
             <Textarea
               id="starter-welcome"
@@ -846,31 +819,30 @@ export function WidgetConversationStarterPanel({
                 onUpdateWelcome(event.target.value.slice(0, WELCOME_MESSAGE_MAX))
               }
               rows={3}
-              className={cn(TEXTAREA_FIELD_CLASS, "min-h-[88px] resize-none")}
+              className={cn(TEXTAREA_FIELD_CLASS, "min-h-[88px] resize-none pb-7")}
             />
-            <span className="absolute right-3 bottom-2.5 text-xs text-muted-foreground">
+            <span className="absolute right-3 bottom-2.5 text-xs text-muted-foreground tabular-nums">
               {welcomeMessage.length}/{WELCOME_MESSAGE_MAX}
             </span>
           </div>
         </div>
+      ) : null}
+      {mode !== "welcome" ? (
         <div className="space-y-1.5">
           <Label htmlFor="preview-messages" className="text-sm font-medium text-foreground">
-            Preview messages
+            Launcher preview bubbles
           </Label>
-          <p className="text-sm text-muted-foreground">
-            One message per line, shown in the launcher preview.
-          </p>
           <Textarea
             id="preview-messages"
             value={previewMessages.join("\n")}
             onChange={(event) => onPreviewMessagesChange(event.target.value)}
             rows={4}
             placeholder={"Hi there! 👋\nNeed help with anything?"}
-            className={cn(TEXTAREA_FIELD_CLASS, "min-h-[120px]")}
+            className={cn(TEXTAREA_FIELD_CLASS, "min-h-[110px]")}
           />
         </div>
-      </div>
-    </>
+      ) : null}
+    </div>
   );
 }
 
@@ -882,34 +854,26 @@ export function WidgetSuggestedQuestionsPanel({
   onChange: (value: string) => void;
 }) {
   return (
-    <>
-      <SettingsPanelHeader
-        title="Suggested Questions"
-        description="Quick-reply chips shown to help visitors start a conversation."
+    <div className="space-y-1.5">
+      <Label htmlFor="suggestions" className="text-sm font-medium text-foreground">
+        Suggested questions
+      </Label>
+      <Textarea
+        id="suggestions"
+        value={suggestions.join("\n")}
+        onChange={(event) => onChange(event.target.value)}
+        rows={5}
+        placeholder={
+          "How do I reset my password?\nCan I schedule a demo?\nDo you offer a free trial?"
+        }
+        className={cn(TEXTAREA_FIELD_CLASS, "min-h-[136px]")}
       />
-      <div className="space-y-1.5">
-        <Label htmlFor="suggestions" className="text-sm font-medium text-foreground">
-          Questions (one per line)
-        </Label>
-        <Textarea
-          id="suggestions"
-          value={suggestions.join("\n")}
-          onChange={(event) => onChange(event.target.value)}
-          rows={6}
-          placeholder={
-            "How do I reset my password?\nCan I schedule a demo?\nDo you offer a free trial?"
-          }
-          className={cn(TEXTAREA_FIELD_CLASS, "min-h-[160px]")}
-        />
-      </div>
-    </>
+    </div>
   );
 }
 
 export function WidgetInstallationPanel({
   readiness,
-  launchChecklist,
-  onNavigateTab,
   onReadinessAction,
   isEnabled,
   currentPublication,
@@ -925,8 +889,6 @@ export function WidgetInstallationPanel({
   canManage,
 }: {
   readiness: AgentPublicationReadiness;
-  launchChecklist?: AgentLaunchChecklist;
-  onNavigateTab?: (tab: AgentTab) => void;
   onReadinessAction: (action: "publish" | "resume") => void;
   isEnabled: boolean;
   currentPublication: WidgetPublicationVersion | null;
@@ -952,146 +914,102 @@ export function WidgetInstallationPanel({
   };
 
   return (
-    <>
-      <SettingsPanelHeader
-        title="Installation"
-        description="Authorize domains and copy the embed code to your website."
-      />
-      <div className="space-y-8">
-        {launchChecklist ? (
-          <details>
-            <summary className="cursor-pointer list-none text-sm font-medium [&::-webkit-details-marker]:hidden">
-              Launch checklist · {launchChecklist.completedCount}/{launchChecklist.totalCount}{" "}
-              complete
-            </summary>
-            <div className="pt-4">
-              <AgentLaunchChecklistCard
-                checklist={launchChecklist}
-                onNavigateTab={onNavigateTab}
-                onPublish={() => onReadinessAction("publish")}
-                onResume={() => onReadinessAction("resume")}
-                onFocusDomain={() => domainInputRef.current?.focus()}
-                canManage={canManage}
-              />
-            </div>
-          </details>
-        ) : (
-          <section
-            aria-labelledby="agent-launch-readiness"
-            aria-live="polite"
-            className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between"
+    <div className="space-y-8">
+      <section
+        aria-labelledby="agent-launch-readiness"
+        aria-live="polite"
+        className="flex flex-col gap-3 border-b border-border pb-6 sm:flex-row sm:items-center sm:justify-between"
+      >
+        <div className="min-w-0">
+          <h2
+            id="agent-launch-readiness"
+            className="text-base font-semibold tracking-tight text-foreground"
           >
-            <div className="flex min-w-0 items-start gap-3">
-              <span
-                className={cn(
-                  "mt-0.5 flex size-8 shrink-0 items-center justify-center",
-                  readiness.complete
-                    ? "border-primary/20 text-primary"
-                    : "border-border text-muted-foreground",
-                )}
-                aria-hidden="true"
-              >
-                {readiness.complete ? (
-                  <ShieldCheck className="size-4" />
-                ) : (
-                  <Shield className="size-4" />
-                )}
-              </span>
-              <div className="min-w-0">
-                <h3 id="agent-launch-readiness" className="text-sm font-semibold text-foreground">
-                  {readiness.title}
-                </h3>
-                <p className="mt-0.5 text-sm text-muted-foreground">{readiness.description}</p>
-                {currentPublication ? (
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    Version {currentPublication.version} · Published{" "}
-                    <time dateTime={currentPublication.publishedAt}>
-                      {new Date(currentPublication.publishedAt).toLocaleString(undefined, {
-                        dateStyle: "medium",
-                        timeStyle: "short",
-                      })}
-                    </time>
-                    {currentPublication.authorName ? ` by ${currentPublication.authorName}` : ""}
-                  </p>
-                ) : null}
-              </div>
-            </div>
-            {canManage && readiness.action && readiness.actionType ? (
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                className="min-h-9 shrink-0 sm:self-center"
-                onClick={handleReadinessAction}
-              >
-                {readiness.action}
-              </Button>
-            ) : null}
-          </section>
-        )}
-        <section className="flex items-start justify-between gap-4 py-4">
-          <div className="min-w-0">
-            <Label
-              htmlFor="widget-visitor-access"
-              className="text-sm font-semibold text-foreground"
-            >
-              Accept visitor conversations
+            {readiness.title}
+          </h2>
+          {currentPublication ? (
+            <p className="mt-1 text-xs text-muted-foreground tabular-nums">
+              v{currentPublication.version} · Published{" "}
+              <time dateTime={currentPublication.publishedAt}>
+                {new Date(currentPublication.publishedAt).toLocaleString(undefined, {
+                  dateStyle: "medium",
+                  timeStyle: "short",
+                })}
+              </time>
+            </p>
+          ) : null}
+        </div>
+        {canManage && readiness.action && readiness.actionType ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            className="h-8 shrink-0 sm:self-center"
+            onClick={handleReadinessAction}
+          >
+            {readiness.action}
+          </Button>
+        ) : null}
+      </section>
+
+      <section className="flex items-center justify-between gap-4 border-b border-border pb-6">
+        <Label htmlFor="widget-visitor-access" className="text-sm font-medium text-foreground">
+          Accept visitor conversations
+        </Label>
+        <Switch
+          id="widget-visitor-access"
+          checked={isEnabled}
+          onCheckedChange={onEnabledChange}
+          disabled={!canManage}
+          aria-label="Accept visitor conversations"
+        />
+      </section>
+
+      <section className="space-y-4">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-sm font-medium text-foreground">Authorized domains</h3>
+          <Link
+            href="/docs/widget-installation"
+            className="text-xs text-muted-foreground hover:text-foreground"
+          >
+            Docs
+          </Link>
+        </div>
+        <div className="flex items-end gap-2">
+          <div className="relative flex-1">
+            <Label htmlFor="authorized-domain" className="sr-only">
+              Website domain
             </Label>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {isEnabled
-                ? "Changes apply to live traffic immediately."
-                : "Paused for visitors. Changes apply immediately."}
-            </p>
+            <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-muted-foreground">
+              https://
+            </span>
+            <Input
+              ref={domainInputRef}
+              id="authorized-domain"
+              value={domainInput}
+              onChange={(event) => onDomainInputChange(event.target.value)}
+              disabled={!canManage}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  onAddDomain();
+                }
+              }}
+              placeholder="example.com"
+              className={cn(FIELD_CLASS, "pl-[4.5rem]")}
+            />
           </div>
-          <Switch
-            id="widget-visitor-access"
-            checked={isEnabled}
-            onCheckedChange={onEnabledChange}
-            disabled={!canManage}
-            aria-label="Accept visitor conversations"
-          />
-        </section>
-        <section className="space-y-4">
-          <div>
-            <h3 className="text-sm font-semibold text-foreground">Authorized domains</h3>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Saved domain changes take effect for live traffic immediately.
-            </p>
-          </div>
-          <div className="flex items-end gap-2">
-            <div className="relative flex-1">
-              <Label htmlFor="authorized-domain" className="sr-only">
-                Website domain
-              </Label>
-              <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-muted-foreground">
-                https://
-              </span>
-              <Input
-                ref={domainInputRef}
-                id="authorized-domain"
-                value={domainInput}
-                onChange={(event) => onDomainInputChange(event.target.value)}
-                disabled={!canManage}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") {
-                    event.preventDefault();
-                    onAddDomain();
-                  }
-                }}
-                placeholder="example.com"
-                className={cn(FIELD_CLASS, "pl-[4.5rem]")}
-              />
-            </div>
-            <Button
-              type="button"
-              onClick={onAddDomain}
-              disabled={!canManage || !domainInput.trim()}
-              className="h-10 rounded-lg bg-[var(--widget-accent)] px-4 text-sm font-medium text-primary-foreground hover:bg-[var(--widget-accent-hover)]"
-            >
-              Add
-            </Button>
-          </div>
-          <div className="space-y-2">
+          <Button
+            type="button"
+            onClick={onAddDomain}
+            disabled={!canManage || !domainInput.trim()}
+            className="h-10 rounded-lg bg-[var(--widget-accent)] px-4 text-sm font-medium text-primary-foreground hover:bg-[var(--widget-accent-hover)]"
+          >
+            Add
+          </Button>
+        </div>
+        {allowedDomains.length > 0 ? (
+          <div className="divide-y divide-border">
             {allowedDomains.map((domain) => (
               <div key={domain} className="flex items-center justify-between py-2.5">
                 <span className="text-sm font-medium text-foreground">{domain}</span>
@@ -1108,59 +1026,39 @@ export function WidgetInstallationPanel({
                 </Button>
               </div>
             ))}
-            {allowedDomains.length === 0 ? (
-              <div className="py-2">
-                <p className="text-sm text-muted-foreground">No domains authorized yet</p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  The widget enforces origin allowlisting.{" "}
-                  <Link
-                    href="/docs/widget-installation"
-                    className="underline underline-offset-2 hover:text-foreground"
-                  >
-                    View authorized domains and CSP guide
-                  </Link>
-                  .
-                </p>
-              </div>
-            ) : null}
           </div>
-        </section>
-        <section className="space-y-4">
-          <div>
-            <Label className="text-sm font-semibold text-foreground">Embed code</Label>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Paste this before the closing{" "}
-              <code className="rounded bg-muted px-1 py-0.5 text-xs">&lt;/body&gt;</code> tag.
-            </p>
-          </div>
-          <div className="relative">
-            <pre className="max-h-48 overflow-x-auto rounded-lg bg-muted p-4 font-mono text-xs leading-5 text-foreground">
-              {embedScript}
-            </pre>
-            <p className="mt-2 text-xs text-muted-foreground">
-              Need help with embed placement or Content Security Policy (CSP)?{" "}
-              <Link
-                href="/docs/widget-installation"
-                className="underline underline-offset-2 hover:text-foreground"
-              >
-                View widget installation &amp; CSP troubleshooting
-              </Link>
-              .
-            </p>
-            <Button
-              type="button"
-              size="icon-sm"
-              variant="outline"
-              onClick={onCopyScript}
-              className="absolute top-2 right-2 size-8 rounded-lg border-border bg-card"
-              aria-label={copied ? "Embed code copied" : "Copy embed code"}
-            >
-              {copied ? <Check className="size-4 text-primary" /> : <Copy className="size-4" />}
-            </Button>
-          </div>
-        </section>
-      </div>
-    </>
+        ) : (
+          <p className="text-sm text-muted-foreground">No domains authorized yet</p>
+        )}
+      </section>
+
+      <section className="space-y-3 border-t border-border pt-6">
+        <div className="flex items-center justify-between gap-2">
+          <Label className="text-sm font-medium text-foreground">Embed code</Label>
+          <Link
+            href="/docs/widget-installation"
+            className="text-xs text-muted-foreground hover:text-foreground"
+          >
+            Docs
+          </Link>
+        </div>
+        <div className="relative">
+          <pre className="max-h-48 overflow-x-auto rounded-lg bg-muted p-4 font-mono text-xs leading-5 text-foreground">
+            {embedScript}
+          </pre>
+          <Button
+            type="button"
+            size="icon-sm"
+            variant="outline"
+            onClick={onCopyScript}
+            className="absolute top-2 right-2 size-8 rounded-lg border-border bg-card"
+            aria-label={copied ? "Embed code copied" : "Copy embed code"}
+          >
+            {copied ? <Check className="size-4 text-primary" /> : <Copy className="size-4" />}
+          </Button>
+        </div>
+      </section>
+    </div>
   );
 }
 
@@ -1189,36 +1087,30 @@ export function WidgetVersionHistory({
 
   return (
     <>
-      <details className="border-0 bg-transparent">
-        <summary className="cursor-pointer rounded-xl px-4 py-3 text-sm font-semibold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+      <details className="border-t border-border pt-4">
+        <summary className="cursor-pointer list-none py-2 text-sm font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden">
           Version history
         </summary>
-        <p className="px-4 pb-2 text-xs text-muted-foreground">
-          Learn about draft preview vs live publication and rollback in the{" "}
-          <Link href="/docs/widget" className="underline underline-offset-2 hover:text-foreground">
-            publication guide
-          </Link>
-          .
-        </p>
-        <ol className="divide-y divide-border border-t border-border">
+        <ol className="mt-2 divide-y divide-border border-t border-border">
           {versions.map((version) => {
             const isCurrent = version.version === currentVersion;
             const date = new Date(version.publishedAt);
             const dateLabel = Number.isNaN(date.getTime())
-              ? "Publication date unavailable"
+              ? "Date unavailable"
               : date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
             return (
               <li
                 key={version.version}
-                className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
+                className="flex flex-wrap items-center justify-between gap-3 py-3"
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-foreground">
-                    Version {version.version}
+                  <p className="text-sm font-medium text-foreground tabular-nums">
+                    v{version.version}
                     {isCurrent ? " · Published" : ""}
                   </p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    {dateLabel} · {version.authorName ?? "Existing setup"}
+                  <p className="mt-0.5 text-xs text-muted-foreground tabular-nums">
+                    {dateLabel}
+                    {version.authorName ? ` · ${version.authorName}` : ""}
                   </p>
                 </div>
                 {!isCurrent && canManage ? (
@@ -1237,9 +1129,6 @@ export function WidgetVersionHistory({
             );
           })}
         </ol>
-        <p className="px-4 pb-3 text-xs leading-relaxed text-muted-foreground">
-          Restoring a version replaces the current draft and publishes it immediately.
-        </p>
       </details>
       <AlertDialog
         open={restoreTarget !== null}

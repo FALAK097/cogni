@@ -15,6 +15,7 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const slug = url.searchParams.get("slug") ?? "";
   const destination = new URL("/settings", url.origin);
+  destination.searchParams.set("section", "integrations");
   if (!canManageWorkspace(membership.role)) {
     destination.searchParams.set("integration", "owner-required");
     return NextResponse.redirect(destination);

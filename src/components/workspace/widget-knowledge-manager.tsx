@@ -1,7 +1,5 @@
 "use client";
 
-import Link from "next/link";
-
 import { formatDistanceToNow } from "date-fns";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
 import {
@@ -36,7 +34,6 @@ import {
   Trash2,
   Upload,
 } from "@/components/icons";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -120,29 +117,24 @@ const manualFormSchema = z.object({
 
 type SourceTypeMeta = {
   label: string;
-  className: string;
   icon: ComponentType<{ className?: string }>;
 };
 
 const SOURCE_TYPE_META: Record<string, SourceTypeMeta> = {
   website: {
     label: "Website",
-    className: "border-indigo-500/15 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300",
     icon: Globe,
   },
   sitemap: {
     label: "Sitemap",
-    className: "border-fuchsia-500/15 bg-fuchsia-500/10 text-fuchsia-700 dark:text-fuchsia-300",
     icon: ListTree,
   },
   file: {
     label: "Document",
-    className: "border-emerald-500/15 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
     icon: FileText,
   },
   txt: {
     label: "Text",
-    className: "border-amber-500/15 bg-amber-500/10 text-amber-700 dark:text-amber-300",
     icon: ScrollText,
   },
 };
@@ -150,31 +142,30 @@ const SOURCE_TYPE_META: Record<string, SourceTypeMeta> = {
 const STATUS_META: Record<string, { label: string; className: string }> = {
   ready: {
     label: "Indexed",
-    className: "border-emerald-500/15 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+    className: "text-success",
   },
   indexed: {
     label: "Indexed",
-    className: "border-emerald-500/15 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+    className: "text-success",
   },
   processing: {
     label: "Processing",
-    className: "border-sky-500/15 bg-sky-500/10 text-sky-700 dark:text-sky-300",
+    className: "text-foreground",
   },
   failed: {
     label: "Failed",
-    className: "border-red-500/15 bg-red-500/10 text-red-700 dark:text-red-300",
+    className: "text-destructive",
   },
 };
 
 const FALLBACK_SOURCE_TYPE: SourceTypeMeta = {
   label: "Unknown",
-  className: "border-slate-500/15 bg-slate-500/10 text-slate-700 dark:text-slate-300",
   icon: FileText,
 };
 
 const FALLBACK_STATUS = {
   label: "Unknown",
-  className: "border-slate-500/15 bg-slate-500/10 text-slate-700 dark:text-slate-300",
+  className: "text-muted-foreground",
 };
 
 function getSourceTypeMeta(sourceType: string): SourceTypeMeta {
@@ -294,64 +285,22 @@ export function WidgetKnowledgeManager({ canManage }: { canManage: boolean }) {
         onSelectAddDialog={startAddDialog}
       />
 
-      {failedCount > 0 ? (
-        <div
-          role="alert"
-          className="flex flex-col gap-2 rounded-xl border border-destructive/30 bg-destructive/5 p-3.5 text-sm sm:flex-row sm:items-center sm:justify-between"
-        >
-          <div className="flex items-start gap-2.5">
-            <AlertCircle className="mt-0.5 size-4 shrink-0 text-destructive" />
-            <div>
-              <p className="font-semibold text-foreground">
-                {failedCount} knowledge source{failedCount === 1 ? "" : "s"} failed indexing
-              </p>
-              <p className="text-xs text-muted-foreground">
-                Unindexed sources cannot be retrieved for visitor answers. Review error details
-                below and retry ingestion.{" "}
-                <Link
-                  href="/docs/knowledge-sources"
-                  className="underline underline-offset-2 hover:text-foreground"
-                >
-                  Source setup guide
-                </Link>
-                .
-              </p>
-            </div>
-          </div>
-        </div>
-      ) : null}
-
       {addError ? <ErrorBanner message={addError} onDismiss={() => setAddError(null)} /> : null}
       {sourcesQuery.isError && sourcesQuery.data ? (
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/60 bg-muted/30 px-3 py-2 text-sm text-muted-foreground"
+          className="flex flex-wrap items-center justify-between gap-2 border-l-2 border-destructive py-1 pl-3 text-sm text-destructive"
         >
-          <span>
-            Couldn’t refresh knowledge sources. Showing the last loaded version.{" "}
-            <Link
-              href="/docs/knowledge-sources"
-              className="underline underline-offset-2 hover:text-foreground"
-            >
-              Source help
-            </Link>
-          </span>
+          <span>Couldn&apos;t refresh sources.</span>
           <Button
             size="sm"
             variant="outline"
-            className="min-h-9"
             disabled={isRefetching}
             onClick={() => void sourcesQuery.refetch()}
           >
             {isRefetching ? "Retrying…" : "Retry"}
           </Button>
         </div>
-      ) : null}
-      {!canManage ? (
-        <output className="block rounded-lg border border-border/70 bg-muted/30 px-3 py-2.5 text-sm text-muted-foreground">
-          You can review source health. Only workspace owners can add, sync, retry, or delete
-          sources.
-        </output>
       ) : null}
 
       <KnowledgeSourcesPanel
@@ -412,33 +361,11 @@ function KnowledgeToolbar({
 }) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge
-          variant="outline"
-          className="gap-1.5 border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1 text-xs text-emerald-700 dark:text-emerald-300"
-        >
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-          <span>{readyCount} indexed</span>
-        </Badge>
-        {processingCount > 0 ? (
-          <Badge
-            variant="outline"
-            className="gap-1.5 border-sky-500/20 bg-sky-500/10 px-2.5 py-1 text-xs text-sky-700 dark:text-sky-300"
-          >
-            <Loader2 className="h-3 w-3 animate-spin" />
-            <span>{processingCount} processing</span>
-          </Badge>
-        ) : null}
-        {failedCount > 0 ? (
-          <Badge
-            variant="outline"
-            className="gap-1.5 border-destructive/20 bg-destructive/10 px-2.5 py-1 text-xs text-destructive"
-          >
-            <AlertCircle className="h-3 w-3" />
-            <span>{failedCount} failed</span>
-          </Badge>
-        ) : null}
-      </div>
+      <p className="text-xs text-muted-foreground tabular-nums">
+        {readyCount} indexed
+        {processingCount > 0 ? ` · ${processingCount} processing` : ""}
+        {failedCount > 0 ? ` · ${failedCount} failed` : ""}
+      </p>
 
       <div className="flex flex-wrap items-center justify-end gap-2">
         {canManage ? (
@@ -451,11 +378,11 @@ function KnowledgeToolbar({
                   aria-label="Add knowledge source"
                 >
                   {isRefetching ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 className="h-4 w-4 motion-safe:animate-spin" />
                   ) : (
                     <Plus className="h-4 w-4" />
                   )}
-                  Add Source
+                  Add source
                   <ChevronDown className="hidden h-4 w-4 opacity-70 sm:inline" />
                 </Button>
               }
@@ -464,11 +391,7 @@ function KnowledgeToolbar({
               <AddSourceMenu onSelect={onSelectAddDialog} />
             </DropdownMenuContent>
           </DropdownMenu>
-        ) : (
-          <span className="rounded-full border border-border/70 px-3 py-2 text-xs text-muted-foreground">
-            Owner access required
-          </span>
-        )}
+        ) : null}
       </div>
     </div>
   );
@@ -546,28 +469,22 @@ function KnowledgeEmptyState({
   onAddFirstSource: () => void;
 }) {
   return (
-    <div className="p-6">
+    <div className="py-6">
       <EmptyState
         icon={BookOpen}
         title="No knowledge sources yet"
-        description="Add a website URL, upload documents, or paste text to teach your AI assistant how to answer questions."
+        description="Add a website URL, document, or text snippet."
       >
         {canManage ? (
-          <div className="flex flex-col items-center gap-2">
-            <Button size="sm" className="h-9 rounded-xl shadow-none" onClick={onAddFirstSource}>
-              <Plus className="mr-1.5 h-4 w-4" />
-              Add Source
-            </Button>
-            <Link
-              href="/docs/knowledge-sources"
-              className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
-            >
-              Learn about supported formats and ingestion
-            </Link>
-          </div>
-        ) : (
-          <p className="text-sm text-muted-foreground">Ask a workspace owner to add a source.</p>
-        )}
+          <Button
+            size="sm"
+            className="h-9 rounded-full px-4 shadow-none"
+            onClick={onAddFirstSource}
+          >
+            <Plus className="mr-1.5 h-4 w-4" />
+            Add source
+          </Button>
+        ) : null}
       </EmptyState>
     </div>
   );
@@ -587,7 +504,7 @@ function KnowledgeSourcesMobileList({
   retryingSourceId: string | null;
 }) {
   return (
-    <div className="space-y-3 p-4 md:hidden">
+    <div className="divide-y divide-border md:hidden">
       {sources.map((source) => {
         const typeMeta = getSourceTypeMeta(source.sourceType);
         const Icon = typeMeta.icon;
@@ -599,27 +516,25 @@ function KnowledgeSourcesMobileList({
         const isReady = source.status === "ready" || source.status === "indexed";
 
         return (
-          <div key={source.id} className="border-b border-border py-4">
+          <div key={source.id} className="py-4">
             <div className="flex items-start gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center text-muted-foreground">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center text-muted-foreground">
                 <Icon className="h-4 w-4" />
               </div>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-foreground">{primaryLabel}</p>
-                <div className="mt-2 flex flex-wrap items-center gap-2">
+                <div className="mt-1.5 flex flex-wrap items-center gap-3">
                   <SourceTypeBadge sourceType={source.sourceType} />
                   <StatusBadge status={source.status} />
                 </div>
                 {isFailed && source.lastError ? (
-                  <p className="mt-2 flex items-start gap-1.5 rounded-lg border border-destructive/20 bg-destructive/5 p-2 text-xs text-destructive">
+                  <p className="mt-2 flex items-start gap-1.5 border-l-2 border-destructive py-0.5 pl-2.5 text-xs text-destructive">
                     <AlertCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
                     <span className="break-words">{source.lastError}</span>
                   </p>
                 ) : null}
-                <div className="mt-3 flex items-center justify-between gap-2 text-xs text-muted-foreground">
-                  <span>
-                    {source.chunkCount > 0 ? `${source.chunkCount} pages` : "No pages indexed"}
-                  </span>
+                <div className="mt-2.5 flex items-center justify-between gap-2 text-xs text-muted-foreground tabular-nums">
+                  <span>{source.chunkCount > 0 ? `${source.chunkCount} pages` : "No pages"}</span>
                   <span>
                     {isReady && source.lastFetchedAt
                       ? `Synced ${formatUpdatedAt(source.lastFetchedAt)}`
@@ -653,14 +568,14 @@ function KnowledgeSourcesFooter({
   isRefetching: boolean;
 }) {
   return (
-    <div className="flex items-center justify-between border-t border-border/60 px-4 py-4 text-sm text-muted-foreground sm:px-5">
+    <div className="flex items-center justify-between border-t border-border py-3.5 text-xs text-muted-foreground tabular-nums">
       <span>
-        Showing {visibleCount} of {totalCount} source{totalCount === 1 ? "" : "s"}
+        {visibleCount} of {totalCount} {totalCount === 1 ? "source" : "sources"}
       </span>
       {isRefetching ? (
-        <span className="inline-flex items-center gap-1.5 text-xs">
-          <Loader2 className="h-3 w-3 animate-spin" />
-          Refreshing...
+        <span className="inline-flex items-center gap-1.5">
+          <Loader2 className="h-3 w-3 motion-safe:animate-spin" />
+          Refreshing…
         </span>
       ) : null}
     </div>
@@ -708,22 +623,22 @@ function KnowledgeSourcesTable({
     {
       id: "chunkCount",
       accessorKey: "chunkCount",
-      header: "Indexed Pages",
+      header: "Indexed pages",
       cell: ({ row }) => (
-        <span className="text-sm text-foreground/80">
-          {row.original.chunkCount > 0 ? row.original.chunkCount : "-"}
+        <span className="text-sm text-foreground/80 tabular-nums">
+          {row.original.chunkCount > 0 ? row.original.chunkCount : "—"}
         </span>
       ),
     },
     {
       id: "updatedAt",
       accessorKey: "updatedAt",
-      header: "Last Updated",
+      header: "Last updated",
       cell: ({ row }) => {
         const source = row.original;
         const isReady = source.status === "ready" || source.status === "indexed";
         return (
-          <div className="space-y-0.5">
+          <div className="space-y-0.5 tabular-nums">
             <span className="block text-sm text-foreground/75">
               {formatUpdatedAt(source.updatedAt)}
             </span>
@@ -991,41 +906,32 @@ function SourceActions({
 
 function SourceTypeBadge({ sourceType }: { sourceType: string }) {
   const meta = getSourceTypeMeta(sourceType);
+  const Icon = meta.icon;
   return (
-    <Badge
-      variant="secondary"
-      className={cn("h-7 rounded-full border px-3 text-[12px] font-medium", meta.className)}
-    >
+    <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+      <Icon className="size-3.5 shrink-0" />
       {meta.label}
-    </Badge>
+    </span>
   );
 }
 
 function StatusBadge({ status }: { status: string }) {
   const meta = getStatusMeta(status);
   return (
-    <Badge
-      variant="secondary"
-      className={cn("h-7 rounded-full border px-3 text-[12px] font-medium", meta.className)}
-    >
-      <span className="mr-1.5 h-1.5 w-1.5 rounded-full bg-current" />
+    <span className={cn("inline-flex items-center gap-1.5 text-xs font-medium", meta.className)}>
+      <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
       {meta.label}
-    </Badge>
+    </span>
   );
 }
 
 function QueryErrorState({ onRetry }: { onRetry: () => void }) {
   return (
-    <div className="m-6 flex flex-col items-center justify-center rounded-2xl border border-dashed border-destructive/40 bg-destructive/5 p-8 text-center">
-      <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-2xl border border-destructive/30 bg-card text-destructive">
-        <AlertCircle className="h-5 w-5" />
-      </span>
-      <h3 className="text-sm font-semibold text-foreground">Failed to load sources</h3>
-      <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-        We couldn't reach the knowledge base. Check your connection and try again.
-      </p>
-      <Button size="sm" variant="outline" className="mt-4 h-8 rounded-lg" onClick={onRetry}>
-        <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
+    <div className="flex flex-col items-center justify-center py-10 text-center">
+      <AlertCircle className="mb-2 size-5 text-destructive" aria-hidden="true" />
+      <h3 className="text-sm font-semibold text-foreground">Couldn&apos;t load sources</h3>
+      <Button size="sm" variant="outline" className="mt-3 h-8" onClick={onRetry}>
+        <RefreshCw className="mr-1.5 size-3.5" aria-hidden="true" />
         Retry
       </Button>
     </div>
@@ -1034,16 +940,19 @@ function QueryErrorState({ onRetry }: { onRetry: () => void }) {
 
 function ErrorBanner({ message, onDismiss }: { message: string; onDismiss: () => void }) {
   return (
-    <div className="mb-4 flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
-      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+    <div
+      role="alert"
+      className="flex items-start gap-2 border-l-2 border-destructive py-1 pl-3 text-sm text-destructive"
+    >
+      <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
       <p className="flex-1">{message}</p>
       <button
         type="button"
         onClick={onDismiss}
-        className="text-destructive/70 hover:text-destructive"
+        className="text-xs text-destructive/80 hover:text-destructive"
         aria-label="Dismiss"
       >
-        x
+        Dismiss
       </button>
     </div>
   );
@@ -1058,26 +967,26 @@ function AddSourceMenu({ onSelect }: { onSelect: (dialog: Exclude<AddDialog, nul
   }> = [
     {
       dialog: "url",
-      label: "Add Website URL",
-      description: "Crawl and index a website",
+      label: "Add website URL",
+      description: "Crawl pages from a website",
       icon: Globe,
     },
     {
       dialog: "upload",
-      label: "Upload Document",
+      label: "Upload document",
       description: "PDF, DOCX, TXT up to 50MB",
       icon: Upload,
     },
     {
       dialog: "manual",
-      label: "Add Text Manually",
-      description: "Add text content directly",
+      label: "Add text manually",
+      description: "Paste text directly",
       icon: ScrollText,
     },
     {
       dialog: "sitemap",
-      label: "Import from Sitemap",
-      description: "Import pages from sitemap.xml",
+      label: "Import from sitemap",
+      description: "Import up to 25 URLs from sitemap.xml",
       icon: ListTree,
     },
   ];
@@ -1255,8 +1164,7 @@ function UrlDialog({ open, onOpenChange, onSuccess, onError }: AddDialogProps) {
     >
       <DialogContent className="sm:max-w-[520px]">
         <DialogHeader>
-          <DialogTitle>Add Website URL</DialogTitle>
-          <DialogDescription>Crawl and index pages from a website root.</DialogDescription>
+          <DialogTitle>Add website URL</DialogTitle>
         </DialogHeader>
         <form className="space-y-4" action={handleSubmit}>
           <div className="space-y-2">
@@ -1334,11 +1242,7 @@ function UploadDialog({
     >
       <DialogContent className="sm:max-w-[520px]">
         <DialogHeader>
-          <DialogTitle>Upload Document</DialogTitle>
-          <DialogDescription>
-            PDF, DOCX, and TXT files are indexed from uploaded content. The file name is used as the
-            source title.
-          </DialogDescription>
+          <DialogTitle>Upload document</DialogTitle>
         </DialogHeader>
         <form className="space-y-4" onSubmit={handleSubmit}>
           <div className="space-y-2">
@@ -1398,10 +1302,7 @@ function ManualDialog({ open, onOpenChange, onSuccess, onError }: AddDialogProps
     >
       <DialogContent className="sm:max-w-[560px]">
         <DialogHeader>
-          <DialogTitle>Add Text Manually</DialogTitle>
-          <DialogDescription>
-            Paste or type content directly. The text is indexed as a single source.
-          </DialogDescription>
+          <DialogTitle>Add text manually</DialogTitle>
         </DialogHeader>
         <form className="space-y-4" action={handleSubmit}>
           <div className="space-y-2">
@@ -1482,11 +1383,7 @@ function SitemapDialog({ open, onOpenChange, onSuccess, onError }: AddDialogProp
     >
       <DialogContent className="sm:max-w-[520px]">
         <DialogHeader>
-          <DialogTitle>Import from Sitemap</DialogTitle>
-          <DialogDescription>
-            Provide a sitemap URL (for example, sitemap.xml). Up to 25 same-site pages are fetched
-            and combined into one source.
-          </DialogDescription>
+          <DialogTitle>Import from sitemap</DialogTitle>
         </DialogHeader>
         <form className="space-y-4" action={handleSubmit}>
           <div className="space-y-2">

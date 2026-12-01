@@ -21,8 +21,10 @@ export default async function SignUpPage({
   return (
     <div className="flex flex-col gap-8">
       <div className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight text-gray-900">Create an account</h1>
-        <p className="text-[15px] text-gray-500">Get started with your cogni workspace.</p>
+        <h1 className="font-display text-5xl tracking-tight text-foreground">Create an account.</h1>
+        <p className="text-[15px] leading-7 text-muted-foreground">
+          Get started with your cogni workspace.
+        </p>
       </div>
 
       <AuthForm mode="sign-up" callbackURL={callbackURL} allowEmailPassword={allowEmailPassword} />

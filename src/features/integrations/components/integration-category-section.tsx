@@ -1,11 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronRight } from "@/components/icons";
 
 import { IntegrationCard } from "@/features/integrations/components/integration-card";
 import type { CategoryDefinition, IntegrationManifest } from "@/features/integrations/types";
-import { cn } from "@/lib/utils";
 
 type IntegrationCategorySectionProps = {
   category: CategoryDefinition;
@@ -33,34 +31,22 @@ export function IntegrationCategorySection({
   if (integrations.length === 0) return null;
 
   return (
-    <section className="space-y-4">
-      {/* Section header */}
-      <div className="flex items-end justify-between gap-4">
-        <div className="min-w-0">
-          <h2 className="text-[17px] font-semibold tracking-tight text-foreground">
-            {category.label}
-          </h2>
-        </div>
+    <section className="space-y-3">
+      <div className="flex items-baseline justify-between gap-4">
+        <h3 className="text-sm font-semibold tracking-tight text-foreground">{category.label}</h3>
 
-        {hasMore && (
+        {hasMore ? (
           <button
             type="button"
             onClick={() => setShowAll(!showAll)}
-            className={cn(
-              "shrink-0 inline-flex items-center gap-0.5 text-[13px] font-medium text-primary",
-              "hover:underline underline-offset-4 transition-colors cursor-pointer",
-            )}
+            className="shrink-0 cursor-pointer text-xs font-medium text-primary hover:underline underline-offset-4 tabular-nums"
           >
             {showAll ? "Show less" : `View all (${integrations.length})`}
-            <ChevronRight
-              className={cn("h-3.5 w-3.5 transition-transform", showAll && "rotate-90")}
-            />
           </button>
-        )}
+        ) : null}
       </div>
 
-      {/* Cards grid */}
-      <div className="flex flex-col">
+      <div className="divide-y divide-border">
         {visible.map((integration) => (
           <IntegrationCard
             key={integration.slug}

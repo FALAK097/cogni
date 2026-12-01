@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
   { label: "Features", href: "#features", section: "features" },
-  { label: "How It Works", href: "#how-it-works", section: "how-it-works" },
+  { label: "How it works", href: "#how-it-works", section: "how-it-works" },
   { label: "Integrations", href: "#integrations", section: "integrations" },
   { label: "FAQ", href: "#faq", section: "faq" },
 ] as const;
@@ -97,7 +97,7 @@ export function Navbar() {
 
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger
-              className="inline-flex size-11 items-center justify-center rounded-xl border border-border bg-card text-foreground transition-colors hover:bg-muted md:hidden"
+              className="inline-flex size-11 items-center justify-center rounded-lg text-foreground transition-colors hover:bg-muted md:hidden"
               aria-label="Open navigation menu"
             >
               <Menu className="size-5" />

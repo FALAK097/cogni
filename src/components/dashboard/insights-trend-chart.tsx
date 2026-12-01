@@ -167,7 +167,7 @@ export function InsightsTrendChart({
             />
             <EvilAreaChart.Area
               dataKey="value"
-              variant="gradient"
+              variant="solid"
               strokeVariant="solid"
               strokeWidth={2}
               curveType="monotone"
@@ -180,10 +180,10 @@ export function InsightsTrendChart({
       )}
       {data.length > 0 ? (
         <details className="mt-2 text-xs text-muted-foreground">
-          <summary className="inline-flex min-h-11 cursor-pointer items-center rounded-sm py-1 pr-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
-            View data table for {ariaLabel}
+          <summary className="inline-flex min-h-9 cursor-pointer items-center rounded-sm py-1 pr-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+            Data table
           </summary>
-          <div className="mt-2 max-h-48 overflow-auto rounded-md border border-border">
+          <div className="mt-2 max-h-48 overflow-auto border-t border-border">
             <table className="w-full text-left tabular-nums">
               <caption className="sr-only">{ariaLabel} data</caption>
               <thead>

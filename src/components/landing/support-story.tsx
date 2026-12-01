@@ -4,18 +4,15 @@ import { ThemeLogo } from "@/components/theme-logo";
 /** Fictional conversation used only on public pages, never mixed with workspace data. */
 export function SupportStory({ compact = false }: { compact?: boolean }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-card text-left shadow-[0_16px_48px_-24px_rgba(40,38,36,0.18)]">
-      <div className="flex items-center justify-between border-b px-5 py-4">
+    <div className="overflow-hidden rounded-2xl bg-muted/40 text-left">
+      <div className="flex items-center justify-between border-b border-border px-5 py-4">
         <div className="flex items-center gap-2.5">
           <ThemeLogo className="size-6" />
           <span className="text-sm font-medium">Atlas support</span>
         </div>
-        <span className="rounded-full bg-success-muted px-2.5 py-1 text-xs text-success">
-          Human connected
-        </span>
+        <span className="text-xs font-medium text-success">Human connected</span>
       </div>
       <div className="space-y-6 p-5 sm:p-7">
-        <p className="text-center text-xs text-muted-foreground">Example conversation</p>
         <div className="flex items-start gap-3">
           {/* Locally generated decorative identity for this fictional example. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -28,7 +25,7 @@ export function SupportStory({ compact = false }: { compact?: boolean }) {
           />
           <div>
             <p className="mb-2 text-xs text-muted-foreground">Alex · Customer</p>
-            <p className="rounded-2xl bg-muted px-4 py-3 text-sm leading-6">
+            <p className="rounded-2xl bg-background px-4 py-3 text-sm leading-6">
               How do I export my workspace?
             </p>
           </div>
@@ -52,7 +49,7 @@ export function SupportStory({ compact = false }: { compact?: boolean }) {
               height={32}
               className="shrink-0 rounded-full"
             />
-            <p className="rounded-2xl bg-muted px-4 py-3 text-sm leading-6">
+            <p className="rounded-2xl bg-background px-4 py-3 text-sm leading-6">
               Could someone help me with a custom export?
             </p>
           </div>
@@ -79,7 +76,7 @@ export function SupportStory({ compact = false }: { compact?: boolean }) {
         </div>
       </div>
       {!compact && (
-        <div className="m-4 mt-0 flex items-center justify-between rounded-xl border border-input px-4 py-3 text-sm text-muted-foreground">
+        <div className="m-4 mt-0 flex items-center justify-between rounded-xl bg-background/80 px-4 py-3 text-sm text-muted-foreground">
           <span>Reply to Alex…</span>
           <span
             aria-hidden="true"

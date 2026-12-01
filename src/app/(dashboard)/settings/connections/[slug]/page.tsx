@@ -16,7 +16,7 @@ export default async function IntegrationDetailPage({
 
   return (
     <ContentLayout>
-      <div className="container mx-auto pb-10">
+      <div className="mx-auto max-w-[960px] pb-10">
         <IntegrationDetail slug={slug} canManage={membership.role === "OWNER"} />
       </div>
     </ContentLayout>

@@ -42,101 +42,48 @@ export function AgentLaunchChecklistCard({
     if (checklist.complete) return null;
 
     return (
-      <section aria-labelledby="insights-launch-readiness-title" className="py-4">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <h2
-                id="insights-launch-readiness-title"
-                className="text-sm font-semibold text-foreground"
-              >
-                Launch readiness: {checklist.completedCount} of {checklist.totalCount} steps
-                complete
-              </h2>
-            </div>
-          </div>
+      <section
+        aria-labelledby="insights-launch-readiness-title"
+        className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4"
+      >
+        <h2
+          id="insights-launch-readiness-title"
+          className="text-sm font-medium text-foreground tabular-nums"
+        >
+          Setup progress: {checklist.completedCount}/{checklist.totalCount}
+        </h2>
 
-          {currentStep && currentStep.actionLabel ? (
-            <div className="flex shrink-0 items-center gap-2">
-              <Button
-                type="button"
-                size="sm"
-                className="h-8 gap-1.5 px-3 text-xs"
-                onClick={() => handleStepAction(currentStep)}
-                disabled={!canManage}
-              >
-                <span>{currentStep.actionLabel}</span>
-                <ChevronRight className="size-3.5" aria-hidden="true" />
-              </Button>
-            </div>
-          ) : null}
-        </div>
-
-        {/* Progress bar */}
-        <progress
-          value={checklist.percent}
-          max={100}
-          className="sr-only"
-          aria-label={`Launch readiness progress: ${checklist.percent}%`}
-        />
+        {currentStep && currentStep.actionLabel ? (
+          <Button
+            type="button"
+            size="sm"
+            className="h-8 gap-1.5 px-3 text-xs"
+            onClick={() => handleStepAction(currentStep)}
+            disabled={!canManage}
+          >
+            <span>{currentStep.actionLabel}</span>
+            <ChevronRight className="size-3.5" aria-hidden="true" />
+          </Button>
+        ) : null}
       </section>
     );
   }
 
   return (
-    <section
-      aria-labelledby="agent-launch-checklist-title"
-      className="space-y-4 rounded-xl border border-border/70 bg-card p-4 sm:p-5"
-    >
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <h3
-              id="agent-launch-checklist-title"
-              className="text-base font-semibold tracking-tight text-foreground"
-            >
-              Launch readiness checklist
-            </h3>
-            <span
-              className={cn(
-                "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium",
-                checklist.complete
-                  ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                  : "bg-primary/10 text-primary",
-              )}
-            >
-              {checklist.completedCount}/{checklist.totalCount} complete
-            </span>
-          </div>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            {checklist.complete
-              ? "All launch requirements satisfied. Your agent is ready to serve website visitors."
-              : "Complete these steps before driving live visitor traffic to your support agent."}
-          </p>
-        </div>
-
-        {/* Progress bar */}
-        <div className="w-full sm:w-40">
-          <div className="flex justify-between text-[11px] text-muted-foreground">
-            <span>Progress</span>
-            <span className="font-medium text-foreground">{checklist.percent}%</span>
-          </div>
-          <progress
-            value={checklist.percent}
-            max={100}
-            className="sr-only"
-            aria-label={`Launch readiness: ${checklist.percent}%`}
-          />
-          <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-muted" aria-hidden="true">
-            <div
-              className={cn("h-full ", checklist.complete ? "bg-emerald-500" : "bg-primary")}
-              style={{ width: `${checklist.percent}%` }}
-            />
-          </div>
-        </div>
+    <section aria-labelledby="agent-launch-checklist-title" className="space-y-4">
+      <div className="flex items-baseline justify-between gap-3">
+        <h3
+          id="agent-launch-checklist-title"
+          className="text-sm font-semibold tracking-tight text-foreground"
+        >
+          Launch readiness
+        </h3>
+        <span className="text-xs font-medium text-muted-foreground tabular-nums">
+          {checklist.completedCount}/{checklist.totalCount}
+        </span>
       </div>
 
-      <div className="space-y-3">
+      <div className="divide-y divide-border">
         {checklist.steps.map((step, idx) => {
           const isComplete = step.status === "complete";
           const isInProgress = step.status === "in_progress";
@@ -145,15 +92,12 @@ export function AgentLaunchChecklistCard({
           return (
             <div
               key={step.id}
-              className={cn(
-                "flex flex-col gap-2 p-3 transition-colors sm:flex-row sm:items-center sm:justify-between sm:p-3.5",
-                isActionRequired && "bg-primary/5",
-              )}
+              className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between"
             >
-              <div className="flex min-w-0 items-start gap-3">
+              <div className="flex min-w-0 items-center gap-3">
                 <span
                   className={cn(
-                    "mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full text-xs",
+                    "flex size-5 shrink-0 items-center justify-center",
                     isComplete && "text-success",
                     isInProgress && "text-foreground",
                     isActionRequired && "text-amber-600 dark:text-amber-400",
@@ -164,7 +108,7 @@ export function AgentLaunchChecklistCard({
                   {isComplete ? (
                     <CheckCircle2 className="size-4" />
                   ) : isInProgress ? (
-                    <Loader2 className="size-4 animate-spin" />
+                    <Loader2 className="size-4 motion-safe:animate-spin" />
                   ) : isActionRequired ? (
                     <AlertCircle className="size-4" />
                   ) : (
@@ -172,14 +116,11 @@ export function AgentLaunchChecklistCard({
                   )}
                 </span>
 
-                <div className="min-w-0 space-y-0.5">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold text-muted-foreground">
-                      Step {idx + 1}
-                    </span>
-                    <h4 className="text-sm font-medium text-foreground">{step.title}</h4>
-                  </div>
-                  <p className="text-xs text-muted-foreground">{step.description}</p>
+                <div className="flex min-w-0 items-baseline gap-2">
+                  <span className="text-xs font-medium text-muted-foreground tabular-nums">
+                    {idx + 1}.
+                  </span>
+                  <h4 className="text-sm font-medium text-foreground">{step.title}</h4>
                 </div>
               </div>
 

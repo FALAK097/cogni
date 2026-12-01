@@ -1,20 +1,21 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
 import { IntegrationCategorySection } from "@/features/integrations/components/integration-category-section";
+import { IntegrationsPageSkeleton } from "@/features/integrations/components/integrations-page-skeleton";
 import { PendingActionsCard } from "@/features/integrations/components/pending-actions-card";
-import { useToast } from "@/components/ui/use-toast";
-import { Button } from "@/components/ui/button";
-import { useAuthMe, useConnectIntegration, useIntegrations } from "@/hooks/query";
 import { INTEGRATION_CATEGORIES } from "@/features/integrations/categories";
 import { getAllIntegrations, getIntegrationsByCategory } from "@/features/integrations/registry";
-import { Info } from "@/components/icons";
+import { useAuthMe, useConnectIntegration, useIntegrations } from "@/hooks/query";
+import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { IntegrationsPageSkeleton } from "@/features/integrations/components/integrations-page-skeleton";
+import { Input } from "@/components/ui/input";
+import { useToast } from "@/components/ui/use-toast";
 
 export function WidgetIntegrationsPage({ canManage }: { canManage: boolean }) {
   const { toast } = useToast();
+  const [search, setSearch] = useState("");
   const authMeQuery = useAuthMe();
   const activeWorkspaceId = authMeQuery.data?.session?.activeWorkspaceId;
   const integrationsQuery = useIntegrations();
@@ -50,7 +51,6 @@ export function WidgetIntegrationsPage({ canManage }: { canManage: boolean }) {
     if (!canManage) return;
     try {
       await connectMutation.mutateAsync({ slug });
-      return;
     } catch (error) {
       toast({
         title: "Integration error",
@@ -66,18 +66,14 @@ export function WidgetIntegrationsPage({ canManage }: { canManage: boolean }) {
 
   if (authMeQuery.isError && !authMeQuery.data) {
     return (
-      <EmptyState
-        mode="error"
-        title="Workspace details could not be loaded"
-        titleAs="p"
-        description="Retry to confirm the active workspace before managing connections."
-      >
+      <EmptyState mode="error" title="Workspace details unavailable" titleAs="p">
         <Button
           variant="outline"
+          size="sm"
           onClick={() => void authMeQuery.refetch()}
           disabled={authMeQuery.isFetching}
         >
-          {authMeQuery.isFetching ? "Retrying…" : "Try again"}
+          {authMeQuery.isFetching ? "Retrying…" : "Retry"}
         </Button>
       </EmptyState>
     );
@@ -85,15 +81,9 @@ export function WidgetIntegrationsPage({ canManage }: { canManage: boolean }) {
 
   if (!activeWorkspaceId) {
     return (
-      <EmptyState
-        mode="pane"
-        title="No active workspace is selected"
-        titleAs="p"
-        description="Reload Settings after selecting a workspace to manage its connections."
-        role="alert"
-      >
-        <Button variant="outline" onClick={() => window.location.reload()}>
-          Reload Settings
+      <EmptyState mode="pane" title="No active workspace selected" titleAs="p" role="alert">
+        <Button variant="outline" size="sm" onClick={() => window.location.reload()}>
+          Reload
         </Button>
       </EmptyState>
     );
@@ -101,76 +91,86 @@ export function WidgetIntegrationsPage({ canManage }: { canManage: boolean }) {
 
   if (integrationsQuery.isError && !integrationsQuery.data) {
     return (
-      <EmptyState
-        mode="error"
-        title="Connections could not be loaded"
-        titleAs="p"
-        description="Try again to see which tools are connected."
-      >
+      <EmptyState mode="error" title="Integrations unavailable" titleAs="p">
         <Button
           variant="outline"
+          size="sm"
           onClick={() => void integrationsQuery.refetch()}
           disabled={integrationsQuery.isFetching}
         >
-          {integrationsQuery.isFetching ? "Retrying…" : "Try again"}
+          {integrationsQuery.isFetching ? "Retrying…" : "Retry"}
         </Button>
       </EmptyState>
     );
   }
 
+  const needle = search.trim().toLowerCase();
+  const filteredCategories = INTEGRATION_CATEGORIES.map((category) => {
+    const allInCategory = getIntegrationsByCategory(category.id);
+    const items = needle
+      ? allInCategory.filter((item) =>
+          [item.name, item.description, item.slug].join(" ").toLowerCase().includes(needle),
+        )
+      : allInCategory;
+    return { category, items };
+  }).filter(({ items }) => items.length > 0);
+
   return (
-    <div className="space-y-10 pb-10">
+    <div className="space-y-8">
+      <div className="flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:items-center sm:justify-between">
+        <h2 className="text-base font-semibold tracking-tight text-foreground">Integrations</h2>
+        <Input
+          type="search"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder="Search integrations"
+          aria-label="Search integrations"
+          className="h-9 sm:w-64"
+        />
+      </div>
+
       {integrationsQuery.isError ? (
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm text-muted-foreground"
+          className="flex flex-wrap items-center justify-between gap-3 border-l-2 border-destructive py-1 pl-3 text-sm text-destructive"
         >
-          <p>Connections couldn’t refresh. Showing the last loaded connections.</p>
+          <p>Couldn&apos;t refresh integrations.</p>
           <Button
             size="sm"
             variant="outline"
             onClick={() => void integrationsQuery.refetch()}
             disabled={integrationsQuery.isFetching}
           >
-            {integrationsQuery.isFetching ? "Retrying…" : "Try again"}
+            {integrationsQuery.isFetching ? "Retrying…" : "Retry"}
           </Button>
         </div>
       ) : null}
-      <PendingActionsCard canManage={canManage} />
-      {!canManage ? (
-        <output className="flex items-start gap-2 py-3 text-sm text-muted-foreground">
-          <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          <p>
-            You can view connections and approvals. A workspace owner manages connections and makes
-            approval decisions.
-          </p>
-        </output>
-      ) : null}
-      {INTEGRATION_CATEGORIES.map((category) => {
-        const integrations = getIntegrationsByCategory(category.id);
-        if (integrations.length === 0) return null;
 
-        return (
-          <IntegrationCategorySection
-            key={category.id}
-            category={category}
-            integrations={integrations}
-            canManage={canManage}
-            isConnected={(slug) => connectedSlugs.has(slug)}
-            hasRecord={(slug) => existingSlugs.has(slug)}
-            onSelect={handleSelect}
-            initialVisible={6}
-          />
-        );
-      })}
+      <PendingActionsCard canManage={canManage} />
+
+      {!canManage ? (
+        <p className="text-sm text-muted-foreground">
+          Only workspace owners can connect or manage integrations.
+        </p>
+      ) : null}
+
+      {filteredCategories.map(({ category, items }) => (
+        <IntegrationCategorySection
+          key={category.id}
+          category={category}
+          integrations={items}
+          canManage={canManage}
+          isConnected={(slug) => connectedSlugs.has(slug)}
+          hasRecord={(slug) => existingSlugs.has(slug)}
+          onSelect={handleSelect}
+          initialVisible={needle ? items.length : 6}
+        />
+      ))}
 
       {getAllIntegrations().length === 0 ? (
-        <EmptyState
-          mode="pane"
-          title="No connections are available yet"
-          titleAs="p"
-          description="Connected services will appear here."
-        />
+        <EmptyState mode="pane" title="No integrations available" titleAs="p" />
+      ) : filteredCategories.length === 0 ? (
+        <EmptyState mode="inline" title="No integrations match your search" />
       ) : null}
     </div>
   );

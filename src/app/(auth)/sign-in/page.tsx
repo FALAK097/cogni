@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { AuthForm } from "@/components/auth/auth-form";
 import { isEmailPasswordAuthEnabled } from "@/lib/auth/server";
 import { safeReturnPath } from "@/lib/auth/return-path";
@@ -29,15 +28,6 @@ export default async function SignInPage({
       </div>
 
       <AuthForm mode="sign-in" callbackURL={callbackURL} allowEmailPassword={allowEmailPassword} />
-      <p className="text-center text-xs text-muted-foreground">
-        Trouble signing in?{" "}
-        <Link
-          href="/docs/workspace-permissions#sign-in"
-          className="underline underline-offset-2 hover:text-foreground"
-        >
-          View sign-in documentation
-        </Link>
-      </p>
     </div>
   );
 }

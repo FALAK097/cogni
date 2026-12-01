@@ -4,7 +4,7 @@ import { SupportStory } from "@/components/landing/support-story";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <main className="light grid min-h-svh bg-card text-foreground lg:grid-cols-2">
+    <main className="light grid min-h-svh bg-background text-foreground lg:grid-cols-2">
       <div className="flex min-h-svh flex-col gap-8 px-6 py-8 sm:px-10 lg:px-16">
         <Link href="/" className="w-fit">
           <ThemeLogo showWordmark />
@@ -12,9 +12,6 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <div className="flex flex-1 items-center justify-center py-8">
           <div className="w-full max-w-[380px]">{children}</div>
         </div>
-        <p className="pb-2 text-center text-xs text-muted-foreground">
-          Built for helpful conversations.
-        </p>
       </div>
       <div className="hidden items-center justify-center border-l border-border bg-cream p-12 lg:flex">
         <div className="w-full max-w-md">

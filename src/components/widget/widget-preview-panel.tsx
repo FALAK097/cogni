@@ -121,21 +121,21 @@ export function WidgetPreviewPanel({
 
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden">
-      <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border/60 px-4 py-3">
-        <fieldset className="flex items-center gap-2">
+      <div className="flex h-12 shrink-0 items-center gap-2 border-b border-border px-4">
+        <fieldset className="inline-flex items-center rounded-full bg-muted p-0.5">
           <legend className="sr-only">Preview layout</legend>
           <button
             type="button"
             onClick={() => setPreviewMode("widget")}
             aria-pressed={previewMode === "widget"}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100",
+              "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100",
               previewMode === "widget"
-                ? "border-transparent bg-secondary text-foreground"
-                : "border-transparent text-foreground hover:bg-muted",
+                ? "bg-background text-foreground shadow-xs"
+                : "text-muted-foreground hover:text-foreground",
             )}
           >
-            <MessageCircle className="size-3.5" />
+            <MessageCircle className="size-3.5" aria-hidden="true" />
             Widget
           </button>
           <button
@@ -143,47 +143,42 @@ export function WidgetPreviewPanel({
             onClick={() => setPreviewMode("full-chat")}
             aria-pressed={previewMode === "full-chat"}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100",
+              "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100",
               previewMode === "full-chat"
-                ? "border-transparent bg-secondary text-foreground"
-                : "border-transparent text-foreground hover:bg-muted",
+                ? "bg-background text-foreground shadow-xs"
+                : "text-muted-foreground hover:text-foreground",
             )}
           >
-            <BotMessageSquare className="size-3.5" />
-            Full Screen
+            <BotMessageSquare className="size-3.5" aria-hidden="true" />
+            Full
           </button>
         </fieldset>
-        <output
-          aria-live="polite"
-          className="ml-auto max-w-40 text-right text-[11px] leading-4 text-muted-foreground"
-        >
-          Sandbox · messages not saved · actions off
+        <output aria-live="polite" className="ml-auto text-xs text-muted-foreground">
+          Sandbox
         </output>
-        {testMode ? (
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            className="h-8 shrink-0 gap-1.5"
-            onClick={() => void resetTest()}
-            disabled={resetting}
-          >
-            <RefreshCw
-              className={cn("size-3.5", resetting && "motion-safe:animate-spin")}
-              aria-hidden="true"
-            />
-            {resetting ? "Resetting…" : "Reset test"}
-          </Button>
-        ) : null}
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          className="h-8 shrink-0 gap-1.5 text-xs"
+          onClick={() => void resetTest()}
+          disabled={resetting}
+        >
+          <RefreshCw
+            className={cn("size-3.5", resetting && "motion-safe:animate-spin")}
+            aria-hidden="true"
+          />
+          {resetting ? "Resetting…" : "Reset"}
+        </Button>
       </div>
 
-      {testMode && resetError ? (
-        <p role="alert" className="border-b border-border/60 px-4 py-2 text-xs text-destructive">
+      {resetError ? (
+        <p role="alert" className="border-b border-border px-4 py-2 text-xs text-destructive">
           {resetError}
         </p>
       ) : null}
 
-      <div className="relative flex min-h-0 flex-1 overflow-hidden p-4">
+      <div className="relative flex min-h-0 flex-1 overflow-hidden bg-muted/30 p-4">
         <div
           ref={previewHostRef}
           data-position={(liveConfig.position as string) ?? "bottom-right"}
