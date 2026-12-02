@@ -426,6 +426,7 @@ export function WidgetCustomizer({
       setShowMobilePreview(false);
     },
     getDraftEditGeneration,
+    isIndividualPromptPending: sendingTestPrompt !== null,
   });
 
   useEffect(() => {
@@ -882,6 +883,7 @@ export function WidgetCustomizer({
               className="h-9 rounded-full px-4"
               disabled={
                 isSavingDraft ||
+                sendingTestPrompt !== null ||
                 publishCheck.isPublishCheckBusy ||
                 publishWidgetConfigMutation.isPending ||
                 !testCasesQuery.isSuccess

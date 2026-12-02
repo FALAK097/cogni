@@ -4,7 +4,7 @@ import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 
 import type { Db } from "@/lib/db/client";
 import { getDb } from "@/lib/db/client";
-import { chunkArray, escapeLikePattern } from "@/lib/db/utils";
+import { chunkArray } from "@/lib/db/utils";
 import {
   document as documentTable,
   documentChunk as documentChunkTable,
@@ -72,11 +72,31 @@ const lexicalStopWords = new Set([
 
 function getLexicalSearchTerms(query: string) {
   const terms = query
-    .replace(/[A-Z]+/g, (letters) => letters.toLowerCase())
+    .normalize("NFC")
+    .toLowerCase()
     .match(/[\p{L}\p{N}]+/gu)
     ?.filter((term) => term.length >= 2 && !lexicalStopWords.has(term));
 
   return [...new Set(terms ?? [])].slice(0, 8);
+}
+
+function escapeGlobCharacter(character: string) {
+  if (character === "*") return "[*]";
+  if (character === "?") return "[?]";
+  if (character === "[") return "[[]";
+  if (character === "]") return "[]]";
+  return character;
+}
+
+function caseInsensitiveGlobPattern(value: string) {
+  return [...value.normalize("NFC")]
+    .map((character) => {
+      const variants = new Set([character, character.toLowerCase(), character.toUpperCase()]);
+      const singleCharacterVariants = [...variants].filter((variant) => [...variant].length === 1);
+      if (singleCharacterVariants.length === 1) return escapeGlobCharacter(character);
+      return `[${singleCharacterVariants.join("")}]`;
+    })
+    .join("");
 }
 
 function readSearchMetadataString(metadata: Record<string, unknown> | undefined, key: string) {
@@ -107,11 +127,16 @@ export async function retrieveKnowledgeContextWith({
   const searchFilters: CloudflareSearchFilters = requestedDocumentIds
     ? { workspaceid: workspaceId, documentid: { $in: requestedDocumentIds } }
     : { workspaceid: workspaceId };
-  const searchMatches = await search({
-    query: normalized,
-    limit: safeLimit,
-    filters: searchFilters,
-  });
+  let searchMatches: CloudflareSearchChunk[] = [];
+  try {
+    searchMatches = await search({
+      query: normalized,
+      limit: safeLimit,
+      filters: searchFilters,
+    });
+  } catch {
+    // Keep knowledge answers available through lexical retrieval when remote search is unavailable.
+  }
 
   const searchDocumentIds = [
     ...new Set(
@@ -204,13 +229,13 @@ export async function retrieveKnowledgeContextWith({
 
   const fetchLexicalMatches = (documentIdBatch: string[] | null) => {
     const termMatches = fallbackTerms.map(
-      (term) =>
-        sql`lower(${documentChunkTable.content}) like ${`%${escapeLikePattern(term)}%`} escape '\\'`,
+      (term) => sql`${documentChunkTable.content} glob ${`*${caseInsensitiveGlobPattern(term)}*`}`,
     );
     const lexicalScore = sql<number>`(${sql.join(
       termMatches.map((match) => sql`case when ${match} then 1 else 0 end`),
       sql` + `,
     )})`;
+    const phraseMatch = sql<number>`case when ${documentChunkTable.content} glob ${`*${caseInsensitiveGlobPattern(normalized)}*`} then 1 else 0 end`;
     const minimumMatches = Math.max(1, Math.ceil(fallbackTerms.length * 0.6));
 
     return db
@@ -220,6 +245,7 @@ export async function retrieveKnowledgeContextWith({
         content: documentChunkTable.content,
         position: documentChunkTable.position,
         score: lexicalScore,
+        phraseScore: phraseMatch,
         revisionId: documentRevision.id,
         revisionNumber: documentRevision.revisionNumber,
       })
@@ -241,7 +267,7 @@ export async function retrieveKnowledgeContextWith({
           ...(documentIdBatch ? [inArray(documentTable.id, documentIdBatch)] : []),
         ),
       )
-      .orderBy(desc(lexicalScore), asc(documentChunkTable.position))
+      .orderBy(desc(lexicalScore), desc(phraseMatch), asc(documentChunkTable.position))
       .limit(safeLimit);
   };
 
@@ -252,7 +278,12 @@ export async function retrieveKnowledgeContextWith({
         )
       )
         .flat()
-        .sort((left, right) => right.score - left.score || left.position - right.position)
+        .sort(
+          (left, right) =>
+            right.score - left.score ||
+            right.phraseScore - left.phraseScore ||
+            left.position - right.position,
+        )
         .slice(0, safeLimit)
     : await fetchLexicalMatches(null);
 

@@ -27,6 +27,7 @@ export function useAgentPublishCheck({
   onPublishedReady,
   onVerifyFailed,
   getDraftEditGeneration,
+  isIndividualPromptPending,
 }: {
   canManage: boolean;
   savedCases: AgentTestCase[];
@@ -36,6 +37,7 @@ export function useAgentPublishCheck({
   onPublishedReady?: (checkId: string) => Promise<void>;
   onVerifyFailed?: () => void;
   getDraftEditGeneration: () => number;
+  isIndividualPromptPending: boolean;
 }) {
   const [tryError, setTryError] = useState<string | null>(null);
   const [batchProgress, setBatchProgress] = useState<{
@@ -152,7 +154,14 @@ export function useAgentPublishCheck({
 
   const compareSuiteForPublish = useCallback(
     async ({ autoPublish = false }: { autoPublish?: boolean } = {}) => {
-      if (savedCases.length === 0 || batchProgress !== null || isPublishCheckBusy) return false;
+      if (
+        savedCases.length === 0 ||
+        batchProgress !== null ||
+        isPublishCheckBusy ||
+        isIndividualPromptPending
+      ) {
+        return false;
+      }
       const draftEditGeneration = getDraftEditGeneration();
       onPublishCheckComplete(null);
       setTryError(null);
@@ -255,6 +264,7 @@ export function useAgentPublishCheck({
       clearSuiteResults,
       getDraftEditGeneration,
       isPublishCheckBusy,
+      isIndividualPromptPending,
       onPublishCheckComplete,
       onPublishedReady,
       onVerifyFailed,
