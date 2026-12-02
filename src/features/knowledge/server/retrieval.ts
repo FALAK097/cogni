@@ -89,7 +89,7 @@ function escapeGlobCharacter(character: string) {
 }
 
 function caseInsensitiveGlobPattern(value: string) {
-  return [...value.normalize("NFC")]
+  return [...value]
     .map((character) => {
       const variants = new Set([character, character.toLowerCase(), character.toUpperCase()]);
       const singleCharacterVariants = [...variants].filter((variant) => [...variant].length === 1);
@@ -97,6 +97,11 @@ function caseInsensitiveGlobPattern(value: string) {
       return `[${singleCharacterVariants.join("")}]`;
     })
     .join("");
+}
+
+function caseInsensitiveGlobPatterns(value: string) {
+  const normalizedForms = new Set([value.normalize("NFC"), value.normalize("NFD")]);
+  return [...normalizedForms].map(caseInsensitiveGlobPattern);
 }
 
 function readSearchMetadataString(metadata: Record<string, unknown> | undefined, key: string) {
@@ -228,14 +233,22 @@ export async function retrieveKnowledgeContextWith({
   const fallbackTerms = lexicalTerms.length > 0 ? lexicalTerms : [normalized.slice(0, 120)];
 
   const fetchLexicalMatches = (documentIdBatch: string[] | null) => {
-    const termMatches = fallbackTerms.map(
-      (term) => sql`${documentChunkTable.content} glob ${`*${caseInsensitiveGlobPattern(term)}*`}`,
-    );
+    const termMatches = fallbackTerms.map((term) => {
+      const patterns = caseInsensitiveGlobPatterns(term);
+      return sql`(${sql.join(
+        patterns.map((pattern) => sql`${documentChunkTable.content} glob ${`*${pattern}*`}`),
+        sql` or `,
+      )})`;
+    });
     const lexicalScore = sql<number>`(${sql.join(
       termMatches.map((match) => sql`case when ${match} then 1 else 0 end`),
       sql` + `,
     )})`;
-    const phraseMatch = sql<number>`case when ${documentChunkTable.content} glob ${`*${caseInsensitiveGlobPattern(normalized)}*`} then 1 else 0 end`;
+    const phrasePatterns = caseInsensitiveGlobPatterns(normalized);
+    const phraseMatch = sql<number>`case when ${sql.join(
+      phrasePatterns.map((pattern) => sql`${documentChunkTable.content} glob ${`*${pattern}*`}`),
+      sql` or `,
+    )} then 1 else 0 end`;
     const minimumMatches = Math.max(1, Math.ceil(fallbackTerms.length * 0.6));
 
     return db

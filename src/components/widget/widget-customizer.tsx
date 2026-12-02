@@ -855,6 +855,9 @@ export function WidgetCustomizer({
           <Eye className="size-4" strokeWidth={2} />
           {showMobilePreview && activeTab === "test" ? "Back to tests" : "Preview"}
         </button>
+        <output className="sr-only" aria-live="polite">
+          {publishCheck.publishCheckStage}
+        </output>
         <output
           className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2 text-xs text-muted-foreground tabular-nums"
           aria-live="polite"
@@ -865,9 +868,6 @@ export function WidgetCustomizer({
           }
         >
           <span>{draftStatus}</span>
-          {publishCheck.publishCheckStage ? (
-            <span className="sr-only">{publishCheck.publishCheckStage}</span>
-          ) : null}
           {saveWidgetConfigMutation.isError && (
             <Button variant="outline" size="sm" onClick={() => persistConfig()}>
               Retry save
