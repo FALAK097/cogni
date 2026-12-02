@@ -208,7 +208,11 @@ export function IntegrationDetail({ slug, canManage }: { slug: string; canManage
           />
         </div>
         {actions.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No actions recorded.</p>
+          <p className="text-sm text-muted-foreground">
+            {(query.data.actions?.length ?? 0) > 0
+              ? "No matching actions."
+              : "No actions recorded."}
+          </p>
         ) : (
           <div className="divide-y divide-border border-t border-border">
             {actions.map((action) => (

@@ -27,7 +27,10 @@ export function WorkspaceGeneralSettings({
   };
 }) {
   const [state, formAction, pending] = useActionState(updateWorkspaceSettingsAction, initialState);
+  const [name, setName] = useState(workspace.name);
+  const [timezone, setTimezone] = useState(workspace.timezone);
   const [brandColor, setBrandColor] = useState(workspace.brandColor);
+  const [logo, setLogo] = useState(workspace.logo ?? "");
   const pickerValue = HEX_COLOR_PATTERN.test(brandColor) ? brandColor : "#2f6f4f";
 
   return (
@@ -54,7 +57,8 @@ export function WorkspaceGeneralSettings({
             <Input
               id="workspace-name"
               name="name"
-              defaultValue={workspace.name}
+              value={name}
+              onChange={(event) => setName(event.target.value)}
               maxLength={80}
               required
             />
@@ -65,7 +69,8 @@ export function WorkspaceGeneralSettings({
             <Input
               id="workspace-timezone"
               name="timezone"
-              defaultValue={workspace.timezone}
+              value={timezone}
+              onChange={(event) => setTimezone(event.target.value)}
               maxLength={80}
               placeholder="UTC"
               required
@@ -75,7 +80,10 @@ export function WorkspaceGeneralSettings({
           <div className="space-y-1.5">
             <Label htmlFor="workspace-brand-color">Brand color</Label>
             <div className="flex items-center gap-2">
-              <label htmlFor="workspace-brand-picker" className="relative shrink-0 cursor-pointer">
+              <label
+                htmlFor="workspace-brand-picker"
+                className="relative shrink-0 cursor-pointer rounded-md focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2"
+              >
                 <span
                   className="block size-9 rounded-md border border-input"
                   style={{ backgroundColor: pickerValue }}
@@ -109,7 +117,8 @@ export function WorkspaceGeneralSettings({
               id="workspace-logo"
               name="logo"
               type="url"
-              defaultValue={workspace.logo ?? ""}
+              value={logo}
+              onChange={(event) => setLogo(event.target.value)}
               placeholder="https://example.com/logo.png"
             />
           </div>

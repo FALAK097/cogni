@@ -159,6 +159,10 @@ export function CreateAgentTestCaseDialog({
               maxLength={1_000}
               required
             />
+            <p className="text-xs text-muted-foreground">
+              Remove names, email addresses, account numbers, and other private visitor details
+              before saving.
+            </p>
           </div>
 
           <div className="space-y-1.5">

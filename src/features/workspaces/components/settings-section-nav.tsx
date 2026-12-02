@@ -1,5 +1,3 @@
-"use client";
-
 import Link from "next/link";
 
 import { APP_ROUTES } from "@/features/navigation/app-routes";

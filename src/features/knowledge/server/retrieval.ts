@@ -72,7 +72,7 @@ const lexicalStopWords = new Set([
 
 function getLexicalSearchTerms(query: string) {
   const terms = query
-    .toLowerCase()
+    .replace(/[A-Z]+/g, (letters) => letters.toLowerCase())
     .match(/[\p{L}\p{N}]+/gu)
     ?.filter((term) => term.length >= 2 && !lexicalStopWords.has(term));
 

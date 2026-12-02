@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: ["/", "/contact", "/privacy-policy", "/terms", "/docs"],
-        disallow: ["/api/", "/agent/", "/inbox/", "/insights/", "/settings/"],
+        disallow: ["/api/", "/agent/", "/inbox/", "/insights", "/settings/"],
       },
     ],
     sitemap: "https://cogni.falakgala.dev/sitemap.xml",

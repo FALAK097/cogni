@@ -393,7 +393,11 @@ export function WidgetTestPanel({
                 size="sm"
                 variant="outline"
                 className="h-8 gap-1.5"
-                onClick={() => void onRunAllCases()}
+                onClick={() => {
+                  setRetryCase(null);
+                  setRetryPrompt(null);
+                  void onRunAllCases();
+                }}
                 disabled={isBusy}
               >
                 <Play className="size-3.5" aria-hidden="true" />

@@ -85,6 +85,7 @@ export default async function SettingsPage({
           <div className="min-w-0 flex-1">
             {activeSection === "workspace" ? (
               <WorkspaceGeneralSettings
+                key={workspace.id}
                 canManage={canManage}
                 workspace={{
                   name: workspace.name,

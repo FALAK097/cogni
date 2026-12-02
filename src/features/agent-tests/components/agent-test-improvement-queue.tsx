@@ -40,10 +40,10 @@ const filters: { status: AgentTestImprovementStatus; label: string }[] = [
   { status: "DISMISSED", label: "Dismissed" },
 ];
 
-function formatOutcome(outcome: AgentTestExpectedOutcome) {
-  if (outcome === "grounded_answer") return "Grounded answer";
-  if (outcome === "no_evidence") return "No evidence";
-  return "Human handoff";
+function formatExpectedOutcome(outcome: AgentTestExpectedOutcome) {
+  if (outcome === "grounded_answer") return "Expected: grounded answer";
+  if (outcome === "no_evidence") return "Expected: no evidence";
+  return "Expected: human handoff";
 }
 
 export function AgentTestImprovementQueue({
@@ -140,7 +140,7 @@ export function AgentTestImprovementQueue({
                     {failedCase.prompt}
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground tabular-nums">
-                    {formatOutcome(failedCase.expectedOutcome)} ·{" "}
+                    {formatExpectedOutcome(failedCase.expectedOutcome)} ·{" "}
                     <time dateTime={failedCase.failedAt}>
                       {new Date(failedCase.failedAt).toLocaleString()}
                     </time>
@@ -184,6 +184,20 @@ export function AgentTestImprovementQueue({
         <p className="text-sm text-destructive" role="alert">
           {replayComparison.error.message}
         </p>
+      ) : null}
+
+      {improvementsQuery.isError && improvementsQuery.data ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 border-l-2 border-destructive py-1 pl-3 text-sm text-destructive">
+          <p>Review queue may be out of date.</p>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={improvementsQuery.isFetching}
+            onClick={() => void improvementsQuery.refetch()}
+          >
+            {improvementsQuery.isFetching ? "Retrying…" : "Retry"}
+          </Button>
+        </div>
       ) : null}
 
       {improvementsQuery.isLoading ? (
@@ -241,7 +255,7 @@ export function AgentTestImprovementQueue({
                     ) : null}
 
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground tabular-nums">
-                      <span>{formatOutcome(item.caseSnapshot.expectedOutcome)}</span>
+                      <span>{formatExpectedOutcome(item.caseSnapshot.expectedOutcome)}</span>
                       <span>
                         Added{" "}
                         <time dateTime={item.createdAt}>

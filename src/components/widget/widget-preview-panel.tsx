@@ -82,12 +82,14 @@ export function isPreviewEvidence(value: unknown): value is WidgetPreviewEvidenc
 type WidgetPreviewPanelProps = {
   liveConfig: WidgetLivePreviewConfig;
   testMode?: boolean;
+  busy?: boolean;
   onEvidenceChange?: (evidence: WidgetPreviewEvidence | null) => void;
 };
 
 export function WidgetPreviewPanel({
   liveConfig,
   testMode = false,
+  busy = false,
   onEvidenceChange,
 }: WidgetPreviewPanelProps) {
   const [previewMode, setPreviewMode] = useState<PreviewMode>("widget");
@@ -162,7 +164,7 @@ export function WidgetPreviewPanel({
           variant="ghost"
           className="h-8 shrink-0 gap-1.5 text-xs"
           onClick={() => void resetTest()}
-          disabled={resetting}
+          disabled={resetting || busy}
         >
           <RefreshCw
             className={cn("size-3.5", resetting && "motion-safe:animate-spin")}

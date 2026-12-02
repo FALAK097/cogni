@@ -50,6 +50,16 @@ const NAV_ITEMS: {
 const WIDGET_CARD_CLASS = "bg-transparent";
 
 const WIDGET_SETTINGS_CARD_CLASS = `${WIDGET_CARD_CLASS} overflow-hidden`;
+
+function isRejectedPublishCheck(error: unknown) {
+  if (!(error instanceof Error)) return false;
+  return (
+    error.message.includes("before publishing") ||
+    error.message.includes("after comparison") ||
+    error.message.includes("current saved suite")
+  );
+}
+
 async function waitForPreviewWidget(
   prompt: string,
   binding?: { runId: string; caseId: string },
@@ -248,6 +258,7 @@ export function WidgetCustomizer({
   const [copied, setCopied] = useState(false);
   const [publicationError, setPublicationError] = useState<string | null>(null);
   const [publishCheckId, setPublishCheckId] = useState<string | null>(null);
+  const [pendingSectionId, setPendingSectionId] = useState<string | null>(null);
   const [domainInput, setDomainInput] = useState("");
   const [configOverrides, setConfigOverrides] = useState<Partial<WidgetCustomizerConfig>>({});
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -256,6 +267,7 @@ export function WidgetCustomizer({
   const savedOverridesRef = useRef<Partial<WidgetCustomizerConfig>>({});
   const configOverridesRef = useRef(configOverrides);
   const widgetConfigRef = useRef<DashboardWidgetConfig | undefined>(undefined);
+  const draftEditGenerationRef = useRef(0);
 
   useEffect(() => {
     configOverridesRef.current = configOverrides;
@@ -265,17 +277,14 @@ export function WidgetCustomizer({
     const syncTabFromHash = () => {
       const hash = window.location.hash.replace(/^#/, "");
       if (AGENT_TABS.includes(hash as AgentTab)) {
+        setPendingSectionId(null);
         setActiveTab(hash as AgentTab);
       } else if (hash === "knowledge") {
         setActiveTab("build");
-        window.requestAnimationFrame(() => {
-          document.getElementById("knowledge")?.scrollIntoView({ block: "start" });
-        });
+        setPendingSectionId("knowledge");
       } else if (hash === "saved-tests-heading") {
         setActiveTab("test");
-        window.requestAnimationFrame(() => {
-          document.getElementById("saved-tests-heading")?.scrollIntoView({ block: "start" });
-        });
+        setPendingSectionId("saved-tests-heading");
       }
     };
     syncTabFromHash();
@@ -286,6 +295,26 @@ export function WidgetCustomizer({
   const widgetConfigQuery = useWidgetConfig(activeWorkspaceId);
   const testCasesQuery = useAgentTestCases();
   const { data: widgetConfigData, isLoading } = widgetConfigQuery;
+
+  useEffect(() => {
+    if (!pendingSectionId || isLoading) return;
+
+    const scrollToSection = () => {
+      const target = document.getElementById(pendingSectionId);
+      if (!target) return false;
+      target.scrollIntoView({ block: "start" });
+      setPendingSectionId(null);
+      return true;
+    };
+
+    if (scrollToSection()) return;
+    const observer = new MutationObserver(() => {
+      if (scrollToSection()) observer.disconnect();
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [activeTab, isLoading, pendingSectionId]);
+
   const saveWidgetConfigMutation = useSaveWidgetConfig();
   const publishWidgetConfigMutation = usePublishWidgetConfig();
   const saveWidgetConfig = saveWidgetConfigMutation.mutateAsync;
@@ -370,6 +399,9 @@ export function WidgetCustomizer({
         });
         if (!restoreVersion) setPublishCheckId(null);
       } catch (error: unknown) {
+        if (!restoreVersion && checkIdToUse && isRejectedPublishCheck(error)) {
+          setPublishCheckId(null);
+        }
         setPublicationError(
           error instanceof Error ? error.message : "Couldn't publish these agent changes.",
         );
@@ -377,6 +409,8 @@ export function WidgetCustomizer({
     },
     [activeWorkspaceId, publishCheckId, publishWidgetMutateAsync],
   );
+
+  const getDraftEditGeneration = useCallback(() => draftEditGenerationRef.current, []);
 
   const publishCheck = useAgentPublishCheck({
     canManage,
@@ -391,6 +425,7 @@ export function WidgetCustomizer({
       setActiveTab("test");
       setShowMobilePreview(false);
     },
+    getDraftEditGeneration,
   });
 
   useEffect(() => {
@@ -408,6 +443,7 @@ export function WidgetCustomizer({
     <Key extends keyof WidgetCustomizerConfig>(key: Key, value: WidgetCustomizerConfig[Key]) => {
       if (!canManage) return;
       const next = { ...configOverridesRef.current, [key]: value };
+      draftEditGenerationRef.current += 1;
       setPublishCheckId(null);
       configOverridesRef.current = next;
       setConfigOverrides(next);
@@ -419,6 +455,7 @@ export function WidgetCustomizer({
     (updates: Partial<WidgetCustomizerConfig>) => {
       if (!canManage) return;
       const next = { ...configOverridesRef.current, ...updates };
+      draftEditGenerationRef.current += 1;
       setPublishCheckId(null);
       configOverridesRef.current = next;
       setConfigOverrides(next);
@@ -827,6 +864,9 @@ export function WidgetCustomizer({
           }
         >
           <span>{draftStatus}</span>
+          {publishCheck.publishCheckStage ? (
+            <span className="sr-only">{publishCheck.publishCheckStage}</span>
+          ) : null}
           {saveWidgetConfigMutation.isError && (
             <Button variant="outline" size="sm" onClick={() => persistConfig()}>
               Retry save
@@ -1093,6 +1133,11 @@ export function WidgetCustomizer({
             <WidgetPreviewPanel
               liveConfig={liveConfig}
               testMode={activeTab === "test"}
+              busy={
+                sendingTestPrompt !== null ||
+                publishCheck.batchProgress !== null ||
+                publishCheck.isPublishCheckBusy
+              }
               onEvidenceChange={setPreviewEvidence}
             />
           </div>

@@ -26,6 +26,7 @@ export function useAgentPublishCheck({
   onPublishCheckComplete,
   onPublishedReady,
   onVerifyFailed,
+  getDraftEditGeneration,
 }: {
   canManage: boolean;
   savedCases: AgentTestCase[];
@@ -34,6 +35,7 @@ export function useAgentPublishCheck({
   onPublishCheckComplete: (checkId: string | null) => void;
   onPublishedReady?: (checkId: string) => Promise<void>;
   onVerifyFailed?: () => void;
+  getDraftEditGeneration: () => number;
 }) {
   const [tryError, setTryError] = useState<string | null>(null);
   const [batchProgress, setBatchProgress] = useState<{
@@ -151,6 +153,7 @@ export function useAgentPublishCheck({
   const compareSuiteForPublish = useCallback(
     async ({ autoPublish = false }: { autoPublish?: boolean } = {}) => {
       if (savedCases.length === 0 || batchProgress !== null || isPublishCheckBusy) return false;
+      const draftEditGeneration = getDraftEditGeneration();
       onPublishCheckComplete(null);
       setTryError(null);
       clearSuiteResults();
@@ -210,6 +213,15 @@ export function useAgentPublishCheck({
 
         if (check.baselineRequired) await runVariant("baseline");
         const draftResults = await runVariant("draft");
+        if (getDraftEditGeneration() !== draftEditGeneration) {
+          onPublishCheckComplete(null);
+          setPublishCheckStage(null);
+          setTryError(
+            "Agent settings changed while tests were running. Save them, then run Test & publish again.",
+          );
+          onVerifyFailed?.();
+          return false;
+        }
         const passed = draftResults.filter((result) => result.status === "passed").length;
         const allPassed = passed === savedCases.length;
         onPublishCheckComplete(allPassed ? check.id : null);
@@ -241,6 +253,7 @@ export function useAgentPublishCheck({
     [
       batchProgress,
       clearSuiteResults,
+      getDraftEditGeneration,
       isPublishCheckBusy,
       onPublishCheckComplete,
       onPublishedReady,
