@@ -45,7 +45,7 @@ export async function GET(_request: Request, context: RouteContext) {
           canManage && config.authMode === "custom" ? (config.authScheme ?? null) : null,
       },
       {
-        headers: { "Cache-Control": "private, max-age=300" },
+        headers: { "Cache-Control": "private, no-store, max-age=0" },
       },
     );
   } catch {

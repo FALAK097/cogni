@@ -83,6 +83,7 @@ export async function GET(request: Request) {
         and(
           eq(integrationTable.workspaceId, workspace.id),
           eq(integrationTable.provider, provider),
+          eq(integrationTable.connectedAccountId, record.connectedAccountId),
         ),
       );
     destination.searchParams.set("integration", isValid ? "connected" : "failed");
@@ -101,6 +102,7 @@ export async function GET(request: Request) {
         and(
           eq(integrationTable.workspaceId, workspace.id),
           eq(integrationTable.provider, provider),
+          eq(integrationTable.connectedAccountId, record.connectedAccountId),
         ),
       );
     logError("integrations.composio_callback.verification_failed");

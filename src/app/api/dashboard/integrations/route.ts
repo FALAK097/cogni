@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { eq, and } from "drizzle-orm";
 import { z } from "zod";
-import type { AuthSchemeType } from "@composio/core";
+import type { AuthSchemeType, Composio } from "@composio/core";
 
 import {
   createComposioClient,
@@ -58,6 +58,16 @@ function hasRequiredAuthValues(option: ComposioAuthOption, credentials: Record<s
   return option.requiredFields.every((field) => credentials[field.name]?.trim().length);
 }
 
+function isConnectedAccountNotFound(error: unknown) {
+  if (typeof error !== "object" || error === null) return false;
+  const candidate = error as { code?: unknown; name?: unknown; statusCode?: unknown };
+  return (
+    candidate.code === "CONNECTED_ACCOUNT_NOT_FOUND" ||
+    candidate.name === "ComposioConnectedAccountNotFoundError" ||
+    candidate.statusCode === 404
+  );
+}
+
 export async function GET() {
   const { db, workspace } = await requireDashboardContext();
   const integrations = await db.query.integration.findMany({
@@ -84,8 +94,16 @@ export async function GET() {
         const account = await composio.connectedAccounts.get(integration.connectedAccountId, {
           signal: AbortSignal.timeout(5_000),
         });
-        const isActive = account.status === "ACTIVE" && account.toolkit.slug === toolkit;
-        return { ...integration, status: isActive ? "CONNECTED" : "ERROR" };
+        if (account.toolkit.slug !== toolkit) {
+          return { ...integration, status: "ERROR" };
+        }
+        if (account.status === "ACTIVE") {
+          return { ...integration, status: "CONNECTED" };
+        }
+        if (account.status === "INITIATED" || account.status === "INITIALIZING") {
+          return { ...integration, status: "CONNECTING" };
+        }
+        return { ...integration, status: "ERROR" };
       } catch {
         return { ...integration, status: "ERROR" };
       }
@@ -141,42 +159,48 @@ export async function POST(request: Request) {
 
   try {
     const composio = createComposioClient();
+    let staleConnectedAccountId: string | null = null;
     if (existing?.connectedAccountId) {
-      const currentAccount = await composio.connectedAccounts.get(existing.connectedAccountId, {
-        signal: AbortSignal.timeout(8_000),
-      });
-      if (currentAccount.toolkit.slug !== toolkit) {
-        return NextResponse.json(
-          { error: "The saved connection belongs to another toolkit. Disconnect it first." },
-          { status: 409 },
-        );
+      let currentAccount: Awaited<ReturnType<Composio["connectedAccounts"]["get"]>> | null = null;
+      try {
+        currentAccount = await composio.connectedAccounts.get(existing.connectedAccountId, {
+          signal: AbortSignal.timeout(8_000),
+        });
+      } catch (error) {
+        if (!isConnectedAccountNotFound(error)) throw error;
       }
-      if (currentAccount.status === "ACTIVE") {
-        await db
-          .update(integrationTable)
-          .set({
-            status: "CONNECTED",
-            lastError: null,
-            lastHealthCheckAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-          })
-          .where(
-            and(
-              eq(integrationTable.workspaceId, workspace.id),
-              eq(integrationTable.provider, providerKey),
-            ),
+      if (currentAccount) {
+        if (currentAccount.toolkit.slug !== toolkit) {
+          return NextResponse.json(
+            { error: "The saved connection belongs to another toolkit. Disconnect it first." },
+            { status: 409 },
           );
-        return NextResponse.json({ ok: true, alreadyConnected: true });
+        }
+        if (currentAccount.status === "ACTIVE") {
+          await db
+            .update(integrationTable)
+            .set({
+              status: "CONNECTED",
+              lastError: null,
+              lastHealthCheckAt: new Date().toISOString(),
+              updatedAt: new Date().toISOString(),
+            })
+            .where(
+              and(
+                eq(integrationTable.workspaceId, workspace.id),
+                eq(integrationTable.provider, providerKey),
+              ),
+            );
+          return NextResponse.json({ ok: true, alreadyConnected: true });
+        }
+        if (currentAccount.status === "INITIATED" || currentAccount.status === "INITIALIZING") {
+          return NextResponse.json(
+            { error: "A connection is already in progress. Finish it before starting another." },
+            { status: 409 },
+          );
+        }
+        staleConnectedAccountId = existing.connectedAccountId;
       }
-      if (currentAccount.status === "INITIATED" || currentAccount.status === "INITIALIZING") {
-        return NextResponse.json(
-          { error: "A connection is already in progress. Finish it before starting another." },
-          { status: 409 },
-        );
-      }
-      await composio.connectedAccounts.delete(existing.connectedAccountId, {
-        signal: AbortSignal.timeout(10_000),
-      });
     }
 
     let authConfigId: string;
@@ -277,6 +301,15 @@ export async function POST(request: Request) {
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "")
       .slice(0, 40);
+    if (staleConnectedAccountId) {
+      try {
+        await composio.connectedAccounts.delete(staleConnectedAccountId, {
+          signal: AbortSignal.timeout(10_000),
+        });
+      } catch (error) {
+        if (!isConnectedAccountNotFound(error)) throw error;
+      }
+    }
     const connection = await composio.connectedAccounts.link(
       workspace.id,
       authConfigId,
@@ -311,6 +344,15 @@ export async function POST(request: Request) {
         : existingConfig.previousWorkspaceManagedAuthConfig === true
           ? existingConfig.previousAuthConfigId
           : undefined;
+    const pendingAuthConfigCleanupIds = new Set(existingConfig.pendingAuthConfigCleanupIds ?? []);
+    if (existingConfig.workspaceManagedAuthConfig && existingConfig.authConfigId) {
+      pendingAuthConfigCleanupIds.add(existingConfig.authConfigId);
+    }
+    if (existingConfig.previousWorkspaceManagedAuthConfig && existingConfig.previousAuthConfigId) {
+      pendingAuthConfigCleanupIds.add(existingConfig.previousAuthConfigId);
+    }
+    pendingAuthConfigCleanupIds.delete(authConfigId);
+    if (previousAuthConfigId) pendingAuthConfigCleanupIds.delete(previousAuthConfigId);
     const nextConfig = {
       toolkit,
       authConfigId,
@@ -319,8 +361,8 @@ export async function POST(request: Request) {
       workspaceManagedAuthConfig,
       ...(webhookToken ? { webhookToken } : {}),
       authCallbackToken,
-      ...(existingConfig.pendingAuthConfigCleanupIds?.length
-        ? { pendingAuthConfigCleanupIds: existingConfig.pendingAuthConfigCleanupIds }
+      ...(pendingAuthConfigCleanupIds.size
+        ? { pendingAuthConfigCleanupIds: [...pendingAuthConfigCleanupIds] }
         : {}),
       ...(previousAuthConfigId && previousAuthConfigId !== authConfigId
         ? {
@@ -343,20 +385,43 @@ export async function POST(request: Request) {
     };
 
     try {
-      await db
-        .insert(integrationTable)
-        .values(values)
-        .onConflictDoUpdate({
-          target: [integrationTable.workspaceId, integrationTable.provider],
-          set: {
-            displayName: values.displayName,
-            status: values.status,
-            connectedAccountId: values.connectedAccountId,
-            config: values.config,
-            lastError: values.lastError,
-            updatedAt: values.updatedAt,
-          },
-        });
+      const persisted = existing
+        ? await db
+            .update(integrationTable)
+            .set({
+              displayName: values.displayName,
+              status: values.status,
+              connectedAccountId: values.connectedAccountId,
+              config: values.config,
+              lastError: values.lastError,
+              updatedAt: values.updatedAt,
+            })
+            .where(
+              and(
+                eq(integrationTable.workspaceId, workspace.id),
+                eq(integrationTable.provider, providerKey),
+                eq(integrationTable.config, existing.config),
+              ),
+            )
+            .returning({ id: integrationTable.id })
+        : await db
+            .insert(integrationTable)
+            .values(values)
+            .onConflictDoNothing({
+              target: [integrationTable.workspaceId, integrationTable.provider],
+            })
+            .returning({ id: integrationTable.id });
+      if (persisted.length === 0) {
+        await composio.connectedAccounts.delete(connection.id).catch(() => undefined);
+        if (createdWorkspaceAuthConfig) {
+          await composio.authConfigs.delete(authConfigId).catch(() => undefined);
+          provisionalWorkspaceAuthConfigId = null;
+        }
+        return NextResponse.json(
+          { error: "Another connection attempt replaced this one. Reload and try again." },
+          { status: 409 },
+        );
+      }
       provisionalWorkspaceAuthConfigId = null;
     } catch {
       await composio.connectedAccounts.delete(connection.id).catch(() => undefined);
@@ -426,12 +491,14 @@ export async function DELETE(request: Request) {
       await composio.connectedAccounts.delete(existing.connectedAccountId, {
         signal: AbortSignal.timeout(10_000),
       });
-    } catch {
-      logError("integrations.composio_disconnect.failed");
-      return NextResponse.json(
-        { error: "Composio could not revoke this connection. Retry before disconnecting it." },
-        { status: 502 },
-      );
+    } catch (error) {
+      if (!isConnectedAccountNotFound(error)) {
+        logError("integrations.composio_disconnect.failed");
+        return NextResponse.json(
+          { error: "Composio could not remove this connection. Retry before disconnecting it." },
+          { status: 502 },
+        );
+      }
     }
   }
 

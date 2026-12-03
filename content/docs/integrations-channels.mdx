@@ -52,7 +52,7 @@ Cogni verifies a connection in two places:
 
 ### Disconnect
 
-Disconnecting revokes the Composio connected account and removes workspace-owned custom authentication configurations. If Composio cannot remove a saved configuration immediately, the connection is still marked disconnected and Cogni records the pending cleanup so it can be retried later. Existing conversations and action history remain available.
+Disconnecting removes the connected account from Composio and stops Cogni from using it. It does not revoke the provider grant itself; to revoke Cogni's access at the provider, remove the app from your provider account settings. Cogni also removes workspace-owned custom authentication configurations. If Composio cannot remove a saved configuration immediately, the connection is still marked disconnected and Cogni records the pending cleanup so it can be retried later. Existing conversations and action history remain available.
 
 ## Connect a featured provider
 

@@ -196,6 +196,10 @@ export async function getOrCreateManagedAuthConfig(
     type: "use_composio_managed_auth",
     name: `Cogni ${toolkit} ${authScheme} connection`,
   });
+  if (created.authScheme !== authScheme) {
+    await composio.authConfigs.delete(created.id).catch(() => undefined);
+    throw new Error("Composio created a managed auth config with a different scheme.");
+  }
   return created.id;
 }
 
