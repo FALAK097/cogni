@@ -40,16 +40,16 @@ import { queryKeys } from "@/lib/query-keys";
 
 const INITIAL_VISIBLE_COUNT = 48;
 const VISIBLE_PAGE_SIZE = 48;
+const CATALOG_PREFIX = "composio:";
 
 function getCuratedIntegration(toolkit: ComposioCatalogToolkit) {
   return getAllIntegrations().find(
-    (integration) =>
-      integration.slug === toolkit.slug || integration.composioToolkitSlug === toolkit.slug,
+    (integration) => integration.composioToolkitSlug === toolkit.slug,
   );
 }
 
 function getCatalogDisplaySlug(toolkit: ComposioCatalogToolkit) {
-  return getCuratedIntegration(toolkit)?.slug ?? toolkit.slug;
+  return getCuratedIntegration(toolkit)?.slug ?? `${CATALOG_PREFIX}${toolkit.slug}`;
 }
 
 function ToolkitLogo({ toolkit }: { toolkit: ComposioCatalogToolkit }) {
@@ -138,10 +138,10 @@ export function ComposioCatalogPanel({
     <div className="space-y-6">
       <div className="flex flex-col gap-4 border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="max-w-xl space-y-1.5">
-          <h3 className="text-base font-semibold tracking-tight">Composio toolkit catalog</h3>
+          <h3 className="text-base font-semibold tracking-tight">All integrations</h3>
           <p className="text-sm leading-6 text-muted-foreground">
-            Browse {catalogQuery.data?.total.toLocaleString() ?? "2,000+"} toolkits. A connection is
-            separate from Cogni agent actions; only reviewed actions are enabled for the agent.
+            Browse {catalogQuery.data?.total.toLocaleString() ?? "2,000+"} services. Agent actions
+            are available where supported.
           </p>
         </div>
         {!canManage ? (
@@ -267,6 +267,7 @@ export function ComposioCatalogPanel({
                   <Button
                     type="button"
                     size="sm"
+                    className="min-h-11 sm:min-h-8"
                     variant={isConnected ? "outline" : "secondary"}
                     onClick={() => handleCatalogAction(toolkit)}
                     disabled={(!canManage && !hasRecord) || (!toolkit.isConnectable && !hasRecord)}
@@ -282,6 +283,7 @@ export function ComposioCatalogPanel({
               <Button
                 type="button"
                 variant="outline"
+                className="min-h-11 sm:min-h-9"
                 onClick={() => setVisibleCount((count) => count + VISIBLE_PAGE_SIZE)}
               >
                 Show more ({filteredItems.length - visibleCount} remaining)
@@ -358,7 +360,7 @@ function ToolkitConnectionDialog({
   }
 
   async function handleConnect() {
-    if (!slug || !selectedAuth || !canManage) return;
+    if (!slug || !selectedAuth || !canManage || detailsQuery.isError) return;
     const auth: IntegrationConnectAuth =
       selectedAuth.mode === "managed"
         ? { mode: "managed", scheme: selectedAuth.scheme }
@@ -368,9 +370,14 @@ function ToolkitConnectionDialog({
             ...(reuseSaved ? { reuseSaved: true } : { credentials }),
           };
     try {
-      const result = await connectMutation.mutateAsync({ slug, auth });
+      const result = await connectMutation.mutateAsync({
+        slug: `${CATALOG_PREFIX}${slug}`,
+        auth,
+      });
       if (result.alreadyConnected) {
-        window.location.assign(`/settings/connections/${encodeURIComponent(slug)}`);
+        window.location.assign(
+          `/settings/connections/${encodeURIComponent(`${CATALOG_PREFIX}${slug}`)}`,
+        );
       }
     } catch {
       // The mutation error is rendered inside the dialog.
@@ -381,10 +388,12 @@ function ToolkitConnectionDialog({
     <Dialog
       open={open}
       onOpenChange={(nextOpen) => {
+        if (!nextOpen && connectMutation.isPending) return;
         if (!nextOpen) {
           setSelectedAuthKey("");
           setCredentials({});
           setReuseSavedChoice(null);
+          connectMutation.reset();
         }
         onOpenChange(nextOpen);
       }}
@@ -537,6 +546,7 @@ function ToolkitConnectionDialog({
               authOptions.length === 0 ||
               !selectedAuth ||
               connectMutation.isPending ||
+              detailsQuery.isError ||
               detailsQuery.isFetching
             }
           >

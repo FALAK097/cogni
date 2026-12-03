@@ -28,6 +28,7 @@ export const COMPOSIO_PROVIDER_SLUGS: Record<ComposioProvider, string> = {
 };
 
 export const COMPOSIO_PROVIDER_PREFIX = "COMPOSIO:";
+export const COMPOSIO_CATALOG_SLUG_PREFIX = "composio:";
 
 const COMPOSIO_TOOLKIT_SLUG_PATTERN = /^[a-z0-9][a-z0-9._-]{0,99}$/;
 
@@ -43,6 +44,7 @@ export const composioIntegrationConfigSchema = z
     pendingAuthConfigCleanupIds: z.array(z.string()).optional(),
     webhookToken: z.string().optional(),
     authCallbackToken: z.string().optional(),
+    disconnectToken: z.string().optional(),
   })
   .passthrough();
 export type ComposioIntegrationConfig = z.infer<typeof composioIntegrationConfigSchema>;
@@ -85,6 +87,11 @@ class CogniComposioClient extends Composio {
 }
 
 export function getComposioProviderBySlug(slug: string): ComposioProvider | null {
+  if (slug.startsWith(COMPOSIO_CATALOG_SLUG_PREFIX)) {
+    const toolkitSlug = slug.slice(COMPOSIO_CATALOG_SLUG_PREFIX.length);
+    const byToolkit = Object.entries(COMPOSIO_TOOLKITS).find(([, value]) => value === toolkitSlug);
+    return (byToolkit?.[0] as ComposioProvider | undefined) ?? null;
+  }
   const bySlug = Object.entries(COMPOSIO_PROVIDER_SLUGS).find(([, value]) => value === slug);
   if (bySlug) return bySlug[0] as ComposioProvider;
   // Composio's own toolkit slugs (for example `googlecalendar`) also resolve to
@@ -94,8 +101,11 @@ export function getComposioProviderBySlug(slug: string): ComposioProvider | null
 }
 
 export function getComposioProviderKeyBySlug(slug: string): string | null {
-  if (!COMPOSIO_TOOLKIT_SLUG_PATTERN.test(slug)) return null;
-  return getComposioProviderBySlug(slug) ?? `${COMPOSIO_PROVIDER_PREFIX}${slug}`;
+  const toolkitSlug = slug.startsWith(COMPOSIO_CATALOG_SLUG_PREFIX)
+    ? slug.slice(COMPOSIO_CATALOG_SLUG_PREFIX.length)
+    : slug;
+  if (!COMPOSIO_TOOLKIT_SLUG_PATTERN.test(toolkitSlug)) return null;
+  return getComposioProviderBySlug(slug) ?? `${COMPOSIO_PROVIDER_PREFIX}${toolkitSlug}`;
 }
 
 export function getComposioToolkitSlug(provider: string): string | null {
@@ -113,7 +123,8 @@ export function getComposioIntegrationSlug(provider: string): string | null {
     | ComposioProvider
     | undefined;
   if (knownProvider) return COMPOSIO_PROVIDER_SLUGS[knownProvider];
-  return getComposioToolkitSlug(provider);
+  const toolkitSlug = getComposioToolkitSlug(provider);
+  return toolkitSlug ? `${COMPOSIO_CATALOG_SLUG_PREFIX}${toolkitSlug}` : null;
 }
 
 export function createComposioClient() {

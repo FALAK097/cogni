@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { getComposioToolkitDetails } from "@/features/integrations/server/composio-catalog";
 import {
+  COMPOSIO_CATALOG_SLUG_PREFIX,
   getComposioProviderKeyBySlug,
   parseComposioIntegrationConfig,
 } from "@/features/integrations/server/composio-connections";
@@ -24,7 +25,9 @@ export async function GET(_request: Request, context: RouteContext) {
 
   try {
     const toolkit = await getComposioToolkitDetails(parsedSlug.data);
-    const providerKey = getComposioProviderKeyBySlug(parsedSlug.data);
+    const providerKey = getComposioProviderKeyBySlug(
+      `${COMPOSIO_CATALOG_SLUG_PREFIX}${parsedSlug.data}`,
+    );
     const integration = providerKey
       ? await db.query.integration.findFirst({
           where: (fields, { and, eq }) =>

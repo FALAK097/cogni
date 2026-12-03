@@ -175,7 +175,7 @@ export function IntegrationDetail({ slug, canManage }: { slug: string; canManage
             <p className="text-sm text-muted-foreground">
               {manifest
                 ? "No actions enabled."
-                : "This toolkit is connected. No Cogni agent actions are enabled for it yet."}
+                : "No Cogni agent actions are enabled for this toolkit yet."}
             </p>
           ) : (
             <div className="divide-y divide-border border-t border-border">

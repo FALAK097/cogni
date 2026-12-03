@@ -99,9 +99,17 @@ function caseInsensitiveGlobPattern(value: string) {
     .join("");
 }
 
-function caseInsensitiveGlobPatterns(value: string) {
-  const normalizedForms = new Set([value.normalize("NFC"), value.normalize("NFD")]);
-  return [...normalizedForms].map(caseInsensitiveGlobPattern);
+function lexicalContains(value: string) {
+  const forms = new Set([value.normalize("NFC"), value.normalize("NFD")]);
+  return sql.join(
+    [...forms].map((form) => {
+      const pattern = `*${caseInsensitiveGlobPattern(form)}*`;
+      return new TextEncoder().encode(pattern).length <= 50
+        ? sql`${documentChunkTable.content} glob ${pattern}`
+        : sql`instr(lower(${documentChunkTable.content}), lower(${form})) > 0`;
+    }),
+    sql` or `,
+  );
 }
 
 function readSearchMetadataString(metadata: Record<string, unknown> | undefined, key: string) {
@@ -234,21 +242,13 @@ export async function retrieveKnowledgeContextWith({
 
   const fetchLexicalMatches = (documentIdBatch: string[] | null) => {
     const termMatches = fallbackTerms.map((term) => {
-      const patterns = caseInsensitiveGlobPatterns(term);
-      return sql`(${sql.join(
-        patterns.map((pattern) => sql`${documentChunkTable.content} glob ${`*${pattern}*`}`),
-        sql` or `,
-      )})`;
+      return sql`(${lexicalContains(term)})`;
     });
     const lexicalScore = sql<number>`(${sql.join(
       termMatches.map((match) => sql`case when ${match} then 1 else 0 end`),
       sql` + `,
     )})`;
-    const phrasePatterns = caseInsensitiveGlobPatterns(normalized);
-    const phraseMatch = sql<number>`case when ${sql.join(
-      phrasePatterns.map((pattern) => sql`${documentChunkTable.content} glob ${`*${pattern}*`}`),
-      sql` or `,
-    )} then 1 else 0 end`;
+    const phraseMatch = sql<number>`case when ${lexicalContains(normalized)} then 1 else 0 end`;
     const minimumMatches = Math.max(1, Math.ceil(fallbackTerms.length * 0.6));
 
     return db
@@ -287,7 +287,9 @@ export async function retrieveKnowledgeContextWith({
   const lexicalMatches = requestedDocumentIds
     ? (
         await Promise.all(
-          chunkArray(requestedDocumentIds, 70).map((idBatch) => fetchLexicalMatches(idBatch)),
+          // Each of eight terms can bind twice per expression and the score is repeated
+          // in SELECT, WHERE, and ORDER BY. Keep space under D1's 100 bind limit.
+          chunkArray(requestedDocumentIds, 32).map((idBatch) => fetchLexicalMatches(idBatch)),
         )
       )
         .flat()

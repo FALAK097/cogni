@@ -40,7 +40,7 @@ const authConfigRequestSchema = z.discriminatedUnion("mode", [
 ]);
 
 const connectIntegrationSchema = z.object({
-  slug: z.string().trim().min(1).max(100),
+  slug: z.string().trim().min(1).max(108),
   auth: authConfigRequestSchema.optional(),
 });
 
@@ -154,6 +154,12 @@ export async function POST(request: Request) {
     where: (fields, { and, eq }) =>
       and(eq(fields.workspaceId, workspace.id), eq(fields.provider, providerKey)),
   });
+  if (existing?.status === "DISCONNECTING") {
+    return NextResponse.json(
+      { error: "This connection is being removed. Retry when disconnect finishes." },
+      { status: 409 },
+    );
+  }
   const existingConfig = existing ? parseComposioIntegrationConfig(existing.config) : {};
   let provisionalWorkspaceAuthConfigId: string | null = null;
 
@@ -221,7 +227,7 @@ export async function POST(request: Request) {
         );
       }
 
-      const toolkitDetails = await getComposioToolkitDetails(slug);
+      const toolkitDetails = await getComposioToolkitDetails(toolkit);
       const authOption = toolkitDetails.authOptions.find(
         (option) => option.scheme === requestedAuth.scheme && option.mode === requestedAuth.mode,
       );
@@ -475,7 +481,31 @@ export async function DELETE(request: Request) {
     where: (fields, { and, eq }) =>
       and(eq(fields.workspaceId, workspace.id), eq(fields.provider, providerKey)),
   });
-  const config = existing ? parseComposioIntegrationConfig(existing.config) : {};
+  if (!existing) return NextResponse.json({ ok: true, cleanupPending: false });
+  const config = parseComposioIntegrationConfig(existing.config);
+  const disconnectToken = randomUUID();
+  const claimedConfig = JSON.stringify({ ...config, disconnectToken });
+  const claimed = await db
+    .update(integrationTable)
+    .set({
+      status: "DISCONNECTING",
+      config: claimedConfig,
+      updatedAt: new Date().toISOString(),
+    })
+    .where(
+      and(
+        eq(integrationTable.workspaceId, workspace.id),
+        eq(integrationTable.provider, providerKey),
+        eq(integrationTable.config, existing.config),
+      ),
+    )
+    .returning({ id: integrationTable.id });
+  if (claimed.length === 0) {
+    return NextResponse.json(
+      { error: "This connection changed. Reload and try again." },
+      { status: 409 },
+    );
+  }
   const composio = (() => {
     if (!existing?.connectedAccountId && !config.pendingAuthConfigCleanupIds?.length) return null;
     try {
@@ -493,6 +523,20 @@ export async function DELETE(request: Request) {
       });
     } catch (error) {
       if (!isConnectedAccountNotFound(error)) {
+        try {
+          await db
+            .update(integrationTable)
+            .set({ status: existing.status, config: existing.config })
+            .where(
+              and(
+                eq(integrationTable.workspaceId, workspace.id),
+                eq(integrationTable.provider, providerKey),
+                eq(integrationTable.config, claimedConfig),
+              ),
+            );
+        } catch {
+          logError("integrations.composio_disconnect.restore_failed");
+        }
         logError("integrations.composio_disconnect.failed");
         return NextResponse.json(
           { error: "Composio could not remove this connection. Retry before disconnecting it." },
@@ -525,7 +569,7 @@ export async function DELETE(request: Request) {
   }
 
   const toolkit = getComposioToolkitSlug(providerKey);
-  await db
+  const disconnected = await db
     .update(integrationTable)
     .set({
       status: "DISCONNECTED",
@@ -545,8 +589,16 @@ export async function DELETE(request: Request) {
       and(
         eq(integrationTable.workspaceId, workspace.id),
         eq(integrationTable.provider, providerKey),
+        eq(integrationTable.config, claimedConfig),
       ),
+    )
+    .returning({ id: integrationTable.id });
+  if (disconnected.length === 0) {
+    return NextResponse.json(
+      { error: "This connection changed. Reload and try again." },
+      { status: 409 },
     );
+  }
 
   if (pendingAuthConfigCleanupIds.length > 0) {
     logError("integrations.composio_auth_config.cleanup_pending", {
