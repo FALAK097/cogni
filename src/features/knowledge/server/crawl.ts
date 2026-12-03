@@ -1,9 +1,12 @@
 import { assertPublicHttpUrl, fetchPublicText } from "@/features/knowledge/server/safe-fetch";
+import { logInfo } from "@/lib/logging/logger";
 
 const maxCrawlPages = 25;
 const maxPageBytes = 1_000_000;
 const maxTotalCharacters = 2_500_000;
 const fetchTimeoutMs = 15_000;
+const crawlBatchSize = 5;
+const pageSeparator = "\n\n---\n\n";
 
 const ignoredExtensions = new Set([
   ".7z",
@@ -61,7 +64,7 @@ async function fetchText(url: string, acceptedTypes: string[]) {
 }
 
 function extractSitemapUrls(xml: string, root: URL) {
-  const urls: string[] = [];
+  const urls = new Set<string>();
   const pattern = /<loc>\s*([^<]+)\s*<\/loc>/gi;
   let match: RegExpExecArray | null;
 
@@ -77,10 +80,10 @@ function extractSitemapUrls(xml: string, root: URL) {
     }
 
     if (!isSameHost(candidate, root) || !shouldVisitUrl(candidate)) continue;
-    urls.push(normalizeUrl(candidate));
+    urls.add(normalizeUrl(candidate));
   }
 
-  return urls;
+  return [...urls];
 }
 
 export async function crawlSitemapText(sitemapUrl: string, stripHtml: (html: string) => string) {
@@ -96,28 +99,60 @@ export async function crawlSitemapText(sitemapUrl: string, stripHtml: (html: str
   }
 
   const limit = Math.min(urls.length, maxCrawlPages);
-  const candidates = await Promise.all(
-    urls.slice(0, limit).map(async (pageUrl) => {
-      const html = await fetchText(pageUrl, ["text/html", "text/plain", "application/xhtml+xml"]);
-      if (!html) return null;
-      const text = stripHtml(html);
-      if (!text) return null;
-      return `Source URL: ${pageUrl}\n\n${text}`;
-    }),
-  );
-
   const pages: string[] = [];
   let totalCharacters = 0;
-  for (const page of candidates) {
-    if (!page) continue;
-    if (totalCharacters >= maxTotalCharacters) break;
-    pages.push(page);
-    totalCharacters += page.length;
+  let skippedPages = 0;
+  let firstFailure: Error | null = null;
+
+  for (let offset = 0; offset < limit; offset += crawlBatchSize) {
+    const candidates = await Promise.allSettled(
+      urls.slice(offset, offset + crawlBatchSize).map(async (pageUrl) => {
+        const html = await fetchText(pageUrl, ["text/html", "text/plain", "application/xhtml+xml"]);
+        if (!html) return null;
+        const text = stripHtml(html);
+        return text ? `Source URL: ${pageUrl}\n\n${text}` : null;
+      }),
+    );
+
+    for (const candidate of candidates) {
+      if (candidate.status === "rejected" && !firstFailure) {
+        firstFailure =
+          candidate.reason instanceof Error
+            ? candidate.reason
+            : new Error("Could not fetch a page.");
+      }
+      const page = candidate.status === "fulfilled" ? candidate.value : null;
+      const additionalCharacters = page?.length ?? 0;
+      const separatorCharacters = pages.length > 0 ? pageSeparator.length : 0;
+      if (
+        !page ||
+        totalCharacters + additionalCharacters + separatorCharacters > maxTotalCharacters
+      ) {
+        skippedPages += 1;
+        continue;
+      }
+      pages.push(page);
+      totalCharacters += additionalCharacters + separatorCharacters;
+    }
   }
+
+  logInfo("knowledge.sitemap.crawled", {
+    attemptedPages: limit,
+    includedPages: pages.length,
+    skippedPages,
+    omittedPages: urls.length - limit,
+  });
 
   if (pages.length === 0) {
-    throw new Error("No crawlable page text found.");
+    throw firstFailure ?? new Error("No crawlable page text found.");
   }
 
-  return pages.join("\n\n---\n\n").slice(0, maxTotalCharacters);
+  const omittedPages = urls.length - limit;
+  return {
+    text: pages.join(pageSeparator),
+    warning:
+      skippedPages > 0 || omittedPages > 0
+        ? `Only ${pages.length}/${urls.length} URLs included; ${skippedPages} skipped, ${omittedPages} beyond the 25-page limit.`
+        : null,
+  };
 }

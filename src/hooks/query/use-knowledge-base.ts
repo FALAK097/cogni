@@ -32,6 +32,7 @@ export type KnowledgeBaseSource = {
   previewUrl?: string | null;
   status: string;
   lastError?: string | null;
+  warning?: string | null;
   lastFetchedAt?: string | null;
   chunkCount: number;
   metadata?: Record<string, unknown>;

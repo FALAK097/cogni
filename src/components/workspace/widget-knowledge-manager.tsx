@@ -148,6 +148,10 @@ const STATUS_META: Record<string, { label: string; className: string }> = {
     label: "Indexed",
     className: "text-success",
   },
+  partial: {
+    label: "Partial",
+    className: "text-amber-700 dark:text-amber-300",
+  },
   processing: {
     label: "Processing",
     className: "text-foreground",
@@ -525,7 +529,7 @@ function KnowledgeSourcesMobileList({
                 <p className="truncate text-sm font-medium text-foreground">{primaryLabel}</p>
                 <div className="mt-1.5 flex flex-wrap items-center gap-3">
                   <SourceTypeBadge sourceType={source.sourceType} />
-                  <StatusBadge status={source.status} />
+                  <StatusBadge status={source.warning ? "partial" : source.status} />
                 </div>
                 {isFailed && source.lastError ? (
                   <p className="mt-2 flex items-start gap-1.5 border-l-2 border-destructive py-0.5 pl-2.5 text-xs text-destructive">
@@ -533,8 +537,13 @@ function KnowledgeSourcesMobileList({
                     <span className="break-words">{source.lastError}</span>
                   </p>
                 ) : null}
+                {source.warning ? (
+                  <p className="mt-2 text-xs text-amber-700 dark:text-amber-300">
+                    {source.warning}
+                  </p>
+                ) : null}
                 <div className="mt-2.5 flex items-center justify-between gap-2 text-xs text-muted-foreground tabular-nums">
-                  <span>{source.chunkCount > 0 ? `${source.chunkCount} pages` : "No pages"}</span>
+                  <span>{source.chunkCount > 0 ? `${source.chunkCount} chunks` : "No chunks"}</span>
                   <span>
                     {isReady && source.lastFetchedAt
                       ? `Synced ${formatUpdatedAt(source.lastFetchedAt)}`
@@ -618,12 +627,14 @@ function KnowledgeSourcesTable({
       id: "status",
       accessorKey: "status",
       header: "Status",
-      cell: ({ row }) => <StatusBadge status={row.original.status} />,
+      cell: ({ row }) => (
+        <StatusBadge status={row.original.warning ? "partial" : row.original.status} />
+      ),
     },
     {
       id: "chunkCount",
       accessorKey: "chunkCount",
-      header: "Indexed pages",
+      header: "Chunks",
       cell: ({ row }) => (
         <span className="text-sm text-foreground/80 tabular-nums">
           {row.original.chunkCount > 0 ? row.original.chunkCount : "—"}
@@ -798,6 +809,11 @@ function SourceIdentity({ source }: { source: KnowledgeBaseSource }) {
           <p className="flex items-center gap-1.5 text-xs text-destructive">
             <AlertCircle className="size-3.5 shrink-0" aria-hidden="true" />
             <span className="line-clamp-1">{source.lastError}</span>
+          </p>
+        ) : null}
+        {source.warning ? (
+          <p className="line-clamp-2 text-xs text-amber-700 dark:text-amber-300">
+            {source.warning}
           </p>
         ) : null}
       </div>
