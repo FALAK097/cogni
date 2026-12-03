@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { IntegrationLogoStrip } from "@/components/landing/integration-logo-strip";
 import { ThemeLogo } from "@/components/theme-logo";
 
 const COPYRIGHT_YEAR = new Date().getUTCFullYear();
@@ -17,6 +18,8 @@ export function Footer() {
   return (
     <footer className="border-t border-border bg-background">
       <div className="mx-auto max-w-[1120px] px-6 sm:px-10">
+        <IntegrationLogoStrip />
+
         {/* Main row */}
         <div className="flex flex-col items-start justify-between gap-8 py-12 sm:flex-row sm:items-center">
           {/* Brand */}

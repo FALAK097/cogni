@@ -22,7 +22,7 @@ const faqs = [
   ],
   [
     "How do connections work?",
-    "Connect supported services in workspace settings. Each connection has its own credentials, permissions, and setup requirements. Messaging channels also require provider configuration.",
+    "Connect featured providers for reviewed agent actions, or browse 2,000+ apps in the Composio catalog. Each connection has its own credentials, permissions, and setup requirements. A catalog connection stays separate from agent actions until Cogni reviews them.",
   ],
   [
     "Will changes go live as soon as I edit them?",
@@ -199,9 +199,16 @@ export function EditorialLanding() {
             <em>your everyday tools.</em>
           </h2>
           <p className="mt-6 text-base leading-7 text-muted-foreground">
-            Connect supported services for agent actions and team workflows. Set up each connection
-            with the permissions and provider configuration it needs.
+            Connect featured providers for reviewed agent actions and team workflows. Or browse
+            2,000+ apps in the Composio catalog and set up each connection with the permissions it
+            needs. Unreviewed tools never reach a customer.
           </p>
+          <Link
+            href="/docs/integrations-channels"
+            className="mt-7 inline-flex items-center gap-2 text-sm font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground"
+          >
+            How integrations work <span aria-hidden="true">↗</span>
+          </Link>
         </div>
         <div className="grid grid-cols-2 gap-3">
           {getAllIntegrations()
@@ -222,6 +229,18 @@ export function EditorialLanding() {
                 <span className="text-sm font-medium">{item.name}</span>
               </div>
             ))}
+          <Link
+            href="/docs/integrations-channels"
+            className="flex items-center gap-3 rounded-lg border border-dashed border-input px-4 py-3.5 transition-colors hover:bg-muted/40"
+          >
+            <span
+              aria-hidden="true"
+              className="flex size-7 shrink-0 items-center justify-center text-base text-muted-foreground"
+            >
+              +
+            </span>
+            <span className="text-sm font-medium">2,000+ more apps</span>
+          </Link>
         </div>
       </section>
 

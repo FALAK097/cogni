@@ -1,11 +1,18 @@
 ---
 title: Integrations and channels
-description: Connect implemented providers and control approval for external actions.
+description: Connect featured providers and 2,000+ Composio toolkits, then control which actions the agent may use.
 ---
 
 Owners manage integrations in workspace settings. A connection belongs to the active workspace and may require provider credentials, OAuth consent, bot installation, webhook configuration, or channel identifiers.
 
-## Implemented providers
+The **Integrations** screen has two views:
+
+- **Featured** lists the providers Cogni implements end to end, with reviewed agent actions and channel handling.
+- **Composio catalog** lists 2,000+ toolkits from Composio. A catalog connection authenticates an app for the workspace; it does not automatically enable every tool the app exposes.
+
+Both views use the same workspace connection, so one app has one connection record. Connecting a featured provider from either view opens the same provider flow.
+
+## Featured providers
 
 | Provider        | Current Cogni capability                                                      |
 | --------------- | ----------------------------------------------------------------------------- |
@@ -19,12 +26,40 @@ Owners manage integrations in workspace settings. A connection belongs to the ac
 
 The integration detail screen is the source of truth for the fields and actions available for a provider in the current workspace. Verify each provider action with that workspace connection before relying on it operationally.
 
-## Connect a provider
+## Composio catalog
+
+Open **Integrations → Composio catalog** to search by app or capability, filter by category, and connect a toolkit.
+
+1. Select **Connect** on a toolkit. Choose **Manage** or **Reconnect** when a record already exists.
+2. Pick an authentication method when the toolkit offers more than one.
+   - **Managed by Composio** uses Composio's OAuth app or managed credentials. No provider setup is required in Cogni.
+   - **Custom authentication** asks for the fields the provider requires, such as a client ID, client secret, API key, or tenant URL. Cogni sends these setup values directly to Composio and does not store their plaintext in its database.
+3. Complete the provider's sign-in or setup in the window Composio opens.
+4. Return to Cogni. The connection is verified against Composio before it is marked **Connected**.
+
+A toolkit can show **Connection only** when Cogni has not reviewed any agent actions for it. The connection is still useful for provider-side setup and future actions, but the agent will not call unreviewed tools.
+
+If a toolkit has no supported connection method, it is listed but cannot be connected. No-auth toolkits do not need a connection record to be usable in a future action.
+
+### Reconnect and saved credentials
+
+When a workspace already saved a custom authentication configuration, the reconnect dialog offers **Reuse saved workspace credentials**. Reusing the saved configuration avoids re-entering provider credentials. If the saved configuration no longer matches the toolkit or authentication scheme, Cogni asks you to connect again instead of silently using a stale config.
+
+Cogni verifies a connection in two places:
+
+- The catalog detail dialog reads saved authentication state only for workspace owners.
+- The integration detail screen re-checks the Composio connected account and reports its provider status.
+
+### Disconnect
+
+Disconnecting revokes the Composio connected account and removes workspace-owned custom authentication configurations. If Composio cannot remove a saved configuration immediately, the connection is still marked disconnected and Cogni records the pending cleanup so it can be retried later. Existing conversations and action history remain available.
+
+## Connect a featured provider
 
 1. Open workspace settings and select **Integrations**.
-2. Choose the provider and enter the requested connection settings.
+2. Choose the provider in **Featured**.
 3. Complete any provider-side OAuth, bot, webhook, or channel setup.
-4. Save the connection and run the available action from its detail screen.
+4. Save the connection and run an available action from its detail screen.
 
 Never place provider secrets in agent instructions, knowledge sources, or widget embed markup.
 
@@ -33,3 +68,7 @@ Never place provider secrets in agent instructions, knowledge sources, or widget
 External actions can require explicit approval. Owners manage the connection and approval policy; a proposed action is not treated as completed until the provider confirms it.
 
 For channel integrations, verify both inbound routing to the Cogni inbox and the configured outbound action before using the channel operationally. If delivery is uncertain, inspect the provider response and conversation activity before retrying to avoid duplicate messages.
+
+## Permissions
+
+Only workspace owners can connect, reconnect, or disconnect an integration and view saved authentication state. Other members can see connection health and action history for the active workspace, but cannot start a provider connection.

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { Menu } from "@/components/icons";
+import { IntegrationLogoStrip } from "@/components/landing/integration-logo-strip";
 import { ThemeLogo } from "@/components/theme-logo";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
@@ -104,6 +105,7 @@ export function MarketingShell({ children }: MarketingShellProps) {
       {/* Footer - light, consistent with landing page */}
       <footer className="border-t border-border bg-background">
         <div className="mx-auto max-w-[1120px] px-5 sm:px-8 lg:px-12">
+          <IntegrationLogoStrip />
           <div className="flex flex-col items-start justify-between gap-8 py-12 sm:flex-row sm:items-center">
             <Link href="/" className="flex items-center gap-2.5">
               <ThemeLogo showWordmark wordmarkClassName="text-foreground" />

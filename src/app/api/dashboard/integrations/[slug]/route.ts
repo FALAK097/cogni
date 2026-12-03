@@ -1,10 +1,14 @@
 import { NextResponse } from "next/server";
 
 import {
-  COMPOSIO_TOOLKITS,
   createComposioClient,
   getComposioProviderBySlug,
+  getComposioProviderKeyBySlug,
+  getComposioToolkitSlug,
+  parseComposioIntegrationConfig,
 } from "@/features/integrations/server/composio-connections";
+import { getComposioToolkitDetails } from "@/features/integrations/server/composio-catalog";
+import { getIntegrationBySlug } from "@/features/integrations/registry";
 import { integrationTools } from "@/features/integrations/server/tool-registry";
 import {
   ACTION_OUTCOME_UNKNOWN_MESSAGE,
@@ -18,8 +22,11 @@ type RouteContext = { params: Promise<{ slug: string }> };
 export async function GET(request: Request, context: RouteContext) {
   const { db, workspace, membership } = await requireDashboardContext();
   const { slug } = await context.params;
-  const provider = getComposioProviderBySlug(slug);
-  if (!provider) return NextResponse.json({ error: "Integration not found." }, { status: 404 });
+  const provider = getComposioProviderKeyBySlug(slug);
+  const toolkitSlug = provider ? getComposioToolkitSlug(provider) : null;
+  if (!provider || !toolkitSlug) {
+    return NextResponse.json({ error: "Integration not found." }, { status: 404 });
+  }
 
   const integration = await db.query.integration.findFirst({
     where: (fields, { and, eq }) =>
@@ -37,7 +44,7 @@ export async function GET(request: Request, context: RouteContext) {
         integration.connectedAccountId,
         { signal: AbortSignal.timeout(5_000) },
       );
-      const toolkitMatches = account.toolkit.slug === COMPOSIO_TOOLKITS[provider];
+      const toolkitMatches = account.toolkit.slug === toolkitSlug;
       providerStatus = account.status;
       if (!toolkitMatches) healthError = "Connected account toolkit does not match this app.";
       else if (account.status === "ACTIVE") healthError = null;
@@ -74,23 +81,27 @@ export async function GET(request: Request, context: RouteContext) {
       errorMessage: status === "UNKNOWN" ? ACTION_OUTCOME_UNKNOWN_MESSAGE : action.errorMessage,
     };
   });
-  const config = (() => {
-    try {
-      const parsed = JSON.parse(integration.config) as unknown;
-      return typeof parsed === "object" && parsed !== null
-        ? (parsed as Record<string, unknown>)
-        : {};
-    } catch {
-      return {};
-    }
-  })();
+  const config = parseComposioIntegrationConfig(integration.config);
   const webhookToken =
     typeof config.webhookToken === "string" && config.webhookToken.length >= 64
       ? config.webhookToken
       : null;
-  const supportsInboundWebhook = ["SLACK", "DISCORD", "GCHAT", "WHATSAPP", "TEAMS"].includes(
-    provider,
-  );
+  const curatedProvider = getComposioProviderBySlug(slug);
+  const manifest = getIntegrationBySlug(slug);
+  let toolkitName = manifest?.name ?? integration.displayName ?? slug;
+  let logoUrl: string | null = null;
+  if (!manifest) {
+    try {
+      const details = await getComposioToolkitDetails(toolkitSlug);
+      toolkitName = details.name;
+      logoUrl = details.logoUrl;
+    } catch {
+      // Connection status and action history remain available if catalog metadata is down.
+    }
+  }
+  const supportsInboundWebhook =
+    curatedProvider !== null &&
+    ["SLACK", "DISCORD", "GCHAT", "WHATSAPP", "TEAMS"].includes(curatedProvider);
   const inboundWebhookUrl =
     webhookToken && supportsInboundWebhook
       ? `${new URL(request.url).origin}/api/channels/${provider.toLowerCase()}/${integration.id}/webhook?token=${webhookToken}`
@@ -100,10 +111,12 @@ export async function GET(request: Request, context: RouteContext) {
     integration: {
       id: integration.id,
       slug,
+      name: toolkitName,
+      logoUrl,
       provider,
       status: healthStatus,
       providerStatus,
-      toolkit: COMPOSIO_TOOLKITS[provider],
+      toolkit: toolkitSlug,
       connectedAt: integration.updatedAt,
       lastHealthCheckAt: checkedAt,
       lastError: healthError,

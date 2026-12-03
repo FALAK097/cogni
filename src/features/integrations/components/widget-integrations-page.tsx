@@ -2,7 +2,9 @@
 
 import { useMemo, useState } from "react";
 
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { IntegrationCategorySection } from "@/features/integrations/components/integration-category-section";
+import { ComposioCatalogPanel } from "@/features/integrations/components/composio-catalog-panel";
 import { IntegrationsPageSkeleton } from "@/features/integrations/components/integrations-page-skeleton";
 import { PendingActionsCard } from "@/features/integrations/components/pending-actions-card";
 import { INTEGRATION_CATEGORIES } from "@/features/integrations/categories";
@@ -16,6 +18,7 @@ import { useToast } from "@/components/ui/use-toast";
 export function WidgetIntegrationsPage({ canManage }: { canManage: boolean }) {
   const { toast } = useToast();
   const [search, setSearch] = useState("");
+  const [activeView, setActiveView] = useState<"featured" | "catalog">("featured");
   const authMeQuery = useAuthMe();
   const activeWorkspaceId = authMeQuery.data?.session?.activeWorkspaceId;
   const integrationsQuery = useIntegrations();
@@ -50,7 +53,10 @@ export function WidgetIntegrationsPage({ canManage }: { canManage: boolean }) {
     }
     if (!canManage) return;
     try {
-      await connectMutation.mutateAsync({ slug });
+      const result = await connectMutation.mutateAsync({ slug });
+      if (result.alreadyConnected) {
+        window.location.assign(`/settings/connections/${encodeURIComponent(slug)}`);
+      }
     } catch (error) {
       toast({
         title: "Integration error",
@@ -117,61 +123,89 @@ export function WidgetIntegrationsPage({ canManage }: { canManage: boolean }) {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:items-center sm:justify-between">
-        <h2 className="text-base font-semibold tracking-tight text-foreground">Integrations</h2>
-        <Input
-          type="search"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder="Search integrations"
-          aria-label="Search integrations"
-          className="h-9 sm:w-64"
-        />
-      </div>
-
-      {integrationsQuery.isError ? (
-        <div
-          role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 border-l-2 border-destructive py-1 pl-3 text-sm text-destructive"
-        >
-          <p>Couldn&apos;t refresh integrations.</p>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => void integrationsQuery.refetch()}
-            disabled={integrationsQuery.isFetching}
-          >
-            {integrationsQuery.isFetching ? "Retrying…" : "Retry"}
-          </Button>
+      <Tabs
+        value={activeView}
+        onValueChange={(value) => {
+          if (value === "featured" || value === "catalog") setActiveView(value);
+        }}
+        className="space-y-6"
+      >
+        <div className="flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-3">
+            <h2 className="text-base font-semibold tracking-tight text-foreground">Integrations</h2>
+            <TabsList aria-label="Integration catalog views">
+              <TabsTrigger value="featured">Featured</TabsTrigger>
+              <TabsTrigger value="catalog">Composio catalog</TabsTrigger>
+            </TabsList>
+          </div>
+          {activeView === "featured" ? (
+            <Input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search integrations"
+              aria-label="Search featured integrations"
+              className="h-9 sm:w-64"
+            />
+          ) : null}
         </div>
-      ) : null}
 
-      <PendingActionsCard canManage={canManage} />
+        {integrationsQuery.isError ? (
+          <div
+            role="alert"
+            className="flex flex-wrap items-center justify-between gap-3 border-l-2 border-destructive py-1 pl-3 text-sm text-destructive"
+          >
+            <p>Couldn&apos;t refresh integrations.</p>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => void integrationsQuery.refetch()}
+              disabled={integrationsQuery.isFetching}
+            >
+              {integrationsQuery.isFetching ? "Retrying…" : "Retry"}
+            </Button>
+          </div>
+        ) : null}
 
-      {!canManage ? (
-        <p className="text-sm text-muted-foreground">
-          Only workspace owners can connect or manage integrations.
-        </p>
-      ) : null}
+        <PendingActionsCard canManage={canManage} />
 
-      {filteredCategories.map(({ category, items }) => (
-        <IntegrationCategorySection
-          key={category.id}
-          category={category}
-          integrations={items}
-          canManage={canManage}
-          isConnected={(slug) => connectedSlugs.has(slug)}
-          hasRecord={(slug) => existingSlugs.has(slug)}
-          onSelect={handleSelect}
-          initialVisible={needle ? items.length : 6}
-        />
-      ))}
+        {!canManage ? (
+          <p className="text-sm text-muted-foreground">
+            Only workspace owners can connect or manage integrations.
+          </p>
+        ) : null}
 
-      {getAllIntegrations().length === 0 ? (
-        <EmptyState mode="pane" title="No integrations available" titleAs="p" />
-      ) : filteredCategories.length === 0 ? (
-        <EmptyState mode="inline" title="No integrations match your search" />
-      ) : null}
+        <TabsContent value="featured" className="space-y-8">
+          {filteredCategories.map(({ category, items }) => (
+            <IntegrationCategorySection
+              key={category.id}
+              category={category}
+              integrations={items}
+              canManage={canManage}
+              isConnected={(slug) => connectedSlugs.has(slug)}
+              hasRecord={(slug) => existingSlugs.has(slug)}
+              onSelect={handleSelect}
+              initialVisible={needle ? items.length : 6}
+            />
+          ))}
+
+          {getAllIntegrations().length === 0 ? (
+            <EmptyState mode="pane" title="No integrations available" titleAs="p" />
+          ) : filteredCategories.length === 0 ? (
+            <EmptyState mode="inline" title="No integrations match your search" />
+          ) : null}
+        </TabsContent>
+
+        <TabsContent value="catalog">
+          <ComposioCatalogPanel
+            canManage={canManage}
+            connectedSlugs={connectedSlugs}
+            existingSlugs={existingSlugs}
+            onSelectCurated={(slug) => void handleSelect(slug)}
+            enabled={activeView === "catalog"}
+          />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

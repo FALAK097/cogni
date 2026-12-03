@@ -108,7 +108,7 @@ export function IntegrationDetail({ slug, canManage }: { slug: string; canManage
             Integrations
           </Button>
           <h1 className="mt-3 text-2xl font-semibold tracking-tight text-foreground">
-            {manifest?.name ?? detail.provider}
+            {manifest?.name ?? detail.name}
           </h1>
         </div>
         <span
@@ -172,7 +172,11 @@ export function IntegrationDetail({ slug, canManage }: { slug: string; canManage
             Available actions
           </h2>
           {detail.capabilities.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No actions enabled.</p>
+            <p className="text-sm text-muted-foreground">
+              {manifest
+                ? "No actions enabled."
+                : "This toolkit is connected. No Cogni agent actions are enabled for it yet."}
+            </p>
           ) : (
             <div className="divide-y divide-border border-t border-border">
               {detail.capabilities.map((capability) => (
@@ -273,7 +277,7 @@ export function IntegrationDetail({ slug, canManage }: { slug: string; canManage
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Disconnect {manifest?.name ?? detail.provider}?</AlertDialogTitle>
+              <AlertDialogTitle>Disconnect {manifest?.name ?? detail.name}?</AlertDialogTitle>
               <AlertDialogDescription>
                 The agent will no longer be able to use this integration. Existing conversations and
                 action history remain available.
@@ -284,8 +288,16 @@ export function IntegrationDetail({ slug, canManage }: { slug: string; canManage
               <AlertDialogAction
                 onClick={() =>
                   disconnect.mutate(slug, {
-                    onSuccess: () => {
-                      toast({ title: "Integration disconnected" });
+                    onSuccess: (result) => {
+                      toast(
+                        result.cleanupPending
+                          ? {
+                              title: "Integration disconnected",
+                              description:
+                                "Composio still needs to remove a saved authentication configuration.",
+                            }
+                          : { title: "Integration disconnected" },
+                      );
                       router.push(INTEGRATIONS_SETTINGS_HREF);
                     },
                     onError: (error) =>
