@@ -53,18 +53,10 @@ export function CollapseMenuButton({
     <Collapsible open={isExpanded} onOpenChange={setIsCollapsed} className="mb-1 w-full">
       <div
         className={cn(
-          "relative mb-1 flex h-11 lg:h-10 overflow-hidden rounded-xl transition-colors hover:bg-muted dark:hover:bg-muted/50",
-          isMenuActive && "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
+          "relative mb-1 flex h-11 lg:h-10 overflow-hidden rounded-xl transition-colors duration-150 hover:bg-muted dark:hover:bg-muted/50",
+          isMenuActive && "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         )}
       >
-        {isMenuActive && (
-          <div className="absolute inset-0 transition-opacity duration-300 opacity-100">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,0,0,0.02)_1px,transparent_1px)] dark:bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[length:4px_4px]" />
-          </div>
-        )}
-        {isMenuActive && (
-          <div className="absolute inset-0 p-px transition-opacity duration-300 rounded-xl opacity-100 -z-10 bg-gradient-to-br from-transparent via-border to-transparent" />
-        )}
         <Button
           variant="ghost"
           className={cn(
@@ -162,19 +154,10 @@ export function CollapseMenuButton({
                   <Button
                     variant={isMenuActive ? "secondary" : "ghost"}
                     className={cn(
-                      "w-full h-10 mb-1 relative overflow-hidden flex items-center transition-[justify-content,padding]",
+                      "w-full h-10 mb-1 relative overflow-hidden flex items-center transition-colors duration-150",
                       isOpen === false ? "justify-center px-0" : "justify-start px-4",
-                      isMenuActive && "shadow-sm",
                     )}
                   >
-                    {isMenuActive && (
-                      <div className="absolute inset-0 transition-opacity duration-300 opacity-100">
-                        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,0,0,0.02)_1px,transparent_1px)] dark:bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[length:4px_4px]" />
-                      </div>
-                    )}
-                    {isMenuActive && (
-                      <div className="absolute inset-0 p-px transition-opacity duration-300 rounded-md opacity-100 -z-10 bg-gradient-to-br from-transparent via-border to-transparent" />
-                    )}
                     <div
                       className={cn(
                         "flex items-center w-full",

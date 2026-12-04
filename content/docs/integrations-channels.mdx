@@ -1,30 +1,66 @@
 ---
 title: Integrations and channels
-description: Connect implemented providers and control approval for external actions.
+description: Connect workspace apps and distinguish available connections from supported agent actions.
 ---
 
 Owners manage integrations in workspace settings. A connection belongs to the active workspace and may require provider credentials, OAuth consent, bot installation, webhook configuration, or channel identifiers.
 
-## Implemented providers
+The **Integrations** screen has one search across three sections:
+
+- **Cogni actions** lists providers with reviewed actions or channel adapters.
+- **Other connections** shows additional workspace apps that need management or attention.
+- **App catalog** searches available services through Composio. Its results load in pages; a connection does not enable every tool the app exposes.
+
+Each app has one workspace connection record. A provider may need additional channel setup before inbound messages or outbound actions work.
+
+## Featured providers
 
 | Provider        | Current Cogni capability                                                      |
 | --------------- | ----------------------------------------------------------------------------- |
 | Gmail           | Send approved email actions.                                                  |
 | Google Calendar | Run availability and approved event actions through the workspace connection. |
 | Slack           | Send notifications and receive configured channel messages.                   |
-| Discord         | Send bot messages and receive configured channel replies.                     |
+| Discord Bot     | Send bot messages and receive configured channel replies.                     |
 | Google Chat     | Receive and route configured space messages.                                  |
 | WhatsApp        | Receive and route configured business messages.                               |
 | Microsoft Teams | Receive and route configured Teams messages, including Adaptive Card input.   |
 
 The integration detail screen is the source of truth for the fields and actions available for a provider in the current workspace. Verify each provider action with that workspace connection before relying on it operationally.
 
-## Connect a provider
+## App catalog
+
+Open **Settings → Integrations** to search by app or capability and filter the catalog by category.
+
+1. Select **Connect** on an app. Choose **Manage** or **Review** to open an existing connection before reconnecting.
+2. Pick an authentication method when the toolkit offers more than one.
+   - **Managed by Composio** uses Composio's OAuth app or managed credentials. No provider setup is required in Cogni.
+   - **Custom authentication** asks for the fields the provider requires, such as a client ID, client secret, API key, or tenant URL. Cogni sends these setup values directly to Composio and does not store their plaintext in its database.
+3. Complete the provider's sign-in or setup in the window that opens.
+4. Return to Cogni. The connection is verified against Composio before it is marked **Connected**.
+
+A toolkit can show **Connection only** when Cogni has not reviewed any agent actions for it. The connection is still useful for provider-side setup and future actions, but the agent will not call unreviewed tools.
+
+If a toolkit has no supported connection method, it is listed but cannot be connected. No-auth toolkits do not need a connection record to be usable in a future action.
+
+### Reconnect and saved credentials
+
+When a workspace already saved a custom authentication configuration, the reconnect dialog offers **Reuse saved workspace credentials**. Reusing the saved configuration avoids re-entering provider credentials. If the saved configuration no longer matches the toolkit or authentication scheme, Cogni asks you to connect again instead of silently using a stale config.
+
+Cogni verifies a connection in two places:
+
+- The catalog detail dialog reads saved authentication state only for workspace owners.
+- The integration detail screen re-checks the Composio connected account and reports its provider status.
+
+### Disconnect
+
+Disconnecting removes the connected account from Composio and stops Cogni from using it. It does not revoke the provider grant itself; to revoke Cogni's access at the provider, remove the app from your provider account settings. Cogni also removes workspace-owned custom authentication configurations. If Composio cannot remove a saved configuration immediately, the connection is still marked disconnected and Cogni records the pending cleanup so it can be retried later. Existing conversations and action history remain available.
+
+## Connect a featured provider
 
 1. Open workspace settings and select **Integrations**.
-2. Choose the provider and enter the requested connection settings.
+2. Choose the provider under **Cogni actions**.
 3. Complete any provider-side OAuth, bot, webhook, or channel setup.
-4. Save the connection and run the available action from its detail screen.
+4. Save the connection and run an available action from its detail screen.
 
 Never place provider secrets in agent instructions, knowledge sources, or widget embed markup.
 
@@ -33,3 +69,7 @@ Never place provider secrets in agent instructions, knowledge sources, or widget
 External actions can require explicit approval. Owners manage the connection and approval policy; a proposed action is not treated as completed until the provider confirms it.
 
 For channel integrations, verify both inbound routing to the Cogni inbox and the configured outbound action before using the channel operationally. If delivery is uncertain, inspect the provider response and conversation activity before retrying to avoid duplicate messages.
+
+## Permissions
+
+Only workspace owners can connect, reconnect, or disconnect an integration and view saved authentication state. Other members can see connection health and action history for the active workspace, but cannot start a provider connection.

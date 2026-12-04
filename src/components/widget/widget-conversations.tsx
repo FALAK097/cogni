@@ -231,7 +231,7 @@ export function WidgetConversations({ canManage }: WidgetConversationsProps) {
                   {selectedSavedView?.name ?? activeView?.label ?? "Choose an inbox view"}
                 </SelectValue>
                 {!selectedSavedView && activeViewCount > 0 ? (
-                  <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+                  <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground tabular-nums">
                     {activeViewCount}
                   </span>
                 ) : null}
@@ -243,7 +243,7 @@ export function WidgetConversations({ canManage }: WidgetConversationsProps) {
                     <SelectItem key={tab.value} value={tab.value} className="min-h-10 rounded-lg">
                       <span>{tab.label}</span>
                       {count > 0 ? (
-                        <span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+                        <span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground tabular-nums">
                           {count}
                         </span>
                       ) : null}
@@ -302,45 +302,43 @@ export function WidgetConversations({ canManage }: WidgetConversationsProps) {
       </header>
 
       {isWorkspaceInboxEmpty ? (
-        <div className="flex min-h-0 flex-1 p-2 sm:px-4 sm:pb-4">
+        <div className="flex min-h-0 flex-1 border-t border-border xl:border-t-0">
           <section
             className={cn(
               panelBoxClassName,
               "w-full items-center justify-center gap-3 p-6 text-center",
             )}
           >
-            <span className="flex size-11 items-center justify-center rounded-xl border border-border/60 bg-background text-muted-foreground">
-              <MessageSquare className="size-5" aria-hidden="true" />
-            </span>
+            <MessageSquare className="size-6 text-muted-foreground" aria-hidden="true" />
             <div>
-              <h2 className="text-sm font-semibold text-foreground">Your inbox is ready</h2>
-              <p className="mt-1 max-w-sm text-sm leading-relaxed text-muted-foreground">
-                To receive conversations, deploy your website widget from Agent or connect and
-                configure a supported inbound channel in Settings.
+              <h2 className="text-sm font-semibold text-foreground">No conversations yet</h2>
+              <p className="mt-1 max-w-sm text-sm text-muted-foreground">
+                Deploy the widget in Agent or connect an inbound channel in Settings.
               </p>
             </div>
             {canManage ? (
-              <Button
-                nativeButton={false}
-                render={<Link href={agentHref()} />}
-                variant="outline"
-                size="sm"
-                className="min-h-11 px-4"
-              >
-                Set up your agent
-              </Button>
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <Button
+                  nativeButton={false}
+                  render={<Link href={agentHref()} />}
+                  variant="outline"
+                  size="sm"
+                  className="px-4"
+                >
+                  Open Agent
+                </Button>
+                <Link
+                  href={`${APP_ROUTES.settings}?section=integrations`}
+                  className="inline-flex h-9 items-center px-3 text-sm font-medium text-foreground underline-offset-4 hover:underline"
+                >
+                  Integrations
+                </Link>
+              </div>
             ) : (
               <p className="max-w-sm text-xs text-muted-foreground">
-                A workspace owner can deploy the website widget from Agent or connect and configure
-                a supported inbound channel in Settings.
+                Ask a workspace owner to deploy the widget or connect a channel.
               </p>
             )}
-            <Link
-              href={APP_ROUTES.settings}
-              className="min-h-11 inline-flex items-center rounded-md px-3 text-sm font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
-            >
-              View connections
-            </Link>
           </section>
         </div>
       ) : (

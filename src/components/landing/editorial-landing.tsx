@@ -22,7 +22,7 @@ const faqs = [
   ],
   [
     "How do connections work?",
-    "Connect supported services in workspace settings. Each connection has its own credentials, permissions, and setup requirements. Messaging channels also require provider configuration.",
+    "Connect featured providers for reviewed agent actions, or browse 2,000+ apps in the Composio catalog. Each connection has its own credentials, permissions, and setup requirements. A catalog connection stays separate from agent actions until Cogni reviews them.",
   ],
   [
     "Will changes go live as soon as I edit them?",
@@ -34,48 +34,42 @@ export function EditorialLanding() {
   return (
     <>
       <section className={cn(container, "pb-20 pt-20 text-center sm:pb-28 sm:pt-28")}>
-        <p className="mb-6 text-sm text-muted-foreground">A little more help. A lot more human.</p>
-        <h1 className="font-display text-[3.5rem] leading-[1.02] tracking-tight sm:text-7xl lg:text-[88px]">
-          Good answers.
-          <br />
-          <em>Great handoffs.</em>
-        </h1>
-        <p className="mx-auto mt-7 max-w-[520px] text-pretty text-base leading-7 text-muted-foreground sm:text-lg">
-          AI support that learns from your knowledge. A shared inbox that keeps your team in the
-          conversation.
-        </p>
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link href="/sign-in" className={cn(buttonVariants({ size: "lg" }), "px-7")}>
-            Get started <span aria-hidden="true">↗</span>
-          </Link>
-          <a
-            href="#how-it-works"
-            className={cn(buttonVariants({ variant: "outline", size: "lg" }), "bg-card px-7")}
-          >
-            See how it works
-          </a>
-        </div>
-        <div className="relative mx-auto mt-14 max-w-[900px] rounded-[28px] border border-border bg-cream p-3 sm:mt-20 sm:p-7">
-          <div className="grid overflow-hidden rounded-2xl border border-border bg-card md:grid-cols-[200px_1fr]">
-            <aside className="hidden border-r bg-background p-5 text-left md:block">
-              <p className="mb-8 text-sm font-medium">Atlas workspace</p>
-              <p className="mb-3 rounded-xl bg-secondary px-3 py-2.5 text-sm">
-                ◉ Inbox <span className="float-right text-muted-foreground">3</span>
-              </p>
-              <p className="px-3 py-2.5 text-sm text-muted-foreground">◇ Agent</p>
-              <p className="px-3 py-2.5 text-sm text-muted-foreground">▥ Insights</p>
-              <p className="mb-4 mt-10 text-xs text-muted-foreground">Your views</p>
-              <p className="px-3 py-2 text-sm text-muted-foreground">Assigned to me</p>
-              <p className="px-3 py-2 text-sm text-muted-foreground">Needs a human</p>
-              <p className="px-3 py-2 text-sm text-muted-foreground">Resolved</p>
-            </aside>
-            <div className="p-3 sm:p-5">
-              <SupportStory />
-            </div>
-          </div>
-          <p className="mt-4 text-xs text-muted-foreground">
-            An example of the support loop. Fictional workspace and messages.
+        <div className="hero-enter">
+          <p className="mb-6 text-sm text-muted-foreground">
+            AI customer support for small SaaS teams
           </p>
+          <h1 className="mx-auto max-w-[920px] text-balance font-display text-[2.6rem] leading-[1.02] tracking-tight sm:text-6xl lg:text-[76px]">
+            A support agent
+            <br className="hidden sm:block" /> <em>your team can trust.</em>
+          </h1>
+          <p className="mx-auto mt-7 max-w-[640px] text-pretty text-base leading-7 text-muted-foreground sm:text-lg">
+            Train Cogni on approved knowledge, test the questions that matter, publish it to your
+            site, and take over with the full conversation in one shared inbox.
+          </p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Link href="/sign-in" className={cn(buttonVariants({ size: "lg" }), "px-7")}>
+              Build your agent <span aria-hidden="true">↗</span>
+            </Link>
+            <a
+              href="#how-it-works"
+              className={cn(buttonVariants({ variant: "outline", size: "lg" }), "bg-card px-7")}
+            >
+              See the workflow
+            </a>
+          </div>
+          <figure className="relative mx-auto mt-14 max-w-[1040px] sm:mt-20">
+            <div className="image-outline overflow-hidden rounded-2xl bg-[#171716]">
+              <Image
+                src="/assets/product/agent-test-grounded-answer.png"
+                alt="Cogni Agent Test showing the Atlas Guide answering a trial question from the retrieved Atlas support handbook"
+                width={1800}
+                height={1125}
+                sizes="(max-width: 1120px) calc(100vw - 48px), 1000px"
+                priority
+                className="h-[430px] w-full object-cover object-[78%_center] sm:h-auto sm:object-contain"
+              />
+            </div>
+          </figure>
         </div>
       </section>
 
@@ -85,7 +79,6 @@ export function EditorialLanding() {
       >
         <div className={cn(container, "grid items-center gap-12 lg:grid-cols-2 lg:gap-20")}>
           <div>
-            <p className="mb-5 text-sm text-muted-foreground">KNOWLEDGE, PUT TO WORK</p>
             <h2 className={heading}>
               Your knowledge.
               <br />
@@ -102,11 +95,8 @@ export function EditorialLanding() {
             </ul>
           </div>
           <div className="rounded-2xl bg-[#282624] p-6 text-[#f8f6f0] sm:p-9">
-            <div className="mb-8 flex items-center justify-between">
-              <span className="text-sm">Knowledge base</span>
-              <span className="rounded-full border border-white/20 px-3 py-1 text-xs">
-                Example sources
-              </span>
+            <div className="mb-6 flex items-center justify-between">
+              <span className="text-sm font-medium">Knowledge base</span>
             </div>
             {[
               ["Exporting your workspace", "Website page"],
@@ -121,14 +111,9 @@ export function EditorialLanding() {
                   <p className="text-sm">{name}</p>
                   <p className="mt-1.5 text-xs text-white/60">{type}</p>
                 </div>
-                <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs text-[#b9dfc8]">
-                  Ready
-                </span>
+                <span className="text-xs font-medium text-[#b9dfc8]">Ready</span>
               </div>
             ))}
-            <p className="mt-7 text-xs leading-5 text-white/60">
-              Better source material gives your agent a better foundation.
-            </p>
           </div>
         </div>
       </section>
@@ -139,11 +124,8 @@ export function EditorialLanding() {
           "grid items-center gap-12 py-20 sm:py-28 lg:grid-cols-2 lg:gap-20",
         )}
       >
-        <div className="rounded-[28px] bg-muted p-5 sm:p-8">
-          <SupportStory compact />
-        </div>
+        <SupportStory compact />
         <div>
-          <p className="mb-5 text-sm text-muted-foreground">ONE CONVERSATION, ALL THE CONTEXT</p>
           <h2 className={heading}>
             AI when it helps.
             <br />
@@ -169,9 +151,6 @@ export function EditorialLanding() {
       >
         <div className={container}>
           <div className="max-w-xl">
-            <p className="mb-5 text-sm text-muted-foreground">
-              FROM FIRST SOURCE TO FIRST CONVERSATION
-            </p>
             <h2 className={heading}>
               Make it yours.
               <br />
@@ -197,7 +176,7 @@ export function EditorialLanding() {
               ],
             ].map(([number, title, copy]) => (
               <li key={number} className="border-t border-input pt-5">
-                <span className="text-xs text-muted-foreground">{number}</span>
+                <span className="text-xs text-muted-foreground tabular-nums">{number}</span>
                 <h3 className="mb-3 mt-6 text-lg font-medium">{title}</h3>
                 <p className="text-sm leading-6 text-muted-foreground">{copy}</p>
               </li>
@@ -214,16 +193,22 @@ export function EditorialLanding() {
         )}
       >
         <div>
-          <p className="mb-5 text-sm text-muted-foreground">A PLACE IN YOUR STACK</p>
           <h2 className={heading}>
             Works alongside
             <br />
             <em>your everyday tools.</em>
           </h2>
           <p className="mt-6 text-base leading-7 text-muted-foreground">
-            Connect supported services for agent actions and team workflows. Set up each connection
-            with the permissions and provider configuration it needs.
+            Connect featured providers for reviewed agent actions and team workflows. Or browse
+            2,000+ apps in the Composio catalog and set up each connection with the permissions it
+            needs. Unreviewed tools never reach a customer.
           </p>
+          <Link
+            href="/docs/integrations-channels"
+            className="mt-7 inline-flex items-center gap-2 text-sm font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground"
+          >
+            How integrations work <span aria-hidden="true">↗</span>
+          </Link>
         </div>
         <div className="grid grid-cols-2 gap-3">
           {getAllIntegrations()
@@ -231,7 +216,7 @@ export function EditorialLanding() {
             .map((item) => (
               <div
                 key={item.slug}
-                className="flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-4"
+                className="flex items-center gap-3 rounded-lg bg-muted/40 px-4 py-3.5"
               >
                 <Image
                   src={item.icon}
@@ -244,6 +229,18 @@ export function EditorialLanding() {
                 <span className="text-sm font-medium">{item.name}</span>
               </div>
             ))}
+          <Link
+            href="/docs/integrations-channels"
+            className="flex items-center gap-3 rounded-lg border border-dashed border-input px-4 py-3.5 transition-colors hover:bg-muted/40"
+          >
+            <span
+              aria-hidden="true"
+              className="flex size-7 shrink-0 items-center justify-center text-base text-muted-foreground"
+            >
+              +
+            </span>
+            <span className="text-sm font-medium">2,000+ more apps</span>
+          </Link>
         </div>
       </section>
 

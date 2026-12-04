@@ -18,15 +18,14 @@ export function LegalDocument({ title, description, effectiveDate, sections }: L
   return (
     <MarketingShell>
       <article className="mx-auto max-w-3xl px-5 py-16 md:py-20">
-        <header className="mb-12 border-b border-border/40 pb-10">
-          <p className="mb-3 text-sm font-semibold uppercase tracking-[0.15em] text-primary">
-            Legal
-          </p>
+        <header className="mb-12 border-b border-border pb-10">
           <h1 className="font-display text-5xl tracking-tight text-foreground sm:text-6xl">
             {title}
           </h1>
           <p className="mt-4 text-base leading-relaxed text-muted-foreground">{description}</p>
-          <p className="mt-4 text-sm text-muted-foreground">Effective date: {effectiveDate}</p>
+          <p className="mt-4 text-sm text-muted-foreground tabular-nums">
+            Effective date: {effectiveDate}
+          </p>
         </header>
 
         <div className="space-y-10">

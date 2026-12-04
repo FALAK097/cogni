@@ -25,6 +25,7 @@ export type IntegrationMetadataField = {
 export type IntegrationManifest = {
   id: string;
   slug: string;
+  composioToolkitSlug?: string;
   name: string;
   subtitle: string;
   description: string;

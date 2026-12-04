@@ -51,70 +51,64 @@ export function BookingSettingsCard() {
     return (
       <div
         role="alert"
-        className="flex flex-col items-start gap-4 rounded-xl border border-border bg-background p-5 sm:flex-row sm:items-center sm:justify-between"
+        className="flex flex-wrap items-center justify-between gap-4 border-l-2 border-destructive py-1 pl-3 text-sm text-destructive"
       >
-        <div>
-          <h2 className="text-sm font-semibold text-foreground">Booking settings unavailable</h2>
-          <p className="mt-1 text-xs text-muted-foreground">
-            We couldn’t load booking settings. Check your connection and try again.
-          </p>
-        </div>
+        <p>Booking settings unavailable.</p>
         <Button
           variant="outline"
           size="sm"
           onClick={() => void query.refetch()}
           disabled={query.isFetching}
         >
-          {query.isFetching ? "Trying again…" : "Try again"}
+          {query.isFetching ? "Retrying…" : "Retry"}
         </Button>
       </div>
     );
   }
 
   return (
-    <div className="space-y-4">
+    <section aria-labelledby="booking-settings-heading" className="space-y-6">
+      <div className="border-b border-border pb-4">
+        <h2 id="booking-settings-heading" className="text-base font-semibold tracking-tight">
+          Booking
+        </h2>
+      </div>
+
       {query.isError ? (
-        <output className="flex flex-col items-start gap-3 rounded-lg border border-border bg-muted/40 px-4 py-3 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <p>Couldn’t refresh booking settings. Showing the last loaded settings.</p>
+        <output className="flex flex-wrap items-center justify-between gap-3 border-l-2 border-destructive py-1 pl-3 text-sm text-destructive">
+          <p>Couldn&apos;t refresh booking settings.</p>
           <Button
             variant="outline"
             size="sm"
             onClick={() => void query.refetch()}
             disabled={query.isFetching}
           >
-            {query.isFetching ? "Trying again…" : "Try again"}
+            {query.isFetching ? "Retrying…" : "Retry"}
           </Button>
         </output>
       ) : null}
+
       <BookingForm
         key={JSON.stringify(query.data.settings)}
         initial={query.data.settings}
         workspaceId={workspaceId}
       />
-    </div>
+    </section>
   );
 }
 
 function BookingSettingsSkeleton() {
   return (
-    <output
-      aria-busy="true"
-      aria-label="Loading booking settings"
-      className="block space-y-4 rounded-xl border border-border bg-background p-5"
-    >
-      <div aria-hidden="true" className="space-y-2">
-        <Skeleton className="h-5 w-40" />
-        <Skeleton className="h-4 w-64 max-w-full" />
+    <output aria-busy="true" aria-label="Loading booking settings" className="block space-y-6">
+      <div aria-hidden="true" className="border-b border-border pb-4">
+        <Skeleton className="h-5 w-24" />
       </div>
-      <div
-        aria-hidden="true"
-        className="flex h-12 items-center justify-between rounded-lg border border-border p-3"
-      >
+      <div aria-hidden="true" className="flex items-center justify-between py-2">
         <Skeleton className="h-4 w-40" />
         <Skeleton className="h-5 w-9 rounded-full" />
       </div>
       <div aria-hidden="true" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {Array.from({ length: 6 }).map((_, index) => (
+        {Array.from({ length: 5 }).map((_, index) => (
           <div key={index} className="space-y-2">
             <Skeleton className="h-4 w-24" />
             <Skeleton className="h-9 w-full rounded-md" />
@@ -177,31 +171,18 @@ function BookingForm({
 
   return (
     <form
-      className="space-y-5 rounded-xl border border-border bg-background p-4 sm:p-5"
+      className="space-y-6"
       onSubmit={(event) => {
         event.preventDefault();
         void form.handleSubmit();
       }}
     >
-      <div>
-        <h2 className="text-sm font-semibold text-foreground">Appointment booking</h2>
-        <p className="text-xs text-muted-foreground">
-          Offer automated calendar bookings through your widget with team approvals and
-          notifications.
-        </p>
-      </div>
-
       <form.Field name="enabled">
         {(field) => (
-          <div className="flex items-center justify-between rounded-lg border border-border bg-muted/20 p-3">
-            <div className="space-y-0.5">
-              <Label htmlFor="booking-enabled" className="text-xs font-medium cursor-pointer">
-                Enable booking workflow
-              </Label>
-              <p className="text-[11px] text-muted-foreground">
-                Allows customers to check availability and book meetings inside the chat widget.
-              </p>
-            </div>
+          <div className="flex items-center justify-between gap-4 border-b border-border pb-4">
+            <Label htmlFor="booking-enabled" className="cursor-pointer text-sm font-medium">
+              Enable appointment booking
+            </Label>
             <Switch
               id="booking-enabled"
               checked={field.state.value}
@@ -214,17 +195,13 @@ function BookingForm({
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <form.Field name="timezone">
           {(field) => (
-            <Field
-              label="Timezone"
-              htmlFor="booking-timezone"
-              hint="IANA timezone, e.g. America/New_York or UTC"
-            >
+            <Field label="Timezone" htmlFor="booking-timezone">
               <Input
                 id="booking-timezone"
                 value={field.state.value}
                 onChange={(event) => field.handleChange(event.target.value)}
                 placeholder="UTC"
-                className="h-9 text-xs"
+                className="h-9 text-sm"
               />
             </Field>
           )}
@@ -232,11 +209,7 @@ function BookingForm({
 
         <form.Field name="durationMinutes">
           {(field) => (
-            <Field
-              label="Meeting length (min)"
-              htmlFor="booking-duration"
-              hint="Duration for each appointment"
-            >
+            <Field label="Meeting length (min)" htmlFor="booking-duration">
               <Input
                 id="booking-duration"
                 type="number"
@@ -244,7 +217,7 @@ function BookingForm({
                 max={240}
                 value={field.state.value}
                 onChange={(event) => field.handleChange(Number(event.target.value))}
-                className="h-9 text-xs"
+                className="h-9 text-sm tabular-nums"
               />
             </Field>
           )}
@@ -252,11 +225,7 @@ function BookingForm({
 
         <form.Field name="bufferMinutes">
           {(field) => (
-            <Field
-              label="Buffer between meetings (min)"
-              htmlFor="booking-buffer"
-              hint="Padding between consecutive slots"
-            >
+            <Field label="Buffer (min)" htmlFor="booking-buffer">
               <Input
                 id="booking-buffer"
                 type="number"
@@ -264,7 +233,7 @@ function BookingForm({
                 max={120}
                 value={field.state.value}
                 onChange={(event) => field.handleChange(Number(event.target.value))}
-                className="h-9 text-xs"
+                className="h-9 text-sm tabular-nums"
               />
             </Field>
           )}
@@ -272,13 +241,13 @@ function BookingForm({
 
         <form.Field name="workingHours.start">
           {(field) => (
-            <Field label="Day start time" htmlFor="booking-start" hint="Earliest bookable slot">
+            <Field label="Start time" htmlFor="booking-start">
               <Input
                 id="booking-start"
                 type="time"
                 value={field.state.value}
                 onChange={(event) => field.handleChange(event.target.value)}
-                className="h-9 text-xs"
+                className="h-9 text-sm tabular-nums"
               />
             </Field>
           )}
@@ -286,13 +255,13 @@ function BookingForm({
 
         <form.Field name="workingHours.end">
           {(field) => (
-            <Field label="Day end time" htmlFor="booking-end" hint="Latest appointment ending time">
+            <Field label="End time" htmlFor="booking-end">
               <Input
                 id="booking-end"
                 type="time"
                 value={field.state.value}
                 onChange={(event) => field.handleChange(event.target.value)}
-                className="h-9 text-xs"
+                className="h-9 text-sm tabular-nums"
               />
             </Field>
           )}
@@ -313,7 +282,7 @@ function BookingForm({
 
           return (
             <div className="space-y-2">
-              <Label className="text-xs font-medium">Allowed days</Label>
+              <Label className="text-sm font-medium">Available days</Label>
               <div className="flex flex-wrap gap-1.5">
                 {DAY_NAMES.map((day) => {
                   const active = selected.includes(day.value);
@@ -323,10 +292,10 @@ function BookingForm({
                       type="button"
                       onClick={() => toggleDay(day.value)}
                       className={cn(
-                        "h-8 min-w-10 rounded-md border px-2.5 text-xs font-medium transition-colors",
+                        "h-8 min-w-10 rounded-md px-2.5 text-xs font-medium transition-colors",
                         active
-                          ? "border-primary bg-primary text-primary-foreground"
-                          : "border-border bg-background text-muted-foreground hover:bg-muted/50 hover:text-foreground",
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-muted text-muted-foreground hover:text-foreground",
                       )}
                     >
                       {day.label}
@@ -334,9 +303,6 @@ function BookingForm({
                   );
                 })}
               </div>
-              <p className="text-[11px] text-muted-foreground">
-                Days of the week when appointments can be scheduled.
-              </p>
             </div>
           );
         }}
@@ -344,33 +310,36 @@ function BookingForm({
 
       <form.Field name="handoffFallback">
         {(field) => (
-          <Field
-            label="Handoff fallback message"
-            htmlFor="booking-fallback"
-            hint="Message shown to customers if no slots are available or booking cannot complete"
-          >
+          <Field label="Handoff fallback message" htmlFor="booking-fallback">
             <Textarea
               id="booking-fallback"
               value={field.state.value}
               onChange={(event) => field.handleChange(event.target.value)}
               rows={2}
-              className="resize-none text-xs"
+              className="resize-none text-sm"
             />
           </Field>
         )}
       </form.Field>
 
       {mutation.isError ? (
-        <p className="text-xs text-destructive">{mutation.error.message}</p>
-      ) : null}
-      {mutation.isSuccess ? (
-        <p className="text-xs text-emerald-600 dark:text-emerald-400">Booking settings saved.</p>
+        <p
+          role="alert"
+          className="border-l-2 border-destructive py-0.5 pl-3 text-xs text-destructive"
+        >
+          {mutation.error.message}
+        </p>
       ) : null}
 
-      <div className="pt-2">
+      <div className="flex items-center gap-3">
         <Button type="submit" size="sm" disabled={mutation.isPending}>
-          {mutation.isPending ? "Saving…" : "Save booking settings"}
+          {mutation.isPending ? "Saving…" : "Save changes"}
         </Button>
+        {mutation.isSuccess ? (
+          <output aria-live="polite" className="text-xs text-muted-foreground">
+            Saved
+          </output>
+        ) : null}
       </div>
     </form>
   );
@@ -379,21 +348,18 @@ function BookingForm({
 function Field({
   label,
   htmlFor,
-  hint,
   children,
 }: {
   label: string;
   htmlFor: string;
-  hint?: string;
   children: React.ReactNode;
 }) {
   return (
     <div className="space-y-1.5">
-      <Label htmlFor={htmlFor} className="text-xs font-medium">
+      <Label htmlFor={htmlFor} className="text-sm font-medium">
         {label}
       </Label>
       {children}
-      {hint ? <p className="text-[11px] text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }

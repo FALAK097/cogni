@@ -57,7 +57,6 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { CountryFlag } from "@/components/ui/country-flag";
 import { Input } from "@/components/ui/input";
@@ -84,7 +83,6 @@ import {
 import {
   Popover,
   PopoverContent,
-  PopoverDescription,
   PopoverHeader,
   PopoverTitle,
   PopoverTrigger,
@@ -150,11 +148,7 @@ import {
   ChatMessageHeader,
 } from "@/components/ui/chat";
 
-import {
-  scrollPaneClassName,
-  detailCardClassName,
-  composerBoxClassName,
-} from "./conversation-layout";
+import { scrollPaneClassName, composerBoxClassName } from "./conversation-layout";
 
 interface ConversationDetailProps {
   conversationId: string;
@@ -263,14 +257,6 @@ function statusBadgeVariant(status: string): "default" | "secondary" | "outline"
     default:
       return "outline";
   }
-}
-
-function detailCardHeaderClassName() {
-  return "px-4 py-3";
-}
-
-function detailCardContentClassName() {
-  return "px-4 pb-4";
 }
 
 export function ConversationDetail({
@@ -826,16 +812,16 @@ export function ConversationDetail({
       {isError ? (
         <output
           aria-live="polite"
-          className="mx-3 mt-2 flex shrink-0 items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/40 px-3 py-2 text-xs sm:mx-4"
+          className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-2 text-xs sm:px-6"
         >
           <span className="min-w-0 truncate text-muted-foreground">
-            Couldn’t refresh. Showing the last loaded conversation.
+            Couldn&apos;t refresh. Showing the last loaded conversation.
           </span>
           <Button
             type="button"
             variant="outline"
             size="sm"
-            className="h-8 shrink-0 px-2.5"
+            className="h-7 shrink-0 px-2.5"
             onClick={() => void refetch()}
             disabled={isFetching}
             aria-busy={isFetching}
@@ -1090,31 +1076,17 @@ export function ConversationDetail({
               {handoffStatus.state === "queued" ? (
                 <output
                   aria-label="Human handoff requested"
-                  className="block rounded-xl border border-amber-300/80 bg-amber-50/70 p-3.5 text-xs text-amber-900 shadow-sm dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200"
+                  className="block border-l-2 border-amber-500/70 bg-amber-50/40 px-3.5 py-2.5 text-xs text-amber-900 dark:bg-amber-950/20 dark:text-amber-200"
                 >
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex items-start gap-2.5">
+                    <div className="flex items-center gap-2">
                       <AlertCircle
-                        className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400"
+                        className="size-4 shrink-0 text-amber-600 dark:text-amber-400"
                         aria-hidden="true"
                       />
-                      <div className="space-y-0.5">
-                        <p className="font-semibold text-foreground">
-                          Human handoff requested · Queued for teammate
-                        </p>
-                        <p className="text-muted-foreground">
-                          Visitor requested a human or matched escalation criteria. AI replies are
-                          paused.
-                        </p>
-                        <Link
-                          href="/docs/inbox-conversations"
-                          className="inline-block text-muted-foreground underline underline-offset-2 hover:text-foreground"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          Takeover guide
-                        </Link>
-                      </div>
+                      <span className="font-medium text-foreground">
+                        Human handoff requested · AI replies paused
+                      </span>
                     </div>
                     {!isAssignedToMe ? (
                       <Button
@@ -1126,7 +1098,7 @@ export function ConversationDetail({
                         disabled={takeOverMutation.isPending}
                       >
                         <UserPlus className="size-3.5" aria-hidden="true" />
-                        Take over & reply
+                        Take over &amp; reply
                       </Button>
                     ) : null}
                   </div>
@@ -1134,14 +1106,13 @@ export function ConversationDetail({
               ) : handoffStatus.state === "assigned" ? (
                 <output
                   aria-label="Assigned to teammate"
-                  className="block rounded-xl bg-success-muted p-3 text-xs text-success"
+                  className="block rounded-lg bg-success-muted/60 px-3.5 py-2.5 text-xs text-success"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <UserCheck className="size-4 shrink-0 text-success" aria-hidden="true" />
                       <span className="font-medium">
-                        Assigned to {assignedMemberName ?? session.assigneeName} · Teammate response
-                        expected
+                        Assigned to {assignedMemberName ?? session.assigneeName} · AI paused
                       </span>
                     </div>
                     <Button
@@ -1177,20 +1148,12 @@ export function ConversationDetail({
                   return (
                     <div
                       key={`appointment-timeline-${workflow.id}`}
-                      className="w-full rounded-lg border border-border bg-background p-3.5 text-xs sm:p-4"
+                      className="w-full border-y border-border py-3 text-xs"
                     >
-                      <div className="flex items-start justify-between gap-2 border-b border-border pb-3">
-                        <div className="min-w-0 space-y-0.5">
-                          <div className="flex items-center gap-1.5">
-                            <Calendar
-                              className="size-3.5 shrink-0 text-primary"
-                              aria-hidden="true"
-                            />
-                            <span className="truncate font-semibold text-foreground">{title}</span>
-                          </div>
-                          <p className="text-[11px] text-muted-foreground">
-                            Appointment booking workflow
-                          </p>
+                      <div className="flex items-center justify-between gap-2 border-b border-border pb-2.5">
+                        <div className="flex min-w-0 items-center gap-1.5">
+                          <Calendar className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
+                          <span className="truncate font-semibold text-foreground">{title}</span>
                         </div>
                         <Badge
                           variant={workflowStatusVariant(workflow.status)}
@@ -1199,14 +1162,14 @@ export function ConversationDetail({
                           {isConfirmed
                             ? "Confirmed"
                             : isWaiting
-                              ? "Pending Approval"
+                              ? "Pending approval"
                               : isFailed
                                 ? "Failed"
                                 : formatStatusLabel(workflow.status)}
                         </Badge>
                       </div>
 
-                      <div className="grid grid-cols-1 gap-2 pt-3 sm:grid-cols-2">
+                      <div className="grid grid-cols-1 gap-2 pt-3 sm:grid-cols-2 tabular-nums">
                         <div>
                           <span className="block text-[11px] text-muted-foreground">
                             Date & Time
@@ -1269,11 +1232,10 @@ export function ConversationDetail({
                       </div>
 
                       {isFailed || workflow.errorMessage ? (
-                        <div className="mt-3 rounded-md border border-rose-200 bg-rose-50/50 p-2.5 text-[11px] text-rose-900 dark:border-rose-900/50 dark:bg-rose-950/20 dark:text-rose-200">
-                          <p className="font-medium">Booking could not be scheduled</p>
+                        <div className="mt-3 border-l-2 border-destructive py-0.5 pl-2.5 text-[11px] text-destructive">
+                          <p className="font-medium">Booking failed</p>
                           <p className="mt-0.5 text-muted-foreground">
-                            {workflow.errorMessage ||
-                              "The selected time could not be booked. Handoff fallback: assign to an agent to follow up directly."}
+                            {workflow.errorMessage || "Assign to a teammate to follow up directly."}
                           </p>
                         </div>
                       ) : null}
@@ -1323,12 +1285,12 @@ export function ConversationDetail({
 
         <div className="shrink-0 px-3 pb-3 sm:px-4">
           {copilotMutation.data && composerMode === "reply" ? (
-            <div className="mb-2 space-y-2 rounded-xl border border-border bg-muted/40 p-3">
+            <div className="mb-2 space-y-2 rounded-lg bg-muted/50 p-3">
               <div className="flex items-center justify-between gap-2">
                 <p className="flex items-center gap-1.5 text-xs font-semibold">
                   <Bot className="h-3.5 w-3.5" /> Copilot draft
                 </p>
-                <span className="text-xs text-muted-foreground">Never sent automatically</span>
+                <span className="text-xs text-muted-foreground">Draft only</span>
               </div>
               <p className="text-xs leading-relaxed text-muted-foreground">
                 {copilotMutation.data.summary}
@@ -1462,9 +1424,6 @@ export function ConversationDetail({
                               <PopoverTitle>
                                 {macroEditor.id ? "Edit saved reply" : "New saved reply"}
                               </PopoverTitle>
-                              <PopoverDescription>
-                                Shared with your workspace. Choosing one adds it to your draft.
-                              </PopoverDescription>
                             </PopoverHeader>
                             <label
                               htmlFor="saved-reply-name"
@@ -1528,9 +1487,6 @@ export function ConversationDetail({
                           <div className="p-2">
                             <PopoverHeader className="px-2 pb-2 pt-1">
                               <PopoverTitle>Saved replies</PopoverTitle>
-                              <PopoverDescription>
-                                Insert a reply into your draft. Nothing sends automatically.
-                              </PopoverDescription>
                             </PopoverHeader>
                             {macrosQuery.isPending ? (
                               <p className="px-2 py-4 text-center text-xs text-muted-foreground">
@@ -2070,13 +2026,9 @@ function SessionDetailsContent({
 
   return (
     <>
-      <Card className={cn(detailCardClassName, "shrink-0")}>
-        <CardHeader
-          className={cn("flex flex-row items-center justify-between", detailCardHeaderClassName())}
-        >
-          <CardTitle className="text-xs font-semibold">Contact</CardTitle>
-        </CardHeader>
-        <CardContent className={detailCardContentClassName()}>
+      <section className="shrink-0 space-y-3 border-b border-border px-4 py-4">
+        <h3 className="text-xs font-semibold text-foreground">Contact</h3>
+        <div>
           <div className="flex items-start gap-3">
             <Avatar className="h-10 w-10 shrink-0">
               <AvatarImage src={generateAvatarUrl(session.visitorId)} alt={displayName} />
@@ -2090,13 +2042,13 @@ function SessionDetailsContent({
                 <p className="text-xs text-muted-foreground">{session.contactEmail}</p>
               ) : null}
               {session.contactPhone ? (
-                <p className="text-xs text-muted-foreground">{session.contactPhone}</p>
+                <p className="text-xs text-muted-foreground tabular-nums">{session.contactPhone}</p>
               ) : null}
             </div>
           </div>
 
           {locationTimeLabel ? (
-            <div className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
+            <div className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
               <Clock className="h-3 w-3 shrink-0" />
               {locationLabel ? (
                 <CountryFlag countryCode={session.ipData?.countryCode ?? ""} size="sm" />
@@ -2132,10 +2084,7 @@ function SessionDetailsContent({
                 </PopoverTrigger>
                 <PopoverContent align="end" className="w-[min(18rem,calc(100vw-2rem))] rounded-xl">
                   <PopoverHeader>
-                    <PopoverTitle>Add a contact tag</PopoverTitle>
-                    <PopoverDescription>
-                      Tags are shared across this customer’s conversations.
-                    </PopoverDescription>
+                    <PopoverTitle>Add contact tag</PopoverTitle>
                   </PopoverHeader>
                   <form onSubmit={addContactTag} className="mt-3 space-y-2">
                     <Input
@@ -2206,18 +2155,18 @@ function SessionDetailsContent({
               </p>
             ) : null}
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
       <details className="group/details shrink-0 border-b border-border">
-        <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-5 text-sm font-medium [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-medium [&::-webkit-details-marker]:hidden">
           Technical details
           <ChevronDown
             className="size-3.5 text-muted-foreground group-open/details:rotate-180"
             aria-hidden="true"
           />
         </summary>
-        <CardContent className={cn("space-y-0 pb-3", detailCardContentClassName())}>
+        <div className="space-y-0 px-4 pb-4">
           <DetailRow label="User ID">
             <span className="inline-flex items-center gap-1">
               <span className="font-mono text-xs">{userId.slice(0, 12)}</span>
@@ -2253,18 +2202,18 @@ function SessionDetailsContent({
           </DetailRow>
           {session.browser ? <DetailRow label="Browser">{session.browser}</DetailRow> : null}
           {session.os ? <DetailRow label="Device">{session.os}</DetailRow> : null}
-        </CardContent>
+        </div>
       </details>
 
       <details className="group/details shrink-0 border-b border-border">
-        <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-5 text-sm font-medium [&::-webkit-details-marker]:hidden">
-          Assignment & workflow
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-medium [&::-webkit-details-marker]:hidden">
+          Assignment &amp; workflow
           <ChevronDown
             className="size-3.5 text-muted-foreground group-open/details:rotate-180"
             aria-hidden="true"
           />
         </summary>
-        <CardContent className={cn("space-y-0 pb-3", detailCardContentClassName())}>
+        <div className="space-y-0 px-4 pb-4">
           <div className="mb-2 border-b border-border/60 pb-3">
             <div className="flex items-center justify-between gap-2">
               <p className="text-xs font-medium text-muted-foreground">Labels</p>
@@ -2292,10 +2241,7 @@ function SessionDetailsContent({
                 </PopoverTrigger>
                 <PopoverContent align="end" className="w-[min(18rem,calc(100vw-2rem))] rounded-xl">
                   <PopoverHeader>
-                    <PopoverTitle>Add a conversation label</PopoverTitle>
-                    <PopoverDescription>
-                      Labels help your team find related conversations.
-                    </PopoverDescription>
+                    <PopoverTitle>Add conversation label</PopoverTitle>
                   </PopoverHeader>
                   <form onSubmit={addConversationLabel} className="mt-3 space-y-2">
                     <Input
@@ -2381,7 +2327,7 @@ function SessionDetailsContent({
               {session.aiPaused ? "Paused" : "Enabled"}
             </Badge>
           </DetailRow>
-          <div className="my-2 rounded-lg border border-border/70 bg-muted/20 p-3">
+          <div className="my-2 border-t border-border/60 pt-3">
             <div className="mb-2 flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <p className="text-xs font-medium text-foreground">Ticket</p>
@@ -2389,11 +2335,7 @@ function SessionDetailsContent({
                   <p className="mt-0.5 truncate text-xs text-muted-foreground" title={ticket.title}>
                     {ticket.title}
                   </p>
-                ) : (
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    Track follow-up for this conversation.
-                  </p>
-                )}
+                ) : null}
               </div>
               {ticket ? (
                 <Badge
@@ -2532,11 +2474,11 @@ function SessionDetailsContent({
               </div>
             )}
           </div>
-          <div className="my-2 rounded-lg border border-border/70 bg-muted/20 p-3">
-            <div className="mb-2 flex items-center justify-between gap-2">
+          <div className="my-2 space-y-2 border-t border-border/60 pt-3">
+            <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5">
                 <FileText className="size-3.5 text-primary" aria-hidden="true" />
-                <p className="text-xs font-semibold text-foreground">Handoff Brief</p>
+                <p className="text-xs font-semibold text-foreground">Handoff brief</p>
               </div>
               <Badge variant="outline" className="text-[10px]">
                 {handoffStatus.state === "assigned"
@@ -2549,7 +2491,7 @@ function SessionDetailsContent({
             <div className="space-y-2 text-xs">
               <div>
                 <span className="block text-[11px] font-medium text-muted-foreground">
-                  Customer Intent
+                  Customer intent
                 </span>
                 <p className="mt-0.5 leading-relaxed text-foreground">
                   {handoffBrief.customerIntent}
@@ -2558,7 +2500,7 @@ function SessionDetailsContent({
               {handoffBrief.verifiedDetails.length > 0 ? (
                 <div>
                   <span className="block text-[11px] font-medium text-muted-foreground">
-                    Verified Details
+                    Verified details
                   </span>
                   <p className="mt-0.5 text-muted-foreground">
                     {handoffBrief.verifiedDetails.join(" · ")}
@@ -2568,14 +2510,14 @@ function SessionDetailsContent({
               {handoffBrief.sourcesConsulted.length > 0 ? (
                 <div>
                   <span className="block text-[11px] font-medium text-muted-foreground">
-                    Sources Consulted
+                    Sources consulted
                   </span>
                   <div className="mt-1 flex flex-wrap gap-1">
                     {handoffBrief.sourcesConsulted.map((source) => (
                       <Link
                         key={source}
                         href="/agent#build"
-                        className="inline-flex max-w-44 items-center gap-1 rounded bg-background px-1.5 py-0.5 text-[11px] text-foreground ring-1 ring-border/60 hover:text-primary"
+                        className="inline-flex max-w-44 items-center gap-1 rounded bg-muted/60 px-1.5 py-0.5 text-[11px] text-foreground hover:text-primary"
                       >
                         <span className="truncate">{source}</span>
                         <ExternalLink
@@ -2589,7 +2531,7 @@ function SessionDetailsContent({
               ) : null}
               <div>
                 <span className="block text-[11px] font-medium text-muted-foreground">
-                  Recommended Action
+                  Recommended action
                 </span>
                 <p className="mt-0.5 text-muted-foreground">{handoffBrief.recommendedNextStep}</p>
               </div>
@@ -2602,7 +2544,7 @@ function SessionDetailsContent({
                   onClick={() => onInsertBriefNote(formatHandoffBriefAsNote(handoffBrief))}
                 >
                   <Plus className="mr-1.5 size-3" aria-hidden="true" />
-                  Copy Brief to Private Note
+                  Copy brief to note
                 </Button>
               ) : null}
             </div>
@@ -2663,18 +2605,16 @@ function SessionDetailsContent({
               "MMM d, yyyy h:mm a",
             )}
           </DetailRow>
-        </CardContent>
+        </div>
       </details>
 
       {(session.attachments?.length ?? 0) > 0 ? (
-        <Card className={cn(detailCardClassName, "shrink-0")}>
-          <CardHeader className={detailCardHeaderClassName()}>
-            <CardTitle className="text-xs font-semibold">
-              Attachments{" "}
-              <span className="text-muted-foreground">({session.attachments?.length})</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className={cn("space-y-1 pb-3", detailCardContentClassName())}>
+        <section className="shrink-0 space-y-2 border-b border-border px-4 py-4">
+          <h3 className="text-xs font-semibold text-foreground tabular-nums">
+            Attachments{" "}
+            <span className="text-muted-foreground">({session.attachments?.length})</span>
+          </h3>
+          <div className="space-y-1">
             {session.attachments?.map((attachment) => (
               <ChatAttachmentChip
                 key={attachment.id}
@@ -2686,20 +2626,20 @@ function SessionDetailsContent({
                 download={attachment.fileName}
               />
             ))}
-          </CardContent>
-        </Card>
+          </div>
+        </section>
       ) : null}
 
       {(session.previousConversations?.length ?? 0) > 0 ? (
         <details className="group/details shrink-0 border-b border-border">
-          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-5 text-sm font-medium [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-medium [&::-webkit-details-marker]:hidden">
             Previous conversations
             <ChevronDown
               className="size-3.5 text-muted-foreground group-open/details:rotate-180"
               aria-hidden="true"
             />
           </summary>
-          <CardContent className={cn("space-y-1 pb-3", detailCardContentClassName())}>
+          <div className="space-y-1 px-4 pb-4">
             {session.previousConversations?.map((conversation) => {
               const statusLabel =
                 conversation.status === "CLOSED"
@@ -2720,7 +2660,7 @@ function SessionDetailsContent({
                     <span className="block break-words text-xs font-medium text-foreground group-hover:text-primary">
                       {conversation.subject}
                     </span>
-                    <span className="mt-0.5 block text-xs text-muted-foreground">
+                    <span className="mt-0.5 block text-xs text-muted-foreground tabular-nums">
                       {lastMessageLabel}
                     </span>
                   </span>
@@ -2741,25 +2681,25 @@ function SessionDetailsContent({
                 </button>
               );
             })}
-          </CardContent>
+          </div>
         </details>
       ) : null}
 
       {(session.workflows?.length ?? 0) > 0 ? (
         <details className="group/details shrink-0 border-b border-border">
-          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-5 text-sm font-medium [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-medium [&::-webkit-details-marker]:hidden">
             Workflows
             <ChevronDown
               className="size-3.5 text-muted-foreground group-open/details:rotate-180"
               aria-hidden="true"
             />
           </summary>
-          <CardContent className={cn("space-y-3 pb-3", detailCardContentClassName())}>
+          <div className="divide-y divide-border px-4 pb-4">
             {session.workflows?.map((workflow) => {
               const startAt = workflowInputString(workflow.input, "startAt");
               const attendeeEmail = workflowInputString(workflow.input, "attendeeEmail");
               return (
-                <div key={workflow.id} className="rounded-lg border border-border/60 p-3">
+                <div key={workflow.id} className="py-3 first:pt-0 last:pb-0">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="truncate text-xs font-medium">
@@ -2767,7 +2707,7 @@ function SessionDetailsContent({
                           ? "Appointment booking"
                           : workflow.name}
                       </p>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-xs text-muted-foreground tabular-nums">
                         {format(new Date(workflow.startedAt), "MMM d, h:mm a")}
                       </p>
                     </div>
@@ -2776,7 +2716,7 @@ function SessionDetailsContent({
                     </Badge>
                   </div>
                   {startAt || attendeeEmail ? (
-                    <p className="mt-2 text-xs text-muted-foreground">
+                    <p className="mt-2 text-xs text-muted-foreground tabular-nums">
                       {startAt ? format(new Date(startAt), "MMM d, yyyy h:mm a") : null}
                       {startAt && attendeeEmail ? " · " : null}
                       {attendeeEmail}
@@ -2798,39 +2738,38 @@ function SessionDetailsContent({
                     ))}
                   </div>
                   {workflow.errorMessage ? (
-                    <p className="mt-2 rounded bg-destructive/10 p-2 text-xs text-destructive">
+                    <p className="mt-2 border-l-2 border-destructive py-0.5 pl-2 text-xs text-destructive">
                       {workflow.errorMessage}
                     </p>
                   ) : null}
                 </div>
               );
             })}
-          </CardContent>
+          </div>
         </details>
       ) : null}
 
       <details className="group/details shrink-0 border-b border-border">
-        <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-5 text-sm font-medium [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-medium [&::-webkit-details-marker]:hidden">
           Notes
           <ChevronDown
             className="size-3.5 text-muted-foreground group-open/details:rotate-180"
             aria-hidden="true"
           />
         </summary>
-        <CardContent className={cn("pb-3", detailCardContentClassName())}>
+        <div className="px-4 pb-4">
           {allNotes.length === 0 ? (
-            <p className="text-xs text-muted-foreground">
-              No notes yet. Choose Note in the composer to add one for your team.
-            </p>
+            <p className="text-xs text-muted-foreground">No notes yet.</p>
           ) : (
-            <div className="space-y-3">
+            <div className="divide-y divide-border">
               {allNotes.map((note) => (
-                <div key={note.id} className="rounded-lg border border-border/50 bg-muted/20 p-3">
+                <div key={note.id} className="py-3 first:pt-0 last:pb-0">
                   <p className="text-xs leading-relaxed text-foreground">{note.body}</p>
-                  <div className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <Badge variant="outline" className="px-1.5 py-0 text-[10px] font-normal">
+                  <div className="mt-1.5 flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
+                    <span className="font-medium text-foreground">
                       {note.type === "internal" ? "Internal" : "Contact"}
-                    </Badge>
+                    </span>
+                    <span aria-hidden="true">·</span>
                     <span>
                       {format(new Date(note.createdAt), "MMM d, yyyy")} · {note.authorName}
                     </span>
@@ -2839,7 +2778,7 @@ function SessionDetailsContent({
               ))}
             </div>
           )}
-        </CardContent>
+        </div>
       </details>
     </>
   );

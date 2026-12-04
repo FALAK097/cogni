@@ -44,7 +44,6 @@ import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -107,16 +106,9 @@ import {
   ArrowRight01Icon,
   ArrowUp01Icon,
   Calendar03Icon,
-  Chart01Icon,
-  Clock01Icon,
   Download01Icon,
   InformationCircleIcon,
-  Message01Icon,
   Refresh01Icon,
-  StarIcon,
-  ThumbsDownIcon,
-  Tick02Icon,
-  UserMultiple02Icon,
 } from "@hugeicons/core-free-icons";
 
 // --- helpers ---
@@ -150,7 +142,7 @@ const STATUS_COLORS: Record<string, string> = {
 };
 
 const POPOVER_PANEL_CLASS =
-  "w-auto rounded-xl border border-border/50 bg-popover p-4 text-popover-foreground shadow-md ring-1 ring-foreground/10";
+  "w-auto rounded-xl border border-border bg-popover p-4 text-popover-foreground shadow-md";
 
 const METRIC_INFO_BUTTON_CLASS =
   "inline-flex size-11 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card sm:size-9";
@@ -507,11 +499,7 @@ function DashboardCard({ className, children }: { className?: string; children: 
 }
 
 function CardSkeleton({ className }: { className?: string }) {
-  return (
-    <Skeleton
-      className={cn("rounded-xl border border-border/50 bg-transparent", className ?? "h-[156px]")}
-    />
-  );
+  return <Skeleton className={cn("h-[120px] rounded-lg", className)} />;
 }
 
 function DonutChart({
@@ -966,7 +954,6 @@ function MetricCard({
   value,
   metric,
   previousRange,
-  icon: _icon,
   info,
   invertTrend = false,
 }: {
@@ -974,14 +961,13 @@ function MetricCard({
   value: string;
   metric: MetricComparison;
   previousRange: { start: string; end: string };
-  icon: ReactNode;
   info?: ReactNode;
   invertTrend?: boolean;
 }) {
   return (
-    <DashboardCard className="flex h-full flex-col p-4 sm:p-5 xl:p-6">
-      <div className="space-y-0.5">
-        <div className="flex items-center gap-2">
+    <DashboardCard className="flex h-full flex-col py-2">
+      <div className="space-y-1">
+        <div className="flex items-center gap-1.5">
           <p className="text-xs text-muted-foreground sm:text-sm">{label}</p>
           {info}
         </div>
@@ -989,7 +975,7 @@ function MetricCard({
           {value}
         </p>
       </div>
-      <div className="mt-auto flex flex-col items-start gap-0.5 pt-2 text-xs sm:pt-3">
+      <div className="mt-auto flex flex-col items-start gap-0.5 pt-2 text-xs tabular-nums">
         <ChangeIndicator change={metric.changePercent} invertTrend={invertTrend} />
         <span className="text-muted-foreground">
           vs {formatComparisonRange(previousRange.start, previousRange.end)}
@@ -1127,8 +1113,6 @@ export function DashboardPage({
       isSavingConfiguration: false,
     });
   }, [widgetConfig, readySourcesCount, processingSourcesCount, testCasesCount, hasTestRun]);
-  const hasLowConversationVolume =
-    !isLoading && analytics !== undefined && conversationCount > 0 && conversationCount < 5;
   const gapItems = analytics
     ? {
         OPEN: analytics.knowledgeGaps.open,
@@ -1293,25 +1277,21 @@ export function DashboardPage({
           label: "Visitor messages",
           value: formatNumber(engagement.messagesSent.value),
           change: engagement.messagesSent.changePercent,
-          icon: Message01Icon,
         },
         {
           label: "AI replies",
           value: formatNumber(engagement.messagesReceived.value),
           change: engagement.messagesReceived.changePercent,
-          icon: Message01Icon,
         },
         {
           label: "Repeat visitor rate",
           value: engagement.engagementRate.formatted,
           change: engagement.engagementRate.changePercent,
-          icon: Chart01Icon,
         },
         {
-          label: "Conversations / Session",
+          label: "Conversations per session",
           value: engagement.conversationsPerUser.formatted,
           change: engagement.conversationsPerUser.changePercent,
-          icon: UserMultiple02Icon,
         },
       ]
     : [];
@@ -1323,12 +1303,10 @@ export function DashboardPage({
       </output>
       <div
         aria-busy={analyticsQuery.isFetching}
-        className="mx-auto flex w-full max-w-[1280px] flex-col gap-6 pb-8"
+        className="mx-auto flex w-full max-w-[1280px] flex-col gap-8 pb-8"
       >
-        <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div className="min-w-0">
-            <h1 className="text-3xl font-medium tracking-tight">{APP_PAGES.insights.label}</h1>
-          </div>
+        <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <h1 className="text-2xl font-semibold tracking-tight">{APP_PAGES.insights.label}</h1>
           <div className="flex shrink-0 flex-wrap items-center gap-2">
             <DateRangePicker
               value={dateRange}
@@ -1347,12 +1325,7 @@ export function DashboardPage({
                 }
               />
             ) : (
-              <Button
-                variant="outline"
-                size="sm"
-                className="h-9 gap-2 rounded-lg border-border/50 bg-transparent px-3 shadow-none"
-                disabled
-              >
+              <Button variant="outline" size="sm" className="h-9 gap-2 px-3 shadow-none" disabled>
                 <HugeiconsIcon icon={Download01Icon} strokeWidth={2} className="size-4" />
                 Export
               </Button>
@@ -1360,13 +1333,8 @@ export function DashboardPage({
           </div>
         </header>
 
-        <ConversationQaInsights />
-
         {dateRangeNotice ? (
-          <output
-            aria-live="polite"
-            className="rounded-lg border border-border/70 bg-muted/30 px-3 py-2 text-sm text-muted-foreground"
-          >
+          <output aria-live="polite" className="text-xs text-muted-foreground">
             {dateRangeNotice}
           </output>
         ) : null}
@@ -1376,12 +1344,13 @@ export function DashboardPage({
             mode="error"
             title="Unable to load Insights"
             titleAs="h2"
-            description="The selected date range is unchanged. Check your connection and try again."
+            description="Check your connection and try again."
           >
             <Button
               type="button"
               variant="outline"
-              className="h-9 shrink-0 gap-2"
+              size="sm"
+              className="gap-2"
               onClick={() => void analyticsQuery.refetch()}
               disabled={analyticsQuery.isFetching}
               aria-busy={analyticsQuery.isFetching}
@@ -1392,7 +1361,7 @@ export function DashboardPage({
                 className={cn("size-4", analyticsQuery.isFetching && "motion-safe:animate-spin")}
                 aria-hidden="true"
               />
-              {analyticsQuery.isFetching ? "Retrying…" : "Try again"}
+              {analyticsQuery.isFetching ? "Retrying…" : "Retry"}
             </Button>
           </EmptyState>
         ) : null}
@@ -1400,13 +1369,14 @@ export function DashboardPage({
         {analyticsQuery.isError && analytics ? (
           <output
             aria-live="polite"
-            className="flex flex-col gap-3 py-3 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between"
+            className="flex flex-wrap items-center justify-between gap-3 border-l-2 border-destructive py-1 pl-3 text-sm text-destructive"
           >
-            <span>Insights could not refresh. Showing the last loaded results.</span>
+            <span>Couldn&apos;t refresh Insights.</span>
             <Button
               type="button"
               variant="outline"
-              className="h-9 shrink-0 gap-2"
+              size="sm"
+              className="gap-2"
               onClick={() => void analyticsQuery.refetch()}
               disabled={analyticsQuery.isFetching}
               aria-busy={analyticsQuery.isFetching}
@@ -1417,37 +1387,30 @@ export function DashboardPage({
                 className={cn("size-4", analyticsQuery.isFetching && "motion-safe:animate-spin")}
                 aria-hidden="true"
               />
-              {analyticsQuery.isFetching ? "Retrying…" : "Try again"}
+              {analyticsQuery.isFetching ? "Retrying…" : "Retry"}
             </Button>
           </output>
         ) : null}
 
         {isEmptyPeriod && analytics ? (
           analytics.kpis.totalConversations.previousValue > 0 ? (
-            <section className="flex flex-col gap-4 py-5 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex min-w-0 items-start gap-3">
-                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center text-muted-foreground">
-                  <HugeiconsIcon icon={Message01Icon} strokeWidth={2} className="size-[18px]" />
-                </span>
-                <div className="min-w-0">
-                  <h2 className="text-sm font-semibold tracking-tight">
-                    No conversations in the selected period
-                  </h2>
-                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                    The previous comparable period had{" "}
-                    {formatNumber(analytics.kpis.totalConversations.previousValue)}{" "}
-                    {analytics.kpis.totalConversations.previousValue === 1
-                      ? "conversation"
-                      : "conversations"}
-                    .
-                  </p>
-                </div>
+            <section className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
+              <div>
+                <h2 className="text-sm font-semibold tracking-tight">
+                  No conversations in selected period
+                </h2>
+                <p className="mt-0.5 text-xs text-muted-foreground tabular-nums">
+                  {formatNumber(analytics.kpis.totalConversations.previousValue)}{" "}
+                  {analytics.kpis.totalConversations.previousValue === 1
+                    ? "conversation"
+                    : "conversations"}{" "}
+                  in previous period
+                </p>
               </div>
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-9 shrink-0"
                 onClick={() =>
                   updateDateRange({
                     start: startOfDay(parseISO(analytics.previousDateRange.start)),
@@ -1479,50 +1442,31 @@ export function DashboardPage({
           )
         ) : null}
 
-        {hasLowConversationVolume ? (
-          <p className="-mt-3 text-xs leading-relaxed text-muted-foreground">
-            Early signal: based on {formatNumber(conversationCount)}{" "}
-            {conversationCount === 1 ? "conversation" : "conversations"} in this period. Small
-            samples can make rates and comparisons change sharply.
-          </p>
-        ) : null}
-
         <section
           hidden={hasInitialError}
-          className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-5"
+          className="grid grid-cols-2 gap-6 lg:grid-cols-3 xl:grid-cols-5"
         >
           {isLoading || !analytics ? (
             Array.from({ length: 5 }).map((_, i) => <CardSkeleton key={i} />)
           ) : (
             <>
               <MetricCard
-                label="Total Conversations"
+                label="Total conversations"
                 value={analytics.kpis.totalConversations.value.toLocaleString()}
                 metric={analytics.kpis.totalConversations}
                 previousRange={analytics.previousDateRange}
-                icon={
-                  <HugeiconsIcon icon={Message01Icon} strokeWidth={2} className="size-[18px]" />
-                }
               />
               <MetricCard
                 label="Visitor sessions"
                 value={analytics.kpis.uniqueUsers.value.toLocaleString()}
                 metric={analytics.kpis.uniqueUsers}
                 previousRange={analytics.previousDateRange}
-                icon={
-                  <HugeiconsIcon
-                    icon={UserMultiple02Icon}
-                    strokeWidth={2}
-                    className="size-[18px]"
-                  />
-                }
               />
               <MetricCard
                 label="Closed now"
                 value={analytics.kpis.closedConversations.value.toLocaleString()}
                 metric={analytics.kpis.closedConversations}
                 previousRange={analytics.previousDateRange}
-                icon={<HugeiconsIcon icon={Tick02Icon} strokeWidth={2} className="size-[18px]" />}
                 info={
                   <Tooltip>
                     <TooltipTrigger
@@ -1541,14 +1485,13 @@ export function DashboardPage({
                       />
                     </TooltipTrigger>
                     <TooltipContent side="top" className="max-w-xs">
-                      These conversations started in the selected period and are closed now. This is
-                      their current status, not a count of conversations closed during that period.
+                      Conversations started in this period that are closed now.
                     </TooltipContent>
                   </Tooltip>
                 }
               />
               <MetricCard
-                label="Avg. AI Response Time"
+                label="Avg. AI response time"
                 value={
                   analytics.kpis.avgAiResponseTime.formatted === "—"
                     ? "No data"
@@ -1556,7 +1499,6 @@ export function DashboardPage({
                 }
                 metric={analytics.kpis.avgAiResponseTime}
                 previousRange={analytics.previousDateRange}
-                icon={<HugeiconsIcon icon={Clock01Icon} strokeWidth={2} className="size-[18px]" />}
                 info={
                   <Tooltip>
                     <TooltipTrigger
@@ -1575,17 +1517,15 @@ export function DashboardPage({
                       />
                     </TooltipTrigger>
                     <TooltipContent side="top" className="max-w-xs">
-                      Average time from the first visitor message in a turn to the next public AI
-                      reply. Human-only replies and unanswered turns are excluded. Based on{" "}
-                      {analytics.kpis.avgAiResponseTime.samples} answered AI{" "}
-                      {analytics.kpis.avgAiResponseTime.samples === 1 ? " turn." : " turns."}
+                      Based on {analytics.kpis.avgAiResponseTime.samples} answered AI{" "}
+                      {analytics.kpis.avgAiResponseTime.samples === 1 ? "turn." : "turns."}
                     </TooltipContent>
                   </Tooltip>
                 }
                 invertTrend
               />
               <MetricCard
-                label="Satisfaction Score"
+                label="Satisfaction score"
                 value={
                   analytics.kpis.satisfactionScore.formatted === "—"
                     ? "No data"
@@ -1593,7 +1533,6 @@ export function DashboardPage({
                 }
                 metric={analytics.kpis.satisfactionScore}
                 previousRange={analytics.previousDateRange}
-                icon={<HugeiconsIcon icon={StarIcon} strokeWidth={2} className="size-[18px]" />}
                 info={
                   <Tooltip>
                     <TooltipTrigger
@@ -1612,13 +1551,8 @@ export function DashboardPage({
                       />
                     </TooltipTrigger>
                     <TooltipContent side="top" className="max-w-xs">
-                      Average of thumbs feedback on AI responses in conversations started during the
-                      selected period: thumbs-up counts as 5 and thumbs-down as 0. Each rating is
-                      counted on its conversation&apos;s start date, even if the visitor rated it
-                      later. Based on {analytics.kpis.satisfactionScore.responses}{" "}
-                      {analytics.kpis.satisfactionScore.responses === 1
-                        ? "response."
-                        : "responses."}
+                      Based on {analytics.kpis.satisfactionScore.responses}{" "}
+                      {analytics.kpis.satisfactionScore.responses === 1 ? "rating." : "ratings."}
                     </TooltipContent>
                   </Tooltip>
                 }
@@ -1629,25 +1563,25 @@ export function DashboardPage({
 
         <section
           hidden={hasInitialError || (!isLoading && analytics?.kpis.totalConversations.value === 0)}
-          className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-2 xl:grid-cols-4"
+          className="grid grid-cols-1 items-stretch gap-8 border-t border-border pt-8 md:grid-cols-2 xl:grid-cols-4"
         >
-          <DashboardCard className="flex min-h-[320px] flex-1 flex-col p-6 md:col-span-2 xl:col-span-2">
-            <div className="mb-5 flex items-center justify-between gap-3">
-              <h3 className="text-sm font-semibold tracking-tight">Conversations Over Time</h3>
+          <DashboardCard className="flex min-h-[300px] flex-1 flex-col md:col-span-2 xl:col-span-2">
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <h3 className="text-sm font-semibold tracking-tight">Conversations over time</h3>
               <GranularitySelect
                 value={convGranularity}
                 onChange={(value) => void setInsightsQuery({ volume: value })}
               />
             </div>
             {isLoading ? (
-              <Skeleton className="h-60 w-full rounded-lg border border-border/50 bg-transparent" />
+              <Skeleton className="h-60 w-full rounded-lg" />
             ) : (
               <InsightsTrendChart
                 data={convChartData}
                 empty={
                   convChartData.length > 0 && convChartData.every((point) => point.value === 0)
                 }
-                emptyMessage="No conversation trend data is available for this period."
+                emptyMessage="No conversation trend data for this period."
                 labelFormatter={formatChartDate}
                 seriesLabel="Conversations"
                 allowDecimals={false}
@@ -1656,16 +1590,16 @@ export function DashboardPage({
             )}
           </DashboardCard>
 
-          <DashboardCard className="flex min-h-[320px] flex-1 flex-col p-6 xl:col-span-1">
-            <h3 className="mb-5 text-sm font-semibold tracking-tight">Conversations by Source</h3>
+          <DashboardCard className="flex min-h-[300px] flex-1 flex-col xl:col-span-1">
+            <h3 className="mb-4 text-sm font-semibold tracking-tight">Conversations by source</h3>
             {isLoading ? (
-              <Skeleton className="mx-auto size-[180px] rounded-full border border-border/50 bg-transparent" />
+              <Skeleton className="mx-auto size-[180px] rounded-full" />
             ) : (
               <div className="flex flex-1 flex-col items-center gap-4">
                 <DonutChart
                   data={sourceChart.segments}
                   centerValue={sourceChart.total.toLocaleString()}
-                  emptyMessage="No source data for this period"
+                  emptyMessage="No source data"
                   ariaLabel="Conversations by source"
                 />
                 <DonutLegend
@@ -1677,21 +1611,18 @@ export function DashboardPage({
             )}
           </DashboardCard>
 
-          <DashboardCard className="flex min-h-[320px] flex-1 flex-col p-6 xl:col-span-1">
-            <div className="mb-5">
-              <h3 className="text-sm font-semibold tracking-tight">Current conversation status</h3>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                Current status of conversations started in the selected period.
-              </p>
-            </div>
+          <DashboardCard className="flex min-h-[300px] flex-1 flex-col xl:col-span-1">
+            <h3 className="mb-4 text-sm font-semibold tracking-tight">
+              Current conversation status
+            </h3>
             {isLoading ? (
-              <Skeleton className="mx-auto size-[180px] rounded-full border border-border/50 bg-transparent" />
+              <Skeleton className="mx-auto size-[180px] rounded-full" />
             ) : (
               <div className="flex flex-1 flex-col items-center gap-4">
                 <DonutChart
                   data={statusChart.segments}
                   centerValue={statusChart.total.toLocaleString()}
-                  emptyMessage="No status data for this period"
+                  emptyMessage="No status data"
                   ariaLabel="Conversations by status"
                 />
                 <DonutLegend
@@ -1706,28 +1637,25 @@ export function DashboardPage({
 
         <section
           hidden={hasInitialError || (!isLoading && analytics?.kpis.totalConversations.value === 0)}
-          className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-2 xl:grid-cols-4"
+          className="grid grid-cols-1 items-stretch gap-8 border-t border-border pt-8 lg:grid-cols-2 xl:grid-cols-4"
         >
-          <DashboardCard className="flex h-full flex-col p-6 xl:col-span-2">
-            <h3 className="text-sm font-semibold tracking-tight">Top Questions</h3>
+          <DashboardCard className="flex h-full flex-col xl:col-span-2">
+            <h3 className="text-sm font-semibold tracking-tight">Top questions</h3>
             <div className="mt-4 flex-1">
               {isLoading ? (
                 <div className="space-y-2">
                   {Array.from({ length: 5 }).map((_, i) => (
-                    <Skeleton
-                      key={i}
-                      className="h-9 w-full rounded-md border border-border/50 bg-transparent"
-                    />
+                    <Skeleton key={i} className="h-9 w-full rounded-md" />
                   ))}
                 </div>
               ) : (analytics?.topQuestions ?? []).length === 0 ? (
                 <p className="py-8 text-center text-sm text-muted-foreground">
-                  No visitor questions recorded in this period.
+                  No visitor questions in this period.
                 </p>
               ) : (
                 <Table>
                   <TableHeader>
-                    <TableRow className="border-border/50 hover:bg-transparent">
+                    <TableRow className="border-border hover:bg-transparent">
                       <TableHead className="h-8 px-0 text-xs font-medium text-muted-foreground">
                         Question
                       </TableHead>
@@ -1740,7 +1668,7 @@ export function DashboardPage({
                     {(analytics?.topQuestions ?? []).map((item: TopQuestion) => (
                       <TableRow
                         key={item.question}
-                        className="group border-border/50 hover:bg-transparent"
+                        className="group border-border hover:bg-transparent"
                       >
                         <TableCell className="whitespace-normal break-words px-0 py-2.5 text-sm">
                           <Link
@@ -1749,7 +1677,7 @@ export function DashboardPage({
                               query: { conversationId: item.conversationId },
                             }}
                             aria-label={`Open a conversation about: ${item.question}`}
-                            className="inline-flex min-h-11 items-center gap-1.5 rounded-sm pr-1 text-left outline-none transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                            className="inline-flex min-h-10 items-center gap-1.5 rounded-sm pr-1 text-left outline-none transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                           >
                             <span>{item.question}</span>
                             <HugeiconsIcon
@@ -1769,7 +1697,7 @@ export function DashboardPage({
                 </Table>
               )}
             </div>
-            <div className="mt-4 border-t border-border/50 pt-4">
+            <div className="mt-4 border-t border-border pt-3">
               <Link
                 href={APP_ROUTES.inbox}
                 className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
@@ -1780,32 +1708,15 @@ export function DashboardPage({
             </div>
           </DashboardCard>
 
-          <DashboardCard className="flex h-full flex-col p-6 xl:col-span-2">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h3 className="text-sm font-semibold tracking-tight">Needs review</h3>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {reviewFilter === "negative"
-                    ? "Recent AI answers rated negatively"
-                    : "No public reply or no knowledge source matched"}
-                </p>
-              </div>
-              <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-                <HugeiconsIcon
-                  icon={reviewFilter === "negative" ? ThumbsDownIcon : Message01Icon}
-                  strokeWidth={1.8}
-                  className="size-4"
-                  aria-hidden="true"
-                />
-              </span>
-            </div>
-            <fieldset className="mt-4 flex w-fit rounded-lg bg-muted p-1">
+          <DashboardCard className="flex h-full flex-col xl:col-span-2">
+            <h3 className="text-sm font-semibold tracking-tight">Needs review</h3>
+            <fieldset className="mt-3 flex w-fit rounded-full bg-muted p-0.5">
               <legend className="sr-only">Review type</legend>
               <button
                 type="button"
                 aria-pressed={reviewFilter === "negative"}
                 onClick={() => setReviewFilter("negative")}
-                className="min-h-10 rounded-md px-3 text-xs font-medium transition-colors hover:bg-background/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm"
+                className="min-h-8 rounded-full px-3 text-xs font-medium transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-xs"
               >
                 Negative feedback
               </button>
@@ -1813,14 +1724,13 @@ export function DashboardPage({
                 type="button"
                 aria-pressed={reviewFilter === "unanswered"}
                 onClick={() => setReviewFilter("unanswered")}
-                className="min-h-10 rounded-md px-3 text-xs font-medium transition-colors hover:bg-background/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm"
+                className="min-h-8 rounded-full px-3 text-xs font-medium transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-xs"
               >
                 Knowledge gaps
               </button>
             </fieldset>
             {reviewFilter === "unanswered" ? (
-              <div className="mt-3 flex items-center justify-between gap-3">
-                <p className="text-xs text-muted-foreground">Review questions and source misses</p>
+              <div className="mt-3 flex items-center justify-end">
                 <Select
                   value={gapFilter}
                   onValueChange={(value) => {
@@ -1829,7 +1739,7 @@ export function DashboardPage({
                     }
                   }}
                 >
-                  <SelectTrigger className="h-9 max-w-[190px] rounded-lg border-border/70 bg-background text-xs">
+                  <SelectTrigger className="h-8 max-w-[180px] text-xs">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -1849,26 +1759,23 @@ export function DashboardPage({
             {isLoading ? (
               <div className="mt-4 space-y-2">
                 {Array.from({ length: 3 }).map((_, index) => (
-                  <Skeleton
-                    key={index}
-                    className="h-[92px] w-full rounded-lg border border-border/50 bg-transparent"
-                  />
+                  <Skeleton key={index} className="h-20 w-full rounded-md" />
                 ))}
               </div>
             ) : reviewFilter === "negative" && (analytics?.negativeFeedback ?? []).length === 0 ? (
-              <p className="mt-4 flex min-h-36 flex-1 items-center justify-center rounded-lg border border-dashed border-border/60 px-5 text-center text-sm text-muted-foreground">
-                No negative feedback from conversations in this period.
+              <p className="mt-6 flex min-h-28 flex-1 items-center justify-center text-center text-sm text-muted-foreground">
+                No negative feedback in this period.
               </p>
             ) : reviewFilter === "unanswered" && gapItems.length === 0 ? (
-              <p className="mt-4 flex min-h-36 flex-1 items-center justify-center rounded-lg border border-dashed border-border/60 px-5 text-center text-sm text-muted-foreground">
+              <p className="mt-6 flex min-h-28 flex-1 items-center justify-center text-center text-sm text-muted-foreground">
                 {gapFilter === "OPEN"
-                  ? "No open knowledge gaps in this period."
+                  ? "No open knowledge gaps."
                   : gapFilter === "RESOLVED"
-                    ? "No resolved knowledge gaps in this period."
-                    : "No ignored knowledge gaps in this period."}
+                    ? "No resolved knowledge gaps."
+                    : "No ignored knowledge gaps."}
               </p>
             ) : reviewFilter === "negative" ? (
-              <ul className="mt-4 divide-y divide-border/50">
+              <ul className="mt-4 divide-y divide-border">
                 {(analytics?.negativeFeedback ?? []).map((item, index) => (
                   <li key={`${item.conversationId}-${item.feedbackAt}-${index}`}>
                     <div className="flex items-start gap-2 py-3">
@@ -1878,7 +1785,7 @@ export function DashboardPage({
                           query: { conversationId: item.conversationId },
                         }}
                         aria-label={`Review AI answer. Visitor asked: ${item.question}. AI replied: ${item.response}`}
-                        className="-mx-2 min-h-11 min-w-0 flex-1 rounded-lg px-2 py-1 outline-none transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                        className="-mx-2 min-h-10 min-w-0 flex-1 rounded-lg px-2 py-1 outline-none transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                       >
                         <span className="block truncate text-xs font-medium text-muted-foreground">
                           {item.question}
@@ -1887,8 +1794,8 @@ export function DashboardPage({
                           {item.response}
                         </span>
                         {item.reason ? (
-                          <span className="mt-1.5 block line-clamp-1 text-xs text-muted-foreground">
-                            Feedback: {item.reason}
+                          <span className="mt-1 block line-clamp-1 text-xs text-muted-foreground">
+                            {item.reason}
                           </span>
                         ) : null}
                       </Link>
@@ -1898,7 +1805,6 @@ export function DashboardPage({
                             type="button"
                             variant="outline"
                             size="sm"
-                            className="min-h-11 shrink-0 px-3"
                             onClick={() =>
                               setTestDraftToCreate({
                                 question: item.question,
@@ -1913,7 +1819,6 @@ export function DashboardPage({
                             type="button"
                             variant="outline"
                             size="sm"
-                            className="min-h-11 shrink-0 px-3"
                             onClick={() => setFeedbackToImprove(item)}
                             aria-label={`Write a verified answer for: ${item.question}`}
                           >
@@ -1926,7 +1831,7 @@ export function DashboardPage({
                 ))}
               </ul>
             ) : (
-              <ul className="mt-4 divide-y divide-border/50">
+              <ul className="mt-4 divide-y divide-border">
                 {gapItems.map((item, index) => (
                   <li key={`${item.conversationId}-${item.askedAt}-${index}`}>
                     <div className="flex items-start gap-2 py-3">
@@ -1936,16 +1841,16 @@ export function DashboardPage({
                           query: { conversationId: item.conversationId },
                         }}
                         aria-label={`Review knowledge gap: ${item.question}`}
-                        className="-mx-2 min-h-11 min-w-0 flex-1 rounded-lg px-2 py-2 text-sm leading-relaxed outline-none transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                        className="-mx-2 min-h-10 min-w-0 flex-1 rounded-lg px-2 py-1.5 text-sm leading-relaxed outline-none transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                       >
                         <span className="line-clamp-3">{item.question}</span>
-                        <span className="mt-1 block text-xs text-muted-foreground">
+                        <span className="mt-1 block text-xs text-muted-foreground tabular-nums">
                           {item.signals
                             .map((signal) =>
-                              signal === "UNANSWERED" ? "No public reply" : "No source matched",
+                              signal === "UNANSWERED" ? "No reply" : "No source matched",
                             )
                             .join(" · ")}
-                          {item.count > 1 ? ` · ${item.count} occurrences` : ""}
+                          {item.count > 1 ? ` · ${item.count}x` : ""}
                         </span>
                       </Link>
                       {canManage ? (
@@ -1957,7 +1862,6 @@ export function DashboardPage({
                                   type="button"
                                   variant="outline"
                                   size="sm"
-                                  className="min-h-11 px-3"
                                   onClick={() =>
                                     setTestDraftToCreate({
                                       question: item.question,
@@ -1974,7 +1878,6 @@ export function DashboardPage({
                                   type="button"
                                   variant="outline"
                                   size="sm"
-                                  className="min-h-11 px-3"
                                   onClick={() => setFeedbackToImprove(item)}
                                   aria-label={`Write a verified answer for: ${item.question}`}
                                 >
@@ -1985,7 +1888,7 @@ export function DashboardPage({
                                 type="button"
                                 variant="ghost"
                                 size="sm"
-                                className="min-h-11 px-3 text-muted-foreground"
+                                className="text-muted-foreground"
                                 disabled={reviewKnowledgeGap.isPending}
                                 onClick={() => void setKnowledgeGapStatus(item.question, "IGNORED")}
                                 aria-label={`Ignore knowledge gap: ${item.question}`}
@@ -1998,7 +1901,6 @@ export function DashboardPage({
                               type="button"
                               variant="outline"
                               size="sm"
-                              className="min-h-11 px-3"
                               disabled={reviewKnowledgeGap.isPending}
                               onClick={() => void setKnowledgeGapStatus(item.question, "OPEN")}
                               aria-label={`Reopen knowledge gap: ${item.question}`}
@@ -2013,10 +1915,10 @@ export function DashboardPage({
                 ))}
               </ul>
             )}
-            <div className="mt-auto border-t border-border/50 pt-4">
+            <div className="mt-auto border-t border-border pt-3">
               <Link
                 href={APP_ROUTES.inbox}
-                className="inline-flex min-h-8 items-center gap-1 rounded-sm text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 Open inbox
                 <HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2} className="size-4" />
@@ -2024,38 +1926,18 @@ export function DashboardPage({
             </div>
           </DashboardCard>
 
-          <DashboardCard className="flex h-full flex-col p-6 xl:col-span-2">
-            <div>
-              <h3 className="text-sm font-semibold tracking-tight">Conversation activity</h3>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                Repeat visitor rate means conversations with at least two visitor messages.
-              </p>
-            </div>
-            <div className="mt-4 grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2">
+          <DashboardCard className="flex h-full flex-col xl:col-span-2">
+            <h3 className="text-sm font-semibold tracking-tight">Conversation activity</h3>
+            <div className="mt-5 grid flex-1 grid-cols-2 gap-6">
               {isLoading || !engagement
-                ? Array.from({ length: 4 }).map((_, i) => (
-                    <Skeleton
-                      key={i}
-                      className="h-24 rounded-lg border border-border/50 bg-transparent"
-                    />
-                  ))
+                ? Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-20" />)
                 : engagementTiles.map((tile) => (
-                    <div
-                      key={tile.label}
-                      className="rounded-lg border border-border/50 bg-transparent p-4"
-                    >
-                      <div className="flex items-center gap-2 text-muted-foreground">
-                        <HugeiconsIcon
-                          icon={tile.icon}
-                          strokeWidth={2}
-                          className="size-4 shrink-0"
-                        />
-                        <span className="text-sm">{tile.label}</span>
-                      </div>
-                      <p className="mt-2 text-3xl font-medium tracking-tight tabular-nums">
+                    <div key={tile.label} className="py-1">
+                      <p className="text-xs text-muted-foreground sm:text-sm">{tile.label}</p>
+                      <p className="mt-1 text-3xl font-medium tracking-tight tabular-nums">
                         {tile.value}
                       </p>
-                      <p className="mt-1.5 text-xs">
+                      <p className="mt-1 text-xs">
                         <ChangeIndicator change={tile.change} />
                       </p>
                     </div>
@@ -2063,23 +1945,16 @@ export function DashboardPage({
             </div>
           </DashboardCard>
 
-          <DashboardCard className="flex h-full flex-col p-6 xl:col-span-2">
-            <div className="mb-5 flex items-center justify-between gap-3">
-              <div>
-                <h3 className="text-sm font-semibold tracking-tight">
-                  Satisfaction by Conversation Start
-                </h3>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Ratings are grouped by when each conversation began.
-                </p>
-              </div>
+          <DashboardCard className="flex h-full flex-col xl:col-span-2">
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <h3 className="text-sm font-semibold tracking-tight">Satisfaction over time</h3>
               <GranularitySelect
                 value={satGranularity}
                 onChange={(value) => void setInsightsQuery({ satisfaction: value })}
               />
             </div>
             {isLoading ? (
-              <Skeleton className="h-60 w-full rounded-lg border border-border/50 bg-transparent" />
+              <Skeleton className="h-60 w-full rounded-lg" />
             ) : (
               <InsightsTrendChart
                 data={satChartData}
@@ -2096,191 +1971,168 @@ export function DashboardPage({
           </DashboardCard>
         </section>
 
+        <ConversationQaInsights />
+
         {!hasInitialError ? (
           <section
             aria-labelledby="agent-test-trend-heading"
             aria-busy={agentTestRunsQuery.isFetching}
+            className="space-y-5 border-t border-border pt-8"
           >
-            <DashboardCard className="p-5 sm:p-6">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                  <h2
-                    id="agent-test-trend-heading"
-                    className="text-sm font-semibold tracking-tight"
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-baseline sm:justify-between">
+              <h2 id="agent-test-trend-heading" className="text-base font-semibold tracking-tight">
+                Saved test pass rate
+              </h2>
+              {latestAgentTestRun ? (
+                <p className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                  Latest:{" "}
+                  {latestEvaluatedCount > 0
+                    ? `${latestAgentTestRun.passedCount}/${latestEvaluatedCount} passed`
+                    : "no completed checks"}
+                  {latestAgentTestRun.mismatchCount > 0
+                    ? ` · ${latestAgentTestRun.mismatchCount} mismatches`
+                    : ""}
+                  {latestAgentTestRun.errorCount > 0
+                    ? ` · ${latestAgentTestRun.errorCount} errors`
+                    : ""}
+                  {latestAgentTestRun.notRunCount > 0
+                    ? ` · ${latestAgentTestRun.notRunCount} not run`
+                    : ""}
+                </p>
+              ) : null}
+            </div>
+
+            {(agentTestRunsQuery.data?.runs.length ?? 0) > 0 ? (
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <Label htmlFor="insights-test-suite-filter" className="text-xs font-medium">
+                    Compare
+                  </Label>
+                  <Select
+                    value={insightsQuery.tests}
+                    onValueChange={(value) => {
+                      void setInsightsQuery({
+                        tests: value === "latest-suite" ? "latest-suite" : "all",
+                      });
+                    }}
                   >
-                    Saved test pass rate
-                  </h2>
-                  <details className="mt-2 max-w-2xl text-xs leading-relaxed text-muted-foreground">
-                    <summary className="cursor-pointer">How this is measured</summary>
-                    <p className="mt-2">
-                      Share of completed saved checks that met their expected behavior on each run.
-                      History is limited to the latest 50 runs in this date range before filtering.
-                      Errors and checks not run are excluded. Filter to the latest suite to compare
-                      the same saved checks. Agent and knowledge changes are not versioned here.
-                      These outcomes check retrieval and handoff behavior, not answer correctness,
-                      confidence, or live conversations.
-                    </p>
-                  </details>
+                    <SelectTrigger id="insights-test-suite-filter" className="h-8 text-xs">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All suite versions</SelectItem>
+                      <SelectItem value="latest-suite">Latest suite</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
-                {latestAgentTestRun ? (
-                  <p className="shrink-0 text-xs tabular-nums text-muted-foreground">
-                    Latest:{" "}
-                    {latestEvaluatedCount > 0
-                      ? `${latestAgentTestRun.passedCount}/${latestEvaluatedCount} passed`
-                      : "no completed checks"}
-                    {latestAgentTestRun.mismatchCount > 0
-                      ? ` · ${latestAgentTestRun.mismatchCount} mismatches`
-                      : ""}
-                    {latestAgentTestRun.errorCount > 0
-                      ? ` · ${latestAgentTestRun.errorCount} errors`
-                      : ""}
-                    {latestAgentTestRun.notRunCount > 0
-                      ? ` · ${latestAgentTestRun.notRunCount} not run`
-                      : ""}
-                  </p>
-                ) : null}
+                <p className="text-xs text-muted-foreground tabular-nums" aria-live="polite">
+                  {agentTestRuns.length} of {agentTestRunsQuery.data?.runs.length ?? 0} runs ·{" "}
+                  {testHistory.versionCount} suite{" "}
+                  {testHistory.versionCount === 1 ? "version" : "versions"}
+                  {testHistory.unversionedCount > 0
+                    ? ` · ${testHistory.unversionedCount} unversioned`
+                    : ""}
+                </p>
               </div>
-              {(agentTestRunsQuery.data?.runs.length ?? 0) > 0 ? (
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                  <label className="flex flex-wrap items-center gap-2 text-xs font-medium">
-                    Compare tests
-                    <select
-                      className="h-9 max-w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/30"
-                      value={insightsQuery.tests}
-                      onChange={(event) =>
-                        void setInsightsQuery({
-                          tests: event.target.value === "latest-suite" ? "latest-suite" : "all",
-                        })
-                      }
-                    >
-                      <option value="all">All suite versions</option>
-                      <option value="latest-suite">Latest suite in this period</option>
-                    </select>
-                  </label>
-                  <p className="text-xs text-muted-foreground" aria-live="polite">
-                    {agentTestRuns.length} of {agentTestRunsQuery.data?.runs.length ?? 0} loaded
-                    runs · {testHistory.versionCount} suite{" "}
-                    {testHistory.versionCount === 1 ? "version" : "versions"}
-                    {testHistory.unversionedCount > 0
-                      ? ` · ${testHistory.unversionedCount} unversioned`
-                      : ""}
-                  </p>
-                </div>
-              ) : null}
-              {agentTestRunsQuery.isError && agentTestRunsQuery.data ? (
-                <output aria-live="polite" className="mt-3 block text-xs text-muted-foreground">
-                  Saved test history couldn’t refresh. Showing the last loaded results.
-                </output>
-              ) : null}
-              {isLoading || agentTestRunsQuery.isLoading ? (
-                <output
-                  aria-live="polite"
-                  aria-label="Loading saved test history"
-                  aria-busy="true"
-                  className="mt-5 block"
+            ) : null}
+
+            {agentTestRunsQuery.isError && agentTestRunsQuery.data ? (
+              <output aria-live="polite" className="block text-xs text-muted-foreground">
+                Couldn&apos;t refresh test history.
+              </output>
+            ) : null}
+
+            {isLoading || agentTestRunsQuery.isLoading ? (
+              <output
+                aria-live="polite"
+                aria-label="Loading saved test history"
+                aria-busy="true"
+                className="block"
+              >
+                <span className="sr-only">Loading saved test history</span>
+                <Skeleton className="h-52 w-full rounded-lg" />
+              </output>
+            ) : agentTestRunsQuery.isError && !agentTestRunsQuery.data ? (
+              <EmptyState mode="error" title="Saved test history unavailable" titleAs="p">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void agentTestRunsQuery.refetch()}
+                  disabled={agentTestRunsQuery.isFetching}
                 >
-                  <span className="sr-only">Loading saved test history</span>
-                  <Skeleton className="h-52 w-full rounded-lg border border-border/50 bg-transparent" />
-                </output>
-              ) : agentTestRunsQuery.isError && !agentTestRunsQuery.data ? (
-                <EmptyState
-                  mode="error"
-                  title="Saved test history couldn’t be loaded"
-                  titleAs="p"
-                  description="Check your connection and try again."
-                  className="mt-5 min-h-[140px]"
+                  {agentTestRunsQuery.isFetching ? "Retrying…" : "Retry"}
+                </Button>
+              </EmptyState>
+            ) : insightsQuery.tests === "latest-suite" &&
+              (agentTestRunsQuery.data?.runs.length ?? 0) > 0 &&
+              testHistory.latestSuiteDigest === null ? (
+              <EmptyState
+                mode="inline"
+                title="No suite version recorded on these runs"
+                description="Run your saved checks again to record a suite version."
+              >
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void setInsightsQuery({ tests: "all" })}
                 >
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => void agentTestRunsQuery.refetch()}
-                    disabled={agentTestRunsQuery.isFetching}
-                  >
-                    {agentTestRunsQuery.isFetching ? "Retrying…" : "Try again"}
-                  </Button>
-                </EmptyState>
-              ) : insightsQuery.tests === "latest-suite" &&
-                (agentTestRunsQuery.data?.runs.length ?? 0) > 0 &&
-                testHistory.latestSuiteDigest === null ? (
-                <div className="mt-5">
-                  <EmptyState
-                    mode="inline"
-                    title="These runs have no suite version"
-                    description="Earlier runs were saved before suite versioning. View all runs, or run your saved checks again to record a version."
-                  >
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => void setInsightsQuery({ tests: "all" })}
-                    >
-                      View all runs
-                    </Button>
-                  </EmptyState>
-                </div>
-              ) : (agentTestRuns?.length ?? 0) === 0 ? (
-                <div className="mt-5">
-                  <EmptyState
-                    mode="inline"
-                    title={
-                      agentTestRunsQuery.data?.hasAnyRuns
-                        ? "No saved test runs in this period"
-                        : "No saved test runs yet"
-                    }
-                    description={
-                      agentTestRunsQuery.data?.hasAnyRuns
-                        ? "Choose a wider Insights date range to include earlier runs, or run your checks now."
-                        : canManage
-                          ? "Create reusable checks in Agent → Test, then run the suite to start a history."
-                          : "A workspace owner can run saved checks in Agent → Test to start a history."
-                    }
-                  >
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      nativeButton={false}
-                      render={<Link href={agentHref("saved-tests-heading")} />}
-                    >
-                      Open Agent tests
-                    </Button>
-                  </EmptyState>
-                </div>
-              ) : (
-                <InsightsTrendChart
-                  className="mt-4"
-                  data={agentTestRunChartData}
-                  empty={agentTestRunChartData.every((point) => point.value === null)}
-                  emptyMessage="These runs had no completed checks. Run the suite after the preview is ready."
-                  labelFormatter={(value) =>
-                    formatInTimeZone(
-                      new Date(value),
-                      normalizeTimezone(workspaceTimezone),
-                      "MMM d, h:mm a",
-                    )
-                  }
-                  valueFormatter={(value) => `${Math.round(value)}%`}
-                  seriesLabel="Saved test pass rate"
-                  countLabels={{ singular: "completed check", plural: "completed checks" }}
-                  detailColumns={[
-                    { key: "passed", label: "Passed" },
-                    { key: "mismatches", label: "Mismatches" },
-                    { key: "errors", label: "Errors" },
-                    { key: "notRun", label: "Not run" },
-                    { key: "contextAvailable", label: "Context available" },
-                    { key: "contextMissing", label: "Context missing" },
-                  ]}
-                  yAxisDomain={[0, 100]}
-                  allowDecimals={false}
-                  ariaLabel="Saved test pass rate by run"
-                />
-              )}
-              {canManage ? (
-                <AgentTestImprovementQueue
-                  failedCases={failedAgentTestCases}
-                  unavailableFailureCount={unavailableFailureCount}
-                  canReview={canManage}
-                />
-              ) : null}
-            </DashboardCard>
+                  View all runs
+                </Button>
+              </EmptyState>
+            ) : (agentTestRuns?.length ?? 0) === 0 ? (
+              <EmptyState
+                mode="inline"
+                title={
+                  agentTestRunsQuery.data?.hasAnyRuns
+                    ? "No saved test runs in this period"
+                    : "No saved test runs yet"
+                }
+              >
+                <Button
+                  size="sm"
+                  variant="outline"
+                  nativeButton={false}
+                  render={<Link href={agentHref("saved-tests-heading")} />}
+                >
+                  Open Agent tests
+                </Button>
+              </EmptyState>
+            ) : (
+              <InsightsTrendChart
+                data={agentTestRunChartData}
+                empty={agentTestRunChartData.every((point) => point.value === null)}
+                emptyMessage="No completed checks in these runs."
+                labelFormatter={(value) =>
+                  formatInTimeZone(
+                    new Date(value),
+                    normalizeTimezone(workspaceTimezone),
+                    "MMM d, h:mm a",
+                  )
+                }
+                valueFormatter={(value) => `${Math.round(value)}%`}
+                seriesLabel="Saved test pass rate"
+                countLabels={{ singular: "check", plural: "checks" }}
+                detailColumns={[
+                  { key: "passed", label: "Passed" },
+                  { key: "mismatches", label: "Mismatches" },
+                  { key: "errors", label: "Errors" },
+                  { key: "notRun", label: "Not run" },
+                  { key: "contextAvailable", label: "Context available" },
+                  { key: "contextMissing", label: "Context missing" },
+                ]}
+                yAxisDomain={[0, 100]}
+                allowDecimals={false}
+                ariaLabel="Saved test pass rate by run"
+              />
+            )}
+
+            {canManage ? (
+              <AgentTestImprovementQueue
+                failedCases={failedAgentTestCases}
+                unavailableFailureCount={unavailableFailureCount}
+                canReview={canManage}
+              />
+            ) : null}
           </section>
         ) : null}
 
@@ -2357,29 +2209,23 @@ function FeedbackKnowledgeDialog({
     <Dialog open onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>Add a verified answer</DialogTitle>
-          <DialogDescription>
-            Review the customer question and write the answer your agent should use. Existing AI
-            replies are never added as trusted knowledge.
-          </DialogDescription>
+          <DialogTitle>Add verified answer</DialogTitle>
         </DialogHeader>
         <form className="space-y-4" onSubmit={(event) => void handleSubmit(event)}>
-          <section className="space-y-3 rounded-lg border border-border bg-muted/30 p-3">
+          <section className="space-y-2 border-l-2 border-border pl-3">
             <div>
               <h3 className="text-xs font-medium text-muted-foreground">Customer question</h3>
-              <p className="mt-1 max-h-24 overflow-y-auto whitespace-pre-wrap break-words text-sm text-foreground">
+              <p className="mt-0.5 max-h-24 overflow-y-auto whitespace-pre-wrap break-words text-sm text-foreground">
                 {feedback.question}
               </p>
             </div>
             <div>
-              <p className="mt-1 max-h-24 overflow-y-auto whitespace-pre-wrap break-words text-sm text-foreground">
-                {feedback.response ?? "No public AI or teammate reply was recorded."}
+              <p className="max-h-24 overflow-y-auto whitespace-pre-wrap break-words text-xs text-muted-foreground">
+                {feedback.response ?? "No reply recorded."}
               </p>
             </div>
             {feedback.reason ? (
-              <p className="border-t border-border/70 pt-2 text-xs text-muted-foreground">
-                Visitor feedback: {feedback.reason}
-              </p>
+              <p className="pt-1 text-xs text-muted-foreground">Feedback: {feedback.reason}</p>
             ) : null}
           </section>
           <div className="space-y-2">
@@ -2403,11 +2249,7 @@ function FeedbackKnowledgeDialog({
               maxLength={50_000}
               rows={5}
               required
-              aria-describedby="feedback-answer-hint"
             />
-            <p id="feedback-answer-hint" className="text-xs text-muted-foreground">
-              Only your verified answer is added to the knowledge base.
-            </p>
           </div>
           {error ? (
             <p role="alert" className="text-sm text-destructive">

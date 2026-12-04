@@ -40,7 +40,7 @@ import {
 } from "@/features/knowledge/server/source-revisions";
 import { logError } from "@/lib/logging/logger";
 
-export async function extractDocumentText({
+export async function extractDocumentContent({
   sourceType,
   sourceUrl,
   storageKey,
@@ -65,7 +65,7 @@ export async function extractDocumentText({
     if (html === null) {
       throw new Error("Could not fetch the URL.");
     }
-    return stripHtml(html);
+    return { text: stripHtml(html), warning: null };
   }
 
   if (!storageKey) {
@@ -76,17 +76,17 @@ export async function extractDocumentText({
   const text = bytes.toString("utf8");
 
   if (sourceType === "TXT" || mimeType === "text/plain") {
-    return text;
+    return { text, warning: null };
   }
 
   if (sourceType === "PDF") {
-    return extractPdfText(bytes);
+    return { text: await extractPdfText(bytes), warning: null };
   }
 
   if (sourceType === "DOCX") {
     const mammoth = await import("mammoth");
     const parsed = await mammoth.extractRawText({ buffer: bytes });
-    return parsed.value.trim();
+    return { text: parsed.value.trim(), warning: null };
   }
 
   throw new Error("Unsupported document type.");
@@ -98,6 +98,7 @@ export async function indexDocumentContent(
   text: string,
   workspaceId: string,
   processingToken: number,
+  warning: string | null = null,
 ): Promise<{ status: "indexed"; readyToken: number } | { status: "stale" }> {
   const chunks = chunkText(text);
   if (chunks.length === 0) {
@@ -425,7 +426,7 @@ export async function indexDocumentContent(
         .update(documentTable)
         .set({
           status: "READY",
-          errorMessage: null,
+          errorMessage: warning,
           updatedAt: new Date(readyToken).toISOString(),
         })
         .where(and(eq(documentTable.id, documentId), eq(documentTable.workspaceId, workspaceId)));

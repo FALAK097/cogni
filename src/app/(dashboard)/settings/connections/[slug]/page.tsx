@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { ContentLayout } from "@/components/app-nav/content-layout";
 import { IntegrationDetail } from "@/features/integrations/components/integration-detail";
 import { requireDashboardContext } from "@/lib/auth/dashboard-context";
-import { getIntegrationBySlug } from "@/features/integrations/registry";
 
 export default async function IntegrationDetailPage({
   params,
@@ -12,11 +11,11 @@ export default async function IntegrationDetailPage({
 }) {
   const { membership } = await requireDashboardContext();
   const { slug } = await params;
-  if (!getIntegrationBySlug(slug)) notFound();
+  if (!/^[a-z0-9][a-z0-9._-]{0,99}$/.test(slug)) notFound();
 
   return (
     <ContentLayout>
-      <div className="container mx-auto pb-10">
+      <div className="mx-auto max-w-[960px] pb-10">
         <IntegrationDetail slug={slug} canManage={membership.role === "OWNER"} />
       </div>
     </ContentLayout>

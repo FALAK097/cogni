@@ -7,23 +7,24 @@ Knowledge sources provide the factual context used by the agent. Only workspace 
 
 ## Supported sources
 
-| Source      | Behavior                                                  |
-| ----------- | --------------------------------------------------------- |
-| Website URL | Fetches and indexes one public HTTP or HTTPS page.        |
-| Sitemap     | Discovers and indexes public pages listed by the sitemap. |
-| PDF         | Extracts and indexes uploaded PDF text.                   |
-| DOCX        | Extracts and indexes uploaded Word document text.         |
-| Pasted text | Indexes text entered directly in Cogni.                   |
+| Source      | Behavior                                                    |
+| ----------- | ----------------------------------------------------------- |
+| Website URL | Fetches and indexes one public HTTP or HTTPS page.          |
+| Sitemap     | Indexes up to 25 unique public pages listed by one sitemap. |
+| PDF         | Extracts and indexes uploaded PDF text.                     |
+| DOCX        | Extracts and indexes uploaded Word document text.           |
+| Pasted text | Indexes text entered directly in Cogni.                     |
 
 Private network addresses, local URLs, credential-bearing URLs, and non-HTTP protocols are rejected. A source must be reachable by the Cogni server when it is fetched.
 
 ## Indexing states
 
 - **Processing** means content is being fetched, extracted, and indexed.
-- **Ready** means the source can be retrieved by the agent.
+- **Indexed** means the source can be retrieved by the agent.
+- **Partial** means some sitemap URLs were skipped or exceeded the 25-page limit. Included pages are usable, but the agent may miss answers from the others.
 - **Failed** means the latest indexing attempt did not produce a usable revision.
 
-Test grounded answers only after the required sources are Ready.
+Review a Partial sitemap's included and skipped counts before testing grounded answers. Sync it after fixing unreachable pages, or add important pages as separate website sources when the sitemap exceeds the limit.
 
 ## Refresh and replacement
 

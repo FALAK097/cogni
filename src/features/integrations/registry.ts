@@ -4,6 +4,7 @@ export const INTEGRATION_MANIFESTS: IntegrationManifest[] = [
   {
     id: "gmail",
     slug: "gmail",
+    composioToolkitSlug: "gmail",
     name: "Gmail",
     subtitle: "Email",
     description: "Connect Gmail to send email from agent actions and workflows.",
@@ -21,6 +22,7 @@ export const INTEGRATION_MANIFESTS: IntegrationManifest[] = [
   {
     id: "google_calendar",
     slug: "google-calendar",
+    composioToolkitSlug: "googlecalendar",
     name: "Google Calendar",
     subtitle: "Calendar",
     description: "Create and update calendar events from approved agent actions.",
@@ -38,6 +40,7 @@ export const INTEGRATION_MANIFESTS: IntegrationManifest[] = [
   {
     id: "slack",
     slug: "slack",
+    composioToolkitSlug: "slack",
     name: "Slack",
     subtitle: "Notifications",
     description: "Send workspace notifications to Slack channels.",
@@ -55,7 +58,8 @@ export const INTEGRATION_MANIFESTS: IntegrationManifest[] = [
   {
     id: "discord",
     slug: "discord",
-    name: "Discord",
+    composioToolkitSlug: "discordbot",
+    name: "Discord Bot",
     subtitle: "Omnichannel",
     description: "Install a bot for approved outbound Discord messages and channel replies.",
     category: "COMMUNICATION",
@@ -73,6 +77,7 @@ export const INTEGRATION_MANIFESTS: IntegrationManifest[] = [
   {
     id: "google_chat",
     slug: "google-chat",
+    composioToolkitSlug: "google_chat",
     name: "Google Chat",
     subtitle: "Omnichannel",
     description: "Handle Google Chat messages in the shared Conversations inbox.",
@@ -90,6 +95,7 @@ export const INTEGRATION_MANIFESTS: IntegrationManifest[] = [
   {
     id: "whatsapp",
     slug: "whatsapp",
+    composioToolkitSlug: "whatsapp",
     name: "WhatsApp",
     subtitle: "Omnichannel",
     description: "Send approved WhatsApp messages and templates through Cloud API.",
@@ -108,6 +114,7 @@ export const INTEGRATION_MANIFESTS: IntegrationManifest[] = [
   {
     id: "microsoft_teams",
     slug: "microsoft-teams",
+    composioToolkitSlug: "microsoft_teams",
     name: "Microsoft Teams",
     subtitle: "Omnichannel",
     description: "Route Teams messages into Conversations with Adaptive Card support.",

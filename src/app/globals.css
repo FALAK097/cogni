@@ -252,15 +252,6 @@
     display: none;
   }
 
-  .bg-noise {
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-    opacity: 0.03;
-    pointer-events: none;
-    position: absolute;
-    inset: 0;
-    z-index: 10;
-  }
-
   .text-balance {
     text-wrap: balance;
   }
@@ -269,13 +260,13 @@
     text-wrap: pretty;
   }
 
-  .surface-depth {
-    box-shadow: var(--shadow-surface);
-    transition: box-shadow 150ms ease-out;
+  .image-outline {
+    outline: 1px solid oklch(0 0 0 / 0.1);
+    outline-offset: -1px;
   }
 
-  .surface-depth:hover {
-    box-shadow: var(--shadow-surface-hover);
+  .dark .image-outline {
+    outline-color: oklch(1 0 0 / 0.1);
   }
 }
 
@@ -382,24 +373,8 @@
   }
 }
 
-@keyframes float-gentle {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-6px);
-  }
-}
-
-@keyframes sway {
-  0%,
-  100% {
-    transform: rotate(-2deg);
-  }
-  50% {
-    transform: rotate(2deg);
-  }
+.hero-enter {
+  animation: reveal-up 0.55s cubic-bezier(0.23, 1, 0.32, 1) both;
 }
 
 .reveal-up {
@@ -431,16 +406,6 @@
   animation-delay: 320ms;
 }
 
-/* Nature-themed decorative floating */
-.float-gentle {
-  animation: float-gentle 5s ease-in-out infinite;
-}
-
-.sway {
-  animation: sway 6s ease-in-out infinite;
-  transform-origin: bottom center;
-}
-
 /* Custom ease curves — Emil Kowalski philosophy */
 .ease-out-strong {
   transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
@@ -450,13 +415,13 @@
   transition-timing-function: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
-/* Button press feedback — scale 0.97 on active */
+/* Button press feedback — scale 0.96 on active */
 @layer base {
   .press-scale {
-    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+    transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
   }
   .press-scale:active {
-    transform: scale(0.97);
+    transform: scale(0.96);
   }
 }
 
@@ -467,14 +432,11 @@
     scroll-behavior: auto;
   }
 
+  .hero-enter,
   .reveal-up,
   .reveal-scale,
   .reveal-left {
-    animation: fade-in 0.3s ease both;
-  }
-  .float-gentle,
-  .sway {
-    animation: none;
+    animation: fade-in 0.25s ease both;
   }
 }
 

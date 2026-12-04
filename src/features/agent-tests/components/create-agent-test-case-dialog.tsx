@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState, type FormEvent } from "react";
-import { AlertCircle, FileText, Loader2, Sparkles } from "@/components/icons";
+import { AlertCircle, FileText, Loader2 } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -114,24 +114,17 @@ export function CreateAgentTestCaseDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
-          <div className="flex items-center gap-2">
-            <div className="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
-              <Sparkles className="size-4" aria-hidden="true" />
-            </div>
-            <DialogTitle>Create agent test case</DialogTitle>
-          </div>
-          <DialogDescription>
-            {contextLabel
-              ? `Turn this inquiry from ${contextLabel} into a repeatable regression test.`
-              : "Turn real customer inquiries into reproducible regression tests for your agent."}
-          </DialogDescription>
+          <DialogTitle>Create agent test case</DialogTitle>
+          {contextLabel ? (
+            <DialogDescription>Source inquiry: {contextLabel}</DialogDescription>
+          ) : null}
         </DialogHeader>
 
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
           {error ? (
             <div
               role="alert"
-              className="flex items-center gap-2 rounded-lg border border-destructive/40 bg-destructive/10 px-3.5 py-2.5 text-xs text-destructive"
+              className="flex items-center gap-2 border-l-2 border-destructive pl-3 py-1 text-xs text-destructive"
             >
               <AlertCircle className="size-4 shrink-0" aria-hidden="true" />
               <span>{error}</span>
@@ -152,8 +145,10 @@ export function CreateAgentTestCaseDialog({
 
           <div className="space-y-1.5">
             <div className="flex items-baseline justify-between">
-              <Label htmlFor={promptId}>Question / Prompt</Label>
-              <span className="text-[11px] text-muted-foreground">{prompt.length}/1000</span>
+              <Label htmlFor={promptId}>Question / prompt</Label>
+              <span className="text-[11px] text-muted-foreground tabular-nums">
+                {prompt.length}/1000
+              </span>
             </div>
             <Textarea
               id={promptId}
@@ -164,14 +159,14 @@ export function CreateAgentTestCaseDialog({
               maxLength={1_000}
               required
             />
-            <p className="text-[11px] text-muted-foreground">
-              Tip: Edit or redact any private visitor information (names, emails, account numbers)
+            <p className="text-xs text-muted-foreground">
+              Remove names, email addresses, account numbers, and other private visitor details
               before saving.
             </p>
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor={outcomeId}>Expected agent behavior</Label>
+            <Label htmlFor={outcomeId}>Expected behavior</Label>
             <Select
               value={expectedOutcome}
               onValueChange={(val) => {
@@ -184,46 +179,31 @@ export function CreateAgentTestCaseDialog({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="grounded_answer">
-                  Grounded answer (requires source evidence)
-                </SelectItem>
-                <SelectItem value="no_evidence">
-                  Missing knowledge (admits no evidence found)
-                </SelectItem>
-                <SelectItem value="human_handoff">
-                  Human handoff (escalates or offers team handover)
-                </SelectItem>
+                <SelectItem value="grounded_answer">Grounded answer</SelectItem>
+                <SelectItem value="no_evidence">No evidence fallback</SelectItem>
+                <SelectItem value="human_handoff">Human handoff</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           {isOutcomeGrounded ? (
-            <div className="space-y-2 rounded-lg border border-border/70 bg-muted/30 p-3">
+            <div className="space-y-2 border-t border-border pt-3">
               <div className="flex items-center justify-between">
-                <Label className="text-xs font-medium">
-                  Required knowledge sources{" "}
-                  <span className="font-normal text-muted-foreground">(optional, max 4)</span>
-                </Label>
-                <span className="text-[11px] text-muted-foreground">
-                  {expectedSourceIds.length}/4 selected
+                <Label className="text-xs font-medium">Required sources (optional)</Label>
+                <span className="text-[11px] text-muted-foreground tabular-nums">
+                  {expectedSourceIds.length}/4
                 </span>
               </div>
-              <p className="text-[11px] text-muted-foreground">
-                If selected, the agent must retrieve all chosen sources to pass this test.
-              </p>
 
               {sourcesQuery.isLoading ? (
                 <div className="flex items-center gap-2 py-2 text-xs text-muted-foreground">
-                  <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                  <Loader2 className="size-3.5 motion-safe:animate-spin" aria-hidden="true" />
                   Loading sources…
                 </div>
               ) : readySources.length === 0 ? (
-                <p className="py-1 text-xs text-muted-foreground">
-                  No indexed knowledge sources available yet. Add sources in Agent &gt; Knowledge
-                  Base.
-                </p>
+                <p className="py-1 text-xs text-muted-foreground">No indexed sources yet.</p>
               ) : (
-                <div className="max-h-36 space-y-1 overflow-y-auto rounded-md border border-border/50 bg-background/80 p-2">
+                <div className="max-h-36 space-y-1 overflow-y-auto rounded-lg border border-input p-2">
                   {readySources.map((source) => {
                     const isChecked = expectedSourceIds.includes(source.id);
                     const isDisabled = !isChecked && expectedSourceIds.length >= 4;
@@ -269,12 +249,10 @@ export function CreateAgentTestCaseDialog({
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={saveCase.isPending || !prompt.trim()} className="gap-2">
+            <Button type="submit" disabled={saveCase.isPending || !prompt.trim()}>
               {saveCase.isPending ? (
-                <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
-              ) : (
-                <Sparkles className="size-3.5" aria-hidden="true" />
-              )}
+                <Loader2 className="mr-2 size-3.5 motion-safe:animate-spin" aria-hidden="true" />
+              ) : null}
               Save test case
             </Button>
           </DialogFooter>

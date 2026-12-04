@@ -4,7 +4,6 @@ import { useActionState, useState } from "react";
 
 import { generateUserAvatarUrl } from "@/lib/avatar-generator";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -63,7 +62,11 @@ function RoleControl({
   const [state, formAction, pending] = useActionState(updateMemberRoleAction, initialActionState);
   const [role, setRole] = useState<WorkspaceRole>(member.role);
   if (!canManage || isCurrentUser) {
-    return <Badge variant="outline">{member.role === "OWNER" ? "Owner" : "Member"}</Badge>;
+    return (
+      <span className="text-xs font-medium text-muted-foreground">
+        {member.role === "OWNER" ? "Owner" : "Member"}
+      </span>
+    );
   }
 
   return (
@@ -78,7 +81,7 @@ function RoleControl({
         value={role}
         onChange={(event) => setRole(event.target.value as WorkspaceRole)}
         disabled={pending}
-        className="h-9 rounded-lg border border-border bg-background px-2.5 text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:opacity-60"
+        className="h-8 rounded-md border border-input bg-background px-2 text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:opacity-60"
       >
         <option value="MEMBER">Member</option>
         <option value="OWNER">Owner</option>
@@ -91,7 +94,7 @@ function RoleControl({
           {state.error}
         </span>
       ) : state.savedAt ? (
-        <output className="w-full text-right text-xs text-muted-foreground">Role updated.</output>
+        <output className="w-full text-right text-xs text-muted-foreground">Saved</output>
       ) : null}
     </form>
   );
@@ -121,8 +124,8 @@ function RemoveMemberControl({ member }: { member: WorkspaceSettingsMember }) {
             <AlertDialogHeader>
               <AlertDialogTitle>Remove {member.name || member.email}?</AlertDialogTitle>
               <AlertDialogDescription>
-                They will lose access to this workspace. Existing conversations and workspace data
-                will stay available to the team.
+                They will lose access to this workspace. Existing conversations remain available to
+                the team.
               </AlertDialogDescription>
             </AlertDialogHeader>
             {state.error ? (
@@ -133,7 +136,7 @@ function RemoveMemberControl({ member }: { member: WorkspaceSettingsMember }) {
             <AlertDialogFooter>
               <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
               <Button type="submit" variant="destructive" disabled={pending}>
-                {pending ? "Removing…" : "Remove teammate"}
+                {pending ? "Removing…" : "Remove"}
               </Button>
             </AlertDialogFooter>
           </form>
@@ -161,24 +164,23 @@ export function TeamSettings({
   pendingInvites: PendingWorkspaceInvite[];
 }) {
   return (
-    <div className="space-y-5">
-      <section aria-labelledby="team-people-heading" className="overflow-hidden">
-        <header className="flex items-start justify-between gap-3 border-b px-4 py-4 sm:px-5">
-          <div>
-            <h3 id="team-people-heading" className="text-sm font-semibold">
-              People
-            </h3>
-          </div>
-          <Badge variant="secondary">{members.length}</Badge>
-        </header>
-        <ul className="divide-y divide-border/70">
+    <div className="space-y-8">
+      <section aria-labelledby="team-people-heading" className="space-y-4">
+        <div className="flex items-baseline justify-between gap-3 border-b border-border pb-4">
+          <h2 id="team-people-heading" className="text-base font-semibold tracking-tight">
+            Team
+          </h2>
+          <span className="text-xs text-muted-foreground tabular-nums">{members.length}</span>
+        </div>
+
+        <ul className="divide-y divide-border">
           {members.map((member) => {
             const isCurrentUser = member.membershipId === currentMembershipId;
 
             return (
               <li
                 key={member.membershipId}
-                className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:px-5"
+                className="flex flex-col gap-3 py-3.5 sm:flex-row sm:items-center"
               >
                 <div className="flex min-w-0 flex-1 items-center gap-3">
                   <Avatar className="size-9 shrink-0">
@@ -188,7 +190,7 @@ export function TeamSettings({
                     </AvatarFallback>
                   </Avatar>
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium">
+                    <p className="truncate text-sm font-medium text-foreground">
                       {member.name || member.email}
                       {isCurrentUser ? (
                         <span className="ml-1.5 text-xs font-normal text-muted-foreground">
@@ -217,40 +219,41 @@ export function TeamSettings({
       {canManage ? (
         <>
           <InviteMemberForm canManage />
-          <section aria-labelledby="pending-invites-heading" className="overflow-hidden">
-            <header className="border-b px-4 py-4 sm:px-5">
-              <h3 id="pending-invites-heading" className="text-sm font-semibold">
-                Pending invites
-              </h3>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Links can only be accepted by the invited email and expire after seven days.
-              </p>
-            </header>
+
+          <section
+            aria-labelledby="pending-invites-heading"
+            className="space-y-3 border-t border-border pt-6"
+          >
+            <h3 id="pending-invites-heading" className="text-sm font-semibold text-foreground">
+              Pending invites
+            </h3>
             {pendingInvites.length ? (
-              <ul className="divide-y divide-border/70">
+              <ul className="divide-y divide-border">
                 {pendingInvites.map((invite) => (
                   <li
                     key={invite.id}
-                    className="flex flex-col gap-1.5 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5"
+                    className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-medium">{invite.email}</p>
-                      <p className="mt-0.5 text-xs text-muted-foreground">
+                      <p className="truncate text-sm font-medium text-foreground">{invite.email}</p>
+                      <p className="mt-0.5 text-xs text-muted-foreground tabular-nums">
                         {formatExpiry(invite.expiresAt)}
                       </p>
                     </div>
-                    <Badge variant="outline">{invite.role === "OWNER" ? "Owner" : "Member"}</Badge>
+                    <span className="text-xs font-medium text-muted-foreground">
+                      {invite.role === "OWNER" ? "Owner" : "Member"}
+                    </span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="px-4 py-5 text-sm text-muted-foreground sm:px-5">No pending invites.</p>
+              <p className="text-sm text-muted-foreground">No pending invites.</p>
             )}
           </section>
         </>
       ) : (
-        <p className="py-3 text-sm text-muted-foreground">
-          A workspace owner can invite teammates, update roles, and remove access.
+        <p className="border-t border-border pt-4 text-sm text-muted-foreground">
+          Only workspace owners can invite teammates or change roles.
         </p>
       )}
     </div>

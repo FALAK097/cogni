@@ -1,6 +1,6 @@
 import type { Db } from "@/lib/db/client";
 
-import { extractDocumentText, indexDocumentContent } from "@/features/knowledge/server/extract";
+import { extractDocumentContent, indexDocumentContent } from "@/features/knowledge/server/extract";
 import {
   claimKnowledgeSourceProcessingAttempt,
   emitKnowledgeSourceReadyIfCurrent,
@@ -70,7 +70,7 @@ export async function processDocument({
     }
 
     await assertLease();
-    const text = await extractDocumentText({
+    const { text, warning } = await extractDocumentContent({
       sourceType: document.sourceType,
       sourceUrl: document.sourceUrl,
       storageKey: document.storageKey,
@@ -79,7 +79,14 @@ export async function processDocument({
 
     await assertLease();
     chunkCount = text.length;
-    result = await indexDocumentContent(db, document.id, text, workspaceId, processingToken);
+    result = await indexDocumentContent(
+      db,
+      document.id,
+      text,
+      workspaceId,
+      processingToken,
+      warning,
+    );
     await assertLease();
   } catch (error) {
     const message = error instanceof Error ? error.message : "Processing failed.";

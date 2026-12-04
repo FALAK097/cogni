@@ -1,67 +1,123 @@
 import { ContentLayout } from "@/components/app-nav/content-layout";
+import { BookingSettingsCard } from "@/features/integrations/components/booking-settings-card";
 import { WidgetIntegrationsPage } from "@/features/integrations/components/widget-integrations-page";
-import { requireDashboardContext } from "@/lib/auth/dashboard-context";
-import { getWorkspaceMembers } from "@/features/workspaces/queries";
-import { listWorkspaceInvites } from "@/features/workspaces/server/members";
+import { APP_PAGES } from "@/features/navigation/app-routes";
+import { ProfileSettings } from "@/features/workspaces/components/profile-settings";
+import {
+  SettingsSectionNav,
+  isSettingsSectionKey,
+  type SettingsSectionKey,
+} from "@/features/workspaces/components/settings-section-nav";
 import {
   TeamSettings,
   type PendingWorkspaceInvite,
   type WorkspaceSettingsMember,
 } from "@/features/workspaces/components/team-settings";
+import { WorkspaceGeneralSettings } from "@/features/workspaces/components/workspace-general-settings";
+import { getWorkspaceMembers } from "@/features/workspaces/queries";
+import { listWorkspaceInvites } from "@/features/workspaces/server/members";
+import { requireDashboardContext } from "@/lib/auth/dashboard-context";
 import { SITE_NAME } from "@/lib/constants";
-import { APP_PAGES } from "@/features/navigation/app-routes";
 
 export const metadata = {
   title: `${APP_PAGES.settings.label} | ${SITE_NAME}`,
   description: APP_PAGES.settings.description,
 };
 
-export default async function SettingsPage() {
-  const { db, membership, workspace } = await requireDashboardContext();
-  const canManage = membership.role === "OWNER";
-  const [members, pendingInvites] = await Promise.all([
-    getWorkspaceMembers(workspace.id),
-    canManage ? listWorkspaceInvites(db, workspace.id) : Promise.resolve([]),
+function firstParam(value: string | string[] | undefined): string | undefined {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+export default async function SettingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const [{ db, membership, workspace, session }, resolvedSearchParams] = await Promise.all([
+    requireDashboardContext(),
+    searchParams,
   ]);
-  const teamMembers: WorkspaceSettingsMember[] = members.map((member) => ({
-    membershipId: member.id,
-    name: member.user.name,
-    email: member.user.email,
-    image: member.user.image,
-    role: member.role === "OWNER" ? "OWNER" : "MEMBER",
-  }));
-  const teamInvites: PendingWorkspaceInvite[] = pendingInvites.map((invite) => ({
-    id: invite.id,
-    email: invite.email,
-    role: invite.role === "OWNER" ? "OWNER" : "MEMBER",
-    expiresAt: invite.expiresAt,
-  }));
+
+  const rawSection = firstParam(resolvedSearchParams.section);
+  const rawIntegration = firstParam(resolvedSearchParams.integration);
+  const activeSection: SettingsSectionKey = isSettingsSectionKey(rawSection)
+    ? rawSection
+    : rawIntegration
+      ? "integrations"
+      : "workspace";
+
+  const canManage = membership.role === "OWNER";
+  const role: "OWNER" | "MEMBER" = canManage ? "OWNER" : "MEMBER";
+
+  let teamMembers: WorkspaceSettingsMember[] = [];
+  let teamInvites: PendingWorkspaceInvite[] = [];
+
+  if (activeSection === "team") {
+    const [members, pendingInvites] = await Promise.all([
+      getWorkspaceMembers(workspace.id),
+      canManage ? listWorkspaceInvites(db, workspace.id) : Promise.resolve([]),
+    ]);
+    teamMembers = members.map((member) => ({
+      membershipId: member.id,
+      name: member.user.name,
+      email: member.user.email,
+      image: member.user.image,
+      role: member.role === "OWNER" ? "OWNER" : "MEMBER",
+    }));
+    teamInvites = pendingInvites.map((invite) => ({
+      id: invite.id,
+      email: invite.email,
+      role: invite.role === "OWNER" ? "OWNER" : "MEMBER",
+      expiresAt: invite.expiresAt,
+    }));
+  }
 
   return (
     <ContentLayout>
-      <div className="mx-auto max-w-[1200px] space-y-10 pb-10">
+      <div className="mx-auto max-w-[1120px] space-y-6 pb-10">
         <header>
-          <h1 className="text-3xl font-medium tracking-tight">{APP_PAGES.settings.label}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">{APP_PAGES.settings.label}</h1>
         </header>
-        <section aria-labelledby="team-heading" className="space-y-4">
-          <div>
-            <h2 id="team-heading" className="text-lg font-semibold tracking-tight">
-              Team
-            </h2>
+
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-12">
+          <SettingsSectionNav activeSection={activeSection} />
+
+          <div className="min-w-0 flex-1">
+            {activeSection === "workspace" ? (
+              <WorkspaceGeneralSettings
+                key={workspace.id}
+                canManage={canManage}
+                workspace={{
+                  name: workspace.name,
+                  slug: workspace.slug,
+                  timezone: workspace.timezone,
+                  brandColor: workspace.brandColor,
+                  logo: workspace.logo,
+                }}
+              />
+            ) : activeSection === "team" ? (
+              <TeamSettings
+                canManage={canManage}
+                currentMembershipId={membership.id}
+                members={teamMembers}
+                pendingInvites={teamInvites}
+              />
+            ) : activeSection === "integrations" ? (
+              <WidgetIntegrationsPage canManage={canManage} />
+            ) : activeSection === "booking" ? (
+              <BookingSettingsCard />
+            ) : (
+              <ProfileSettings
+                user={{
+                  name: session.user.name,
+                  email: session.user.email,
+                  image: session.user.image ?? null,
+                }}
+                role={role}
+              />
+            )}
           </div>
-          <TeamSettings
-            canManage={canManage}
-            currentMembershipId={membership.id}
-            members={teamMembers}
-            pendingInvites={teamInvites}
-          />
-        </section>
-        <section aria-labelledby="connections-heading">
-          <h2 id="connections-heading" className="mb-4 text-lg font-semibold tracking-tight">
-            Connections
-          </h2>
-          <WidgetIntegrationsPage canManage={canManage} />
-        </section>
+        </div>
       </div>
     </ContentLayout>
   );

@@ -1,9 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 
-import { Bot, Code, Eye, MessageCircle, Sparkles } from "@/components/icons";
+import { Eye } from "@/components/icons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/use-toast";
 import type { DashboardWidgetConfig } from "@/hooks/query";
@@ -12,26 +11,18 @@ import { isValidDomain, sanitizeDomain } from "@/lib/domain-validation";
 import { normalizeFontFamily, normalizeFontSize, normalizeLogoUrl } from "@/features/widget/domain";
 import { WIDGET_PREVIEW_RESPONSE_TIMEOUT_MS } from "@/features/widget/agent-timeouts";
 import { getWidgetSettingsLoadState } from "@/features/widget/widget-settings-state";
-import { BookingSettingsCard } from "@/features/integrations/components/booking-settings-card";
 import { WidgetKnowledgeManager } from "@/components/workspace/widget-knowledge-manager";
 import { cn } from "@/lib/utils";
 import { APP_PAGES, AGENT_TABS, agentHref, type AgentTab } from "@/features/navigation/app-routes";
-import {
-  getAgentPublicationReadiness,
-  getAgentLaunchChecklist,
-} from "@/features/widget/agent-readiness";
-import { useKnowledgeBaseSources } from "@/hooks/query/use-knowledge-base";
-import {
-  useAgentTestCases,
-  useAgentTestRunHistory,
-  useWidgetSessions,
-} from "@/hooks/query/use-widget";
+import { getAgentPublicationReadiness } from "@/features/widget/agent-readiness";
+import { useAgentTestCases } from "@/hooks/query/use-widget";
 
 import { toSavePayload, type WidgetCustomizerConfig } from "./widget-settings-payload";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
+import { useAgentPublishCheck } from "./use-agent-publish-check";
 import { isPreviewEvidence, WidgetPreviewPanel } from "./widget-preview-panel";
 import { WidgetTestPanel, type WidgetPreviewEvidence } from "./widget-test-panel";
 import {
@@ -50,16 +41,25 @@ import {
 const NAV_ITEMS: {
   id: AgentTab;
   label: string;
-  icon: typeof Sparkles;
 }[] = [
-  { id: "build", label: "Build", icon: Bot },
-  { id: "test", label: "Test", icon: MessageCircle },
-  { id: "deploy", label: "Deploy", icon: Code },
+  { id: "build", label: "Setup" },
+  { id: "test", label: "Test" },
+  { id: "deploy", label: "Install" },
 ];
 
 const WIDGET_CARD_CLASS = "bg-transparent";
 
 const WIDGET_SETTINGS_CARD_CLASS = `${WIDGET_CARD_CLASS} overflow-hidden`;
+
+function isRejectedPublishCheck(error: unknown) {
+  if (!(error instanceof Error)) return false;
+  return (
+    error.message.includes("before publishing") ||
+    error.message.includes("after comparison") ||
+    error.message.includes("current saved suite")
+  );
+}
+
 async function waitForPreviewWidget(
   prompt: string,
   binding?: { runId: string; caseId: string },
@@ -175,39 +175,41 @@ export function WidgetCustomizerSkeleton() {
     <output
       aria-busy="true"
       aria-label="Loading Agent setup"
-      className="flex h-full min-h-0 w-full flex-col gap-4 overflow-hidden bg-background p-4 sm:p-6"
+      className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-background"
     >
-      <div aria-hidden="true" className="flex shrink-0 flex-wrap items-center gap-2 px-1 py-1">
-        <Skeleton className="h-6 w-16 rounded" />
-        <Skeleton className="h-11 w-24 rounded-lg lg:hidden" />
-        <span className="ml-auto flex items-center gap-2">
+      <div
+        aria-hidden="true"
+        className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border px-4 py-3 sm:px-6"
+      >
+        <Skeleton className="h-7 w-16 rounded" />
+        <Skeleton className="h-9 w-24 rounded-lg lg:hidden" />
+        <span className="ml-auto flex items-center gap-3">
           <Skeleton className="h-4 w-20 rounded" />
-          <Skeleton className="h-10 w-28 rounded-lg" />
+          <Skeleton className="h-9 w-28 rounded-full" />
         </span>
       </div>
 
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 lg:flex-row lg:gap-3">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col lg:flex-row">
         <div
           aria-hidden="true"
           className={cn(
             WIDGET_SETTINGS_CARD_CLASS,
-            "flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden",
+            "flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden lg:border-r lg:border-border",
           )}
         >
           <div
             aria-hidden="true"
-            className="flex h-12 shrink-0 items-center gap-2 border-b border-border px-4 sm:px-6"
+            className="flex h-12 shrink-0 items-center gap-3 border-b border-border px-4 sm:px-6"
           >
-            <Skeleton className="h-8 w-20 rounded-md" />
-            <Skeleton className="h-8 w-16 rounded-md" />
-            <Skeleton className="h-8 w-20 rounded-md" />
+            <Skeleton className="h-6 w-14 rounded-md" />
+            <Skeleton className="h-6 w-12 rounded-md" />
+            <Skeleton className="h-6 w-14 rounded-md" />
           </div>
-          <div aria-hidden="true" className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
-            <Skeleton className="h-5 w-36 rounded" />
-            <Skeleton className="mt-2 h-4 w-56 max-w-full rounded" />
-            <div className="mt-6 space-y-4">
-              {Array.from({ length: 6 }).map((_, index) => (
-                <Skeleton key={index} className="h-14 w-full rounded-lg" />
+          <div aria-hidden="true" className="min-h-0 flex-1 overflow-y-auto px-4 py-6 sm:px-6">
+            <Skeleton className="h-5 w-24 rounded" />
+            <div className="mt-6 space-y-5">
+              {Array.from({ length: 5 }).map((_, index) => (
+                <Skeleton key={index} className="h-12 w-full rounded-lg" />
               ))}
             </div>
           </div>
@@ -220,14 +222,15 @@ export function WidgetCustomizerSkeleton() {
             "hidden h-[360px] min-h-0 w-full shrink-0 flex-col overflow-hidden sm:h-[420px] lg:flex lg:h-full lg:w-[380px] xl:w-[420px]",
           )}
         >
-          <div aria-hidden="true" className="flex shrink-0 gap-2 px-4 py-3">
-            <Skeleton className="h-8 w-20 rounded-md" />
-            <Skeleton className="h-8 w-20 rounded-md" />
-            <Skeleton className="h-7 w-7 rounded-md" />
-            <Skeleton className="h-7 w-7 rounded-md" />
-            <Skeleton className="h-7 w-7 rounded-md" />
+          <div
+            aria-hidden="true"
+            className="flex h-12 shrink-0 items-center gap-2 border-b border-border px-4"
+          >
+            <Skeleton className="h-7 w-28 rounded-full" />
+            <Skeleton className="ml-auto h-4 w-14 rounded" />
+            <Skeleton className="h-7 w-14 rounded-md" />
           </div>
-          <div className="flex min-h-0 flex-1 overflow-hidden p-4">
+          <div className="flex min-h-0 flex-1 overflow-hidden bg-muted/30 p-4">
             <Skeleton className="h-full min-h-0 w-full rounded-2xl" />
           </div>
         </div>
@@ -255,6 +258,7 @@ export function WidgetCustomizer({
   const [copied, setCopied] = useState(false);
   const [publicationError, setPublicationError] = useState<string | null>(null);
   const [publishCheckId, setPublishCheckId] = useState<string | null>(null);
+  const [pendingSectionId, setPendingSectionId] = useState<string | null>(null);
   const [domainInput, setDomainInput] = useState("");
   const [configOverrides, setConfigOverrides] = useState<Partial<WidgetCustomizerConfig>>({});
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -263,6 +267,7 @@ export function WidgetCustomizer({
   const savedOverridesRef = useRef<Partial<WidgetCustomizerConfig>>({});
   const configOverridesRef = useRef(configOverrides);
   const widgetConfigRef = useRef<DashboardWidgetConfig | undefined>(undefined);
+  const draftEditGenerationRef = useRef(0);
 
   useEffect(() => {
     configOverridesRef.current = configOverrides;
@@ -272,7 +277,14 @@ export function WidgetCustomizer({
     const syncTabFromHash = () => {
       const hash = window.location.hash.replace(/^#/, "");
       if (AGENT_TABS.includes(hash as AgentTab)) {
+        setPendingSectionId(null);
         setActiveTab(hash as AgentTab);
+      } else if (hash === "knowledge") {
+        setActiveTab("build");
+        setPendingSectionId("knowledge");
+      } else if (hash === "saved-tests-heading") {
+        setActiveTab("test");
+        setPendingSectionId("saved-tests-heading");
       }
     };
     syncTabFromHash();
@@ -281,32 +293,52 @@ export function WidgetCustomizer({
   }, []);
 
   const widgetConfigQuery = useWidgetConfig(activeWorkspaceId);
-  const knowledgeSourcesQuery = useKnowledgeBaseSources(undefined, {
-    enabled: Boolean(activeWorkspaceId),
-  });
   const testCasesQuery = useAgentTestCases();
-  const testRunsQuery = useAgentTestRunHistory("", "");
-  const sessionsQuery = useWidgetSessions({ limit: 1 });
   const { data: widgetConfigData, isLoading } = widgetConfigQuery;
+
+  useEffect(() => {
+    if (!pendingSectionId || isLoading) return;
+
+    const scrollToSection = () => {
+      const target = document.getElementById(pendingSectionId);
+      if (!target) return false;
+      target.scrollIntoView({ block: "start" });
+      setPendingSectionId(null);
+      return true;
+    };
+
+    if (scrollToSection()) return;
+    const observer = new MutationObserver(() => {
+      if (scrollToSection()) observer.disconnect();
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [activeTab, isLoading, pendingSectionId]);
+
   const saveWidgetConfigMutation = useSaveWidgetConfig();
   const publishWidgetConfigMutation = usePublishWidgetConfig();
   const saveWidgetConfig = saveWidgetConfigMutation.mutateAsync;
+  const publishWidgetMutateAsync = publishWidgetConfigMutation.mutateAsync;
   const publication = widgetConfigData?.publication;
   const hasLocalDraftChanges = Object.keys(configOverrides).length > 0;
   const isSavingDraft = saveWidgetConfigMutation.isPending || hasLocalDraftChanges;
   const draftStatus = saveWidgetConfigMutation.isPending
-    ? "Saving draft…"
+    ? "Saving…"
     : saveWidgetConfigMutation.isError
-      ? "Draft not saved"
+      ? "Save failed"
       : hasLocalDraftChanges
-        ? "Unsaved draft changes"
+        ? "Unsaved"
         : publication?.current
           ? publication.hasUnpublishedChanges
-            ? `Draft saved · published v${publication.current.version}`
-            : `Published · v${publication.current.version}`
-          : "Draft saved · not published";
-  const requiresPublishCheck =
-    !testCasesQuery.isSuccess || (testCasesQuery.data?.cases.length ?? 0) > 0;
+            ? `v${publication.current.version} · Draft`
+            : `v${publication.current.version} · Live`
+          : "Not published";
+  const savedTestCases = useMemo(
+    () => testCasesQuery.data?.cases ?? [],
+    [testCasesQuery.data?.cases],
+  );
+  const testCasesCount = savedTestCases.length;
+  const requiresPublishCheck = !testCasesQuery.isSuccess || testCasesCount > 0;
   const canPublishChanges =
     canManage &&
     (!requiresPublishCheck || Boolean(publishCheckId)) &&
@@ -315,16 +347,23 @@ export function WidgetCustomizer({
     !publishWidgetConfigMutation.isPending;
 
   const tryPreviewPrompt = useCallback(
-    (prompt: string, binding?: { runId: string; caseId: string }) => {
+    (
+      prompt: string,
+      binding?: { runId: string; caseId: string },
+      options?: { openMobilePreview?: boolean },
+    ) => {
+      const shouldOpenMobilePreview = options?.openMobilePreview ?? true;
       setPreviewEvidence(null);
       setPreviewTestFailed(false);
       setLastPreviewPrompt(prompt);
       setSendingTestPrompt(prompt);
-      setShowMobilePreview(true);
+      if (shouldOpenMobilePreview) {
+        setShowMobilePreview(true);
+      }
       return waitForPreviewWidget(prompt, binding)
         .then((evidence) => {
           setPreviewTestFailed(evidence === null);
-          if (window.matchMedia("(max-width: 1023px)").matches) {
+          if (shouldOpenMobilePreview && window.matchMedia("(max-width: 1023px)").matches) {
             window.requestAnimationFrame(() =>
               mobileTestResultRef.current?.focus({ preventScroll: true }),
             );
@@ -347,6 +386,49 @@ export function WidgetCustomizer({
     }
   }, []);
 
+  const publishChanges = useCallback(
+    async (restoreVersion?: number, explicitPublishCheckId?: string) => {
+      if (!activeWorkspaceId) return;
+      setPublicationError(null);
+      const checkIdToUse = explicitPublishCheckId ?? publishCheckId;
+      try {
+        await publishWidgetMutateAsync({
+          workspaceId: activeWorkspaceId,
+          ...(restoreVersion ? { restoreVersion } : {}),
+          ...(!restoreVersion && checkIdToUse ? { publishCheckId: checkIdToUse } : {}),
+        });
+        if (!restoreVersion) setPublishCheckId(null);
+      } catch (error: unknown) {
+        if (!restoreVersion && checkIdToUse && isRejectedPublishCheck(error)) {
+          setPublishCheckId(null);
+        }
+        setPublicationError(
+          error instanceof Error ? error.message : "Couldn't publish these agent changes.",
+        );
+      }
+    },
+    [activeWorkspaceId, publishCheckId, publishWidgetMutateAsync],
+  );
+
+  const getDraftEditGeneration = useCallback(() => draftEditGenerationRef.current, []);
+
+  const publishCheck = useAgentPublishCheck({
+    canManage,
+    savedCases: savedTestCases,
+    tryPreviewPrompt,
+    resetPreview,
+    onPublishCheckComplete: setPublishCheckId,
+    onPublishedReady: async (checkId) => {
+      await publishChanges(undefined, checkId);
+    },
+    onVerifyFailed: () => {
+      setActiveTab("test");
+      setShowMobilePreview(false);
+    },
+    getDraftEditGeneration,
+    isIndividualPromptPending: sendingTestPrompt !== null,
+  });
+
   useEffect(() => {
     widgetConfigRef.current = widgetConfigData;
   }, [widgetConfigData]);
@@ -362,6 +444,7 @@ export function WidgetCustomizer({
     <Key extends keyof WidgetCustomizerConfig>(key: Key, value: WidgetCustomizerConfig[Key]) => {
       if (!canManage) return;
       const next = { ...configOverridesRef.current, [key]: value };
+      draftEditGenerationRef.current += 1;
       setPublishCheckId(null);
       configOverridesRef.current = next;
       setConfigOverrides(next);
@@ -373,6 +456,7 @@ export function WidgetCustomizer({
     (updates: Partial<WidgetCustomizerConfig>) => {
       if (!canManage) return;
       const next = { ...configOverridesRef.current, ...updates };
+      draftEditGenerationRef.current += 1;
       setPublishCheckId(null);
       configOverridesRef.current = next;
       setConfigOverrides(next);
@@ -673,47 +757,6 @@ export function WidgetCustomizer({
     }
   };
 
-  const publishChanges = async (restoreVersion?: number) => {
-    if (!activeWorkspaceId) return;
-    setPublicationError(null);
-    try {
-      await publishWidgetConfigMutation.mutateAsync({
-        workspaceId: activeWorkspaceId,
-        ...(restoreVersion ? { restoreVersion } : {}),
-        ...(!restoreVersion && publishCheckId ? { publishCheckId } : {}),
-      });
-      if (!restoreVersion) setPublishCheckId(null);
-    } catch (error: unknown) {
-      setPublicationError(
-        error instanceof Error ? error.message : "Couldn't publish these agent changes.",
-      );
-    }
-  };
-
-  const sources = knowledgeSourcesQuery.data?.sources ?? [];
-  const readySourcesCount = sources.filter((s) => s.status === "ready").length;
-  const processingSourcesCount = sources.filter((s) => s.status === "processing").length;
-  const testCasesCount = testCasesQuery.data?.cases?.length ?? 0;
-  const hasTestRun = Boolean(testRunsQuery.data?.hasAnyRuns);
-  const hasObservedSession = Boolean(
-    sessionsQuery.data?.pagination?.total && sessionsQuery.data.pagination.total > 0,
-  );
-
-  const launchChecklist =
-    widgetConfigQuery.data?.readiness?.checklist ??
-    getAgentLaunchChecklist({
-      readySourcesCount,
-      processingSourcesCount,
-      testCasesCount,
-      hasTestRun,
-      isEnabled: config.isEnabled,
-      hasPublishedVersion: Boolean(publication?.current),
-      hasUnpublishedChanges: Boolean(publication?.hasUnpublishedChanges),
-      authorizedDomainCount: config.allowedDomains.length,
-      hasObservedSession,
-      isSavingConfiguration: isSavingDraft,
-    });
-
   const launchReadiness =
     widgetConfigQuery.data?.readiness?.publicationReadiness ??
     getAgentPublicationReadiness({
@@ -769,14 +812,14 @@ export function WidgetCustomizer({
   };
 
   return (
-    <div className="flex h-full min-h-0 w-full flex-col gap-4 overflow-hidden bg-background p-4 sm:p-6">
+    <div className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-background">
       {widgetConfigQuery.isError ? (
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border/70 bg-muted/30 px-3 py-3"
+          className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-2.5 sm:px-6"
         >
           <p className="text-sm text-muted-foreground">
-            Agent settings couldn’t refresh. Showing the last loaded settings.
+            Agent settings couldn&apos;t refresh. Showing the last loaded settings.
           </p>
           <Button
             variant="outline"
@@ -784,20 +827,20 @@ export function WidgetCustomizer({
             onClick={() => void widgetConfigQuery.refetch()}
             disabled={widgetConfigQuery.isFetching}
           >
-            {widgetConfigQuery.isFetching ? "Retrying…" : "Try again"}
+            {widgetConfigQuery.isFetching ? "Retrying…" : "Retry"}
           </Button>
         </div>
       ) : null}
 
-      <div className="flex shrink-0 flex-wrap items-center gap-2">
-        <h1 className="text-2xl font-medium tracking-tight text-foreground">
+      <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border px-4 py-3 sm:px-6">
+        <h1 className="text-xl font-semibold tracking-tight text-foreground">
           {APP_PAGES.agent.label}
         </h1>
         <button
           type="button"
           onClick={() => setShowMobilePreview((open) => !open)}
           className={cn(
-            "inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-sm font-medium text-muted-foreground shadow-xs transition-[transform,color,background-color] duration-150 active:scale-[0.96] hover:bg-muted hover:text-foreground motion-reduce:transition-none motion-reduce:active:scale-100 lg:hidden",
+            "inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:scale-[0.96] motion-reduce:transition-none motion-reduce:active:scale-100 lg:hidden",
             showMobilePreview && "border-[var(--widget-accent)] text-[var(--widget-accent)]",
           )}
           aria-label={
@@ -812,66 +855,87 @@ export function WidgetCustomizer({
           <Eye className="size-4" strokeWidth={2} />
           {showMobilePreview && activeTab === "test" ? "Back to tests" : "Preview"}
         </button>
+        <output className="sr-only" aria-live="polite">
+          {publishCheck.publishCheckStage}
+        </output>
         <output
-          className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2 text-xs text-muted-foreground"
+          className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2 text-xs text-muted-foreground tabular-nums"
           aria-live="polite"
-          aria-busy={isSavingDraft || publishWidgetConfigMutation.isPending}
+          aria-busy={
+            isSavingDraft ||
+            publishWidgetConfigMutation.isPending ||
+            publishCheck.isPublishCheckBusy
+          }
         >
           <span>{draftStatus}</span>
           {saveWidgetConfigMutation.isError && (
-            <Button
-              variant="outline"
-              size="sm"
-              className="min-h-11 lg:min-h-10"
-              onClick={() => persistConfig()}
-            >
+            <Button variant="outline" size="sm" onClick={() => persistConfig()}>
               Retry save
             </Button>
           )}
         </output>
         {canManage ? (
-          <Button
-            id="agent-publish"
-            type="button"
-            className="min-h-10 rounded-full"
-            disabled={!canPublishChanges}
-            onClick={() => publishChanges()}
-          >
-            {publishWidgetConfigMutation.isPending &&
-            !publishWidgetConfigMutation.variables?.restoreVersion
-              ? "Publishing…"
-              : publication?.current
-                ? "Publish changes"
-                : "Publish agent"}
-          </Button>
+          testCasesCount > 0 && !publishCheckId && publication?.hasUnpublishedChanges ? (
+            <Button
+              id="agent-publish"
+              type="button"
+              size="sm"
+              className="h-9 rounded-full px-4"
+              disabled={
+                isSavingDraft ||
+                sendingTestPrompt !== null ||
+                publishCheck.isPublishCheckBusy ||
+                publishWidgetConfigMutation.isPending ||
+                !testCasesQuery.isSuccess
+              }
+              onClick={() => void publishCheck.compareSuiteForPublish({ autoPublish: true })}
+            >
+              {publishCheck.isPublishCheckBusy
+                ? publishCheck.publishCheckStage === "Checking live agent"
+                  ? "Checking live…"
+                  : "Testing…"
+                : "Test & publish"}
+            </Button>
+          ) : (
+            <Button
+              id="agent-publish"
+              type="button"
+              size="sm"
+              className="h-9 rounded-full px-4"
+              disabled={!canPublishChanges || publishCheck.isPublishCheckBusy}
+              onClick={() => void publishChanges()}
+            >
+              {publishWidgetConfigMutation.isPending &&
+              !publishWidgetConfigMutation.variables?.restoreVersion
+                ? "Publishing…"
+                : publication?.current
+                  ? "Publish changes"
+                  : "Publish agent"}
+            </Button>
+          )
         ) : null}
       </div>
-      {canManage && hasLocalDraftChanges && !saveWidgetConfigMutation.isError ? (
-        <p className="shrink-0 text-xs text-muted-foreground">
-          Draft changes save automatically. Any installed widget continues to use the published
-          version until you publish.
-        </p>
-      ) : null}
+
       {publicationError ? (
-        <p role="alert" className="shrink-0 text-sm text-destructive">
-          {publicationError} The published version is unchanged.{" "}
-          <Link href="/docs/widget" className="underline underline-offset-2">
-            Publish help
-          </Link>
+        <p
+          role="alert"
+          className="shrink-0 border-b border-border px-4 py-2 text-sm text-destructive sm:px-6"
+        >
+          {publicationError}
         </p>
       ) : null}
+
       {!canManage ? (
-        <output className="shrink-0 rounded-lg border border-border/70 bg-muted/30 px-3 py-2 text-sm text-muted-foreground">
-          You can preview the agent. Only workspace owners can change settings or authorized
-          domains.
+        <output className="shrink-0 border-b border-border px-4 py-2 text-sm text-muted-foreground sm:px-6">
+          Only workspace owners can edit agent settings or authorized domains.
         </output>
       ) : null}
 
-      <div className="flex min-h-0 flex-1 flex-col gap-2 lg:flex-row lg:gap-3">
+      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <div
           className={cn(
             WIDGET_SETTINGS_CARD_CLASS,
-            "@container flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden",
+            "@container flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden lg:border-r lg:border-border",
             showMobilePreview ? "hidden lg:flex" : "flex",
           )}
         >
@@ -883,17 +947,17 @@ export function WidgetCustomizer({
             <TabsList
               variant="line"
               aria-label="Agent workspace tabs"
-              className="mx-4 h-12 w-auto shrink-0 justify-start gap-1 rounded-none border-b border-border bg-transparent px-0 sm:mx-6"
+              className="h-12 w-full shrink-0 justify-start gap-1 rounded-none border-b border-border bg-transparent px-4 sm:px-6"
             >
               {NAV_ITEMS.map(({ id, label }) => (
-                <TabsTrigger key={id} value={id} className="h-11 flex-none gap-2 px-4 sm:h-10">
+                <TabsTrigger key={id} value={id} className="h-10 flex-none gap-2 px-3">
                   {label}
                 </TabsTrigger>
               ))}
             </TabsList>
-            <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6 sm:py-6">
+            <div className="min-h-0 flex-1 overflow-y-auto px-4 py-6 sm:px-6">
               <TabsContent value="build" keepMounted={false} className="space-y-8">
-                <fieldset disabled={!canManage} className="min-w-0 space-y-8 border-0 p-0">
+                <fieldset disabled={!canManage} className="min-w-0 space-y-6 border-0 p-0">
                   <legend className="sr-only">Agent behavior settings</legend>
                   <WidgetAgentPanel
                     agentName={config.agentName}
@@ -907,53 +971,80 @@ export function WidgetCustomizer({
                 <section
                   id="knowledge"
                   aria-labelledby="knowledge-heading"
-                  className="scroll-mt-4 space-y-3"
+                  className="scroll-mt-4 space-y-3 border-t border-border pt-6"
                 >
-                  <div>
-                    <h2 id="knowledge-heading" className="text-base font-semibold tracking-tight">
-                      Knowledge sources
-                    </h2>
-                  </div>
+                  <h2 id="knowledge-heading" className="text-base font-semibold tracking-tight">
+                    Knowledge
+                  </h2>
                   <WidgetKnowledgeManager canManage={canManage} />
                 </section>
-                <fieldset disabled={!canManage} className="min-w-0 space-y-4 border-0 p-0">
-                  <legend className="sr-only">Additional agent settings</legend>{" "}
-                  <details className="group/behavior">
-                    <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between text-sm font-medium [&::-webkit-details-marker]:hidden">
-                      Widget behavior{" "}
-                      <span aria-hidden="true" className="text-muted-foreground">
-                        +
-                      </span>
-                    </summary>
-                    <div className="pt-5">
-                      {" "}
-                      <WidgetBehaviourPanel
-                        inputPlaceholder={config.inputPlaceholder}
-                        autoShowPreviewDelay={config.autoShowPreviewDelay}
-                        hideSuggestionsOnInteract={config.hideSuggestionsOnInteract}
-                        enableLeadCapture={config.enableLeadCapture}
-                        leadCaptureMinutesThreshold={config.leadCaptureMinutesThreshold}
-                        leadCaptureMessageThreshold={config.leadCaptureMessageThreshold}
-                        leadCaptureKeywords={config.leadCaptureKeywords}
-                        enableBrochure={config.enableBrochure}
-                        brochureSuggestionText={config.brochureSuggestionText}
-                        privacyPolicyUrl={config.privacyPolicyUrl}
-                        onUpdate={handleBehaviourUpdate}
-                        onKeywordsChange={(value) =>
-                          handleArrayChange("leadCaptureKeywords", value)
+                <details className="group/appearance border-t border-border pt-4">
+                  <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between text-sm font-semibold text-foreground [&::-webkit-details-marker]:hidden">
+                    Appearance &amp; messages
+                    <span aria-hidden="true" className="text-muted-foreground">
+                      +
+                    </span>
+                  </summary>
+                  <div className="pt-5">
+                    <fieldset disabled={!canManage} className="min-w-0 space-y-8 border-0 p-0">
+                      <legend className="sr-only">Widget appearance and messages</legend>
+                      <WidgetConversationStarterPanel
+                        mode="welcome"
+                        welcomeMessage={config.welcomeMessage}
+                        previewMessages={config.previewMessages}
+                        onUpdateWelcome={(value) => updateConfig("welcomeMessage", value)}
+                        onPreviewMessagesChange={(value) =>
+                          handleArrayChange("previewMessages", value)
                         }
                       />
-                    </div>
-                  </details>
-                  <details>
-                    <summary className="min-h-11 cursor-pointer list-none py-3 text-sm font-medium [&::-webkit-details-marker]:hidden">
-                      Appointment booking
-                    </summary>
-                    <div className="pt-4">
-                      <BookingSettingsCard />
-                    </div>
-                  </details>
-                </fieldset>
+                      <WidgetSuggestedQuestionsPanel
+                        suggestions={config.suggestions}
+                        onChange={(value) => handleArrayChange("suggestions", value)}
+                      />
+                      <WidgetAppearancePanel
+                        config={appearanceConfig}
+                        onUpdate={handleAppearanceUpdate}
+                        onBatchUpdate={handleAppearanceBatchUpdate}
+                        onReset={handleResetAppearance}
+                      />
+                      <details className="border-t border-border pt-4">
+                        <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between text-sm font-medium text-foreground [&::-webkit-details-marker]:hidden">
+                          Advanced options
+                          <span aria-hidden="true" className="text-muted-foreground">
+                            +
+                          </span>
+                        </summary>
+                        <div className="space-y-6 pt-4">
+                          <WidgetBehaviourPanel
+                            inputPlaceholder={config.inputPlaceholder}
+                            autoShowPreviewDelay={config.autoShowPreviewDelay}
+                            hideSuggestionsOnInteract={config.hideSuggestionsOnInteract}
+                            enableLeadCapture={config.enableLeadCapture}
+                            leadCaptureMinutesThreshold={config.leadCaptureMinutesThreshold}
+                            leadCaptureMessageThreshold={config.leadCaptureMessageThreshold}
+                            leadCaptureKeywords={config.leadCaptureKeywords}
+                            enableBrochure={config.enableBrochure}
+                            brochureSuggestionText={config.brochureSuggestionText}
+                            privacyPolicyUrl={config.privacyPolicyUrl}
+                            onUpdate={handleBehaviourUpdate}
+                            onKeywordsChange={(value) =>
+                              handleArrayChange("leadCaptureKeywords", value)
+                            }
+                          />
+                          <WidgetConversationStarterPanel
+                            mode="preview"
+                            welcomeMessage={config.welcomeMessage}
+                            previewMessages={config.previewMessages}
+                            onUpdateWelcome={(value) => updateConfig("welcomeMessage", value)}
+                            onPreviewMessagesChange={(value) =>
+                              handleArrayChange("previewMessages", value)
+                            }
+                          />
+                        </div>
+                      </details>
+                    </fieldset>
+                  </div>
+                </details>
               </TabsContent>
 
               <TabsContent value="test" keepMounted={false}>
@@ -966,14 +1057,24 @@ export function WidgetCustomizer({
                   onTryPrompt={tryPreviewPrompt}
                   onResetPreview={resetPreview}
                   onPublishCheckComplete={setPublishCheckId}
+                  tryError={publishCheck.tryError}
+                  setTryError={publishCheck.setTryError}
+                  batchProgress={publishCheck.batchProgress}
+                  batchResults={publishCheck.batchResults}
+                  baselineBatchResults={publishCheck.baselineBatchResults}
+                  publishCheckStage={publishCheck.publishCheckStage}
+                  publishCheckMessage={publishCheck.publishCheckMessage}
+                  publishBaselineAvailable={publishCheck.publishBaselineAvailable}
+                  isPublishCheckBusy={publishCheck.isPublishCheckBusy}
+                  isRecordingRun={publishCheck.isRecordingRun}
+                  onClearSuiteResults={publishCheck.clearSuiteResults}
+                  onRunAllCases={publishCheck.runAllCases}
                 />
               </TabsContent>
 
               <TabsContent value="deploy" keepMounted={false} className="space-y-8">
                 <WidgetInstallationPanel
                   readiness={launchReadiness}
-                  launchChecklist={launchChecklist}
-                  onNavigateTab={(tab) => handleTabChange(tab)}
                   onReadinessAction={(action) => {
                     if (action === "resume") updateConfig("isEnabled", true);
                     if (action === "publish") {
@@ -996,38 +1097,6 @@ export function WidgetCustomizer({
                   onEnabledChange={(value) => updateConfig("isEnabled", value)}
                   canManage={canManage}
                 />
-                <details className="group/appearance">
-                  <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between text-lg font-medium [&::-webkit-details-marker]:hidden">
-                    Customize your widget{" "}
-                    <span aria-hidden="true" className="text-sm text-muted-foreground">
-                      +
-                    </span>
-                  </summary>
-                  <div className="pt-6">
-                    {" "}
-                    <fieldset disabled={!canManage} className="min-w-0 space-y-8 border-0 p-0">
-                      <legend className="sr-only">Widget appearance settings</legend>
-                      <WidgetAppearancePanel
-                        config={appearanceConfig}
-                        onUpdate={handleAppearanceUpdate}
-                        onBatchUpdate={handleAppearanceBatchUpdate}
-                        onReset={handleResetAppearance}
-                      />
-                      <WidgetConversationStarterPanel
-                        welcomeMessage={config.welcomeMessage}
-                        previewMessages={config.previewMessages}
-                        onUpdateWelcome={(value) => updateConfig("welcomeMessage", value)}
-                        onPreviewMessagesChange={(value) =>
-                          handleArrayChange("previewMessages", value)
-                        }
-                      />
-                      <WidgetSuggestedQuestionsPanel
-                        suggestions={config.suggestions}
-                        onChange={(value) => handleArrayChange("suggestions", value)}
-                      />
-                    </fieldset>
-                  </div>
-                </details>
                 <WidgetVersionHistory
                   versions={publication?.versions ?? []}
                   currentVersion={publication?.current?.version ?? null}
@@ -1066,6 +1135,11 @@ export function WidgetCustomizer({
             <WidgetPreviewPanel
               liveConfig={liveConfig}
               testMode={activeTab === "test"}
+              busy={
+                sendingTestPrompt !== null ||
+                publishCheck.batchProgress !== null ||
+                publishCheck.isPublishCheckBusy
+              }
               onEvidenceChange={setPreviewEvidence}
             />
           </div>
@@ -1076,32 +1150,29 @@ export function WidgetCustomizer({
               aria-labelledby="mobile-latest-test-result"
               aria-live="polite"
               aria-busy={sendingTestPrompt !== null}
-              className="shrink-0 border-t border-border/60 bg-card p-4 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset lg:hidden"
+              className="shrink-0 border-t border-border bg-card p-4 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset lg:hidden"
             >
               <h2 id="mobile-latest-test-result" className="text-sm font-semibold">
-                Latest test result
+                Latest response
               </h2>
               {sendingTestPrompt ? (
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Checking “{sendingTestPrompt}”…
+                  Checking &ldquo;{sendingTestPrompt}&rdquo;…
                 </p>
               ) : previewTestFailed ? (
                 <div
                   role="alert"
                   className="mt-1 flex flex-wrap items-center justify-between gap-2"
                 >
-                  <p className="text-sm text-destructive">
-                    No result arrived. Check the preview and model connection, then retry.
-                  </p>
+                  <p className="text-sm text-destructive">Preview request failed.</p>
                   {lastPreviewPrompt ? (
                     <Button
                       type="button"
                       variant="outline"
                       size="sm"
-                      className="min-h-10"
                       onClick={() => void tryPreviewPrompt(lastPreviewPrompt)}
                     >
-                      Retry test
+                      Retry
                     </Button>
                   ) : null}
                 </div>
@@ -1109,12 +1180,12 @@ export function WidgetCustomizer({
                 <div className="mt-1 space-y-1">
                   <p className="text-sm text-foreground">
                     {previewEvidence.outcome === "handoff"
-                      ? "A handoff rule matched."
+                      ? "Handoff triggered"
                       : previewEvidence.outcome === "error"
-                        ? "The agent could not complete this test."
+                        ? "Preview request failed."
                         : previewEvidence.grounded && previewEvidence.sources.length > 0
-                          ? "Knowledge sources were retrieved."
-                          : "No matching knowledge source was found."}
+                          ? `Grounded (${previewEvidence.sources.length})`
+                          : "No matching source found"}
                   </p>
                   {previewEvidence.sources.length > 0 ? (
                     <ul className="space-y-1 text-xs text-muted-foreground">
@@ -1128,7 +1199,7 @@ export function WidgetCustomizer({
                 </div>
               ) : (
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Send a message in the preview to review its sources or handoff result.
+                  Send a message in the preview to inspect sources or handoff.
                 </p>
               )}
             </section>

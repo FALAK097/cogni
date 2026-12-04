@@ -21,13 +21,13 @@ export function InviteMemberForm({ canManage }: { canManage: boolean }) {
 
     try {
       await navigator.clipboard.writeText(inviteUrl);
-      setCopyResult({ url: inviteUrl, message: "Invite link copied." });
+      setCopyResult({ url: inviteUrl, message: "Copied" });
     } catch {
       inviteLinkRef.current?.focus();
       inviteLinkRef.current?.select();
       setCopyResult({
         url: inviteUrl,
-        message: "The link is selected. Copy it to share the invite.",
+        message: "Selected",
       });
     }
   }
@@ -39,9 +39,9 @@ export function InviteMemberForm({ canManage }: { canManage: boolean }) {
     : null;
 
   return (
-    <section aria-labelledby="invite-member-heading" className="py-5">
-      <h3 id="invite-member-heading" className="text-sm font-semibold">
-        Invite a teammate
+    <section aria-labelledby="invite-member-heading" className="border-t border-border pt-6">
+      <h3 id="invite-member-heading" className="text-sm font-semibold text-foreground">
+        Invite teammate
       </h3>
 
       <form
@@ -49,7 +49,7 @@ export function InviteMemberForm({ canManage }: { canManage: boolean }) {
         className="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_9rem_auto] sm:items-end"
       >
         <label htmlFor="invite-email" className="grid min-w-0 gap-1.5 text-sm font-medium">
-          Email address
+          Email
           <Input
             id="invite-email"
             type="email"
@@ -58,7 +58,7 @@ export function InviteMemberForm({ canManage }: { canManage: boolean }) {
             disabled={!canManage || pending}
             placeholder="teammate@company.com"
             autoComplete="email"
-            className="h-10 rounded-lg bg-background"
+            className="h-9 bg-background"
           />
         </label>
         <label htmlFor="invite-role" className="grid gap-1.5 text-sm font-medium">
@@ -68,14 +68,14 @@ export function InviteMemberForm({ canManage }: { canManage: boolean }) {
             name="role"
             defaultValue="MEMBER"
             disabled={!canManage || pending}
-            className="h-10 rounded-lg border border-border bg-background px-3 text-sm font-normal outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:opacity-60"
+            className="h-9 rounded-md border border-input bg-background px-2.5 text-sm font-normal outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:opacity-60"
           >
             <option value="MEMBER">Member</option>
             <option value="OWNER">Owner</option>
           </select>
         </label>
-        <Button type="submit" disabled={!canManage || pending} className="h-10">
-          {pending ? "Creating link…" : "Create invite"}
+        <Button type="submit" size="sm" disabled={!canManage || pending} className="h-9">
+          {pending ? "Creating…" : "Create invite"}
         </Button>
       </form>
 
@@ -87,39 +87,36 @@ export function InviteMemberForm({ canManage }: { canManage: boolean }) {
 
       {inviteUrl ? (
         <div className="mt-4 space-y-2">
-          <label htmlFor="workspace-invite-link" className="text-xs font-medium text-foreground">
-            Invite link for {state.inviteEmail}
-          </label>
-          <div className="mt-1.5 flex gap-2">
+          <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground tabular-nums">
+            <label htmlFor="workspace-invite-link" className="font-medium text-foreground">
+              {state.inviteEmail}
+            </label>
+            {inviteExpiry ? <span>Expires {inviteExpiry}</span> : null}
+          </div>
+          <div className="flex gap-2">
             <Input
               ref={inviteLinkRef}
               id="workspace-invite-link"
               readOnly
               value={inviteUrl}
               onFocus={(event) => event.currentTarget.select()}
-              className="h-10 min-w-0 rounded-lg bg-background font-mono text-xs"
+              className="h-9 min-w-0 bg-background font-mono text-xs"
             />
             <Button
               type="button"
               variant="outline"
-              className="h-10 shrink-0 gap-2 rounded-lg px-3"
+              size="sm"
+              className="h-9 shrink-0 gap-1.5 px-3"
               onClick={() => void copyInviteLink()}
             >
-              {copyMessage === "Invite link copied." ? (
-                <CheckCircle2 className="size-4" aria-hidden="true" />
+              {copyMessage === "Copied" ? (
+                <CheckCircle2 className="size-3.5" aria-hidden="true" />
               ) : (
-                <Copy className="size-4" aria-hidden="true" />
+                <Copy className="size-3.5" aria-hidden="true" />
               )}
-              Copy
+              {copyMessage || "Copy"}
             </Button>
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-            Only someone signed in as {state.inviteEmail} can accept this link
-            {inviteExpiry ? ` · expires ${inviteExpiry}` : ""}.
-          </p>
-          {copyMessage ? (
-            <output className="mt-1 block text-xs text-muted-foreground">{copyMessage}</output>
-          ) : null}
         </div>
       ) : null}
     </section>

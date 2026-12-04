@@ -240,7 +240,7 @@ export function AppTopbar({ userData, className, initialSidebarOpen = false }: A
                       type="button"
                       variant="ghost"
                       size="icon"
-                      className="size-9 shrink-0 hover:bg-transparent"
+                      className="size-11 shrink-0 hover:bg-transparent sm:size-9"
                       onClick={() => toggleOpen()}
                       aria-label={`Toggle sidebar (${shortcutLabel})`}
                       aria-expanded={
@@ -282,7 +282,7 @@ export function AppTopbar({ userData, className, initialSidebarOpen = false }: A
             <Button
               variant="ghost"
               size="icon"
-              className="relative size-9 rounded-md bg-transparent p-0 hover:bg-transparent"
+              className="relative size-11 rounded-md bg-transparent p-0 hover:bg-transparent sm:size-9"
               title="Profile"
               aria-label="Open profile menu"
             >

@@ -9,6 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useWorkspaces } from "@/hooks/query";
 import { useAuthMe, useSwitchWorkspace } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
@@ -55,7 +56,22 @@ export function WorkspaceSwitcher({ isOpen }: WorkspaceSwitcherProps) {
     }
   };
 
-  if (loading || workspaces.length === 0) {
+  if (loading) {
+    return (
+      <div
+        aria-hidden="true"
+        className={cn(
+          "flex h-11 w-full items-center lg:h-10",
+          isOpen ? "gap-2 px-2.5" : "justify-center px-0",
+        )}
+      >
+        <Skeleton className="size-4 shrink-0 rounded" />
+        {isOpen ? <Skeleton className="h-3.5 flex-1 rounded" /> : null}
+      </div>
+    );
+  }
+
+  if (workspaces.length === 0) {
     return null;
   }
 

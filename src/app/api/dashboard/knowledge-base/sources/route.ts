@@ -15,7 +15,8 @@ function mapDocumentToSource(document: Awaited<ReturnType<typeof listDocuments>>
     canonicalUrl: document.sourceUrl,
     previewUrl: document.sourceUrl,
     status: document.status === "READY" ? "ready" : document.status.toLowerCase(),
-    lastError: document.errorMessage,
+    lastError: document.status === "FAILED" ? document.errorMessage : null,
+    warning: document.status === "READY" ? document.errorMessage : null,
     lastFetchedAt: document.updatedAt.toISOString(),
     chunkCount: document._count.chunks,
     metadata: {

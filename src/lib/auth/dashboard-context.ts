@@ -38,14 +38,6 @@ export const requireDashboardContext = cache(async function requireDashboardCont
   const cookieStore = await cookies();
   const activeWorkspaceId = cookieStore.get("active_workspace_id")?.value;
   const memberships = await listUserWorkspaces(session.user.id);
-  const pathname = (await headers()).get("x-pathname") ?? "";
-  const onOnboardingRoute =
-    pathname.startsWith("/dashboard/onboarding") || pathname.startsWith("/onboarding");
-
-  if (onOnboardingRoute) {
-    redirect("/insights");
-  }
-
   const membership =
     memberships.find((entry) => entry.workspaceId === activeWorkspaceId) ?? memberships[0];
 

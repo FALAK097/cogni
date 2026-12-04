@@ -292,7 +292,7 @@ export function ChatAttachmentChip({
         aria-label={`${actionLabel} ${fileName}${formattedSize ? `, ${formattedSize}` : ""}${opensInNewTab ? " in a new tab" : ""}`}
         title={fileName}
         className={cn(
-          "group flex min-h-10 min-w-0 max-w-full items-center gap-2.5 rounded-lg border border-border/60 bg-background/70 px-2.5 py-1.5 text-left transition-colors hover:bg-muted/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+          "group flex min-h-10 min-w-0 max-w-full items-center gap-2.5 rounded-lg bg-muted/50 px-2.5 py-1.5 text-left transition-colors hover:bg-muted/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
           className,
         )}
         {...props}
@@ -307,7 +307,7 @@ export function ChatAttachmentChip({
       data-slot="chat-attachment-chip"
       title={fileName}
       className={cn(
-        "flex min-h-10 min-w-0 max-w-full items-center gap-2.5 rounded-lg border border-border/60 bg-background/70 px-2.5 py-1.5 text-left",
+        "flex min-h-10 min-w-0 max-w-full items-center gap-2.5 rounded-lg bg-muted/50 px-2.5 py-1.5 text-left",
         className,
       )}
     >
@@ -338,11 +338,11 @@ export function ChatCitationChip({
     <details
       data-slot="chat-citation-chip"
       className={cn(
-        "group min-w-0 max-w-full rounded-md border border-border/60 bg-background/75 transition-colors open:bg-background",
+        "group min-w-0 max-w-full rounded-lg bg-muted/50 transition-colors open:bg-muted/70",
         className,
       )}
     >
-      <summary className="flex cursor-pointer list-none items-center gap-2 rounded-md px-2.5 py-2 text-xs font-medium text-foreground outline-none transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-foreground outline-none transition-colors hover:bg-muted/80 focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
         <FileText className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
         <span className="min-w-0 flex-1 truncate">{title}</span>
         <span className="shrink-0 text-[11px] font-normal text-muted-foreground group-open:hidden">
@@ -358,7 +358,7 @@ export function ChatCitationChip({
           {excerpt}
         </p>
       ) : null}
-      <div className="flex items-center justify-between border-t border-border/40 bg-muted/20 px-2.5 py-1.5 text-[11px] text-muted-foreground">
+      <div className="flex items-center justify-between border-t border-border/40 px-2.5 py-1.5 text-[11px] text-muted-foreground">
         <span>Source document</span>
         {href ? (
           <Link
@@ -506,9 +506,9 @@ export function ChatTypingIndicator({
       )}
       {...props}
     >
-      <span className="size-1.5 rounded-full bg-muted-foreground/60 motion-safe:animate-bounce [animation-delay:-0.3s]" />
-      <span className="size-1.5 rounded-full bg-muted-foreground/60 motion-safe:animate-bounce [animation-delay:-0.15s]" />
-      <span className="size-1.5 rounded-full bg-muted-foreground/60 motion-safe:animate-bounce" />
+      <span className="size-1.5 rounded-full bg-muted-foreground/60 motion-safe:animate-pulse [animation-delay:-0.3s]" />
+      <span className="size-1.5 rounded-full bg-muted-foreground/60 motion-safe:animate-pulse [animation-delay:-0.15s]" />
+      <span className="size-1.5 rounded-full bg-muted-foreground/60 motion-safe:animate-pulse" />
       <span className="sr-only">{agentName} is typing</span>
     </output>
   );

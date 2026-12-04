@@ -6,10 +6,8 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { z } from "zod";
 
-import { Badge } from "@/components/ui/badge";
-import { AlertCircle, ArrowLeft, Info } from "@/components/icons";
+import { ArrowLeft } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -41,6 +39,8 @@ async function loadIntegration(slug: string) {
   return integrationDetailResponseSchema.parse(body);
 }
 
+const INTEGRATIONS_SETTINGS_HREF = `${APP_ROUTES.settings}?section=integrations`;
+
 export function IntegrationDetail({ slug, canManage }: { slug: string; canManage: boolean }) {
   const router = useRouter();
   const { toast } = useToast();
@@ -66,14 +66,14 @@ export function IntegrationDetail({ slug, canManage }: { slug: string; canManage
   if (query.isLoading) return <IntegrationDetailSkeleton />;
   if (!query.data) {
     return (
-      <EmptyState
-        mode="error"
-        title="Connection details unavailable"
-        titleAs="h1"
-        description="We couldn’t load this connection. Check your connection and try again."
-      >
-        <Button variant="outline" onClick={() => void query.refetch()} disabled={query.isFetching}>
-          {query.isFetching ? "Trying again…" : "Try again"}
+      <EmptyState mode="error" title="Integration details unavailable" titleAs="h1">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => void query.refetch()}
+          disabled={query.isFetching}
+        >
+          {query.isFetching ? "Retrying…" : "Retry"}
         </Button>
       </EmptyState>
     );
@@ -81,133 +81,149 @@ export function IntegrationDetail({ slug, canManage }: { slug: string; canManage
   const detail = query.data.integration;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {query.isError ? (
-        <output className="flex flex-col items-start gap-3 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-muted-foreground">
-            Couldn’t refresh this connection. Showing the last loaded details.
-          </p>
+        <output className="flex flex-wrap items-center justify-between gap-3 border-l-2 border-destructive py-1 pl-3 text-sm text-destructive">
+          <p>Couldn&apos;t refresh connection details.</p>
           <Button
             variant="outline"
             size="sm"
             onClick={() => void query.refetch()}
             disabled={query.isFetching}
           >
-            {query.isFetching ? "Trying again…" : "Try again"}
+            {query.isFetching ? "Retrying…" : "Retry"}
           </Button>
         </output>
       ) : null}
-      <div className="flex flex-wrap items-start justify-between gap-4">
+
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-6">
         <div>
           <Button
             nativeButton={false}
-            render={<Link href={APP_ROUTES.settings} />}
+            render={<Link href={INTEGRATIONS_SETTINGS_HREF} />}
             variant="link"
-            className="h-auto min-h-11 justify-start gap-2 p-0 text-muted-foreground hover:text-foreground"
+            className="h-auto justify-start gap-2 p-0 text-sm text-muted-foreground hover:text-foreground"
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
-            Back to Settings
+            Integrations
           </Button>
-          <h1 className="mt-3 text-2xl font-semibold">{manifest?.name ?? detail.provider}</h1>
-          <p className="text-sm text-muted-foreground">Composio toolkit: {detail.toolkit}</p>
+          <h1 className="mt-3 text-2xl font-semibold tracking-tight text-foreground">
+            {manifest?.name ?? detail.name}
+          </h1>
         </div>
-        <Badge variant={detail.status === "CONNECTED" ? "secondary" : "destructive"}>
+        <span
+          className={
+            detail.status === "CONNECTED"
+              ? "text-xs font-medium text-success"
+              : "text-xs font-medium text-destructive"
+          }
+        >
           {detail.status.toLowerCase()}
-        </Badge>
+        </span>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Connection health</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2 text-sm">
-            <p>Provider status: {detail.providerStatus?.toLowerCase() ?? "unavailable"}</p>
-            <p>Connected: {new Date(detail.connectedAt).toLocaleString()}</p>
-            <p>
-              Last checked:{" "}
-              {detail.lastHealthCheckAt
-                ? new Date(detail.lastHealthCheckAt).toLocaleString()
-                : "Just now"}
+      <div className="grid gap-8 lg:grid-cols-2">
+        <section aria-labelledby="connection-health-heading" className="space-y-4">
+          <h2 id="connection-health-heading" className="text-sm font-semibold text-foreground">
+            Connection health
+          </h2>
+          <dl className="divide-y divide-border border-t border-border text-sm">
+            <div className="flex items-center justify-between gap-4 py-2.5">
+              <dt className="text-muted-foreground">Status</dt>
+              <dd className="text-foreground">
+                {detail.providerStatus?.toLowerCase() ?? "unavailable"}
+              </dd>
+            </div>
+            <div className="flex items-center justify-between gap-4 py-2.5">
+              <dt className="text-muted-foreground">Connected</dt>
+              <dd className="text-foreground tabular-nums">
+                {new Date(detail.connectedAt).toLocaleString()}
+              </dd>
+            </div>
+            <div className="flex items-center justify-between gap-4 py-2.5">
+              <dt className="text-muted-foreground">Last checked</dt>
+              <dd className="text-foreground tabular-nums">
+                {detail.lastHealthCheckAt
+                  ? new Date(detail.lastHealthCheckAt).toLocaleString()
+                  : "Just now"}
+              </dd>
+            </div>
+          </dl>
+          {detail.lastError ? (
+            <p
+              role="alert"
+              className="border-l-2 border-destructive py-1 pl-3 text-sm text-destructive"
+            >
+              {detail.lastError}
             </p>
-            {detail.lastError ? (
-              <div className="space-y-2 rounded-lg bg-destructive/10 p-3 text-destructive">
-                <p>{detail.lastError}</p>
-                <Link href="/docs/integrations-channels" className="underline underline-offset-2">
-                  Channel setup and delivery guide
-                </Link>
-              </div>
-            ) : null}
-            {detail.inboundWebhookUrl ? (
-              <div className="space-y-1 pt-2">
-                <p className="font-medium">Inbound webhook URL</p>
-                <p className="break-all rounded-lg bg-muted p-3 font-mono text-xs">
-                  {detail.inboundWebhookUrl}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  Treat this URL as a secret and configure it in the provider console.
-                </p>
-              </div>
-            ) : null}
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Available actions</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            {detail.capabilities.length === 0 ? (
-              <div className="space-y-2">
-                <p className="text-sm text-muted-foreground">No agent actions are enabled yet.</p>
-                <Link
-                  href="/docs/integrations-channels"
-                  className="text-sm underline underline-offset-2"
-                >
-                  Review channel capabilities
-                </Link>
-              </div>
-            ) : (
-              detail.capabilities.map((capability) => (
+          ) : null}
+          {detail.inboundWebhookUrl ? (
+            <div className="space-y-1.5 pt-2">
+              <p className="text-xs font-medium text-foreground">Inbound webhook URL</p>
+              <p className="break-all rounded-lg bg-muted p-3 font-mono text-xs text-foreground">
+                {detail.inboundWebhookUrl}
+              </p>
+            </div>
+          ) : null}
+        </section>
+
+        <section aria-labelledby="available-actions-heading" className="space-y-4">
+          <h2 id="available-actions-heading" className="text-sm font-semibold text-foreground">
+            Available actions
+          </h2>
+          {detail.capabilities.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              {manifest
+                ? "No actions enabled."
+                : "No Cogni agent actions are enabled for this toolkit yet."}
+            </p>
+          ) : (
+            <div className="divide-y divide-border border-t border-border">
+              {detail.capabilities.map((capability) => (
                 <div
                   key={capability.actionType}
-                  className="flex items-center justify-between gap-3 rounded-lg border p-3 text-sm"
+                  className="flex items-center justify-between gap-3 py-2.5 text-sm"
                 >
-                  <span>{capability.label}</span>
-                  <Badge variant="outline">
+                  <span className="text-foreground">{capability.label}</span>
+                  <span className="text-xs text-muted-foreground">
                     {capability.requiresApproval ? "Approval required" : "Read only"}
-                  </Badge>
+                  </span>
                 </div>
-              ))
-            )}
-          </CardContent>
-        </Card>
+              ))}
+            </div>
+          )}
+        </section>
       </div>
 
-      <Card>
-        <CardHeader className="gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <CardTitle className="text-base">Action log</CardTitle>
-            <p className="text-sm text-muted-foreground">The latest 100 audited actions.</p>
-          </div>
+      <section
+        aria-labelledby="action-log-heading"
+        className="space-y-4 border-t border-border pt-6"
+      >
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <h2 id="action-log-heading" className="text-sm font-semibold text-foreground">
+            Action log
+          </h2>
           <Input
+            type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search status, action, or error"
-            className="sm:max-w-xs"
+            placeholder="Filter actions"
+            className="h-9 sm:max-w-xs"
           />
-        </CardHeader>
-        <CardContent className="space-y-2">
-          {actions.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No matching actions.</p>
-          ) : (
-            actions.map((action) => (
-              <div
-                key={action.id}
-                className="grid gap-1 rounded-lg border p-3 text-sm sm:grid-cols-[1fr_auto]"
-              >
-                <div>
-                  <p className="font-medium">{action.actionType}</p>
-                  <p className="text-xs text-muted-foreground">
+        </div>
+        {actions.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            {(query.data.actions?.length ?? 0) > 0
+              ? "No matching actions."
+              : "No actions recorded."}
+          </p>
+        ) : (
+          <div className="divide-y divide-border border-t border-border">
+            {actions.map((action) => (
+              <div key={action.id} className="flex items-start justify-between gap-4 py-3 text-sm">
+                <div className="min-w-0">
+                  <p className="font-medium text-foreground">{action.actionType}</p>
+                  <p className="text-xs text-muted-foreground tabular-nums">
                     {new Date(action.createdAt).toLocaleString()}
                   </p>
                   {action.errorMessage ? (
@@ -222,115 +238,111 @@ export function IntegrationDetail({ slug, canManage }: { slug: string; canManage
                     </p>
                   ) : null}
                 </div>
-                <Badge
-                  variant={action.status === "FAILED" ? "destructive" : "outline"}
+                <span
                   className={
-                    action.status === "UNKNOWN"
-                      ? "border-amber-500/25 bg-amber-500/10 text-amber-800 dark:text-amber-300"
-                      : action.status === "NOT_SENT"
-                        ? "text-muted-foreground"
-                        : undefined
+                    action.status === "FAILED"
+                      ? "shrink-0 text-xs font-medium text-destructive"
+                      : action.status === "UNKNOWN"
+                        ? "shrink-0 text-xs font-medium text-amber-700 dark:text-amber-300"
+                        : "shrink-0 text-xs text-muted-foreground"
                   }
                 >
-                  {action.status === "UNKNOWN" ? <AlertCircle aria-hidden="true" /> : null}
-                  {action.status === "NOT_SENT" ? <Info aria-hidden="true" /> : null}
                   {action.status === "NOT_SENT" ? "Not sent" : action.status.toLowerCase()}
-                </Badge>
+                </span>
               </div>
-            ))
-          )}
-        </CardContent>
-      </Card>
+            ))}
+          </div>
+        )}
+      </section>
 
-      <Card className="border-destructive/30">
-        <CardHeader>
-          <CardTitle className="text-base">Disconnect integration</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-wrap items-center justify-between gap-4">
-          <p className="text-sm text-muted-foreground">
-            Stops future actions. Existing audit history is retained.
-          </p>
+      <section
+        aria-labelledby="disconnect-heading"
+        className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6"
+      >
+        <div>
+          <h2 id="disconnect-heading" className="text-sm font-semibold text-foreground">
+            Disconnect integration
+          </h2>
           {!canManage ? (
-            <p className="text-sm text-muted-foreground">Only workspace owners can disconnect.</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Only workspace owners can disconnect.
+            </p>
           ) : null}
-          <AlertDialog>
-            <AlertDialogTrigger render={<Button variant="destructive" disabled={!canManage} />}>
-              Disconnect
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Disconnect {manifest?.name ?? detail.provider}?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  The agent will no longer be able to use this integration. Existing conversations
-                  and action history remain available.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction
-                  onClick={() =>
-                    disconnect.mutate(slug, {
-                      onSuccess: () => {
-                        toast({ title: "Integration disconnected" });
-                        router.push("/settings");
-                      },
-                      onError: (error) =>
-                        toast({
-                          title: "Disconnect failed",
-                          description: error.message,
-                          variant: "destructive",
-                        }),
-                    })
-                  }
-                >
-                  Disconnect
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        </CardContent>
-      </Card>
+        </div>
+        <AlertDialog>
+          <AlertDialogTrigger
+            render={<Button variant="destructive" size="sm" disabled={!canManage} />}
+          >
+            Disconnect
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Disconnect {manifest?.name ?? detail.name}?</AlertDialogTitle>
+              <AlertDialogDescription>
+                The agent will no longer be able to use this integration. Existing conversations and
+                action history remain available.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={() =>
+                  disconnect.mutate(slug, {
+                    onSuccess: (result) => {
+                      toast(
+                        result.cleanupPending
+                          ? {
+                              title: "Integration disconnected",
+                              description:
+                                "Composio still needs to remove a saved authentication configuration.",
+                            }
+                          : { title: "Integration disconnected" },
+                      );
+                      router.push(INTEGRATIONS_SETTINGS_HREF);
+                    },
+                    onError: (error) =>
+                      toast({
+                        title: "Disconnect failed",
+                        description: error.message,
+                        variant: "destructive",
+                      }),
+                  })
+                }
+              >
+                Disconnect
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </section>
     </div>
   );
 }
 
 export function IntegrationDetailSkeleton() {
   return (
-    <output aria-busy="true" aria-label="Loading connection details" className="block space-y-6">
-      <div aria-hidden="true" className="flex items-start justify-between gap-4">
+    <output aria-busy="true" aria-label="Loading connection details" className="block space-y-8">
+      <div
+        aria-hidden="true"
+        className="flex items-start justify-between gap-4 border-b border-border pb-6"
+      >
         <div className="space-y-3">
-          <Skeleton className="h-4 w-28" />
+          <Skeleton className="h-4 w-24" />
           <Skeleton className="h-7 w-48 max-w-[65vw]" />
-          <Skeleton className="h-4 w-44 max-w-[65vw]" />
         </div>
-        <Skeleton className="h-6 w-24 rounded-full" />
+        <Skeleton className="h-4 w-20" />
       </div>
       <div aria-hidden="true" className="grid gap-8 lg:grid-cols-2">
         {Array.from({ length: 2 }).map((_, index) => (
-          <div key={index} className="py-5">
-            <Skeleton className="h-5 w-36" />
-            <div className="mt-5 space-y-3">
-              <Skeleton className="h-4 w-3/4" />
-              <Skeleton className="h-4 w-2/3" />
-              <Skeleton className="h-4 w-1/2" />
+          <div key={index} className="space-y-3">
+            <Skeleton className="h-4 w-32" />
+            <div className="divide-y divide-border border-t border-border">
+              <Skeleton className="my-2.5 h-4 w-3/4" />
+              <Skeleton className="my-2.5 h-4 w-2/3" />
+              <Skeleton className="my-2.5 h-4 w-1/2" />
             </div>
           </div>
         ))}
-      </div>
-      <div aria-hidden="true" className="py-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <Skeleton className="h-5 w-24" />
-          <Skeleton className="h-9 w-full rounded-lg sm:w-56" />
-        </div>
-        <div className="mt-5 space-y-2">
-          {Array.from({ length: 3 }).map((_, index) => (
-            <Skeleton key={index} className="h-16 w-full rounded-lg" />
-          ))}
-        </div>
-      </div>
-      <div aria-hidden="true" className="py-5">
-        <Skeleton className="h-5 w-44" />
-        <Skeleton className="mt-4 h-9 w-28 rounded-lg" />
       </div>
     </output>
   );

@@ -1,4 +1,6 @@
+import { buttonVariants } from "@/components/ui/button-variants";
 import { MarketingShell } from "@/components/marketing/marketing-shell";
+import { cn } from "@/lib/utils";
 
 export const metadata = {
   title: "Contact",
@@ -16,10 +18,7 @@ export default function ContactPage() {
           Questions about the product, billing, or a workspace? Email the team and we will get back
           to you.
         </p>
-        <a
-          href="mailto:hi@falakgala.dev"
-          className="mt-8 inline-flex h-10 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
-        >
+        <a href="mailto:hi@falakgala.dev" className={cn(buttonVariants({ size: "lg" }), "mt-8")}>
           hi@falakgala.dev
         </a>
       </section>

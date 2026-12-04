@@ -30,19 +30,8 @@ test("primary labels resolve to matching canonical page URLs", () => {
   );
 });
 
-test("legacy widget routes redirect to the canonical Agent page", () => {
-  assert.equal(routes.LEGACY_REDIRECTS.widget, "/agent");
-});
-
 test("Agent stays on one canonical page while preserving useful section anchors", () => {
   assert.equal(routes.agentHref(), "/agent");
   assert.equal(routes.agentHref("#knowledge"), "/agent#knowledge");
   assert.deepEqual(routes.AGENT_TABS, ["build", "test", "deploy"]);
-});
-
-test("legacy page redirects preserve repeated search parameters", () => {
-  assert.equal(
-    routes.queryStringFromSearchParams({ range: "30d", label: ["billing", "urgent"] }),
-    "range=30d&label=billing&label=urgent",
-  );
 });

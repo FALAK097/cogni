@@ -28,28 +28,10 @@ export const APP_ROUTES = {
   settings: APP_PAGES.settings.href,
 } as const;
 
-export const LEGACY_REDIRECTS = {
-  widget: APP_ROUTES.agent,
-} as const;
-
 export const AGENT_TABS = ["build", "test", "deploy"] as const;
 export type AgentTab = (typeof AGENT_TABS)[number];
 
 export function agentHref(hash?: string): string {
   const fragment = hash ? `#${encodeURIComponent(hash.replace(/^#/, ""))}` : "";
   return `${APP_ROUTES.agent}${fragment}`;
-}
-
-export function queryStringFromSearchParams(
-  params: Record<string, string | string[] | undefined>,
-): string {
-  const query = new URLSearchParams();
-  for (const [key, value] of Object.entries(params)) {
-    if (Array.isArray(value)) {
-      for (const entry of value) query.append(key, entry);
-    } else if (value !== undefined) {
-      query.set(key, value);
-    }
-  }
-  return query.toString();
 }

@@ -24,7 +24,6 @@ import { Input } from "@/components/ui/input";
 import {
   Popover,
   PopoverContent,
-  PopoverDescription,
   PopoverHeader,
   PopoverTitle,
   PopoverTrigger,
@@ -391,9 +390,6 @@ export function ConversationsList({
             >
               <PopoverHeader>
                 <PopoverTitle>Filter conversations</PopoverTitle>
-                <PopoverDescription>
-                  Find conversations by channel, teammate or label.
-                </PopoverDescription>
               </PopoverHeader>
               <div className="space-y-3">
                 <div className="space-y-1.5">
@@ -568,11 +564,6 @@ export function ConversationsList({
                     >
                       Save as shared view
                     </Button>
-                    <p className="mt-1.5 text-center text-xs text-muted-foreground">
-                      {hasFacetFilters
-                        ? "Your team can use this view."
-                        : "Add a channel or teammate filter first."}
-                    </p>
                   </div>
                 )}
                 {saveViewMessage ? (
@@ -783,7 +774,7 @@ export function ConversationsList({
                           {displayName}
                         </span>
                         <time
-                          className="shrink-0 text-xs text-muted-foreground"
+                          className="shrink-0 text-xs text-muted-foreground tabular-nums"
                           dateTime={conversation.lastMessageAt}
                         >
                           {formatListTime(conversation.lastMessageAt)}
@@ -807,7 +798,7 @@ export function ConversationsList({
                         ) : null}
                         {conversation.ticket ? (
                           <span
-                            className="inline-flex items-center gap-1 rounded border border-border/70 bg-background px-1.5 py-0.5 text-xs text-muted-foreground"
+                            className="inline-flex items-center gap-1 rounded bg-muted/70 px-1.5 py-0.5 text-xs text-muted-foreground"
                             title={`${conversation.ticket.title} · ${conversation.ticket.status.toLowerCase()} · ${conversation.ticket.priority.toLowerCase()} priority`}
                           >
                             <span className="font-medium text-foreground">Ticket</span>
@@ -818,14 +809,14 @@ export function ConversationsList({
                         {conversation.labels.slice(0, 2).map((label) => (
                           <span
                             key={label}
-                            className="inline-flex max-w-24 truncate rounded border border-border/70 bg-background px-1.5 py-0.5 text-xs text-muted-foreground"
+                            className="inline-flex max-w-24 truncate rounded bg-muted/70 px-1.5 py-0.5 text-xs text-muted-foreground"
                             title={label}
                           >
                             {label}
                           </span>
                         ))}
                         {conversation.labels.length > 2 ? (
-                          <span className="text-xs text-muted-foreground">
+                          <span className="text-xs text-muted-foreground tabular-nums">
                             +{conversation.labels.length - 2}
                           </span>
                         ) : null}

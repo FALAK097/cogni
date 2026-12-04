@@ -134,42 +134,40 @@ export function AuthForm({
         <>
           <div className="relative flex items-center justify-center">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-gray-200" />
+              <div className="w-full border-t border-border" />
             </div>
-            <div className="relative bg-white px-3 text-xs uppercase tracking-wider text-gray-500">
+            <div className="relative bg-background px-3 text-xs text-muted-foreground">
               Or continue with email
             </div>
           </div>
 
-          <div className="rounded-xl border border-gray-200 bg-gray-50/50 p-4">
-            <div className="mb-4 flex items-center justify-between">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-600">
-                Email &amp; Password Auth
-              </span>
+          <div className="space-y-4 border-t border-border pt-4">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-foreground">Email &amp; password</span>
               <div className="flex gap-1" aria-label="Authentication mode">
                 <Button
                   type="button"
                   size="sm"
-                  variant={activeMode === "sign-in" ? "default" : "ghost"}
+                  variant={activeMode === "sign-in" ? "secondary" : "ghost"}
                   className="h-7 text-xs"
                   onClick={() => {
                     setActiveMode("sign-in");
                     setError(undefined);
                   }}
                 >
-                  Sign In
+                  Sign in
                 </Button>
                 <Button
                   type="button"
                   size="sm"
-                  variant={activeMode === "sign-up" ? "default" : "ghost"}
+                  variant={activeMode === "sign-up" ? "secondary" : "ghost"}
                   className="h-7 text-xs"
                   onClick={() => {
                     setActiveMode("sign-up");
                     setError(undefined);
                   }}
                 >
-                  Sign Up
+                  Sign up
                 </Button>
               </div>
             </div>
@@ -177,8 +175,8 @@ export function AuthForm({
             <form onSubmit={handleEmailAuth} className="grid gap-3.5">
               {activeMode === "sign-up" && (
                 <div className="grid gap-1.5">
-                  <Label htmlFor="auth-name" className="text-xs font-medium text-gray-700">
-                    Full Name
+                  <Label htmlFor="auth-name" className="text-xs font-medium text-foreground">
+                    Full name
                   </Label>
                   <Input
                     id="auth-name"
@@ -189,13 +187,13 @@ export function AuthForm({
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     disabled={isPending}
-                    className="rounded-xl border-gray-200 bg-white"
+                    className="rounded-xl bg-background"
                   />
                 </div>
               )}
 
               <div className="grid gap-1.5">
-                <Label htmlFor="auth-email" className="text-xs font-medium text-gray-700">
+                <Label htmlFor="auth-email" className="text-xs font-medium text-foreground">
                   Email address
                 </Label>
                 <Input
@@ -208,12 +206,12 @@ export function AuthForm({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   disabled={isPending}
-                  className="rounded-xl border-gray-200 bg-white"
+                  className="rounded-xl bg-background"
                 />
               </div>
 
               <div className="grid gap-1.5">
-                <Label htmlFor="auth-password" className="text-xs font-medium text-gray-700">
+                <Label htmlFor="auth-password" className="text-xs font-medium text-foreground">
                   Password
                 </Label>
                 <Input
@@ -227,17 +225,17 @@ export function AuthForm({
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   disabled={isPending}
-                  className="rounded-xl border-gray-200 bg-white"
+                  className="rounded-xl bg-background"
                 />
               </div>
 
               <Button
                 type="submit"
                 size="lg"
-                className="mt-1 h-11 w-full rounded-xl"
+                className="mt-1 h-11 w-full rounded-full"
                 disabled={isPending}
               >
-                {isPending ? "Working…" : activeMode === "sign-up" ? "Create Account" : "Sign In"}
+                {isPending ? "Working…" : activeMode === "sign-up" ? "Create account" : "Sign in"}
               </Button>
             </form>
           </div>
@@ -247,7 +245,7 @@ export function AuthForm({
       {error ? (
         <p
           role="alert"
-          className="rounded-xl border border-destructive/20 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+          className="border-l-2 border-destructive py-1 pl-3 text-sm text-destructive"
         >
           {error}
         </p>
