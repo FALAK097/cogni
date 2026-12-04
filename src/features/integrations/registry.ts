@@ -59,7 +59,7 @@ export const INTEGRATION_MANIFESTS: IntegrationManifest[] = [
     id: "discord",
     slug: "discord",
     composioToolkitSlug: "discordbot",
-    name: "Discord",
+    name: "Discord Bot",
     subtitle: "Omnichannel",
     description: "Install a bot for approved outbound Discord messages and channel replies.",
     category: "COMMUNICATION",

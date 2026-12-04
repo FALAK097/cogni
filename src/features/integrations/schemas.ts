@@ -21,7 +21,9 @@ export const composioCatalogToolkitSchema = z.object({
 
 export const composioCatalogResponseSchema = z.object({
   items: z.array(composioCatalogToolkitSchema),
-  total: z.number().int().nonnegative(),
+  total: z.number().int().nonnegative().nullable(),
+  nextCursor: z.string().nullable(),
+  categories: z.array(z.object({ slug: z.string(), name: z.string() })),
 });
 export type ComposioCatalogToolkit = z.infer<typeof composioCatalogToolkitSchema>;
 

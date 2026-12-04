@@ -11,7 +11,7 @@ import { requireDashboardContext } from "@/lib/auth/dashboard-context";
 import { canManageWorkspace } from "@/lib/auth/permissions";
 import { logError } from "@/lib/logging/logger";
 
-const toolkitSlugSchema = z.string().regex(/^[a-z0-9][a-z0-9._-]{0,99}$/);
+const toolkitSlugSchema = z.string().regex(/^[a-z0-9_][a-z0-9._-]{0,99}$/);
 
 type RouteContext = { params: Promise<{ slug: string }> };
 

@@ -30,7 +30,7 @@ export const COMPOSIO_PROVIDER_SLUGS: Record<ComposioProvider, string> = {
 export const COMPOSIO_PROVIDER_PREFIX = "COMPOSIO:";
 export const COMPOSIO_CATALOG_SLUG_PREFIX = "composio:";
 
-const COMPOSIO_TOOLKIT_SLUG_PATTERN = /^[a-z0-9][a-z0-9._-]{0,99}$/;
+const COMPOSIO_TOOLKIT_SLUG_PATTERN = /^[a-z0-9_][a-z0-9._-]{0,99}$/;
 
 export const composioIntegrationConfigSchema = z
   .object({
@@ -56,33 +56,6 @@ export function parseComposioIntegrationConfig(value: string): ComposioIntegrati
     return result.success ? result.data : {};
   } catch {
     return {};
-  }
-}
-
-type ToolkitPageParams = {
-  category?: string;
-  cursor?: string;
-  limit: number;
-  signal?: AbortSignal;
-};
-
-/**
- * The SDK's public `toolkits.get()` transforms list pages into an array and
- * drops `next_cursor`. Extend its protected client to preserve the pagination
- * contract while keeping all requests on Composio's supported SDK transport.
- */
-class CogniComposioClient extends Composio {
-  listToolkitPage({ category, cursor, limit, signal }: ToolkitPageParams) {
-    return this.client.toolkits.list(
-      {
-        category,
-        managed_by: "composio",
-        sort_by: "alphabetically",
-        cursor,
-        limit,
-      },
-      { signal },
-    );
   }
 }
 
@@ -131,7 +104,7 @@ export function createComposioClient() {
   if (!env.COMPOSIO_API_KEY) {
     throw new Error("Composio is not configured. Add COMPOSIO_API_KEY to the server environment.");
   }
-  return new CogniComposioClient({ apiKey: env.COMPOSIO_API_KEY });
+  return new Composio({ apiKey: env.COMPOSIO_API_KEY });
 }
 
 export async function getOrCreateAuthConfig(composio: Composio, toolkit: string) {

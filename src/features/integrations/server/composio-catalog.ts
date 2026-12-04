@@ -4,8 +4,29 @@ import type { AuthSchemeType } from "@composio/core";
 import { z } from "zod";
 
 import { createComposioClient } from "@/features/integrations/server/composio-connections";
+import { env } from "@/lib/env/server";
 
-const toolkitSlugSchema = z.string().regex(/^[a-z0-9][a-z0-9._-]{0,99}$/);
+const toolkitSlugSchema = z.string().regex(/^[a-z0-9_][a-z0-9._-]{0,99}$/);
+const catalogPageSchema = z.object({
+  items: z.array(z.unknown()),
+  next_cursor: z.string().nullable().optional(),
+  total_items: z.number().int().nonnegative().optional(),
+});
+
+const catalogCategories = [
+  { slug: "analytics", name: "Analytics" },
+  { slug: "artificial-intelligence", name: "AI" },
+  { slug: "communication", name: "Communication" },
+  { slug: "crm", name: "CRM" },
+  { slug: "customer-support", name: "Customer support" },
+  { slug: "developer-tools", name: "Developer tools" },
+  { slug: "ecommerce", name: "Ecommerce" },
+  { slug: "email", name: "Email" },
+  { slug: "marketing-automation", name: "Marketing" },
+  { slug: "productivity", name: "Productivity" },
+  { slug: "project-management", name: "Project management" },
+  { slug: "scheduling-&-booking", name: "Scheduling" },
+] as const;
 
 const rawToolkitSchema = z.object({
   name: z.string().trim().min(1).max(160),
@@ -110,37 +131,50 @@ function mapCatalogToolkit(value: unknown): ComposioCatalogToolkit {
   };
 }
 
-export async function listComposioCatalog() {
-  const composio = createComposioClient();
-  const items: ComposioCatalogToolkit[] = [];
-  const seenCursors = new Set<string>();
-  let cursor: string | undefined;
+export async function listComposioCatalog({
+  workspaceId,
+  search = "",
+  category = "",
+  cursor = "",
+}: {
+  workspaceId: string;
+  search?: string;
+  category?: string;
+  cursor?: string;
+}) {
+  if (!env.COMPOSIO_API_KEY) throw new Error("App integrations are not configured.");
 
-  for (let pageNumber = 0; pageNumber < 10; pageNumber += 1) {
-    const page = await composio.listToolkitPage({
-      cursor,
-      limit: 1_000,
-      signal: AbortSignal.timeout(12_000),
-    });
+  const url = new URL("https://backend.composio.dev/api/v3.1/toolkits");
+  url.searchParams.set("limit", "24");
+  url.searchParams.set("sort_by", "alphabetically");
+  url.searchParams.set("type", "all");
+  url.searchParams.set("user_id", workspaceId);
+  if (search) url.searchParams.set("search", search);
+  if (category) url.searchParams.set("category", category);
+  if (cursor) url.searchParams.set("cursor", cursor);
 
-    for (const toolkit of page.items) {
-      if (toolkit.is_local_toolkit) continue;
-      const mapped = tryMapCatalogToolkit(toolkit);
-      if (mapped) items.push(mapped);
-    }
+  const response = await fetch(url, {
+    headers: { "x-api-key": env.COMPOSIO_API_KEY, Accept: "application/json" },
+    cache: "no-store",
+    signal: AbortSignal.timeout(12_000),
+  });
+  if (!response.ok) throw new Error("App catalog request failed.");
 
-    const nextCursor = page.next_cursor ?? undefined;
-    if (!nextCursor) {
-      return items.sort((left, right) => left.name.localeCompare(right.name));
-    }
-    if (seenCursors.has(nextCursor)) {
-      throw new Error("Composio returned a repeated toolkit catalog cursor.");
-    }
-    seenCursors.add(nextCursor);
-    cursor = nextCursor;
-  }
+  const page = catalogPageSchema.parse(await response.json());
+  const items = page.items.flatMap((toolkit) => {
+    if (typeof toolkit !== "object" || toolkit === null) return [];
+    if ("is_local_toolkit" in toolkit && toolkit.is_local_toolkit === true) return [];
+    const mapped = tryMapCatalogToolkit(toolkit);
+    return mapped ? [mapped] : [];
+  });
+  if (cursor && page.next_cursor === cursor) throw new Error("App catalog cursor repeated.");
 
-  throw new Error("The Composio toolkit catalog exceeded the supported page limit.");
+  return {
+    items,
+    nextCursor: page.next_cursor ?? null,
+    total: page.total_items ?? null,
+    categories: cursor ? [] : catalogCategories,
+  };
 }
 
 export async function getComposioToolkitDetails(slug: string): Promise<ComposioToolkitDetails> {

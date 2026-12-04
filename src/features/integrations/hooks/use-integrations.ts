@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api, requireData } from "@/lib/api/client";
 import { useActiveWorkspaceId } from "@/hooks/use-auth";
@@ -50,20 +50,44 @@ export function useIntegrations() {
   });
 }
 
-export function useComposioCatalog(enabled: boolean) {
+export function useComposioCatalog({
+  enabled,
+  search,
+  category,
+}: {
+  enabled: boolean;
+  search: string;
+  category: string;
+}) {
   const activeWorkspaceId = useActiveWorkspaceId();
 
-  return useQuery({
-    queryKey: [...queryKeys.integrations.all, "composio-catalog", activeWorkspaceId],
-    queryFn: async () => {
+  return useInfiniteQuery({
+    queryKey: [
+      ...queryKeys.integrations.all,
+      "composio-catalog",
+      activeWorkspaceId,
+      search,
+      category,
+    ],
+    queryFn: async ({ pageParam }) => {
       if (!activeWorkspaceId) throw new Error("No active workspace");
-      const { data, error } = await api.GET<unknown>("/api/dashboard/integrations/catalog");
+      const { data, error } = await api.GET<unknown>("/api/dashboard/integrations/catalog", {
+        params: {
+          query: {
+            q: search || undefined,
+            category: category === "all" ? undefined : category,
+            cursor: pageParam ?? undefined,
+          },
+        },
+      });
       return composioCatalogResponseSchema.parse(
-        requireData(data, error, "Could not load the Composio toolkit catalog"),
+        requireData(data, error, "Could not load the app catalog"),
       );
     },
+    initialPageParam: null as string | null,
+    getNextPageParam: (lastPage) => lastPage.nextCursor,
     enabled: Boolean(activeWorkspaceId) && enabled,
-    staleTime: 30 * 60 * 1_000,
+    staleTime: 5 * 60 * 1_000,
   });
 }
 

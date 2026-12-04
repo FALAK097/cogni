@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
 import { Badge } from "@/components/ui/badge";
@@ -38,23 +38,18 @@ import {
 import { api, requireData } from "@/lib/api/client";
 import { queryKeys } from "@/lib/query-keys";
 
-const INITIAL_VISIBLE_COUNT = 48;
-const VISIBLE_PAGE_SIZE = 48;
 const CATALOG_PREFIX = "composio:";
-
-function getCuratedIntegration(toolkit: ComposioCatalogToolkit) {
-  return getAllIntegrations().find(
-    (integration) => integration.composioToolkitSlug === toolkit.slug,
-  );
-}
+const curatedToolkitSlugs = new Set(
+  getAllIntegrations().map((integration) => integration.composioToolkitSlug),
+);
 
 function getCatalogDisplaySlug(toolkit: ComposioCatalogToolkit) {
-  return getCuratedIntegration(toolkit)?.slug ?? `${CATALOG_PREFIX}${toolkit.slug}`;
+  return `${CATALOG_PREFIX}${toolkit.slug}`;
 }
 
 function ToolkitLogo({ toolkit }: { toolkit: ComposioCatalogToolkit }) {
   return (
-    <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-background text-sm font-semibold text-muted-foreground">
+    <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg text-sm font-semibold text-muted-foreground">
       {toolkit.logoUrl ? (
         <Image
           src={toolkit.logoUrl}
@@ -76,112 +71,72 @@ export function ComposioCatalogPanel({
   canManage,
   connectedSlugs,
   existingSlugs,
-  onSelectCurated,
-  enabled,
+  statusBySlug,
+  search,
 }: {
   canManage: boolean;
   connectedSlugs: Set<string>;
   existingSlugs: Set<string>;
-  onSelectCurated: (slug: string) => void;
-  enabled: boolean;
+  statusBySlug: Map<string, string>;
+  search: string;
 }) {
-  const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
-  const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_COUNT);
   const [selectedToolkitSlug, setSelectedToolkitSlug] = useState<string | null>(null);
-  const catalogQuery = useComposioCatalog(enabled);
-  const catalogItems = useMemo(() => catalogQuery.data?.items ?? [], [catalogQuery.data?.items]);
-  const categories = useMemo(
+  const [debouncedSearch, setDebouncedSearch] = useState(search.trim());
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [search]);
+  const catalogQuery = useComposioCatalog({ enabled: true, search: debouncedSearch, category });
+  const catalogItems = useMemo(
     () =>
-      [
-        ...new Set(
-          catalogItems.flatMap((item) =>
-            item.categories.map((toolkitCategory) => toolkitCategory.name),
-          ),
-        ),
-      ].sort((left, right) => left.localeCompare(right)),
-    [catalogItems],
+      (catalogQuery.data?.pages.flatMap((page) => page.items) ?? []).filter(
+        (item) =>
+          !curatedToolkitSlugs.has(item.slug) &&
+          !existingSlugs.has(`${CATALOG_PREFIX}${item.slug}`),
+      ),
+    [catalogQuery.data?.pages, existingSlugs],
   );
-  const filteredItems = useMemo(() => {
-    const needle = search.trim().toLowerCase();
-    return catalogItems.filter((item) => {
-      const matchesCategory =
-        category === "all" ||
-        item.categories.some((toolkitCategory) => toolkitCategory.name === category);
-      const matchesSearch =
-        !needle ||
-        [item.name, item.slug, item.description, ...item.categories.map((entry) => entry.name)]
-          .join(" ")
-          .toLowerCase()
-          .includes(needle);
-      return matchesCategory && matchesSearch;
-    });
-  }, [catalogItems, category, search]);
-  const visibleItems = filteredItems.slice(0, visibleCount);
+  const categories = catalogQuery.data?.pages[0]?.categories ?? [];
 
   function handleCatalogAction(toolkit: ComposioCatalogToolkit) {
-    const curated = getCuratedIntegration(toolkit);
     const slug = getCatalogDisplaySlug(toolkit);
-    if (connectedSlugs.has(slug) || (!canManage && existingSlugs.has(slug))) {
+    if (existingSlugs.has(slug)) {
       window.location.assign(`/settings/connections/${encodeURIComponent(slug)}`);
       return;
     }
     if (!canManage) return;
-    if (curated) {
-      onSelectCurated(curated.slug);
-      return;
-    }
     setSelectedToolkitSlug(toolkit.slug);
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between">
-        <div className="max-w-xl space-y-1.5">
-          <h3 className="text-base font-semibold tracking-tight">All integrations</h3>
-          <p className="text-sm leading-6 text-muted-foreground">
-            Browse {catalogQuery.data?.total.toLocaleString() ?? "2,000+"} services. Agent actions
-            are available where supported.
-          </p>
-        </div>
-        {!canManage ? (
-          <p className="text-sm text-muted-foreground">
-            Only workspace owners can connect toolkits.
-          </p>
-        ) : null}
-      </div>
-
-      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_220px]">
-        <div className="space-y-1.5">
-          <Label htmlFor="composio-catalog-search">Search toolkits</Label>
-          <Input
-            id="composio-catalog-search"
-            type="search"
-            value={search}
-            onChange={(event) => {
-              setSearch(event.target.value);
-              setVisibleCount(INITIAL_VISIBLE_COUNT);
-            }}
-            placeholder="Search by app or capability"
-          />
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="composio-catalog-category">Category</Label>
+    <section className="space-y-5" aria-labelledby="app-catalog-heading">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h3 id="app-catalog-heading" className="text-sm font-semibold text-foreground">
+          App catalog
+        </h3>
+        <div className="sm:w-56">
+          <Label htmlFor="composio-catalog-category" className="sr-only">
+            App category
+          </Label>
           <Select
             value={category}
             onValueChange={(value) => {
               setCategory(value ?? "all");
-              setVisibleCount(INITIAL_VISIBLE_COUNT);
             }}
           >
-            <SelectTrigger id="composio-catalog-category" className="w-full">
-              <SelectValue />
+            <SelectTrigger id="composio-catalog-category" className="h-10 w-full">
+              <SelectValue>
+                {category === "all"
+                  ? "All categories"
+                  : (categories.find((item) => item.slug === category)?.name ?? category)}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All categories</SelectItem>
-              {categories.map((name) => (
-                <SelectItem key={name} value={name}>
-                  {name}
+              {categories.map((item) => (
+                <SelectItem key={item.slug} value={item.slug}>
+                  {item.name}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -189,10 +144,25 @@ export function ComposioCatalogPanel({
         </div>
       </div>
 
-      {catalogQuery.isLoading ? (
+      {catalogQuery.isError && catalogQuery.data && !catalogQuery.isFetchNextPageError ? (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 text-sm">
+          <p>Couldn&apos;t refresh the app catalog. Showing the last loaded results.</p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => void catalogQuery.refetch()}
+            disabled={catalogQuery.isFetching}
+          >
+            {catalogQuery.isFetching ? "Retrying…" : "Retry"}
+          </Button>
+        </div>
+      ) : null}
+
+      {catalogQuery.isPending ? (
         <div
           className="divide-y divide-border border-y border-border"
-          aria-label="Loading Composio catalog"
+          aria-label="Loading app catalog"
         >
           {Array.from({ length: 6 }, (_, index) => (
             <div key={index} className="flex items-center gap-3 py-4">
@@ -205,12 +175,12 @@ export function ComposioCatalogPanel({
             </div>
           ))}
         </div>
-      ) : catalogQuery.isError ? (
+      ) : catalogQuery.isError && !catalogQuery.data ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-muted/40 p-4">
           <p role="alert" className="text-sm text-muted-foreground">
             {catalogQuery.error instanceof Error
               ? catalogQuery.error.message
-              : "The Composio catalog is unavailable."}
+              : "The app catalog is unavailable."}
           </p>
           <Button
             type="button"
@@ -222,24 +192,26 @@ export function ComposioCatalogPanel({
             {catalogQuery.isFetching ? "Retrying…" : "Retry"}
           </Button>
         </div>
-      ) : filteredItems.length === 0 ? (
+      ) : catalogItems.length === 0 && !catalogQuery.hasNextPage ? (
         <p className="rounded-lg bg-muted/40 p-5 text-sm text-muted-foreground">
-          No toolkits match those filters.
+          No additional apps match those filters.
         </p>
       ) : (
         <>
           <div className="divide-y divide-border border-y border-border">
-            {visibleItems.map((toolkit) => {
-              const curated = getCuratedIntegration(toolkit);
+            {catalogItems.map((toolkit) => {
               const slug = getCatalogDisplaySlug(toolkit);
               const isConnected = connectedSlugs.has(slug);
               const hasRecord = existingSlugs.has(slug);
-              const actionLabel = isConnected
-                ? "Manage"
-                : hasRecord
-                  ? "Reconnect"
-                  : !canManage
-                    ? "Owner only"
+              const status = statusBySlug.get(slug);
+              const actionLabel = !canManage
+                ? hasRecord
+                  ? "View"
+                  : "Owner only"
+                : isConnected
+                  ? "Manage"
+                  : hasRecord
+                    ? "Review"
                     : !toolkit.isConnectable
                       ? "No auth"
                       : "Connect";
@@ -253,15 +225,17 @@ export function ComposioCatalogPanel({
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="truncate text-sm font-medium">{toolkit.name}</p>
-                      {curated ? (
-                        <Badge variant="secondary">Cogni actions</Badge>
-                      ) : (
-                        <Badge variant="outline">Connection only</Badge>
-                      )}
-                      {isConnected ? <Badge variant="outline">Connected</Badge> : null}
+                      <Badge variant="outline">Connection only</Badge>
+                      {status === "CONNECTED" ? (
+                        <Badge variant="outline">Connected</Badge>
+                      ) : status === "CONNECTING" ? (
+                        <Badge variant="outline">Connecting</Badge>
+                      ) : status === "ERROR" ? (
+                        <Badge variant="outline">Needs attention</Badge>
+                      ) : null}
                     </div>
                     <p className="line-clamp-2 text-xs leading-5 text-muted-foreground">
-                      {toolkit.description || `${toolkit.name} toolkit from Composio.`}
+                      {toolkit.description || `Connect ${toolkit.name} to this workspace.`}
                     </p>
                   </div>
                   <Button
@@ -278,15 +252,29 @@ export function ComposioCatalogPanel({
               );
             })}
           </div>
-          {visibleCount < filteredItems.length ? (
+          {catalogQuery.hasNextPage && !catalogQuery.isFetchNextPageError ? (
             <div className="flex justify-center">
               <Button
                 type="button"
                 variant="outline"
                 className="min-h-11 sm:min-h-9"
-                onClick={() => setVisibleCount((count) => count + VISIBLE_PAGE_SIZE)}
+                onClick={() => void catalogQuery.fetchNextPage()}
+                disabled={catalogQuery.isFetchingNextPage}
               >
-                Show more ({filteredItems.length - visibleCount} remaining)
+                {catalogQuery.isFetchingNextPage ? "Loading…" : "Show more apps"}
+              </Button>
+            </div>
+          ) : null}
+          {catalogQuery.isFetchNextPageError ? (
+            <div role="alert" className="flex items-center justify-between gap-3 text-sm">
+              <p>Couldn&apos;t load more apps.</p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => void catalogQuery.fetchNextPage()}
+              >
+                Retry
               </Button>
             </div>
           ) : null}
@@ -301,7 +289,7 @@ export function ComposioCatalogPanel({
           if (!open) setSelectedToolkitSlug(null);
         }}
       />
-    </div>
+    </section>
   );
 }
 
@@ -400,12 +388,9 @@ function ToolkitConnectionDialog({
     >
       <DialogContent className="max-h-[min(90svh,48rem)] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>
-            {details ? `Connect ${details.name}` : "Connect Composio toolkit"}
-          </DialogTitle>
+          <DialogTitle>{details ? `Connect ${details.name}` : "Connect app"}</DialogTitle>
           <DialogDescription>
-            Cogni stores provider credentials in Composio. A connection does not enable its tools
-            for the agent; Cogni actions remain explicitly reviewed and allowlisted.
+            Connections are workspace-wide. The agent can use only supported Cogni actions.
           </DialogDescription>
         </DialogHeader>
 
@@ -449,7 +434,11 @@ function ToolkitConnectionDialog({
                   onValueChange={handleAuthChange}
                 >
                   <SelectTrigger id="composio-auth-scheme" className="w-full">
-                    <SelectValue />
+                    <SelectValue>
+                      {selectedAuth?.mode === "managed"
+                        ? `${selectedAuth.scheme} · managed sign-in`
+                        : selectedAuth?.name}
+                    </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     {authOptions.map((option) => (
@@ -458,7 +447,7 @@ function ToolkitConnectionDialog({
                         value={`${option.mode}:${option.scheme}`}
                       >
                         {option.mode === "managed"
-                          ? `${option.scheme} · managed by Composio`
+                          ? `${option.scheme} · managed sign-in`
                           : option.name}
                       </SelectItem>
                     ))}
@@ -491,7 +480,7 @@ function ToolkitConnectionDialog({
                 <div className="space-y-1">
                   <Label htmlFor="composio-reuse-auth">Reuse saved workspace credentials</Label>
                   <p className="text-xs leading-5 text-muted-foreground">
-                    Keep the existing Composio auth configuration for this workspace.
+                    Keep the existing workspace authentication settings.
                   </p>
                 </div>
               </div>
@@ -521,8 +510,7 @@ function ToolkitConnectionDialog({
 
             {selectedAuth?.mode === "custom" ? (
               <p className="text-xs leading-5 text-muted-foreground">
-                Cogni sends these setup credentials directly to Composio and does not store their
-                values in its database.
+                Setup credentials go to the connection service. Cogni does not store their values.
               </p>
             ) : null}
 
@@ -550,7 +538,7 @@ function ToolkitConnectionDialog({
               detailsQuery.isFetching
             }
           >
-            {connectMutation.isPending ? "Opening Composio…" : "Continue to Composio"}
+            {connectMutation.isPending ? "Opening sign-in…" : "Continue"}
           </Button>
         </DialogFooter>
       </DialogContent>

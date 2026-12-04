@@ -84,6 +84,7 @@ export async function GET() {
   })();
   const verified = await Promise.all(
     integrations.map(async (integration) => {
+      if (integration.status === "DISCONNECTING") return integration;
       const toolkit = getComposioToolkitSlug(integration.provider);
       if (!composio || !integration.connectedAccountId || !toolkit) {
         return integration.status === "DISCONNECTED"

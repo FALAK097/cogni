@@ -8,6 +8,7 @@ type IntegrationCardProps = {
   integration: IntegrationManifest;
   isConnected: boolean;
   hasRecord: boolean;
+  status: string | null;
   canManage: boolean;
   onClick: () => void;
 };
@@ -17,6 +18,7 @@ export function IntegrationCard({
   integration,
   isConnected,
   hasRecord,
+  status,
   canManage,
   onClick,
 }: IntegrationCardProps) {
@@ -31,7 +33,7 @@ export function IntegrationCard({
         : isConnected
           ? "Manage"
           : hasRecord
-            ? "Reconnect"
+            ? "Review"
             : "Connect";
 
   return (
@@ -49,7 +51,15 @@ export function IntegrationCard({
         <IntegrationIcon src={integration.icon} alt="" iconDark={integration.iconDark} size="sm" />
         <div className="min-w-0">
           <h4 className="truncate text-sm font-medium text-foreground">{integration.name}</h4>
-          {isConnected ? <p className="mt-0.5 text-xs text-success">Connected</p> : null}
+          {status === "CONNECTED" ? (
+            <p className="mt-0.5 text-xs text-success">Connected</p>
+          ) : status === "CONNECTING" ? (
+            <p className="mt-0.5 text-xs text-muted-foreground">Connecting</p>
+          ) : status === "DISCONNECTING" ? (
+            <p className="mt-0.5 text-xs text-muted-foreground">Disconnecting</p>
+          ) : status === "ERROR" ? (
+            <p className="mt-0.5 text-xs text-destructive">Needs attention</p>
+          ) : null}
         </div>
       </div>
       <p className="order-3 col-span-2 text-sm text-muted-foreground sm:order-none sm:col-span-1">

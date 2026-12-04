@@ -10,6 +10,7 @@ type IntegrationCategorySectionProps = {
   integrations: IntegrationManifest[];
   isConnected: (slug: string) => boolean;
   hasRecord: (slug: string) => boolean;
+  getStatus: (slug: string) => string | null;
   canManage: boolean;
   onSelect: (slug: string) => void;
   initialVisible?: number;
@@ -20,6 +21,7 @@ export function IntegrationCategorySection({
   integrations,
   isConnected,
   hasRecord,
+  getStatus,
   canManage,
   onSelect,
   initialVisible = 4,
@@ -53,6 +55,7 @@ export function IntegrationCategorySection({
             integration={integration}
             isConnected={isConnected(integration.slug)}
             hasRecord={hasRecord(integration.slug)}
+            status={getStatus(integration.slug)}
             canManage={canManage}
             onClick={() => onSelect(integration.slug)}
           />
