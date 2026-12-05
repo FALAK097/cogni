@@ -1,0 +1,43 @@
+---
+title: Troubleshooting
+description: Diagnose common setup, knowledge, widget, inbox, and integration problems.
+---
+
+Start with the exact screen, source, or browser request that failed. Check the workspace and current state before retrying actions that could create duplicate messages or provider events.
+
+## A source is not indexed
+
+For a website or sitemap, confirm the URL is public and uses HTTP or HTTPS. Cogni rejects private network addresses, localhost, credentials in URLs, and other protocols. A sitemap may be marked **Partial** when pages are skipped or the page limit is reached; check its included and skipped counts.
+
+For documents, confirm the file is a supported PDF or DOCX and contains extractable text. Pasted text is indexed from the content saved in Cogni. Replacing a document or pasted text requires adding the revised content as a new source.
+
+After a successful source change, test the draft and publish if you want the live widget to use the updated knowledge. See [Knowledge sources](/docs/knowledge-sources).
+
+## The widget does not appear
+
+Check the installed loader first:
+
+1. Confirm the `widget.bundle.js` request succeeds in the browser network panel.
+2. Confirm the page hostname exactly matches an authorized domain. Root domains and `www` hostnames are separate entries.
+3. Check the browser console and Content Security Policy for blocked script, connection, image, or inline style requests.
+4. Confirm an enabled agent has a successful publication.
+
+Use the deployed loader and widget key shown in Agent → Deploy. Do not paste administrative or provider credentials into the page. See [Widget installation](/docs/widget-installation).
+
+## A visitor cannot receive an agent answer
+
+Verify the agent is enabled and published, the widget domain is authorized, and the current published version contains the expected knowledge. Test the same question in Agent → Test and inspect its source evidence. If the draft works but the website does not, publish the draft and reload the customer page.
+
+## A conversation needs a teammate
+
+Open the conversation in the workspace inbox, review its recent messages and handoff context, then assign it to the teammate who will reply. Human takeover pauses AI replies. Assignment and AI state are separate, so verify the conversation is still in the intended state before resuming automation.
+
+## An integration is connected but an action fails
+
+An app catalog connection does not mean every provider action is available in Cogni. Check the provider detail page for supported actions, required setup, connection health, and approval state. For channel integrations, verify inbound routing and outbound delivery separately. Inspect provider results before retrying a send to avoid duplicates.
+
+Only workspace owners can connect or disconnect providers. See [Integrations and channels](/docs/integrations-channels).
+
+## Contact support
+
+If the issue persists, use the [support page](/support) or [contact the team](/contact). Include the workspace, affected workflow, approximate time, and the error text. Never include passwords, API keys, OAuth secrets, or private customer data that is not needed to reproduce the issue.

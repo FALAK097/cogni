@@ -1003,7 +1003,7 @@ export function WidgetInstallationPanel({
             type="button"
             onClick={onAddDomain}
             disabled={!canManage || !domainInput.trim()}
-            className="h-10 rounded-lg bg-[var(--widget-accent)] px-4 text-sm font-medium text-primary-foreground hover:bg-[var(--widget-accent-hover)]"
+            className="h-10 rounded-lg bg-[var(--widget-accent)] px-4 text-sm font-medium text-[var(--widget-accent-foreground)] hover:bg-[var(--widget-accent-hover)]"
           >
             Add
           </Button>

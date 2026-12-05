@@ -1,29 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Hanken_Grotesk, Manrope } from "next/font/google";
-import localFont from "next/font/local";
+import { Geist, Geist_Mono } from "next/font/google";
 
 import { AppProvider } from "@/providers/app-provider";
 
 import "./globals.css";
-
-const bodyFont = Hanken_Grotesk({
+const geistSans = Geist({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-hanken",
+  variable: "--font-geist-sans",
 });
 
-const displayFont = Manrope({
+const geistMono = Geist_Mono({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-manrope",
-});
-
-const monoFont = localFont({
-  src: "../../public/fonts/PaperMono-Variable.woff2",
-  weight: "100 800",
-  variable: "--font-paper-mono",
-  display: "swap",
-  preload: false,
+  variable: "--font-geist-mono",
 });
 
 const THEME_INIT_SCRIPT = `(function(){try{var e=document.documentElement,t=localStorage.getItem("theme");if(!t){var d=localStorage.getItem("dashboard-theme");if(d==="dark"||d==="light"){t=d;localStorage.setItem("theme",d);localStorage.removeItem("dashboard-theme");}}if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme: dark)").matches)){e.classList.add("dark");e.style.colorScheme="dark";}else{e.classList.remove("dark");e.style.colorScheme="light";}}catch(t){}})();`;
@@ -85,7 +75,7 @@ export default function RootLayout({
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${bodyFont.variable} ${displayFont.variable} ${monoFont.variable} h-full`}
+      className={`${geistSans.variable} ${geistMono.variable} h-full`}
       suppressHydrationWarning
     >
       <head>

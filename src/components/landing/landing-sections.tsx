@@ -46,7 +46,7 @@ const steps = [
     number: "02",
     title: "Test it before customers do",
     copy: "Ask real questions, check the source behind every answer, and refine the draft.",
-    href: "/docs/agent",
+    href: "/docs/agent-testing",
     link: "Testing your agent",
     visual: <TestVisual />,
     tone: "sky",

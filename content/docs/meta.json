@@ -7,6 +7,7 @@
     "workspace-permissions",
     "---Agent and widget---",
     "agent",
+    "agent-testing",
     "knowledge-sources",
     "widget",
     "widget-installation",
@@ -15,6 +16,7 @@
     "---Operations---",
     "inbox-conversations",
     "integrations-channels",
-    "analytics"
+    "analytics",
+    "troubleshooting"
   ]
 }

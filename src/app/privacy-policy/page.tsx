@@ -3,6 +3,7 @@ import { LegalDocument } from "@/components/marketing/legal-document";
 export const metadata = {
   title: "Privacy Policy",
   description: "Privacy Policy for the cogni AI customer support platform.",
+  alternates: { canonical: "/privacy-policy" },
 };
 
 const effectiveDate = "June 30, 2026";

@@ -22,6 +22,7 @@ const searchLinks: [name: string, href: string][] = [
   ["Getting started", "/docs/getting-started"],
   ["Workspace and permissions", "/docs/workspace-permissions"],
   ["Agent", "/docs/agent"],
+  ["Test the agent", "/docs/agent-testing"],
   ["Knowledge sources", "/docs/knowledge-sources"],
   ["Widget", "/docs/widget"],
   ["Install the widget", "/docs/widget-installation"],
@@ -30,6 +31,7 @@ const searchLinks: [name: string, href: string][] = [
   ["Integrations and channels", "/docs/integrations-channels"],
   ["Appointment booking", "/docs/booking"],
   ["Analytics", "/docs/analytics"],
+  ["Troubleshooting", "/docs/troubleshooting"],
 ];
 
 export default function DocumentationLayout({ children }: { children: React.ReactNode }) {
@@ -56,6 +58,7 @@ export default function DocumentationLayout({ children }: { children: React.Reac
         }}
         links={[
           { text: "Documentation", url: "/docs", active: "nested-url" },
+          { text: "Support", url: "/support" },
           { text: "Open Cogni", url: "/inbox", type: "button", secondary: true },
         ]}
         sidebar={{ defaultOpenLevel: 1 }}

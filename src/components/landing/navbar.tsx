@@ -16,6 +16,7 @@ const NAV_LINKS = [
   { label: "Integrations", href: "/#integrations" },
   { label: "FAQ", href: "/#faq" },
   { label: "Docs", href: "/docs" },
+  { label: "Support", href: "/support" },
 ] as const;
 
 export function Navbar() {
