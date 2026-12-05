@@ -847,7 +847,7 @@ export function ConversationDetail({
 
             <Avatar className="h-7 w-7">
               <AvatarImage src={generateAvatarUrl(session.visitorId)} alt={displayName} />
-              <AvatarFallback className="bg-primary/10 text-[10px] font-medium text-primary">
+              <AvatarFallback className="bg-primary/10 text-[10px] font-medium text-brand">
                 {getInitials(displayName)}
               </AvatarFallback>
             </Avatar>
@@ -1152,7 +1152,7 @@ export function ConversationDetail({
                     >
                       <div className="flex items-center justify-between gap-2 border-b border-border pb-2.5">
                         <div className="flex min-w-0 items-center gap-1.5">
-                          <Calendar className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
+                          <Calendar className="size-3.5 shrink-0 text-brand" aria-hidden="true" />
                           <span className="truncate font-semibold text-foreground">{title}</span>
                         </div>
                         <Badge
@@ -1715,7 +1715,7 @@ function MessageBubble({
               aria-label="Create agent test from this question"
               title="Create agent test from this question"
             >
-              <Sparkles className="size-3.5 text-primary" aria-hidden="true" />
+              <Sparkles className="size-3.5 text-brand" aria-hidden="true" />
               <span>Create test</span>
             </button>
           ) : null}
@@ -2032,7 +2032,7 @@ function SessionDetailsContent({
           <div className="flex items-start gap-3">
             <Avatar className="h-10 w-10 shrink-0">
               <AvatarImage src={generateAvatarUrl(session.visitorId)} alt={displayName} />
-              <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
+              <AvatarFallback className="bg-primary/10 text-xs font-semibold text-brand">
                 {getInitials(displayName)}
               </AvatarFallback>
             </Avatar>
@@ -2477,7 +2477,7 @@ function SessionDetailsContent({
           <div className="my-2 space-y-2 border-t border-border/60 pt-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5">
-                <FileText className="size-3.5 text-primary" aria-hidden="true" />
+                <FileText className="size-3.5 text-brand" aria-hidden="true" />
                 <p className="text-xs font-semibold text-foreground">Handoff brief</p>
               </div>
               <Badge variant="outline" className="text-[10px]">
@@ -2517,7 +2517,7 @@ function SessionDetailsContent({
                       <Link
                         key={source}
                         href="/agent#build"
-                        className="inline-flex max-w-44 items-center gap-1 rounded bg-muted/60 px-1.5 py-0.5 text-[11px] text-foreground hover:text-primary"
+                        className="inline-flex max-w-44 items-center gap-1 rounded bg-muted/60 px-1.5 py-0.5 text-[11px] text-foreground hover:text-brand"
                       >
                         <span className="truncate">{source}</span>
                         <ExternalLink
@@ -2657,7 +2657,7 @@ function SessionDetailsContent({
                   onClick={() => onSelectConversation(conversation.id)}
                 >
                   <span className="min-w-0 flex-1">
-                    <span className="block break-words text-xs font-medium text-foreground group-hover:text-primary">
+                    <span className="block break-words text-xs font-medium text-foreground group-hover:text-brand">
                       {conversation.subject}
                     </span>
                     <span className="mt-0.5 block text-xs text-muted-foreground tabular-nums">

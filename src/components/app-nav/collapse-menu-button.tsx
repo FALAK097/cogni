@@ -72,13 +72,13 @@ export function CollapseMenuButton({
         >
           <div className="flex min-w-0 flex-1 items-center">
             <span className="mr-4 flex-shrink-0">
-              <Icon size={18} className={isMenuActive ? "text-primary" : ""} />
+              <Icon size={18} className={isMenuActive ? "text-brand" : ""} />
             </span>
             <p
               className={cn(
                 "flex-1 min-w-0 truncate text-left",
                 isOpen ? "translate-x-0 opacity-100" : "-translate-x-96 opacity-0",
-                isMenuActive && "font-medium text-primary",
+                isMenuActive && "font-medium text-brand",
               )}
             >
               {label}
@@ -98,11 +98,11 @@ export function CollapseMenuButton({
             >
               {isExpanded ? (
                 <ChevronDownIcon
-                  className={cn("h-[18px] w-[18px]", isMenuActive && "text-primary")}
+                  className={cn("h-[18px] w-[18px]", isMenuActive && "text-brand")}
                 />
               ) : (
                 <ChevronRightIcon
-                  className={cn("h-[18px] w-[18px]", isMenuActive && "text-primary")}
+                  className={cn("h-[18px] w-[18px]", isMenuActive && "text-brand")}
                 />
               )}
             </Button>
@@ -129,7 +129,7 @@ export function CollapseMenuButton({
                 <span
                   className={cn(
                     "min-w-0 truncate",
-                    isSubmenuItemActive && "font-medium text-primary",
+                    isSubmenuItemActive && "font-medium text-brand",
                   )}
                 >
                   {label}
@@ -171,13 +171,13 @@ export function CollapseMenuButton({
                         )}
                       >
                         <span className="flex-shrink-0 flex items-center justify-center">
-                          <Icon size={18} className={isMenuActive ? "text-primary" : ""} />
+                          <Icon size={18} className={isMenuActive ? "text-brand" : ""} />
                         </span>
                         {isOpen !== false && (
                           <p
                             className={cn(
                               "flex-1 min-w-0 truncate text-left",
-                              isMenuActive && "font-medium text-primary",
+                              isMenuActive && "font-medium text-brand",
                             )}
                           >
                             {label}
@@ -220,7 +220,7 @@ export function CollapseMenuButton({
                 <Link
                   className={cn(
                     "cursor-pointer",
-                    isSubmenuItemActive && "bg-secondary font-medium text-primary",
+                    isSubmenuItemActive && "bg-secondary font-medium text-brand",
                   )}
                   href={href}
                   onClick={() => closeMobileSidebar()}

@@ -174,7 +174,7 @@ function WidgetSegmentedControl<T extends string>({
             className={cn(
               "inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-lg border px-3 text-sm font-medium transition-[background-color,border-color,color,box-shadow] duration-150 ease-out focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:outline-none",
               isActive
-                ? "border-[var(--widget-accent)] bg-[var(--widget-accent-muted)] text-[var(--widget-accent)] shadow-xs"
+                ? "border-[var(--widget-accent)] bg-[var(--widget-accent-muted)] text-[var(--widget-accent-foreground)] shadow-xs"
                 : "border-border bg-card text-foreground hover:bg-muted",
             )}
           >
@@ -1003,7 +1003,7 @@ export function WidgetInstallationPanel({
             type="button"
             onClick={onAddDomain}
             disabled={!canManage || !domainInput.trim()}
-            className="h-10 rounded-lg bg-[var(--widget-accent)] px-4 text-sm font-medium text-primary-foreground hover:bg-[var(--widget-accent-hover)]"
+            className="h-10 rounded-lg bg-[var(--widget-accent)] px-4 text-sm font-medium text-[var(--widget-accent-foreground)] hover:bg-[var(--widget-accent-hover)]"
           >
             Add
           </Button>
@@ -1054,7 +1054,7 @@ export function WidgetInstallationPanel({
             className="absolute top-2 right-2 size-8 rounded-lg border-border bg-card"
             aria-label={copied ? "Embed code copied" : "Copy embed code"}
           >
-            {copied ? <Check className="size-4 text-primary" /> : <Copy className="size-4" />}
+            {copied ? <Check className="size-4 text-brand" /> : <Copy className="size-4" />}
           </Button>
         </div>
       </section>

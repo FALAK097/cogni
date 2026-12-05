@@ -27,7 +27,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
   return (
     <main className="mx-auto flex min-h-svh w-full max-w-xl items-center p-4">
       <section className="w-full p-6 sm:p-8">
-        <h1 className="font-display text-4xl tracking-tight">Join workspace</h1>
+        <h1 className="font-display text-4xl font-[520] tracking-[-0.045em]">Join workspace</h1>
 
         {!invite ? (
           <p className="mt-4 text-sm text-destructive">This invite does not exist.</p>
@@ -74,7 +74,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
 
         <Link
           href="/"
-          className="mt-6 inline-block text-sm text-primary underline-offset-2 hover:underline"
+          className="mt-6 inline-block text-sm text-brand underline-offset-2 hover:underline"
         >
           Back to home
         </Link>

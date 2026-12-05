@@ -3,6 +3,7 @@ import { LegalDocument } from "@/components/marketing/legal-document";
 export const metadata = {
   title: "Privacy Policy",
   description: "Privacy Policy for the cogni AI customer support platform.",
+  alternates: { canonical: "/privacy-policy" },
 };
 
 const effectiveDate = "June 30, 2026";
@@ -172,7 +173,7 @@ export default function PrivacyPolicyPage() {
                 requests can be submitted by emailing{" "}
                 <a
                   href="mailto:hi@falakgala.dev"
-                  className="text-primary underline underline-offset-4 hover:opacity-80"
+                  className="text-brand underline underline-offset-4 hover:opacity-80"
                 >
                   hi@falakgala.dev
                 </a>
@@ -221,7 +222,7 @@ export default function PrivacyPolicyPage() {
               For privacy questions or requests, email{" "}
               <a
                 href="mailto:hi@falakgala.dev"
-                className="text-primary underline underline-offset-4 hover:opacity-80"
+                className="text-brand underline underline-offset-4 hover:opacity-80"
               >
                 hi@falakgala.dev
               </a>

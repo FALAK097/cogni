@@ -123,7 +123,7 @@ export function ConversationQaInsights() {
                 </div>
                 <Link
                   href={`${APP_ROUTES.inbox}?conversationId=${encodeURIComponent(cue.conversationId)}`}
-                  className="shrink-0 text-sm font-medium text-primary underline-offset-4 hover:underline"
+                  className="shrink-0 text-sm font-medium text-brand underline-offset-4 hover:underline"
                 >
                   Open
                 </Link>

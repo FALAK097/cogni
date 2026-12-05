@@ -133,7 +133,7 @@ export function WorkspaceSwitcher({ isOpen }: WorkspaceSwitcherProps) {
               </div>
             </div>
             {workspace.id === activeWorkspaceId && (
-              <Check className="flex-shrink-0 w-4 h-4 text-primary" />
+              <Check className="flex-shrink-0 w-4 h-4 text-brand" />
             )}
           </DropdownMenuItem>
         ))}

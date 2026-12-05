@@ -3,6 +3,7 @@ import { LegalDocument } from "@/components/marketing/legal-document";
 export const metadata = {
   title: "Terms of Service",
   description: "Terms of Service for the cogni AI customer support platform.",
+  alternates: { canonical: "/terms" },
 };
 
 const effectiveDate = "June 30, 2026";
@@ -243,7 +244,7 @@ export default function TermsPage() {
               Questions about these Terms can be sent to{" "}
               <a
                 href="mailto:hi@falakgala.dev"
-                className="text-primary underline underline-offset-4 hover:opacity-80"
+                className="text-brand underline underline-offset-4 hover:opacity-80"
               >
                 hi@falakgala.dev
               </a>

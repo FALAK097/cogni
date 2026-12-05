@@ -1,6 +1,6 @@
-import { Navbar } from "@/components/landing/navbar";
-import { EditorialLanding } from "@/components/landing/editorial-landing";
+import { LandingSections } from "@/components/landing/landing-sections";
 import { Footer } from "@/components/landing/footer";
+import { Navbar } from "@/components/landing/navbar";
 
 export const metadata = {
   title: "cogni — AI customer support",
@@ -12,7 +12,7 @@ export default function HomePage() {
   return (
     <main className="light bg-background text-foreground">
       <Navbar />
-      <EditorialLanding />
+      <LandingSections />
       <Footer />
     </main>
   );

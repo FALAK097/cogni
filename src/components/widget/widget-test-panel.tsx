@@ -146,12 +146,12 @@ function WidgetTestResult({
                     className="flex items-center justify-between gap-2 py-2 text-xs text-muted-foreground"
                   >
                     <div className="flex min-w-0 items-center gap-2">
-                      <BookOpen className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
+                      <BookOpen className="size-3.5 shrink-0 text-brand" aria-hidden="true" />
                       <span className="truncate font-medium text-foreground">{source.title}</span>
                     </div>
                     <a
                       href="#knowledge"
-                      className="inline-flex shrink-0 items-center gap-1 font-medium text-primary hover:underline"
+                      className="inline-flex shrink-0 items-center gap-1 font-medium text-brand hover:underline"
                     >
                       <span>Inspect</span>
                       <ExternalLink className="size-3" aria-hidden="true" />

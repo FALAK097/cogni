@@ -1,0 +1,34 @@
+---
+title: Test the agent before publishing
+description: Build repeatable checks for grounded answers, handoff, and changes to the live agent.
+---
+
+Use the draft preview to check what customers will experience before changing the published widget. Testing does not publish the draft.
+
+## Start with real customer questions
+
+Collect representative questions from recent conversations, help requests, and important support workflows. Include questions that should have a clear answer, questions that need clarification, and questions the knowledge base does not cover.
+
+For each question, review the answer and its source evidence. A fluent response is not enough if the cited content does not support it.
+
+## Check the handoff path
+
+Test the phrases that should route a visitor to a teammate. Confirm the preview records handoff evidence and that the human-led state is understandable to the person taking over. Keep the AI from guessing when a request needs a person or the required knowledge is unavailable.
+
+## Save repeatable test cases
+
+Use Agent → Test to create cases for high-value questions and expected behaviors. Re-run these cases after changing instructions, knowledge, or model settings. Compare failures against the current draft and published version before deciding to release.
+
+Treat the test set as a focused regression check, not as proof that every possible question is safe or correct.
+
+## Review before publishing
+
+Before release:
+
+1. Confirm the sources used in important answers are current and indexed.
+2. Test both supported questions and questions outside the knowledge base.
+3. Confirm human handoff and any configured lead-capture behavior.
+4. Review the publish comparison and readiness checks.
+5. Publish only after an owner approves the draft.
+
+The website widget continues to use the last successful publication until the new publication completes. See [Agent configuration](/docs/agent) for version history and [Widget installation](/docs/widget-installation) for production verification.
