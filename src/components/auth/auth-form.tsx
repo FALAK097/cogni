@@ -263,7 +263,7 @@ export function AuthForm({
                     setActiveMode("sign-up");
                     setError(undefined);
                   }}
-                  className="font-medium text-foreground underline underline-offset-4 hover:text-primary"
+                  className="font-medium text-foreground underline underline-offset-4 hover:text-brand"
                 >
                   Sign up
                 </button>
@@ -277,7 +277,7 @@ export function AuthForm({
                     setActiveMode("sign-in");
                     setError(undefined);
                   }}
-                  className="font-medium text-foreground underline underline-offset-4 hover:text-primary"
+                  className="font-medium text-foreground underline underline-offset-4 hover:text-brand"
                 >
                   Sign in
                 </button>

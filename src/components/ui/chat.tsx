@@ -256,7 +256,7 @@ export function ChatAttachmentChip({
         )}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-xs font-medium text-foreground group-hover:text-primary">
+        <span className="block truncate text-xs font-medium text-foreground group-hover:text-brand">
           {fileName}
         </span>
         {formattedSize || formattedDate ? (
@@ -363,7 +363,7 @@ export function ChatCitationChip({
         {href ? (
           <Link
             href={href}
-            className="inline-flex items-center gap-1 font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="inline-flex items-center gap-1 font-medium text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             <span>Inspect in Knowledge</span>
             <ExternalLink className="size-3" aria-hidden="true" />

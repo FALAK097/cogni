@@ -243,7 +243,7 @@ export default function TermsPage() {
               Questions about these Terms can be sent to{" "}
               <a
                 href="mailto:hi@falakgala.dev"
-                className="text-primary underline underline-offset-4 hover:opacity-80"
+                className="text-brand underline underline-offset-4 hover:opacity-80"
               >
                 hi@falakgala.dev
               </a>

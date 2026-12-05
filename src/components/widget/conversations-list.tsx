@@ -763,7 +763,7 @@ export function ConversationsList({
                   >
                     <Avatar className="h-10 w-10">
                       <AvatarImage src={generateAvatarUrl(conversation.visitorId)} alt="" />
-                      <AvatarFallback className="bg-primary/10 text-xs font-medium text-primary">
+                      <AvatarFallback className="bg-primary/10 text-xs font-medium text-brand">
                         {getInitials(displayName)}
                       </AvatarFallback>
                     </Avatar>

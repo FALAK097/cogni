@@ -1,30 +1,27 @@
 import type { Metadata, Viewport } from "next";
-import { GeistMono } from "geist/font/mono";
-import { GeistSans } from "geist/font/sans";
+import { Hanken_Grotesk, Manrope } from "next/font/google";
 import localFont from "next/font/local";
 
 import { AppProvider } from "@/providers/app-provider";
 
 import "./globals.css";
 
-const interfaceFont = localFont({
-  src: [
-    { path: "../../public/fonts/inter-400.woff", weight: "400", style: "normal" },
-    { path: "../../public/fonts/inter-500.woff", weight: "500", style: "normal" },
-    { path: "../../public/fonts/inter-600.woff", weight: "600", style: "normal" },
-    { path: "../../public/fonts/inter-700.woff", weight: "700", style: "normal" },
-  ],
-  variable: "--font-interface",
+const bodyFont = Hanken_Grotesk({
+  subsets: ["latin"],
   display: "swap",
-  preload: false,
+  variable: "--font-hanken",
 });
 
-const editorialFont = localFont({
-  src: [
-    { path: "../../public/fonts/instrument-serif-normal.woff", weight: "400", style: "normal" },
-    { path: "../../public/fonts/instrument-serif-italic.woff", weight: "400", style: "italic" },
-  ],
-  variable: "--font-editorial",
+const displayFont = Manrope({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-manrope",
+});
+
+const monoFont = localFont({
+  src: "../../public/fonts/PaperMono-Variable.woff2",
+  weight: "100 800",
+  variable: "--font-paper-mono",
   display: "swap",
   preload: false,
 });
@@ -41,7 +38,7 @@ const KEEP_NAMES_SHIM_SCRIPT =
 export const viewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#09090b" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b1117" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -88,7 +85,7 @@ export default function RootLayout({
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${interfaceFont.variable} ${editorialFont.variable} ${GeistSans.variable} ${GeistMono.variable} h-full`}
+      className={`${bodyFont.variable} ${displayFont.variable} ${monoFont.variable} h-full`}
       suppressHydrationWarning
     >
       <head>

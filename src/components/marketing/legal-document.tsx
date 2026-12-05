@@ -19,7 +19,7 @@ export function LegalDocument({ title, description, effectiveDate, sections }: L
     <MarketingShell>
       <article className="mx-auto max-w-3xl px-5 py-16 md:py-20">
         <header className="mb-12 border-b border-border pb-10">
-          <h1 className="font-display text-5xl tracking-tight text-foreground sm:text-6xl">
+          <h1 className="font-display text-5xl font-[520] tracking-[-0.045em] text-foreground sm:text-6xl">
             {title}
           </h1>
           <p className="mt-4 text-base leading-relaxed text-muted-foreground">{description}</p>

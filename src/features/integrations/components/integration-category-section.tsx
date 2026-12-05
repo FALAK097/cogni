@@ -41,7 +41,7 @@ export function IntegrationCategorySection({
           <button
             type="button"
             onClick={() => setShowAll(!showAll)}
-            className="shrink-0 cursor-pointer text-xs font-medium text-primary hover:underline underline-offset-4 tabular-nums"
+            className="shrink-0 cursor-pointer text-xs font-medium text-brand hover:underline underline-offset-4 tabular-nums"
           >
             {showAll ? "Show less" : `View all (${integrations.length})`}
           </button>

@@ -94,7 +94,7 @@ export function Menu({ isOpen }: MenuProps) {
                       className={cn(
                         "flex-shrink-0 flex items-center justify-center transition-colors duration-150",
                         isCurrentActive
-                          ? "text-primary"
+                          ? "text-brand"
                           : "text-muted-foreground group-hover:text-sidebar-foreground",
                       )}
                     >
@@ -104,7 +104,7 @@ export function Menu({ isOpen }: MenuProps) {
                       <p className="flex-1 min-w-0 truncate text-left text-sm">{label}</p>
                     )}
                     {isOpen && submenus && submenus.length > 0 && (
-                      <span className="ml-auto px-1.5 py-0.5 text-xs rounded-full bg-primary/10 text-primary">
+                      <span className="ml-auto px-1.5 py-0.5 text-xs rounded-full bg-primary/10 text-brand">
                         {submenus.length}
                       </span>
                     )}

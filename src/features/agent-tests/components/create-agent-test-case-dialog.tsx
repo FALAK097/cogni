@@ -225,7 +225,7 @@ export function CreateAgentTestCaseDialog({
                               setExpectedSourceIds((prev) => prev.filter((id) => id !== source.id));
                             }
                           }}
-                          className="size-3.5 rounded border-border text-primary accent-primary"
+                          className="size-3.5 rounded border-border text-brand accent-primary"
                         />
                         <FileText
                           className="size-3.5 shrink-0 text-muted-foreground"

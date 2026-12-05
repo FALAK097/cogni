@@ -10,11 +10,12 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-interface), "Geist", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Geist Mono", "Geist Mono Fallback", ui-monospace, SFMono-Regular, monospace;
-  --font-heading: var(--font-interface), "Geist", ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-editorial), Georgia, serif;
-  --color-cream: var(--cream);
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-paper-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-heading: var(--font-manrope), var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-manrope), var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+  --color-brand: var(--brand);
+  --color-brand-tint: var(--brand-tint);
   --color-success: var(--success);
   --color-success-muted: var(--success-muted);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -94,46 +95,47 @@
   };
 }
 
-/* UserJot-inspired editorial foundations. Customer widget colors remain independent. */
+/* Waitlyze design system, retuned to Cogni light blue. Customer widget colors remain independent. */
 :root,
 .light {
-  --background: #fcfbf9;
-  --foreground: #282624;
+  --background: #ffffff;
+  --foreground: #06141f;
   --card: #ffffff;
-  --card-foreground: #282624;
+  --card-foreground: #06141f;
   --popover: #ffffff;
-  --popover-foreground: #282624;
-  --primary: #282624;
-  --primary-foreground: #ffffff;
-  --secondary: #f0eeea;
-  --secondary-foreground: #282624;
-  --muted: #f4f2ee;
-  --muted-foreground: #6b6865;
-  --accent: #f0eeea;
-  --accent-foreground: #282624;
+  --popover-foreground: #06141f;
+  --primary: #7cd4fd;
+  --primary-foreground: #06141f;
+  --secondary: #f1f4f6;
+  --secondary-foreground: #06141f;
+  --muted: #f1f4f6;
+  --muted-foreground: #586069;
+  --accent: #eaf6fd;
+  --accent-foreground: #06141f;
   --destructive: #ba3434;
-  --border: #e8e5e0;
-  --input: #dedad3;
-  --ring: #6b6865;
-  --cream: #f8f6f0;
-  --success: #287454;
-  --success-muted: #e9f3eb;
-  --chart-1: #474645;
-  --chart-2: #8c877f;
+  --border: #e5e9ed;
+  --input: #d3d9df;
+  --ring: #4db8ee;
+  --brand: #0a5d91;
+  --brand-tint: #e6f5fe;
+  --success: #1b7a52;
+  --success-muted: #e7f4ee;
+  --chart-1: #38a8de;
+  --chart-2: #9aa4ae;
   --chart-3: #51896a;
   --chart-4: #b78138;
-  --chart-5: #657ba3;
+  --chart-5: #0a5d91;
   --radius: 0.625rem;
-  --sidebar: #f8f7f4;
+  --sidebar: #f8fafb;
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: #eae7e1;
+  --sidebar-accent: #eaf6fd;
   --sidebar-accent-foreground: var(--foreground);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
-  --shadow-surface: 0 1px 2px #28262408;
-  --shadow-surface-hover: 0 4px 16px #2826240c;
+  --shadow-surface: 0 1px 2px #06141f08;
+  --shadow-surface-hover: 0 4px 16px #06141f0c;
   --widget-accent: var(--primary);
   --widget-accent-muted: color-mix(in srgb, var(--primary) 12%, transparent);
   --widget-accent-border: color-mix(in srgb, var(--primary) 35%, transparent);
@@ -141,37 +143,38 @@
 }
 
 .dark {
-  --background: #171615;
-  --foreground: #f4f1eb;
-  --card: #211f1d;
-  --card-foreground: #f4f1eb;
-  --popover: #252320;
-  --popover-foreground: #f4f1eb;
-  --primary: #f4f1eb;
-  --primary-foreground: #211f1d;
-  --secondary: #302d29;
-  --secondary-foreground: #f4f1eb;
-  --muted: #2b2825;
-  --muted-foreground: #aaa59e;
-  --accent: #34312c;
-  --accent-foreground: #f4f1eb;
+  --background: #0b1117;
+  --foreground: #eef3f7;
+  --card: #121a22;
+  --card-foreground: #eef3f7;
+  --popover: #151f28;
+  --popover-foreground: #eef3f7;
+  --primary: #7cd4fd;
+  --primary-foreground: #06141f;
+  --secondary: #1b2530;
+  --secondary-foreground: #eef3f7;
+  --muted: #17212b;
+  --muted-foreground: #9aa7b3;
+  --accent: #1b2a38;
+  --accent-foreground: #eef3f7;
   --destructive: #f18f89;
-  --border: #3c3833;
-  --input: #48433c;
-  --ring: #b9b2a9;
-  --cream: #24211d;
+  --border: #24303c;
+  --input: #2f3d4b;
+  --ring: #7cd4fd;
+  --brand: #7cd4fd;
+  --brand-tint: #10202c;
   --success: #93c7a6;
   --success-muted: #25382c;
-  --chart-1: #ddd7ce;
-  --chart-2: #a49a8d;
+  --chart-1: #7cd4fd;
+  --chart-2: #8b97a3;
   --chart-3: #93c7a6;
   --chart-4: #d4ad70;
-  --chart-5: #9caccc;
-  --sidebar: #1d1b19;
+  --chart-5: #9cc3e6;
+  --sidebar: #0f161d;
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: #34312c;
+  --sidebar-accent: #1b2a38;
   --sidebar-accent-foreground: var(--foreground);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
@@ -207,7 +210,11 @@
 
   h1,
   h2,
-  h3 {
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-display);
     text-wrap: balance;
   }
 
@@ -293,7 +300,7 @@
   --color-fd-error: var(--destructive);
   --color-fd-success: var(--success);
   --color-fd-idea: var(--chart-4);
-  font-family: var(--font-interface), "Geist", ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
   max-width: 100%;
   overflow-x: clip;
 }
@@ -329,83 +336,6 @@
   }
 }
 
-/* ─── Landing page: scroll-reveal animations ─────────────────────────── */
-
-@keyframes reveal-up {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes reveal-scale {
-  from {
-    opacity: 0;
-    transform: scale(0.96) translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
-}
-
-@keyframes reveal-left {
-  from {
-    opacity: 0;
-    transform: translateX(-20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes draw-line {
-  from {
-    transform: scaleY(0);
-  }
-  to {
-    transform: scaleY(1);
-  }
-}
-
-.hero-enter {
-  animation: reveal-up 0.55s cubic-bezier(0.23, 1, 0.32, 1) both;
-}
-
-.reveal-up {
-  animation: reveal-up 0.7s cubic-bezier(0.23, 1, 0.32, 1) both;
-}
-
-.reveal-scale {
-  animation: reveal-scale 0.65s cubic-bezier(0.23, 1, 0.32, 1) both;
-}
-
-.reveal-left {
-  animation: reveal-left 0.6s cubic-bezier(0.23, 1, 0.32, 1) both;
-}
-
-/* Stagger delays for children — used with intersection observer */
-.stagger-1 {
-  animation-delay: 0ms;
-}
-.stagger-2 {
-  animation-delay: 80ms;
-}
-.stagger-3 {
-  animation-delay: 160ms;
-}
-.stagger-4 {
-  animation-delay: 240ms;
-}
-.stagger-5 {
-  animation-delay: 320ms;
-}
-
 /* Custom ease curves — Emil Kowalski philosophy */
 .ease-out-strong {
   transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
@@ -425,18 +355,11 @@
   }
 }
 
-/* Reduced motion: keep fades, remove movement */
+/* Reduced motion: no smooth scrolling */
 @media (prefers-reduced-motion: reduce) {
   html,
   body {
     scroll-behavior: auto;
-  }
-
-  .hero-enter,
-  .reveal-up,
-  .reveal-scale,
-  .reveal-left {
-    animation: fade-in 0.25s ease both;
   }
 }
 

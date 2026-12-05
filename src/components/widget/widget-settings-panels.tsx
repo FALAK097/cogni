@@ -1054,7 +1054,7 @@ export function WidgetInstallationPanel({
             className="absolute top-2 right-2 size-8 rounded-lg border-border bg-card"
             aria-label={copied ? "Embed code copied" : "Copy embed code"}
           >
-            {copied ? <Check className="size-4 text-primary" /> : <Copy className="size-4" />}
+            {copied ? <Check className="size-4 text-brand" /> : <Copy className="size-4" />}
           </Button>
         </div>
       </section>

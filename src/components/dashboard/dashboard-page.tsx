@@ -1677,7 +1677,7 @@ export function DashboardPage({
                               query: { conversationId: item.conversationId },
                             }}
                             aria-label={`Open a conversation about: ${item.question}`}
-                            className="inline-flex min-h-10 items-center gap-1.5 rounded-sm pr-1 text-left outline-none transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                            className="inline-flex min-h-10 items-center gap-1.5 rounded-sm pr-1 text-left outline-none transition-colors hover:text-brand focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                           >
                             <span>{item.question}</span>
                             <HugeiconsIcon
@@ -1700,7 +1700,7 @@ export function DashboardPage({
             <div className="mt-4 border-t border-border pt-3">
               <Link
                 href={APP_ROUTES.inbox}
-                className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+                className="inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline"
               >
                 Open inbox
                 <HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2} className="size-4" />
@@ -1918,7 +1918,7 @@ export function DashboardPage({
             <div className="mt-auto border-t border-border pt-3">
               <Link
                 href={APP_ROUTES.inbox}
-                className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 Open inbox
                 <HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2} className="size-4" />

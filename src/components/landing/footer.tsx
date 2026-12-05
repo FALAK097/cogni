@@ -1,62 +1,40 @@
 import Link from "next/link";
-import { IntegrationLogoStrip } from "@/components/landing/integration-logo-strip";
+
 import { ThemeLogo } from "@/components/theme-logo";
 
 const COPYRIGHT_YEAR = new Date().getUTCFullYear();
 
 const FOOTER_LINKS = [
-  { label: "Features", href: "#features" },
-  { label: "Integrations", href: "#integrations" },
-  { label: "How it works", href: "#how-it-works" },
-  { label: "FAQ", href: "#faq" },
+  { label: "Features", href: "/#features" },
+  { label: "Integrations", href: "/#integrations" },
+  { label: "FAQ", href: "/#faq" },
   { label: "Docs", href: "/docs" },
+  { label: "Contact", href: "/contact" },
   { label: "Privacy", href: "/privacy-policy" },
   { label: "Terms", href: "/terms" },
 ] as const;
 
 export function Footer() {
   return (
-    <footer className="border-t border-border bg-background">
-      <div className="mx-auto max-w-[1120px] px-6 sm:px-10">
-        <IntegrationLogoStrip />
-
-        {/* Main row */}
-        <div className="flex flex-col items-start justify-between gap-8 py-12 sm:flex-row sm:items-center">
-          {/* Brand */}
-          <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="Cogni homepage">
-            <ThemeLogo showWordmark wordmarkClassName="text-foreground" />
+    <footer className="bg-background pt-8 pb-10">
+      <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-10 px-5 sm:px-6 md:flex-row md:items-start md:justify-between">
+        <div>
+          <Link href="/" aria-label="Cogni home">
+            <ThemeLogo showWordmark />
           </Link>
-
-          {/* Nav links */}
-          <nav className="flex flex-wrap gap-x-7 gap-y-2" aria-label="Footer navigation">
-            {FOOTER_LINKS.map(({ label, href }) =>
-              href.startsWith("/") ? (
-                <Link
-                  key={label}
-                  href={href}
-                  className="text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground"
-                >
-                  {label}
-                </Link>
-              ) : (
-                <a
-                  key={label}
-                  href={href}
-                  className="text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground"
-                >
-                  {label}
-                </a>
-              ),
-            )}
-          </nav>
+          <p className="mt-5 text-[13px] text-muted-foreground">&copy; {COPYRIGHT_YEAR} cogni</p>
         </div>
-
-        {/* Bottom divider + copyright */}
-        <div className="border-t border-border py-6">
-          <p className="text-sm text-muted-foreground">
-            &copy; {COPYRIGHT_YEAR} cogni Inc. All rights reserved.
-          </p>
-        </div>
+        <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-8 gap-y-3 md:max-w-lg">
+          {FOOTER_LINKS.map(({ label, href }) => (
+            <Link
+              key={label}
+              href={href}
+              className="text-[13px] text-foreground transition-colors duration-150 hover:text-brand"
+            >
+              {label}
+            </Link>
+          ))}
+        </nav>
       </div>
     </footer>
   );
