@@ -119,7 +119,7 @@ const faqs = [
   ],
   [
     "How do connections work?",
-    "Connect featured providers for reviewed agent actions, or browse 2,000+ apps in the Composio catalog. Each connection keeps its own credentials and permissions, and unreviewed tools never reach a customer.",
+    "Connect a featured provider for reviewed agent actions, or browse the Composio app catalog. Available apps and supported actions can vary. Only actions reviewed for Cogni are available to your agent.",
   ],
   [
     "Will changes go live as soon as I edit them?",
@@ -264,7 +264,9 @@ function Integrations() {
             <span className="text-[0.95rem] font-medium">{item.name}</span>
           </li>
         ))}
-        <li className="flex items-center text-[0.95rem] text-muted-foreground">2,000+ more apps</li>
+        <li className="flex items-center text-[0.95rem] text-muted-foreground">
+          Browse the app catalog
+        </li>
       </ul>
     </section>
   );
