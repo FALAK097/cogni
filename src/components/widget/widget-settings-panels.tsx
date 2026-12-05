@@ -174,7 +174,7 @@ function WidgetSegmentedControl<T extends string>({
             className={cn(
               "inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-lg border px-3 text-sm font-medium transition-[background-color,border-color,color,box-shadow] duration-150 ease-out focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:outline-none",
               isActive
-                ? "border-[var(--widget-accent)] bg-[var(--widget-accent-muted)] text-[var(--widget-accent)] shadow-xs"
+                ? "border-[var(--widget-accent)] bg-[var(--widget-accent-muted)] text-[var(--widget-accent-foreground)] shadow-xs"
                 : "border-border bg-card text-foreground hover:bg-muted",
             )}
           >
