@@ -20,6 +20,7 @@ import {
 } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -31,6 +32,9 @@ import {
   deleteDocumentSource,
   deleteQaPair,
   listWorkspaceKnowledge,
+  inspectSource,
+  renameSource,
+  type KnowledgeDocumentRow,
   resyncDocumentSource,
   uploadFileSource,
   upsertQaPair,
@@ -85,12 +89,18 @@ function KnowledgePage() {
   const queryClient = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const [search, setSearch] = useState("");
+  const [sort, setSort] = useState("latest");
+  const [page, setPage] = useState(0);
+  const [selected, setSelected] = useState<string | null>(null);
   const [tab, setTab] = useState<"SOURCES" | "QA" | "SUGGESTIONS">("SOURCES");
   const [composerOpen, setComposerOpen] = useState(false);
   const [sourceMode, setSourceMode] = useState<SourceMode>("URL");
   const [urlInput, setUrlInput] = useState("");
   const [titleInput, setTitleInput] = useState("");
   const [textContent, setTextContent] = useState("");
+  const [uploadProgress, setUploadProgress] = useState("");
+  const cancelBatch = useRef(false);
   const [busy, setBusy] = useState(false);
   const [syncingId, setSyncingId] = useState<string | null>(null);
   const [pendingConfirm, setPendingConfirm] = useState<
@@ -119,6 +129,17 @@ function KnowledgePage() {
     initialData,
   });
 
+  const selectedSource = data.documents.find((doc) => doc.id === selected);
+  const matching = data.documents.filter((doc) =>
+    [doc.title, doc.sourceUrl, doc.status, doc.sourceType]
+      .join(" ")
+      .toLowerCase()
+      .includes(search.trim().toLowerCase()),
+  );
+  if (sort === "title") matching.sort((a, b) => a.title.localeCompare(b.title));
+  if (sort === "status") matching.sort((a, b) => a.status.localeCompare(b.status));
+  const pageCount = Math.max(1, Math.ceil(matching.length / 20));
+  const currentPage = Math.min(page, pageCount - 1);
   const suggestions = useQuery({
     queryKey: [...INSIGHTS_QUERY_KEY, data.workspaceId, { range: 30 }],
     queryFn: () => getInsightsData({ data: { range: 30 } }),
@@ -187,36 +208,43 @@ function KnowledgePage() {
     }
   }
 
-  async function handleFileUpload(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error("File exceeds 5 MB.");
-      event.target.value = "";
-      return;
-    }
-
+  async function handleFileUpload(list: FileList | null) {
+    if (!list?.length || busy) return;
+    const files = Array.from(list);
+    cancelBatch.current = false;
     setBusy(true);
+    let indexed = 0;
     try {
-      const mimeType =
-        file.type ||
-        (file.name.toLowerCase().endsWith(".pdf")
-          ? "application/pdf"
-          : file.name.toLowerCase().endsWith(".docx")
-            ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-            : "text/plain");
-      const base64 = await readFileAsBase64(file);
-      await uploadFileSource({
-        data: { fileName: file.name, mimeType, base64 },
-      });
-      toast.success(`${file.name} indexed.`);
-      setComposerOpen(false);
+      for (const [index, file] of files.entries()) {
+        if (cancelBatch.current) break;
+        setUploadProgress(`Indexing ${index + 1} of ${files.length} · ${file.name}`);
+        try {
+          if (!file.size || file.size > 5 * 1024 * 1024)
+            throw new Error("Choose a nonempty file up to 5 MB.");
+          const name = file.name.toLowerCase();
+          const mimeType = name.endsWith(".pdf")
+            ? "application/pdf"
+            : name.endsWith(".docx")
+              ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+              : name.endsWith(".txt") || name.endsWith(".md")
+                ? "text/plain"
+                : null;
+          if (!mimeType) throw new Error("Unsupported file type.");
+          const base64 = await readFileAsBase64(file);
+          await uploadFileSource({ data: { fileName: file.name, mimeType, base64 } });
+          indexed++;
+        } catch (error) {
+          toast.error(
+            file.name + " · " + (error instanceof Error ? error.message : "Upload failed."),
+          );
+        }
+      }
       await refresh();
-    } catch (error) {
-      await refresh();
-      toast.error(error instanceof Error ? error.message : "Upload failed.");
+      if (indexed) toast.success(`Indexed ${indexed} of ${files.length} files.`);
+      if (indexed === files.length) setComposerOpen(false);
     } finally {
       setBusy(false);
+      setUploadProgress("");
       if (fileInputRef.current) fileInputRef.current.value = "";
     }
   }
@@ -226,16 +254,10 @@ function KnowledgePage() {
     try {
       const res = await resyncDocumentSource({ data: { documentId } });
       await refresh();
-      if (res.failed || !res.checked) {
-        toast.error(
-          res.failed
-            ? "Sync failed. Check the source and retry."
-            : "Source unavailable. Refresh and try again.",
-        );
-        return;
-      }
-      toast.success(res.updated > 0 ? "Source updated." : "Already up to date.");
+      if (res.warning) toast.warning(res.warning);
+      else toast.success("Source updated.");
     } catch (error) {
+      await refresh();
       toast.error(error instanceof Error ? error.message : "Sync failed.");
     } finally {
       setSyncingId(null);
@@ -408,248 +430,358 @@ function KnowledgePage() {
         </div>
       )}
 
-      {data.canManage && composerOpen && tab === "SOURCES" && (
-        <div className="mt-4 rounded-2xl bg-surface-subtle p-4 sm:p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-1">
-              {SOURCE_MODES.map((mode) => {
-                const active = sourceMode === mode.value;
-                return (
+      {data.canManage && (
+        <Dialog
+          open={composerOpen}
+          onOpenChange={(open) => {
+            if (!busy) setComposerOpen(open);
+          }}
+        >
+          <DialogContent
+            showCloseButton={false}
+            className="max-h-[90dvh] overflow-y-auto sm:max-w-xl"
+          >
+            <DialogTitle>
+              {tab === "QA" ? (editingQaId ? "Edit Q&A" : "Add Q&A") : "Add source"}
+            </DialogTitle>
+            {tab === "SOURCES" && (
+              <div className="mt-4 rounded-2xl bg-surface-subtle p-4 sm:p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-1">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      disabled={busy}
+                      onClick={() => {
+                        resetQaForm();
+                        setTab("QA");
+                      }}
+                    >
+                      Q&A
+                    </Button>
+                    {SOURCE_MODES.map((mode) => {
+                      const active = sourceMode === mode.value;
+                      return (
+                        <Button
+                          key={mode.value}
+                          type="button"
+                          variant="ghost"
+                          disabled={busy}
+                          aria-pressed={active}
+                          onClick={() => setSourceMode(mode.value)}
+                          className={cn(
+                            "min-h-11 rounded-lg px-3 text-xs font-medium sm:min-h-9",
+                            active
+                              ? "bg-background text-foreground hover:bg-background"
+                              : "text-muted-foreground hover:bg-background/70 hover:text-foreground",
+                          )}
+                        >
+                          {mode.label}
+                        </Button>
+                      );
+                    })}
+                  </div>
                   <Button
-                    key={mode.value}
                     type="button"
                     variant="ghost"
-                    aria-pressed={active}
-                    onClick={() => setSourceMode(mode.value)}
-                    className={cn(
-                      "min-h-11 rounded-lg px-3 text-xs font-medium sm:min-h-9",
-                      active
-                        ? "bg-background text-foreground hover:bg-background"
-                        : "text-muted-foreground hover:bg-background/70 hover:text-foreground",
-                    )}
+                    size="icon"
+                    aria-label="Close"
+                    disabled={busy}
+                    onClick={() => {
+                      if (!busy) setComposerOpen(false);
+                    }}
+                    className="size-11 text-muted-foreground hover:bg-background hover:text-foreground sm:size-9"
                   >
-                    {mode.label}
+                    <X className="size-4" />
                   </Button>
-                );
-              })}
-            </div>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label="Close"
-              onClick={() => setComposerOpen(false)}
-              className="size-11 text-muted-foreground hover:bg-background hover:text-foreground sm:size-9"
-            >
-              <X className="size-4" />
-            </Button>
-          </div>
-
-          {sourceMode === "FILE" ? (
-            <div className="mt-4 flex flex-wrap items-center gap-3">
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
-                onChange={(event) => void handleFileUpload(event)}
-                className="sr-only"
-                tabIndex={-1}
-              />
-              <Button
-                type="button"
-                disabled={busy}
-                className="min-h-11 gap-2 px-4 text-sm sm:min-h-10"
-                onClick={() => fileInputRef.current?.click()}
-              >
-                {busy ? <Loader2 className="size-4 animate-spin" /> : <FileUp className="size-4" />}
-                Choose PDF, DOCX, or TXT
-              </Button>
-              <span className="text-xs text-muted-foreground">Up to 5 MB</span>
-            </div>
-          ) : (
-            <form
-              onSubmit={(event) => void handleAddSourceSubmit(event)}
-              className="mt-4 space-y-3"
-            >
-              <div>
-                <Label htmlFor="knowledge-title" className={LABEL_CLASS}>
-                  {sourceMode === "TEXT" ? "Title" : "Title (optional)"}
-                </Label>
-                <Input
-                  id="knowledge-title"
-                  type="text"
-                  placeholder={sourceMode === "TEXT" ? "Warranty policy" : "Label for this source"}
-                  required={sourceMode === "TEXT"}
-                  minLength={sourceMode === "TEXT" ? 2 : undefined}
-                  maxLength={140}
-                  value={titleInput}
-                  onChange={(event) => setTitleInput(event.target.value)}
-                  className={INPUT_CLASS}
-                />
-              </div>
-              {sourceMode === "TEXT" ? (
-                <div>
-                  <Label htmlFor="knowledge-text" className={LABEL_CLASS}>
-                    Content
-                  </Label>
-                  <Textarea
-                    id="knowledge-text"
-                    required
-                    rows={5}
-                    placeholder="Paste policy, pricing, warranty, or service details"
-                    minLength={10}
-                    maxLength={50_000}
-                    value={textContent}
-                    onChange={(event) => setTextContent(event.target.value)}
-                    className={TEXTAREA_CLASS}
-                  />
                 </div>
-              ) : (
+
+                {sourceMode === "FILE" ? (
+                  <div
+                    className="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-muted p-4"
+                    onDragOver={(event) => event.preventDefault()}
+                    onDrop={(event) => {
+                      event.preventDefault();
+                      void handleFileUpload(event.dataTransfer.files);
+                    }}
+                  >
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      multiple
+                      disabled={busy}
+                      accept=".md,.pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
+                      onChange={(event) => void handleFileUpload(event.target.files)}
+                      className="sr-only"
+                      tabIndex={-1}
+                    />
+                    <Button
+                      type="button"
+                      disabled={busy}
+                      className="min-h-11 gap-2 px-4 text-sm sm:min-h-10"
+                      onClick={() => fileInputRef.current?.click()}
+                    >
+                      {busy ? (
+                        <Loader2 className="size-4 animate-spin" />
+                      ) : (
+                        <FileUp className="size-4" />
+                      )}
+                      Choose files
+                    </Button>
+                    <span className="text-xs text-muted-foreground">
+                      Drop PDF, DOCX, TXT or Markdown files here. Up to 5 MB each.
+                    </span>
+                    {uploadProgress && (
+                      <>
+                        <output className="max-w-full break-all">{uploadProgress}</output>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          onClick={() => {
+                            cancelBatch.current = true;
+                            setUploadProgress("Finishing current file…");
+                          }}
+                        >
+                          Stop after current file
+                        </Button>
+                      </>
+                    )}
+                  </div>
+                ) : (
+                  <form
+                    onSubmit={(event) => void handleAddSourceSubmit(event)}
+                    className="mt-4 space-y-3"
+                  >
+                    <div>
+                      <Label htmlFor="knowledge-title" className={LABEL_CLASS}>
+                        {sourceMode === "TEXT" ? "Title" : "Title (optional)"}
+                      </Label>
+                      <Input
+                        id="knowledge-title"
+                        type="text"
+                        placeholder={
+                          sourceMode === "TEXT" ? "Warranty policy" : "Label for this source"
+                        }
+                        required={sourceMode === "TEXT"}
+                        minLength={sourceMode === "TEXT" ? 2 : undefined}
+                        maxLength={140}
+                        value={titleInput}
+                        onChange={(event) => setTitleInput(event.target.value)}
+                        className={INPUT_CLASS}
+                      />
+                    </div>
+                    {sourceMode === "TEXT" ? (
+                      <div>
+                        <Label htmlFor="knowledge-text" className={LABEL_CLASS}>
+                          Content
+                        </Label>
+                        <Textarea
+                          id="knowledge-text"
+                          required
+                          rows={5}
+                          placeholder="Paste policy, pricing, warranty, or service details"
+                          minLength={10}
+                          maxLength={50_000}
+                          value={textContent}
+                          onChange={(event) => setTextContent(event.target.value)}
+                          className={TEXTAREA_CLASS}
+                        />
+                      </div>
+                    ) : (
+                      <div>
+                        <Label htmlFor="knowledge-url" className={LABEL_CLASS}>
+                          {sourceMode === "SITEMAP" ? "Sitemap URL" : "Page URL"}
+                        </Label>
+                        <Input
+                          id="knowledge-url"
+                          type="text"
+                          inputMode="url"
+                          required
+                          placeholder={
+                            sourceMode === "SITEMAP"
+                              ? "https://example.com/sitemap.xml"
+                              : "https://example.com/services"
+                          }
+                          value={urlInput}
+                          onChange={(event) => setUrlInput(event.target.value)}
+                          className={INPUT_CLASS}
+                        />
+                      </div>
+                    )}
+                    <div className="flex justify-end gap-2">
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        onClick={() => {
+                          if (!busy) setComposerOpen(false);
+                        }}
+                        className="min-h-11 px-4 text-sm sm:min-h-10"
+                      >
+                        Cancel
+                      </Button>
+                      <Button
+                        type="submit"
+                        disabled={busy}
+                        className="min-h-11 gap-2 px-5 text-sm sm:min-h-10"
+                      >
+                        {busy && <Loader2 className="size-4 animate-spin" />}
+                        Index
+                      </Button>
+                    </div>
+                  </form>
+                )}
+              </div>
+            )}
+
+            {tab === "QA" && (
+              <form
+                onSubmit={(event) => void handleSaveQa(event)}
+                className="mt-4 space-y-3 rounded-2xl bg-surface-subtle p-4 sm:p-5"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-semibold text-foreground">
+                    {editingQaId ? "Edit Q&A" : "New Q&A"}
+                  </span>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Close"
+                    disabled={busy}
+                    onClick={() => {
+                      resetQaForm();
+                      setComposerOpen(false);
+                    }}
+                    className="size-11 text-muted-foreground hover:bg-background hover:text-foreground sm:size-9"
+                  >
+                    <X className="size-4" />
+                  </Button>
+                </div>
                 <div>
-                  <Label htmlFor="knowledge-url" className={LABEL_CLASS}>
-                    {sourceMode === "SITEMAP" ? "Sitemap URL" : "Page URL"}
+                  <Label htmlFor="knowledge-qa-question" className={LABEL_CLASS}>
+                    Question
                   </Label>
                   <Input
-                    id="knowledge-url"
+                    id="knowledge-qa-question"
                     type="text"
-                    inputMode="url"
                     required
-                    placeholder={
-                      sourceMode === "SITEMAP"
-                        ? "https://example.com/sitemap.xml"
-                        : "https://example.com/services"
-                    }
-                    value={urlInput}
-                    onChange={(event) => setUrlInput(event.target.value)}
+                    placeholder="Do you offer emergency service?"
+                    value={qaQuestion}
+                    onChange={(event) => setQaQuestion(event.target.value)}
                     className={INPUT_CLASS}
                   />
                 </div>
-              )}
-              <div className="flex justify-end gap-2">
-                <Button
-                  type="button"
-                  variant="secondary"
-                  onClick={() => setComposerOpen(false)}
-                  className="min-h-11 px-4 text-sm sm:min-h-10"
-                >
-                  Cancel
-                </Button>
-                <Button
-                  type="submit"
-                  disabled={busy}
-                  className="min-h-11 gap-2 px-5 text-sm sm:min-h-10"
-                >
-                  {busy && <Loader2 className="size-4 animate-spin" />}
-                  Index
-                </Button>
-              </div>
-            </form>
-          )}
-        </div>
+                <div>
+                  <Label htmlFor="knowledge-qa-answer" className={LABEL_CLASS}>
+                    Answer
+                  </Label>
+                  <Textarea
+                    id="knowledge-qa-answer"
+                    required
+                    rows={4}
+                    placeholder="Yes, 24/7 for urgent repairs."
+                    value={qaAnswer}
+                    onChange={(event) => setQaAnswer(event.target.value)}
+                    className={TEXTAREA_CLASS}
+                  />
+                </div>
+                <div className="flex flex-wrap items-end justify-between gap-3">
+                  <div className="min-w-44 flex-1 sm:max-w-56">
+                    <Label htmlFor="knowledge-qa-category" className={LABEL_CLASS}>
+                      Category
+                    </Label>
+                    <Input
+                      id="knowledge-qa-category"
+                      type="text"
+                      placeholder="General"
+                      value={qaCategory}
+                      onChange={(event) => setQaCategory(event.target.value)}
+                      className={INPUT_CLASS}
+                    />
+                  </div>
+                  <div className="flex min-h-11 items-center gap-2">
+                    <Label
+                      htmlFor="knowledge-qa-enabled"
+                      className="text-sm font-medium text-foreground"
+                    >
+                      Enabled
+                    </Label>
+                    <Switch
+                      id="knowledge-qa-enabled"
+                      checked={qaEnabled}
+                      onCheckedChange={setQaEnabled}
+                    />
+                  </div>
+                </div>
+                <div className="flex justify-end gap-2">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => {
+                      resetQaForm();
+                      setComposerOpen(false);
+                    }}
+                    className="min-h-11 px-4 text-sm sm:min-h-10"
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    type="submit"
+                    disabled={busy}
+                    className="min-h-11 gap-2 px-5 text-sm sm:min-h-10"
+                  >
+                    {busy && <Loader2 className="size-4 animate-spin" />}
+                    Save
+                  </Button>
+                </div>
+              </form>
+            )}
+          </DialogContent>
+        </Dialog>
       )}
-
-      {data.canManage && composerOpen && tab === "QA" && (
-        <form
-          onSubmit={(event) => void handleSaveQa(event)}
-          className="mt-4 space-y-3 rounded-2xl bg-surface-subtle p-4 sm:p-5"
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-semibold text-foreground">
-              {editingQaId ? "Edit Q&A" : "New Q&A"}
-            </span>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label="Close"
-              onClick={() => {
-                resetQaForm();
-                setComposerOpen(false);
-              }}
-              className="size-11 text-muted-foreground hover:bg-background hover:text-foreground sm:size-9"
-            >
-              <X className="size-4" />
-            </Button>
-          </div>
-          <div>
-            <Label htmlFor="knowledge-qa-question" className={LABEL_CLASS}>
-              Question
-            </Label>
-            <Input
-              id="knowledge-qa-question"
-              type="text"
-              required
-              placeholder="Do you offer emergency service?"
-              value={qaQuestion}
-              onChange={(event) => setQaQuestion(event.target.value)}
-              className={INPUT_CLASS}
-            />
-          </div>
-          <div>
-            <Label htmlFor="knowledge-qa-answer" className={LABEL_CLASS}>
-              Answer
-            </Label>
-            <Textarea
-              id="knowledge-qa-answer"
-              required
-              rows={4}
-              placeholder="Yes, 24/7 for urgent repairs."
-              value={qaAnswer}
-              onChange={(event) => setQaAnswer(event.target.value)}
-              className={TEXTAREA_CLASS}
-            />
-          </div>
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div className="min-w-44 flex-1 sm:max-w-56">
-              <Label htmlFor="knowledge-qa-category" className={LABEL_CLASS}>
-                Category
-              </Label>
-              <Input
-                id="knowledge-qa-category"
-                type="text"
-                placeholder="General"
-                value={qaCategory}
-                onChange={(event) => setQaCategory(event.target.value)}
-                className={INPUT_CLASS}
-              />
-            </div>
-            <div className="flex min-h-11 items-center gap-2">
-              <Label htmlFor="knowledge-qa-enabled" className="text-sm font-medium text-foreground">
-                Enabled
-              </Label>
-              <Switch
-                id="knowledge-qa-enabled"
-                checked={qaEnabled}
-                onCheckedChange={setQaEnabled}
-              />
-            </div>
-          </div>
-          <div className="flex justify-end gap-2">
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => {
-                resetQaForm();
-                setComposerOpen(false);
-              }}
-              className="min-h-11 px-4 text-sm sm:min-h-10"
-            >
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              disabled={busy}
-              className="min-h-11 gap-2 px-5 text-sm sm:min-h-10"
-            >
-              {busy && <Loader2 className="size-4 animate-spin" />}
-              Save
-            </Button>
-          </div>
-        </form>
+      {selectedSource && (
+        <SourceInspector
+          key={selectedSource.id}
+          doc={selectedSource}
+          workspaceId={data.workspaceId}
+          canManage={data.canManage}
+          onClose={() => setSelected(null)}
+          refresh={refresh}
+        />
       )}
-
       {tab === "SOURCES" && (
         <div className="mt-4 space-y-1">
+          {!!data.documents.length && (
+            <div className="flex flex-wrap gap-2 py-2">
+              <Input
+                type="search"
+                className="min-h-11 min-w-0 flex-1 basis-48 bg-muted"
+                aria-label="Search sources"
+                placeholder="Search sources"
+                value={search}
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                  setPage(0);
+                }}
+              />
+              <select
+                aria-label="Sort sources"
+                className="min-h-11 rounded-lg bg-muted px-3 text-sm"
+                value={sort}
+                onChange={(event) => {
+                  setSort(event.target.value);
+                  setPage(0);
+                }}
+              >
+                <option value="latest">Last updated</option>
+                <option value="title">Name</option>
+                <option value="status">Status</option>
+              </select>
+            </div>
+          )}
+          {!!data.documents.length && !matching.length && (
+            <p className="py-5 text-sm">No matching sources.</p>
+          )}
           {data.documents.length === 0 ? (
             <EmptyState
               mode="pane"
@@ -672,7 +804,7 @@ function KnowledgePage() {
               </Button>
             </EmptyState>
           ) : (
-            data.documents.map((doc) => {
+            matching.slice(currentPage * 20, (currentPage + 1) * 20).map((doc) => {
               const isUrl = doc.sourceType === "URL" || doc.sourceType === "SITEMAP";
               const syncing = syncingId === doc.id;
               return (
@@ -687,14 +819,26 @@ function KnowledgePage() {
                       <FileText className="mt-0.5 size-4 shrink-0 text-muted-foreground sm:mt-0" />
                     )}
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-medium text-foreground">
+                      <button
+                        type="button"
+                        className="block min-h-11 max-w-full truncate text-left text-sm font-medium hover:underline"
+                        onClick={() => setSelected(doc.id)}
+                      >
                         {doc.title}
-                      </div>
+                      </button>
+                      {doc.sourceUrl && (
+                        <p className="truncate text-xs text-muted-foreground">{doc.sourceUrl}</p>
+                      )}
                       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-muted-foreground">
                         <span>{doc.sourceType}</span>
-                        <span className="tabular-nums">{doc.chunkCount} chunks</span>
-                        <span>{formatShortDate(doc.lastSyncedAt ?? doc.updatedAt)}</span>
-                        {doc.status !== "READY" && (
+
+                        <span>
+                          {doc.lastSyncedAt ? "Synced" : "Updated"}{" "}
+                          {formatShortDate(doc.lastSyncedAt ?? doc.updatedAt)}
+                        </span>
+                        {doc.status === "READY" ? (
+                          <span>Ready</span>
+                        ) : (
                           <span
                             className={cn(
                               "font-medium",
@@ -706,7 +850,7 @@ function KnowledgePage() {
                           </span>
                         )}
                       </div>
-                      {doc.status === "FAILED" && doc.errorMessage && (
+                      {doc.errorMessage && (
                         <p className="mt-1 line-clamp-2 text-xs text-destructive">
                           {doc.errorMessage}
                         </p>
@@ -721,13 +865,13 @@ function KnowledgePage() {
                         : "hidden"
                     }
                   >
-                    {isUrl && (
+                    {(isUrl || (doc.status === "FAILED" && doc.sourceType !== "TEXT")) && (
                       <Button
                         type="button"
                         variant="ghost"
                         size="icon"
                         aria-label={`Sync ${doc.title}`}
-                        disabled={syncing}
+                        disabled={syncingId !== null || doc.status === "PROCESSING"}
                         onClick={() => void handleResync(doc.id)}
                         className="size-11 text-muted-foreground hover:bg-background hover:text-foreground sm:size-9"
                       >
@@ -755,6 +899,25 @@ function KnowledgePage() {
                 </div>
               );
             })
+          )}
+          {pageCount > 1 && (
+            <div className="flex items-center justify-end gap-3">
+              <Button
+                variant="ghost"
+                disabled={!currentPage}
+                onClick={() => setPage(currentPage - 1)}
+              >
+                Previous
+              </Button>
+              {currentPage + 1} / {pageCount}
+              <Button
+                variant="ghost"
+                disabled={currentPage + 1 === pageCount}
+                onClick={() => setPage(currentPage + 1)}
+              >
+                Next
+              </Button>
+            </div>
           )}
         </div>
       )}
@@ -882,5 +1045,99 @@ function KnowledgePage() {
         }}
       />
     </div>
+  );
+}
+
+function SourceInspector({
+  doc,
+  workspaceId,
+  canManage,
+  onClose,
+  refresh,
+}: {
+  doc: KnowledgeDocumentRow;
+  workspaceId: string;
+  canManage: boolean;
+  onClose: () => void;
+  refresh: () => Promise<void>;
+}) {
+  const [offset, setOffset] = useState(0);
+  const [title, setTitle] = useState(doc.title);
+  const [saving, setSaving] = useState(false);
+  const query = useQuery({
+    queryKey: ["knowledge", workspaceId, doc.id, doc.updatedAt, offset],
+    queryFn: () => inspectSource({ data: { documentId: doc.id, offset } }),
+  });
+  return (
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
+        <DialogTitle className="break-words pr-8">{doc.title}</DialogTitle>
+        <p className="break-all">
+          {doc.sourceUrl ?? doc.sourceType} · {doc.status} · Updated{" "}
+          {formatShortDate(doc.updatedAt)}
+        </p>
+        {doc.errorMessage && <p role="alert">{doc.errorMessage}</p>}
+        {canManage && (
+          <form
+            className="flex flex-wrap gap-2"
+            onSubmit={async (event) => {
+              event.preventDefault();
+              if (saving || !title.trim()) return;
+              setSaving(true);
+              try {
+                await renameSource({ data: { documentId: doc.id, title } });
+                await refresh();
+                toast.success("Source renamed.");
+              } catch {
+                toast.error("Could not rename this source.");
+              } finally {
+                setSaving(false);
+              }
+            }}
+          >
+            <Input
+              aria-label="Source name"
+              className="min-h-11 flex-1 bg-muted"
+              maxLength={140}
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+            />
+            <Button disabled={saving || !title.trim() || title.trim() === doc.title} type="submit">
+              Rename
+            </Button>
+          </form>
+        )}
+        {query.isError ? (
+          <Button onClick={() => void query.refetch()}>Retry loading content</Button>
+        ) : query.isPending ? (
+          <output>Loading content…</output>
+        ) : query.data.chunks.length ? (
+          query.data.chunks.map((chunk) => (
+            <p key={chunk.id} className="whitespace-pre-wrap break-words">
+              {chunk.content}
+            </p>
+          ))
+        ) : (
+          <p>No indexed content.</p>
+        )}
+        <div className="flex justify-between">
+          <Button variant="ghost" disabled={!offset} onClick={() => setOffset(offset - 5)}>
+            Previous
+          </Button>
+          <Button
+            variant="ghost"
+            disabled={!query.data?.more}
+            onClick={() => setOffset(offset + 5)}
+          >
+            Next
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
