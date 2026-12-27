@@ -16,6 +16,9 @@ export const Route = createFileRoute("/sign-in")({
   component: SignInPage,
 });
 
+const FOOTER_LINK_CLASS =
+  "inline-flex min-h-11 items-center rounded-md transition-colors duration-150 ease-out hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+
 function SignInPage() {
   const flags = Route.useLoaderData();
   const navigate = useNavigate();
@@ -28,7 +31,7 @@ function SignInPage() {
     try {
       const result = await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/inbox",
+        callbackURL: "/onboarding",
       });
       if (result.error) {
         toast.error(result.error.message || "Sign-in denied.");
@@ -49,7 +52,8 @@ function SignInPage() {
         toast.error(result.error.message || "Invalid credentials.");
         return;
       }
-      await navigate({ to: "/inbox" });
+      // Onboarding is its own route module; keep the destination stable while route types regenerate.
+      await navigate({ to: "/onboarding" as never });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Sign-in failed.");
     } finally {
@@ -58,110 +62,134 @@ function SignInPage() {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-between bg-paper px-4 py-10 text-foreground sm:justify-center sm:py-12">
-      <div className="my-auto w-full max-w-sm">
-        <div className="flex flex-col items-center text-center">
-          <CogniMascot size={48} mood="idle" />
-          <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-foreground">
-            {BRAND.name}
-          </h1>
-        </div>
+    <div className="min-h-dvh bg-white text-foreground lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,50%)]">
+      <div className="flex min-h-dvh flex-col bg-white px-5 py-5 sm:px-10 sm:py-6 lg:px-12 lg:py-8 xl:px-16">
+        <div className="mx-auto flex w-full max-w-[420px] flex-1 flex-col">
+          <header className="flex items-center">
+            <Link
+              to="/"
+              aria-label={`${BRAND.name} home`}
+              className="inline-flex min-h-11 items-center gap-2.5 rounded-xl pr-2 text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              <CogniMascot size={34} mood="idle" />
+              <span className="font-display text-lg font-semibold tracking-tight">
+                {BRAND.name}
+              </span>
+            </Link>
+          </header>
 
-        <main className="mt-8 space-y-5">
-          <Button
-            type="button"
-            className="min-h-12 w-full gap-2.5 rounded-xl bg-pine-chrome text-white transition-[transform,background-color,opacity] duration-150 ease-out hover:bg-pine-chrome/90 active:scale-[0.97] dark:bg-lime dark:text-pine-chrome dark:hover:bg-lime/90"
-            disabled={loading}
-            aria-busy={loading}
-            onClick={handleGoogleSignIn}
-          >
-            {loading ? (
+          <main className="flex flex-1 flex-col justify-center py-10 sm:py-12">
+            <div className="mb-8">
+              <h1 className="font-display text-[2.1rem] leading-[1.06] font-semibold tracking-[-0.03em] text-foreground sm:text-[2.6rem]">
+                Welcome back.
+              </h1>
+              <p className="mt-3 text-base leading-relaxed text-muted-foreground">
+                Sign in to your {BRAND.name} workspace.
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              <Button
+                type="button"
+                size="lg"
+                className="min-h-12 w-full gap-2.5 rounded-xl text-base font-medium"
+                disabled={loading}
+                aria-busy={loading}
+                onClick={handleGoogleSignIn}
+              >
+                {loading ? (
+                  <>
+                    <Loader2 className="size-4 animate-spin" />
+                    Connecting…
+                  </>
+                ) : (
+                  <>
+                    <img
+                      src="/assets/icons/google.svg"
+                      alt=""
+                      aria-hidden="true"
+                      width={18}
+                      height={18}
+                      className="size-[18px] shrink-0"
+                    />
+                    Continue with Google
+                  </>
+                )}
+              </Button>
+            </div>
+
+            {flags.emailPasswordEnabled && (
               <>
-                <Loader2 className="size-4 animate-spin" />
-                Connecting…
-              </>
-            ) : (
-              <>
-                <img
-                  src="/assets/icons/google.svg"
-                  alt=""
-                  aria-hidden="true"
-                  width={18}
-                  height={18}
-                  className="size-[18px] shrink-0"
-                />
-                Continue with Google
+                <p className="my-5 text-center text-xs font-medium text-muted-foreground">or</p>
+                <form onSubmit={handleDevLogin} className="space-y-3">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="dev-email">Email</Label>
+                    <Input
+                      id="dev-email"
+                      type="email"
+                      required
+                      autoComplete="email"
+                      inputMode="email"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      disabled={loading}
+                      className="min-h-11 bg-muted text-base"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="dev-password">Password</Label>
+                    <Input
+                      id="dev-password"
+                      type="password"
+                      required
+                      autoComplete="current-password"
+                      disabled={loading}
+                      className="min-h-11 bg-muted text-base"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                    />
+                  </div>
+                  <Button
+                    type="submit"
+                    variant="secondary"
+                    className="min-h-11 w-full rounded-xl text-base font-medium transition-[transform,background-color,color] duration-150 ease-out active:scale-[0.97]"
+                    disabled={loading}
+                  >
+                    Dev sign in
+                  </Button>
+                </form>
               </>
             )}
-          </Button>
+          </main>
 
-          {flags.emailPasswordEnabled && (
-            <form onSubmit={handleDevLogin} className="space-y-3 pt-2">
-              <div className="space-y-1.5">
-                <Label htmlFor="dev-email">Email</Label>
-                <Input
-                  id="dev-email"
-                  type="email"
-                  required
-                  autoComplete="email"
-                  inputMode="email"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  disabled={loading}
-                  className="min-h-11 border-0 bg-muted text-base sm:text-sm"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="dev-password">Password</Label>
-                <Input
-                  id="dev-password"
-                  type="password"
-                  required
-                  autoComplete="current-password"
-                  disabled={loading}
-                  className="min-h-11 border-0 bg-muted text-base sm:text-sm"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-              </div>
-              <Button
-                type="submit"
-                variant="secondary"
-                className="min-h-11 w-full rounded-xl transition-transform duration-150 ease-out active:scale-[0.97]"
-                disabled={loading}
-              >
-                Dev sign in
-              </Button>
-            </form>
-          )}
-        </main>
+          <nav
+            aria-label="Legal and navigation"
+            className="flex flex-wrap items-center gap-x-5 text-sm text-muted-foreground"
+          >
+            <Link to="/" className={FOOTER_LINK_CLASS}>
+              Home
+            </Link>
+            <Link to="/privacy-policy" className={FOOTER_LINK_CLASS}>
+              Privacy Policy
+            </Link>
+            <Link to="/terms" className={FOOTER_LINK_CLASS}>
+              Terms
+            </Link>
+          </nav>
+        </div>
       </div>
 
-      <nav
-        aria-label="Legal and navigation"
-        className="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-xs text-muted-foreground"
-      >
-        <Link
-          to="/"
-          className="inline-flex min-h-11 items-center transition-colors duration-150 ease-out hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-        >
-          Home
-        </Link>
-        <Link
-          to="/privacy-policy"
-          className="inline-flex min-h-11 items-center transition-colors duration-150 ease-out hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-        >
-          Privacy Policy
-        </Link>
-        <Link
-          to="/terms"
-          className="inline-flex min-h-11 items-center transition-colors duration-150 ease-out hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-        >
-          Terms
-        </Link>
-      </nav>
+      <aside className="relative hidden min-h-dvh overflow-hidden bg-pine-chrome lg:block">
+        <img
+          src="/assets/brand/signin-visual.svg"
+          alt=""
+          aria-hidden="true"
+          decoding="async"
+          className="absolute inset-0 size-full object-cover"
+        />
+      </aside>
     </div>
   );
 }

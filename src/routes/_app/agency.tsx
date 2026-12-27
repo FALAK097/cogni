@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, redirect, useNavigate, useRouter } from "@tanstack/react-router";
+import { Link, createFileRoute, redirect, useNavigate, useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
 
 import { ClientAvatar } from "@/components/brand/client-avatar";
@@ -437,14 +437,26 @@ function AgencyPage() {
     <div className="mx-auto max-w-5xl px-4 py-6 sm:px-8 sm:py-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">Agency</h1>
-        <Button
-          type="button"
-          className="min-h-11 gap-2 rounded-xl px-4 sm:min-h-9"
-          onClick={() => setComposerOpen((open) => !open)}
-        >
-          <Plus className="size-4" />
-          New client
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            to="/onboarding"
+            search={{ new: true }}
+            className={buttonVariants({
+              variant: "secondary",
+              className: "min-h-11 gap-2 rounded-xl px-4 sm:min-h-9",
+            })}
+          >
+            Guided setup
+          </Link>
+          <Button
+            type="button"
+            className="min-h-11 gap-2 rounded-xl px-4 sm:min-h-9"
+            onClick={() => setComposerOpen((open) => !open)}
+          >
+            <Plus className="size-4" />
+            New client
+          </Button>
+        </div>
       </div>
 
       {/* Inline New Client URL Onboarding Drawer */}

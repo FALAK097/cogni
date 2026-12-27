@@ -312,7 +312,7 @@ function AppShellLayout() {
                 >
                   <Bell className="size-4" />
                   {unreadCount > 0 ? (
-                    <span className="absolute top-2 right-2 size-1.5 rounded-full bg-[#9a4d38]" />
+                    <span className="absolute top-2 right-2 size-1.5 rounded-full bg-tag-fg" />
                   ) : null}
                 </button>
               }
@@ -351,7 +351,7 @@ function AppShellLayout() {
                           {item.title}
                         </span>
                         {!item.readAt ? (
-                          <span className="size-1.5 shrink-0 rounded-full bg-[#9a4d38]" />
+                          <span className="size-1.5 shrink-0 rounded-full bg-tag-fg" />
                         ) : null}
                       </span>
                       <span className="line-clamp-2 text-[11px] leading-snug text-muted-foreground">

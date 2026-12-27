@@ -4,12 +4,17 @@ Private agency platform for building, previewing, and operating branded AI custo
 
 Cogni is a single native **Cloudflare Worker** built with **TanStack Start**, **Vite 8**, **`@cloudflare/vite-plugin`**, **Drizzle ORM + D1**, **R2**, **Workers AI + Vectorize**, **Durable Objects**, **Queues**, and **Workflows**. The dashboard UI uses **Base UI**, **shadcn** primitives, **Hugeicons**, **Winkfold** avatars, and **OpenUI** cards.
 
+## Brand & UI
+
+Cogni uses an original identity: midnight ink (`#121A36`), cobalt signal (`#2F4BFF`), apricot warmth (`#FF8A4C`), and cool porcelain surfaces (`#F7F8FC` / `#EEF1F8`). The original **Spark** mascot (`src/components/brand/cogni-mascot.tsx`) is an apricot four-point thought spark with cobalt eyes and a tiny orbiting satellite. Landing, sign-in, onboarding, widget, and dashboard surfaces share the same flat, borderless, shadow-free tonal system.
+
 ## Product Surfaces
 
-- `/` — Landing page and demo request flow
-- `/sign-in` — Google OAuth (production) or local email/password (development only)
-- `/agency` — Client directory and URL-first onboarding: paste a business website, optionally attach up to 3 documents, and watch the crawl/extract/index/QA build progress
-- `/inbox` — Three-pane live support inbox with labels, saved views, assignment, snooze, macros/saved replies, slash commands, canned replies, Internal notes, AI takeover, and mobile drill-down
+- `/` — Original landing page covering what Cogni is, the operational problem it solves, how it works, interactive product tour, trades, features, agency workflow, trust, FAQ, contact form, and demo request dialog
+- `/sign-in` — Split-screen sign-in with Google OAuth on the left (dev email/password in development only) and an original branded illustration on the right; redirects to `/onboarding`
+- `/onboarding` — Guided admin onboarding wizard: website URL, business name, trade, optional documents → live crawl/build progress → ready review with demo link → publish and embed snippet; `?new=1` starts a fresh agent
+- `/agency` — Client directory, inline URL-first onboarding, and a Guided setup entry point: paste a business website, optionally attach up to 3 documents, and watch the crawl/extract/index/QA build progress
+- `/inbox` — Three-pane live support inbox with bulk actions, `Cmd/Ctrl+K` command palette, keyboard shortcuts/help, labels, saved views, assignment, snooze, macros/saved replies, slash commands, internal notes, AI takeover, and mobile drill-down
 - `/leads` — Lead CRM with search/filter, CSV import, CSV export, lead detail editing, custom fields/tags/notes, and lead merge
 - `/agent` — Agent Studio: identity, appearance, visitor intake, authorized domains, publish, live playground, embed snippet, and preview/demo links
 - `/knowledge` — Website, uploaded document, text, and Q&A knowledge management with hybrid indexing
@@ -28,6 +33,7 @@ Cogni is a single native **Cloudflare Worker** built with **TanStack Start**, **
 - **After-hours auto-reply**: Workspace business days/hours and timezone aware (including overnight windows), with an optional auto-reply message when outside hours.
 - **Post-conversation CSAT**: Widget asks for a 1–5 rating and optional comment after a conversation closes; responses appear in Insights.
 - **Widget chat**: Structured SSE (`meta`, `delta`, `handoff`, `done`, `error`) with Streamdown markdown, deterministic OpenUI trade cards, citations, answer feedback, visitor intake, lead capture, photo/PDF uploads, and non-destructive polling fallback.
+- **Contact form + CRM**: The landing contact form and demo request flow deliver inquiries through the Waitlyze contact form (`https://waitlyze.com/f/cogni-contact`) and sync leads into Cairn CRM's `Cogni Inbound` list via the Composio MCP bridge (`CUSTOM_CAIRN_CRM_CRM_UPSERT_LEAD`). Submissions are rate-limited and degrade gracefully if one downstream is unavailable.
 
 ## Local Development
 
@@ -50,6 +56,7 @@ OPENROUTER_API_KEY=...
 CLOUDFLARE_ACCOUNT_ID=...
 CLOUDFLARE_API_TOKEN=...
 COMPOSIO_API_KEY=...
+COMPOSIO_CONSUMER_API_KEY=...
 COMPOSIO_WEBHOOK_SECRET=...
 CRON_SECRET=...
 RESEND_API_KEY=...
@@ -58,7 +65,7 @@ RESEND_WEBHOOK_SECRET=...
 INGESTION_SHARED_SECRET=...
 ```
 
-`CLOUDFLARE_API_TOKEN` needs Browser Rendering permission for the onboarding crawler. In development, email/password auth is enabled by default; production is locked to Google OAuth and the admin/invite allowlist. Register `http://localhost:3000/api/auth/callback/google` (dev) and `https://cogni.falakgala.dev/api/auth/callback/google` (production) as authorized redirect URIs on the Google OAuth client.
+`CLOUDFLARE_API_TOKEN` needs Browser Rendering permission for the onboarding crawler. `COMPOSIO_CONSUMER_API_KEY` is the Composio dashboard consumer API key used to sync contact-form leads into Cairn CRM through the Composio MCP endpoint. In development, email/password auth is enabled by default; production is locked to Google OAuth and the admin/invite allowlist. Register `http://localhost:3000/api/auth/callback/google` (dev) and `https://cogni.falakgala.dev/api/auth/callback/google` (production) as authorized redirect URIs on the Google OAuth client.
 
 AI chat uses `OPENAI_API_KEY` (primary `gpt-6-luna` with prompt caching) and `OPENROUTER_API_KEY` (`openrouter/free` fallback).
 
@@ -98,6 +105,7 @@ The loader mounts only a closed Shadow DOM launcher; the chat UI loads lazily in
 ## Architecture Notes
 
 - Public routes: `/`, `/sign-in`, `/privacy-policy`, `/terms`, `/invite/$token`, `/demo/$slug`, `/embed/$publicKey`.
+- Admin onboarding route: `/onboarding` (admin-only; returning admins with a live workspace go straight to `/inbox`, while `/onboarding?new=1` always opens the wizard).
 - Production access is locked to `ADMIN_ALLOWLIST_EMAILS` (default `galafalak09@gmail.com`); invited clients are gated by `ALLOW_INVITED_CLIENT_LOGIN` and active workspace invites/memberships.
 - Tenant isolation: every query is scoped by verified `workspaceId`; Vectorize namespaces and R2 prefixes are workspace-scoped.
 - Hybrid retrieval: Vectorize semantic lane plus D1 FTS5 lexical lane fused with Reciprocal Rank Fusion and optional Workers AI reranking.

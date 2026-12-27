@@ -168,7 +168,7 @@ function readableInk(hex: string): string {
   const g = (value >> 8) & 255;
   const b = value & 255;
   const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  return luminance > 0.62 ? "#151b17" : "#ffffff";
+  return luminance > 0.62 ? "#121a36" : "#ffffff";
 }
 
 function mapHistory(messages: HistoryMessage[]): ChatMessage[] {
@@ -260,7 +260,7 @@ function IntakeField({
   const inputId = useId();
   const labelClass = "block text-xs font-medium text-black/65";
   const commonClass =
-    "h-11 min-h-11 w-full rounded-xl border-0 bg-white/85 px-3 text-base text-[#151b17] shadow-none placeholder:text-black/35 focus-visible:ring-2 focus-visible:ring-current sm:text-sm md:text-sm";
+    "h-11 min-h-11 w-full rounded-xl border-0 bg-white/85 px-3 text-base text-[#121a36] shadow-none placeholder:text-black/35 focus-visible:ring-2 focus-visible:ring-current sm:text-sm md:text-sm";
 
   if (field.type === "select") {
     return (
@@ -278,7 +278,7 @@ function IntakeField({
           <SelectTrigger
             aria-labelledby={`${inputId}-label`}
             aria-required={required}
-            className="h-11 w-full min-w-0 rounded-xl border-0 bg-white/85 px-3 text-base text-[#151b17] shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-current data-[size=default]:h-11 sm:text-sm"
+            className="h-11 w-full min-w-0 rounded-xl border-0 bg-white/85 px-3 text-base text-[#121a36] shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-current data-[size=default]:h-11 sm:text-sm"
           >
             <SelectValue placeholder="Select" />
           </SelectTrigger>
@@ -1206,7 +1206,7 @@ export function ChatSurface({
       style={
         {
           backgroundColor: config.backgroundColor || "#ffffff",
-          color: config.textColor || "#151b17",
+          color: config.textColor || "#121a36",
           fontFamily: `"${config.fontFamily}", ui-sans-serif, system-ui, sans-serif`,
           fontSize: config.fontSize || "14px",
           "--widget-primary": config.primaryColor,

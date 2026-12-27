@@ -19,11 +19,11 @@ Cogni is a private, agency-operated AI customer support and lead-capture platfor
 ## 2. Brand Identity & Design System
 
 - **Brand Name**: **Cogni** (all copy centralized in `src/lib/brand.ts`).
-- **Mascot**: Bespoke animated SVG **Cogni Mascot** (`src/components/brand/cogni-mascot.tsx`) with cursor-tracking eyes, subtle blinking, and `idle | thinking | happy` states (respects `prefers-reduced-motion`).
-- **Avatars**: `@winkfold/avatars` (`src/components/brand/client-avatar.tsx`) replacing `blobatar` for deterministic, interactive client/agent/visitor SVG avatars with optional uploaded logo `<img>` fallback.
-- **Visual Direction**: Ferndesk + OpenUI tactile craft (completely replacing legacy Waitlyze light-blue and `#7c3aed` violet defaults).
-  - **Dashboard & Live Inbox**: Warm Stone left rail `#F5F4F1`, pure `#FFFFFF` panes, hairline borders `#ECEAE4`, pebble active surface `#EFECE6`, Deep Forest Pine `#2D6A4F` primary actions, Espresso Ink `#151B17`, muted `#66635B`, terracotta tag pills `#F6E9E4` / `#9A4D38`.
-  - **Public Landing Framing**: Deep Pine `#0E2A1F` chrome, Warm Alabaster `#FAF8F3` paper surface, Electric Lime `#C9F264` CTAs, 5 pastel folder-tab hero accents (`#A8D8FF`, `#FFE28A`, `#C9F264`, `#FFC4C4`, `#D9C8FF`).
+- **Mascot**: Bespoke animated SVG **Cogni Spark** (`src/components/brand/cogni-mascot.tsx`) — an apricot four-point thought spark with cobalt eyes and a tiny orbiting satellite, with cursor-tracking eyes, subtle blinking, and `idle | thinking | happy` states (respects `prefers-reduced-motion`).
+- **Avatars**: `@winkfold/avatars` (`src/components/brand/client-avatar.tsx`) for deterministic, interactive client/agent/visitor SVG avatars with a cool brand-harmonized fallback palette and optional uploaded logo `<img>` fallback.
+- **Visual Direction**: Original Cogni identity — midnight ink, cobalt signal, apricot warmth, and cool porcelain surfaces. No competitor palette or layout is reused.
+  - **Dashboard & Live Inbox**: Cool Porcelain left rail `#EEF1F8`, soft surface `#F6F8FD`, pure `#FFFFFF` panes, Cobalt `#2F4BFF` primary actions, Midnight Ink `#141A2E` text, cool muted `#5D6684`, apricot-tinted tags `#FFE9DF` / `#B64A20`.
+  - **Public Landing & Auth**: Porcelain `#F7F8FC` page canvas, white editorial surfaces, midnight `#121A36` feature band, cobalt `#2F4BFF` CTAs, apricot `#FF8A4C` accent, and a bespoke flat illustration/visual system.
   - **Typography**: `Bricolage Grotesque` (display/headings), `Hanken Grotesk` (dense UI/body), `PaperMono` (local variable mono).
   - **Client Widgets**: Always branded to each contractor's extracted website palette independently of Cogni's app chrome.
 
@@ -101,12 +101,12 @@ Migrating off Next.js 16 + OpenNext to **TanStack Start + Vite 8 + `@cloudflare/
 
 ---
 
-## 8. Composio Action Packs & Ferndesk-Grade Inbox
+## 8. Composio Action Packs & Production-Grade Inbox
 
 - **Tier 1 (Universal Day 1)**: Google Calendar / Cal.com, Gmail / Resend instant lead & emergency alerts, Slack / WhatsApp outbound alerts, Google Sheets / HubSpot lead logging, Custom signed Webhook (GoHighLevel/Zapier/Make/n8n).
 - **Tier 2 (FSM Packs via Composio)**: Jobber, Housecall Pro, ServiceTitan.
 - **Dynamic Tool Binding**: `integration_tool_policy` binds only connected, enabled tools with `AUTO | APPROVAL` execution policies.
-- **Live Inbox**: 3-pane desktop layout matching Ferndesk density (warm stone left rail, urgency-grouped thread list, inline timeline events, floating AI Draft card, tabbed `Reply | Note` composer, collapsible `Details | Cogni` right inspector, bottom-left Notification Bell) + 1-pane mobile drill-down (`<768px`) with sticky composer and slide-up inspector sheet.
+- **Live Inbox**: 3-pane desktop layout with high operator density (cool porcelain left rail, urgency-grouped thread list, inline timeline events, AI Draft card, tabbed `Reply | Note` composer, collapsible `Details | Cogni` right inspector, bottom-left Notification Bell) + 1-pane mobile drill-down (`<768px`) with sticky composer and slide-up inspector sheet.
 
 ---
 

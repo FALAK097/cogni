@@ -64,6 +64,17 @@ function safeExternalUrl(raw: string | null): string | null {
   }
 }
 
+function readableInk(hex: string): string {
+  const match = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!match) return "#ffffff";
+  const value = Number.parseInt(match[1]!, 16);
+  const r = (value >> 16) & 255;
+  const g = (value >> 8) & 255;
+  const b = value & 255;
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return luminance > 0.62 ? "#121a36" : "#ffffff";
+}
+
 function DemoPreviewPage() {
   const demo = Route.useLoaderData();
   const scrollEndRef = useRef<HTMLDivElement>(null);
@@ -103,6 +114,7 @@ function DemoPreviewPage() {
   }
 
   const accent = demo.widget.primaryColor;
+  const accentInk = readableInk(accent);
 
   async function sendMessage(rawText: string) {
     if (!demo) return;
@@ -302,7 +314,7 @@ function DemoPreviewPage() {
       style={
         {
           "--widget-primary": accent,
-          "--widget-primary-ink": "#ffffff",
+          "--widget-primary-ink": accentInk,
         } as CSSProperties
       }
     >
@@ -413,8 +425,8 @@ function DemoPreviewPage() {
                   return (
                     <div key={message.id} className="flex justify-end">
                       <div
-                        className="max-w-[85%] rounded-2xl rounded-br-md px-4 py-2.5 text-sm leading-relaxed text-white sm:max-w-[78%]"
-                        style={{ backgroundColor: accent }}
+                        className="max-w-[85%] rounded-2xl rounded-br-md px-4 py-2.5 text-sm leading-relaxed sm:max-w-[78%]"
+                        style={{ backgroundColor: accent, color: accentInk }}
                       >
                         {message.body}
                       </div>
@@ -581,8 +593,8 @@ function DemoPreviewPage() {
               size="icon"
               aria-label="Send message"
               disabled={isStreaming || !input.trim()}
-              className="size-11 shrink-0 rounded-xl text-white hover:opacity-90 active:scale-[0.97] disabled:opacity-40"
-              style={{ backgroundColor: accent }}
+              className="size-11 shrink-0 rounded-xl hover:opacity-90 active:scale-[0.97] disabled:opacity-40"
+              style={{ backgroundColor: accent, color: accentInk }}
             >
               <Send className="size-4" />
             </Button>

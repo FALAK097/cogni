@@ -1,5 +1,6 @@
 import type { Db } from "@/lib/db/client";
 import { workspace, workspaceMember } from "@/lib/db/schema";
+import { BRAND_COLOR } from "@/lib/widget-accent";
 
 function workspaceSlug(name: string, userId: string) {
   const base = name
@@ -34,6 +35,7 @@ export async function ensureDefaultWorkspace(db: Db, user: { id: string; name: s
         id: crypto.randomUUID(),
         name: `${user.name}'s workspace`,
         slug,
+        brandColor: BRAND_COLOR,
         updatedAt: now,
       })
       .onConflictDoNothing()

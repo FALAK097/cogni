@@ -76,7 +76,7 @@ export function CsatCard({
             aria-label="Comment"
             rows={2}
             maxLength={1_000}
-            className="chat-scrollbar min-h-11 w-full resize-none rounded-xl border-0 bg-white/85 px-3 py-2.5 text-base text-[#151b17] shadow-none placeholder:text-black/35 focus-visible:ring-2 focus-visible:ring-current sm:text-sm md:text-sm"
+            className="chat-scrollbar min-h-11 w-full resize-none rounded-xl border-0 bg-white/85 px-3 py-2.5 text-base text-[#121a36] shadow-none placeholder:text-black/35 focus-visible:ring-2 focus-visible:ring-current sm:text-sm md:text-sm"
           />
           {error ? (
             <p role="alert" className="text-xs font-medium text-red-700">

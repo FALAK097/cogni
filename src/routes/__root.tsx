@@ -19,9 +19,10 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: `${BRAND.name} — ${BRAND.tagline}` },
       { name: "description", content: BRAND.description },
-      { name: "theme-color", content: "#0e2a1f" },
+      { name: "theme-color", content: "#121a36" },
     ],
     links: [
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "stylesheet", href: appCss },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },

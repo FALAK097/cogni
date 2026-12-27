@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1100" width="900" height="1100" fill="none">
+  <title>Cogni Spark capturing a lead and booking an appointment</title>
+  <!-- Midnight ink canvas -->
+  <rect width="900" height="1100" fill="#121A36"/>
+
+  <!-- Flat color fields -->
+  <circle cx="850" cy="40" r="320" fill="#2F4BFF"/>
+  <circle cx="920" cy="1140" r="310" fill="#243BD6"/>
+  <circle cx="90" cy="80" r="150" fill="#1A254B"/>
+  <circle cx="120" cy="1000" r="190" fill="#1A254B"/>
+
+  <!-- Orbit field -->
+  <g transform="rotate(-22 450 540)">
+    <ellipse cx="450" cy="540" rx="430" ry="184" stroke="#263466" stroke-width="2"/>
+    <ellipse cx="450" cy="540" rx="336" ry="138" stroke="#3A4D9E" stroke-width="2"/>
+  </g>
+  <circle cx="166" cy="486" r="10" fill="#FF8A4C"/>
+  <circle cx="784" cy="612" r="7" fill="#8EA2FF"/>
+  <circle cx="470" cy="128" r="6" fill="#FFFFFF"/>
+  <circle cx="700" cy="986" r="8" fill="#FF8A4C"/>
+
+  <!-- Sparkles -->
+  <path
+    d="M802 274C804.3 284 808 287.7 818 290C808 292.3 804.3 296 802 306C799.7 296 796 292.3 786 290C796 287.7 799.7 284 802 274Z"
+    fill="#FFFFFF"
+  />
+  <path
+    d="M150 442C152 450.5 155.5 454 164 456C155.5 458 152 461.5 150 470C148 461.5 144.5 458 136 456C144.5 454 148 450.5 150 442Z"
+    fill="#FFFFFF"
+  />
+  <path
+    d="M300 86C301.5 92 304.5 95 310.5 96.5C304.5 98 301.5 101 300 107C298.5 101 295.5 98 289.5 96.5C295.5 95 298.5 92 300 86Z"
+    fill="#8EA2FF"
+  />
+  <path
+    d="M470 152C471.6 159.5 475 162.9 482.5 164.5C475 166.1 471.6 169.5 470 177C468.4 169.5 465 166.1 457.5 164.5C465 162.9 468.4 159.5 470 152Z"
+    fill="#FF8A4C"
+  />
+  <path
+    d="M752 648C754 656.4 757.6 660 766 662C757.6 664 754 667.6 752 676C750 667.6 746.4 664 738 662C746.4 660 750 656.4 752 648Z"
+    fill="#FFFFFF"
+  />
+  <path
+    d="M182 610C183.8 617.4 187.2 620.8 194.6 622.6C187.2 624.4 183.8 627.8 182 635.2C180.2 627.8 176.8 624.4 169.4 622.6C176.8 620.8 180.2 617.4 182 610Z"
+    fill="#8EA2FF"
+  />
+
+  <!-- Subtle dot texture -->
+  <g fill="#263466">
+    <circle cx="700" cy="1026" r="4"/>
+    <circle cx="728" cy="1026" r="4"/>
+    <circle cx="756" cy="1026" r="4"/>
+    <circle cx="700" cy="1054" r="4"/>
+    <circle cx="728" cy="1054" r="4"/>
+    <circle cx="756" cy="1054" r="4"/>
+  </g>
+
+  <!-- Mascot: Spark the four-point thought spark -->
+  <g transform="translate(206.25 275) scale(12.5)">
+    <g>
+      <path
+        d="M28.6 6.1C32.2 7.4 35 10 36.4 13.4"
+        stroke="#2F4BFF"
+        stroke-width="1.3"
+        stroke-linecap="round"
+        opacity="0.75"
+      />
+      <circle cx="35.3" cy="8.4" r="2.1" fill="#2F4BFF"/>
+      <circle cx="34.65" cy="7.75" r="0.65" fill="#FFFFFF"/>
+    </g>
+    <path
+      d="M19.5 2.8Q25 14.5 36.7 20Q25 25.5 19.5 37.2Q14 25.5 2.3 20Q14 14.5 19.5 2.8Z"
+      fill="#FF8A4C"
+      stroke="#FF8A4C"
+      stroke-width="2.6"
+      stroke-linejoin="round"
+    />
+    <ellipse cx="10.4" cy="24.2" rx="1.7" ry="1.05" fill="#F47735" opacity="0.7"/>
+    <ellipse cx="28.6" cy="24.2" rx="1.7" ry="1.05" fill="#F47735" opacity="0.7"/>
+    <g transform="translate(14.4 19.6)">
+      <ellipse cx="0" cy="0" rx="3.2" ry="3.7" fill="#FFFFFF"/>
+      <circle cx="0.85" cy="-0.7" r="1.85" fill="#2F4BFF"/>
+      <circle cx="0.3" cy="-1.35" r="0.55" fill="#FFFFFF"/>
+    </g>
+    <g transform="translate(24.6 19.6)">
+      <ellipse cx="0" cy="0" rx="3.2" ry="3.7" fill="#FFFFFF"/>
+      <circle cx="0.85" cy="-0.7" r="1.85" fill="#2F4BFF"/>
+      <circle cx="0.3" cy="-1.35" r="0.55" fill="#FFFFFF"/>
+    </g>
+    <path
+      d="M15.8 25.4Q19.5 29.6 23.2 25.4"
+      stroke="#121A36"
+      stroke-width="1.9"
+      stroke-linecap="round"
+    />
+  </g>
+
+  <g font-family="'Hanken Grotesk', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <!-- Visitor chat bubble -->
+    <rect x="110" y="182" width="256" height="88" rx="28" fill="#FFFFFF"/>
+    <text x="138" y="234" font-size="21" font-weight="600" fill="#141A2E">Need a roof quote?</text>
+
+    <!-- Lead captured mini card -->
+    <rect x="540" y="116" width="272" height="112" rx="28" fill="#FFFFFF"/>
+    <circle cx="582" cy="160" r="20" fill="#FFE9DF"/>
+    <path
+      d="M573 160L579.5 166.5L591 154"
+      stroke="#FF8A4C"
+      stroke-width="4"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <text x="614" y="158" font-size="22" font-weight="700" fill="#121A36">Lead captured</text>
+    <text x="614" y="185" font-size="14" font-weight="500" fill="#5D6684">
+      Maya R. · Roof inspection
+    </text>
+
+    <!-- Agent reply bubble -->
+    <rect x="110" y="306" width="240" height="84" rx="28" fill="#2F4BFF"/>
+    <text x="138" y="356" font-size="21" font-weight="600" fill="#FFFFFF">You’re booked!</text>
+
+    <!-- Appointment / booking card -->
+    <rect x="110" y="800" width="320" height="140" rx="28" fill="#FFFFFF"/>
+    <rect x="134" y="844" width="52" height="52" rx="16" fill="#2F4BFF"/>
+    <path
+      d="M148 871L158 881L172 862"
+      stroke="#FFFFFF"
+      stroke-width="4"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <text x="202" y="862" font-size="20" font-weight="700" fill="#121A36">Appointment booked</text>
+    <text x="202" y="890" font-size="14" font-weight="500" fill="#5D6684">
+      Tue · 10:30 AM · Free estimate
+    </text>
+
+    <!-- Invite sent bubble -->
+    <rect x="600" y="830" width="230" height="76" rx="26" fill="#121A36"/>
+    <text x="628" y="878" font-size="19" font-weight="600" fill="#FFFFFF">Invite sent</text>
+    <circle cx="784" cy="868" r="12" fill="#FF8A4C"/>
+    <path
+      d="M778 868L782.5 872.5L790 863.5"
+      stroke="#121A36"
+      stroke-width="2.4"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </g>
+</svg>

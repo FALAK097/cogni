@@ -29,6 +29,7 @@ import {
   workspace as workspaceTable,
   workspaceMember,
 } from "@/lib/db/schema";
+import { BRAND_BUBBLE_COLOR, BRAND_COLOR } from "@/lib/widget-accent";
 
 const ALLOWED_UPLOAD_MIMES = new Set([
   "application/pdf",
@@ -267,6 +268,7 @@ export const createClientDemoWorkspace = createServerFn({ method: "POST" })
       slug,
       demoSlug,
       avatarSeed: slug,
+      brandColor: BRAND_COLOR,
       websiteUrl: safeUrl.href,
       tradeVertical: data.tradeVertical ?? "GENERAL_SERVICE",
       status: "DEMO",
@@ -293,6 +295,11 @@ export const createClientDemoWorkspace = createServerFn({ method: "POST" })
       openUiEnabled: true,
       avatarStyle: "WINKFOLD",
       avatarVariant: "bauhaus",
+      primaryColor: BRAND_COLOR,
+      userBubbleColor: BRAND_COLOR,
+      headerGradientFrom: BRAND_COLOR,
+      headerGradientTo: BRAND_COLOR,
+      botBubbleColor: BRAND_BUBBLE_COLOR,
       authorizedDomains: JSON.stringify(expandAuthorizedDomains(safeUrl.hostname)),
       updatedAt: nowIso,
     });

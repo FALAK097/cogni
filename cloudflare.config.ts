@@ -71,6 +71,7 @@ export default defineConfig(({ mode }) => {
         OPENROUTER_API_KEY: bindings.secret(),
         CLOUDFLARE_API_TOKEN: bindings.secret(),
         COMPOSIO_API_KEY: bindings.secret(),
+        COMPOSIO_CONSUMER_API_KEY: bindings.secret(),
         COMPOSIO_WEBHOOK_SECRET: bindings.secret(),
         CRON_SECRET: bindings.secret(),
         RESEND_API_KEY: bindings.secret(),

@@ -127,7 +127,7 @@ export function ColorField({
           value={value}
           disabled={disabled}
           onChange={(event) => onChange(event.target.value)}
-          placeholder="#14533c"
+          placeholder="#2f4bff"
           maxLength={7}
           spellCheck={false}
           autoCapitalize="none"

@@ -3,6 +3,7 @@ import { getRequestHeaders } from "@tanstack/react-start/server";
 import { Resend } from "resend";
 import { z } from "zod";
 
+import { deliverInquiry, normalizeWebsite } from "@/features/contact/delivery";
 import { BRAND, TRADE_VERTICALS } from "@/lib/brand";
 import { env } from "@/lib/env/server";
 import { checkRateLimits, getTrustedClientIp } from "@/lib/rate-limit/shared";
@@ -56,7 +57,7 @@ export const submitDemoRequest = createServerFn({ method: "POST" })
     }
 
     const emailBodyHtml = `
-      <div style="font-family:system-ui,sans-serif;color:#151b17;line-height:1.5">
+      <div style="font-family:system-ui,sans-serif;color:#121a36;line-height:1.5">
         <h2 style="margin:0 0 12px">New Cogni Custom Demo Request</h2>
         <p><strong>Business:</strong> ${escapeHtml(data.businessName)}</p>
         <p><strong>Website:</strong> <a href="${escapeHtml(data.websiteUrl)}">${escapeHtml(data.websiteUrl)}</a></p>
@@ -65,6 +66,17 @@ export const submitDemoRequest = createServerFn({ method: "POST" })
         ${data.notes ? `<p><strong>Notes:</strong> ${escapeHtml(data.notes)}</p>` : ""}
       </div>
     `;
+
+    await deliverInquiry({
+      name: data.contactName,
+      email: data.email.toLowerCase(),
+      company: data.businessName,
+      website: normalizeWebsite(data.websiteUrl),
+      topic: "Book a walkthrough",
+      message:
+        data.notes?.trim() ||
+        `Custom demo requested for ${data.businessName} (${data.trade}). Website: ${data.websiteUrl}`,
+    });
 
     if (env.RESEND_API_KEY && env.RESEND_FROM_EMAIL) {
       const resend = new Resend(env.RESEND_API_KEY);

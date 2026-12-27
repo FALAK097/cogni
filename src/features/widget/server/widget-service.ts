@@ -4,6 +4,7 @@ import type { Db } from "@/lib/db/client";
 import { user as userTable, widget as widgetTable, widgetPublication } from "@/lib/db/schema";
 import { DEFAULT_OPENAI_MODEL } from "@/lib/ai/providers";
 import { env } from "@/lib/env/server";
+import { BRAND_BUBBLE_COLOR, BRAND_COLOR } from "@/lib/widget-accent";
 import { bookingSettingsReadSchema } from "@/features/integrations/server/booking";
 import {
   createWidgetPublicationSnapshot,
@@ -46,6 +47,11 @@ export async function ensureWorkspaceWidget(db: Db, workspaceId: string) {
       workspaceId,
       modelProvider: "OPENAI",
       modelName: DEFAULT_OPENAI_MODEL,
+      primaryColor: BRAND_COLOR,
+      userBubbleColor: BRAND_COLOR,
+      headerGradientFrom: BRAND_COLOR,
+      headerGradientTo: BRAND_COLOR,
+      botBubbleColor: BRAND_BUBBLE_COLOR,
       updatedAt: new Date().toISOString(),
     })
     .returning();

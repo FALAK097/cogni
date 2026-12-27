@@ -4,6 +4,16 @@ import { ProfilesAvatar } from "@winkfold/avatars/profiles";
 
 import { cn } from "@/lib/utils";
 
+// Cool brand-harmonized fallback palette: cobalt, apricot, indigo, midnight, teal.
+const COGNI_AVATAR_COLORS = [
+  "#2F4BFF",
+  "#FF8A4C",
+  "#6D7CFF",
+  "#121A36",
+  "#1AA6A6",
+  "#FFC09A",
+] as const;
+
 /**
  * Deterministic, animated Winkfold SVG avatar wrapper with optional uploaded image fallback.
  * Uses direct pack subpath imports so only bauhaus + profiles are bundled.
@@ -55,6 +65,7 @@ export function ClientAvatar({
         alt={alt}
         size={size}
         shape={shape}
+        colors={COGNI_AVATAR_COLORS}
         motion="hover"
         className={cn("shrink-0", className)}
       />
@@ -67,6 +78,7 @@ export function ClientAvatar({
       alt={alt}
       size={size}
       shape={shape}
+      colors={COGNI_AVATAR_COLORS}
       motion="hover"
       className={cn("shrink-0", className)}
     />

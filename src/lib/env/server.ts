@@ -27,6 +27,7 @@ const serverEnvShape = {
   FIRECRAWL_API_KEY: z.string().min(1).optional(),
   CONTEXT_DEV_API_KEY: z.string().min(1).optional(),
   COMPOSIO_API_KEY: z.string().min(1).optional(),
+  COMPOSIO_CONSUMER_API_KEY: z.string().min(1).optional(),
   COMPOSIO_WEBHOOK_SECRET: z.string().min(16).optional(),
   CRON_SECRET: z.string().min(16).optional(),
   RESEND_API_KEY: z.string().min(1).optional(),

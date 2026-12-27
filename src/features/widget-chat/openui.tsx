@@ -57,13 +57,13 @@ const EmergencyBanner = defineComponent({
     const hasPhone = typeof props.phone === "string" && props.phone.trim().length > 0;
     return (
       <div className={CARD_CLASS}>
-        <div className="text-sm font-semibold text-[#9a4d38]">{props.title}</div>
+        <div className="text-sm font-semibold text-[#b64a20]">{props.title}</div>
         <p className="mt-1 text-sm leading-relaxed">{props.guidance}</p>
         <div className="mt-3 flex flex-wrap gap-2">
           {hasPhone ? (
             <a
               href={`tel:${props.phone!.replace(/[^\d+]/g, "")}`}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#9a4d38] px-4 text-sm font-semibold text-white transition-[opacity,transform] duration-150 ease-out hover:opacity-90 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97]"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#ff8a4c] px-4 text-sm font-semibold text-[#121a36] transition-[opacity,transform] duration-150 ease-out hover:opacity-90 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97]"
             >
               <Phone className="size-4" />
               Call now
@@ -119,7 +119,7 @@ const ServiceAreaCheck = defineComponent({
             placeholder={props.placeholder ?? "ZIP / Postal code"}
             aria-label="ZIP or postal code"
             autoComplete="postal-code"
-            className="h-11 min-h-11 w-auto flex-1 rounded-xl border-0 bg-white/85 px-3 text-base text-[#151b17] shadow-none placeholder:text-black/35 focus-visible:ring-2 focus-visible:ring-current sm:text-sm md:text-sm"
+            className="h-11 min-h-11 w-auto flex-1 rounded-xl border-0 bg-white/85 px-3 text-base text-[#121a36] shadow-none placeholder:text-black/35 focus-visible:ring-2 focus-visible:ring-current sm:text-sm md:text-sm"
           />
           <button
             type="submit"

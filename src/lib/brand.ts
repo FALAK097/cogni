@@ -5,7 +5,7 @@ export const BRAND = {
   adminEmail: "galafalak09@gmail.com",
   legalEmail: "galafalak09@gmail.com",
   description:
-    "Cogni turns any roofing, HVAC, plumbing, or electrical website into a branded AI support & booking agent with a live shared inbox in under 60 seconds.",
+    "Cogni turns any roofing, HVAC, plumbing, or electrical website into a branded AI support, lead-capture, and booking agent with a live shared inbox in under 60 seconds.",
 } as const;
 
 export const TRADE_VERTICALS = [

@@ -11,7 +11,7 @@ export const AGENT_HEX_COLOR_REGEX = /^#[0-9a-f]{6}$/i;
 const hexColorSchema = z
   .string()
   .trim()
-  .regex(AGENT_HEX_COLOR_REGEX, "Enter a 6-digit hex color like #14533c.")
+  .regex(AGENT_HEX_COLOR_REGEX, "Enter a 6-digit hex color like #2f4bff.")
   .transform((value) => value.toLowerCase());
 
 const visitorFieldRuleSchema = z.object({

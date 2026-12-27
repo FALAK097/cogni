@@ -299,7 +299,7 @@ export function validateAgentForm(form: AgentFormState): string | null {
 
   for (const field of AGENT_HEX_FIELDS) {
     if (!/^#[0-9a-f]{6}$/i.test(form[field.key].trim())) {
-      return `${field.label} must be a 6-digit hex color like #14533c.`;
+      return `${field.label} must be a 6-digit hex color like #2f4bff.`;
     }
   }
 
