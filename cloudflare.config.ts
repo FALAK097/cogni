@@ -70,8 +70,6 @@ export default defineConfig(({ mode }) => {
         OPENAI_API_KEY: bindings.secret(),
         OPENROUTER_API_KEY: bindings.secret(),
         CLOUDFLARE_API_TOKEN: bindings.secret(),
-        FIRECRAWL_API_KEY: bindings.secret(),
-        CONTEXT_DEV_API_KEY: bindings.secret(),
         COMPOSIO_API_KEY: bindings.secret(),
         COMPOSIO_WEBHOOK_SECRET: bindings.secret(),
         CRON_SECRET: bindings.secret(),
