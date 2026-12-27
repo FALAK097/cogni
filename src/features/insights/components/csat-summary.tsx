@@ -41,11 +41,12 @@ export function CsatSummary({
       <h2 id="csat-summary-heading" className="text-sm font-semibold text-foreground">
         Customer satisfaction
       </h2>
-      {isError ? (
+      {isError && (
         <button type="button" className="min-h-11 text-sm underline" onClick={() => void refetch()}>
-          Couldn’t load ratings. Retry
+          {data ? "Couldn’t refresh ratings. Retry" : "Couldn’t load ratings. Retry"}
         </button>
-      ) : isPending || !data ? (
+      )}
+      {isError && !data ? null : isPending || !data ? (
         <output className="mt-3 block space-y-2" aria-label="Loading satisfaction summary">
           <Skeleton className="h-8 w-24 rounded-lg" />
           <Skeleton className="h-3 w-32 rounded-md" />

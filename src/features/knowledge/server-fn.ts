@@ -1,6 +1,7 @@
+import { requireKnowledgeManager } from "@/features/knowledge/server/permissions.server";
 import { randomUUID } from "node:crypto";
 import { createServerFn } from "@tanstack/react-start";
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { extractDocumentContent, indexDocumentContent } from "@/features/knowledge/server/extract";
@@ -10,6 +11,7 @@ import {
 } from "@/features/knowledge/server/hybrid-index";
 import { assertPublicHttpUrl } from "@/features/knowledge/server/safe-fetch";
 import { runSourceSync } from "@/features/knowledge/server/sync";
+import { canManageWorkspace } from "@/lib/auth/permissions";
 import { requireDashboardContext } from "@/lib/auth/dashboard-context";
 import { deleteR2Object, putR2Object } from "@/lib/cloudflare/r2";
 import {
@@ -82,16 +84,16 @@ export const listWorkspaceKnowledge = createServerFn({ method: "GET" }).handler(
       .orderBy(desc(qaPairTable.updatedAt)),
   ]);
 
-  const docIds = docs.map((d) => d.id);
   const chunkCounts =
-    docIds.length > 0
+    docs.length > 0
       ? await db
           .select({
             documentId: documentChunkTable.documentId,
             count: sql<number>`count(*)`,
           })
           .from(documentChunkTable)
-          .where(inArray(documentChunkTable.documentId, docIds))
+          .innerJoin(documentTable, eq(documentTable.id, documentChunkTable.documentId))
+          .where(eq(documentTable.workspaceId, workspace.id))
           .groupBy(documentChunkTable.documentId)
       : [];
 
@@ -119,6 +121,8 @@ export const listWorkspaceKnowledge = createServerFn({ method: "GET" }).handler(
   }));
 
   return {
+    workspaceId: workspace.id,
+    canManage: canManageWorkspace(ctx.membership.role),
     workspaceName: workspace.name,
     documents,
     qaPairs,
@@ -139,7 +143,7 @@ export const addUrlSource = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ data }) => {
-    const ctx = await requireDashboardContext();
+    const ctx = await requireKnowledgeManager();
     const { db, workspace } = ctx;
 
     const normalizedUrl = /^https?:\/\//i.test(data.url) ? data.url : `https://${data.url}`;
@@ -200,7 +204,7 @@ export const addTextSource = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ data }) => {
-    const ctx = await requireDashboardContext();
+    const ctx = await requireKnowledgeManager();
     const { db, workspace } = ctx;
 
     const now = new Date();
@@ -245,7 +249,7 @@ export const uploadFileSource = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ data }) => {
-    const ctx = await requireDashboardContext();
+    const ctx = await requireKnowledgeManager();
     const { db, workspace } = ctx;
 
     if (!ALLOWED_SOURCE_MIMES.has(data.mimeType)) {
@@ -309,7 +313,7 @@ export const uploadFileSource = createServerFn({ method: "POST" })
 export const resyncDocumentSource = createServerFn({ method: "POST" })
   .validator(z.object({ documentId: z.string().min(1) }))
   .handler(async ({ data }) => {
-    const ctx = await requireDashboardContext();
+    const ctx = await requireKnowledgeManager();
     return runSourceSync({
       db: ctx.db,
       workspaceId: ctx.workspace.id,
@@ -320,7 +324,7 @@ export const resyncDocumentSource = createServerFn({ method: "POST" })
 export const deleteDocumentSource = createServerFn({ method: "POST" })
   .validator(z.object({ documentId: z.string().min(1) }))
   .handler(async ({ data }) => {
-    const ctx = await requireDashboardContext();
+    const ctx = await requireKnowledgeManager();
     const { db, workspace } = ctx;
 
     const existing = await db.query.document.findFirst({
@@ -356,7 +360,7 @@ export const upsertQaPair = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ data }) => {
-    const ctx = await requireDashboardContext();
+    const ctx = await requireKnowledgeManager();
     const { db, workspace } = ctx;
     const nowIso = new Date().toISOString();
 
@@ -415,7 +419,7 @@ export const upsertQaPair = createServerFn({ method: "POST" })
 export const deleteQaPair = createServerFn({ method: "POST" })
   .validator(z.object({ id: z.string().min(1) }))
   .handler(async ({ data }) => {
-    const ctx = await requireDashboardContext();
+    const ctx = await requireKnowledgeManager();
     const { db, workspace } = ctx;
 
     const existing = await db.query.qaPair.findFirst({

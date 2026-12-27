@@ -1,3 +1,6 @@
+import { KnowledgeGaps } from "@/features/insights/components/knowledge-gaps";
+import { getInsightsData } from "@/features/insights/server-fn";
+import { INSIGHTS_QUERY_KEY } from "@/features/insights/utils";
 import { useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
@@ -82,7 +85,7 @@ function KnowledgePage() {
   const queryClient = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const [tab, setTab] = useState<"SOURCES" | "QA">("SOURCES");
+  const [tab, setTab] = useState<"SOURCES" | "QA" | "SUGGESTIONS">("SOURCES");
   const [composerOpen, setComposerOpen] = useState(false);
   const [sourceMode, setSourceMode] = useState<SourceMode>("URL");
   const [urlInput, setUrlInput] = useState("");
@@ -109,11 +112,18 @@ function KnowledgePage() {
     isFetching,
     refetch,
   } = useQuery({
-    queryKey: ["knowledge", "list"],
+    queryKey: ["knowledge", "list", initialData.workspaceId],
+    refetchInterval: (query) =>
+      query.state.data?.documents.some((doc) => doc.status === "PROCESSING") ? 5000 : false,
     queryFn: () => listWorkspaceKnowledge(),
     initialData,
   });
 
+  const suggestions = useQuery({
+    queryKey: [...INSIGHTS_QUERY_KEY, data.workspaceId, { range: 30 }],
+    queryFn: () => getInsightsData({ data: { range: 30 } }),
+    enabled: data.canManage && tab === "SUGGESTIONS",
+  });
   async function refresh() {
     await queryClient.invalidateQueries({ queryKey: ["knowledge", "list"] });
   }
@@ -170,6 +180,7 @@ function KnowledgePage() {
       setComposerOpen(false);
       await refresh();
     } catch (error) {
+      await refresh();
       toast.error(error instanceof Error ? error.message : "Could not add source.");
     } finally {
       setBusy(false);
@@ -202,6 +213,7 @@ function KnowledgePage() {
       setComposerOpen(false);
       await refresh();
     } catch (error) {
+      await refresh();
       toast.error(error instanceof Error ? error.message : "Upload failed.");
     } finally {
       setBusy(false);
@@ -214,6 +226,14 @@ function KnowledgePage() {
     try {
       const res = await resyncDocumentSource({ data: { documentId } });
       await refresh();
+      if (res.failed || !res.checked) {
+        toast.error(
+          res.failed
+            ? "Sync failed. Check the source and retry."
+            : "Source unavailable. Refresh and try again.",
+        );
+        return;
+      }
       toast.success(res.updated > 0 ? "Source updated." : "Already up to date.");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Sync failed.");
@@ -288,10 +308,10 @@ function KnowledgePage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
-            Sources
+            Knowledge Base
           </h1>
           <span className="text-xs font-medium text-muted-foreground tabular-nums">
-            {data.totals.chunks} chunks
+            {data.canManage ? null : "Read only"}
           </span>
           {isFetching && (
             <Loader2
@@ -300,17 +320,19 @@ function KnowledgePage() {
             />
           )}
         </div>
-        <Button
-          type="button"
-          className="min-h-11 gap-2 px-4 text-sm sm:min-h-9"
-          onClick={openComposer}
-        >
-          <Plus className="size-4" />
-          {tab === "SOURCES" ? "Add source" : "Add Q&A"}
-        </Button>
+        {data.canManage && tab !== "SUGGESTIONS" && (
+          <Button
+            type="button"
+            className="min-h-11 gap-2 px-4 text-sm sm:min-h-9"
+            onClick={openComposer}
+          >
+            <Plus className="size-4" />
+            {tab === "SOURCES" ? "Add source" : "Add Q&A"}
+          </Button>
+        )}
       </div>
 
-      <div className="mt-5 flex items-center gap-1">
+      <div className="mt-5 flex flex-wrap items-center gap-1">
         <Button
           type="button"
           variant="ghost"
@@ -345,8 +367,33 @@ function KnowledgePage() {
         >
           Q&A ({data.totals.qaPairs})
         </Button>
+        {data.canManage && (
+          <Button
+            type="button"
+            variant="ghost"
+            aria-pressed={tab === "SUGGESTIONS"}
+            className={cn(TAB_CLASS, tab === "SUGGESTIONS" && "bg-accent")}
+            onClick={() => {
+              setTab("SUGGESTIONS");
+              setComposerOpen(false);
+            }}
+          >
+            Suggestions
+          </Button>
+        )}
       </div>
-
+      {data.canManage && tab === "SUGGESTIONS" && (
+        <section className="mt-4">
+          <p className="mb-2 text-sm text-muted-foreground">Last 30 days</p>
+          {suggestions.isError ? (
+            <Button onClick={() => void suggestions.refetch()}>Retry loading suggestions</Button>
+          ) : suggestions.data ? (
+            <KnowledgeGaps gaps={suggestions.data.knowledgeGaps} />
+          ) : (
+            <output>Loading suggestions…</output>
+          )}
+        </section>
+      )}
       {isError && (
         <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
           <span>Could not refresh knowledge.</span>
@@ -361,7 +408,7 @@ function KnowledgePage() {
         </div>
       )}
 
-      {composerOpen && tab === "SOURCES" && (
+      {data.canManage && composerOpen && tab === "SOURCES" && (
         <div className="mt-4 rounded-2xl bg-surface-subtle p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1">
@@ -501,7 +548,7 @@ function KnowledgePage() {
         </div>
       )}
 
-      {composerOpen && tab === "QA" && (
+      {data.canManage && composerOpen && tab === "QA" && (
         <form
           onSubmit={(event) => void handleSaveQa(event)}
           className="mt-4 space-y-3 rounded-2xl bg-surface-subtle p-4 sm:p-5"
@@ -612,6 +659,7 @@ function KnowledgePage() {
               className="rounded-2xl bg-surface-subtle"
             >
               <Button
+                disabled={!data.canManage}
                 type="button"
                 onClick={() => {
                   setSourceMode("URL");
@@ -666,7 +714,13 @@ function KnowledgePage() {
                     </div>
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-1 self-end sm:self-auto">
+                  <div
+                    className={
+                      data.canManage
+                        ? "flex shrink-0 items-center gap-1 self-end sm:self-auto"
+                        : "hidden"
+                    }
+                  >
                     {isUrl && (
                       <Button
                         type="button"
@@ -716,6 +770,7 @@ function KnowledgePage() {
               className="rounded-2xl bg-surface-subtle"
             >
               <Button
+                disabled={!data.canManage}
                 type="button"
                 onClick={() => {
                   resetQaForm();
@@ -752,7 +807,13 @@ function KnowledgePage() {
                   </p>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-1 self-end sm:self-auto">
+                <div
+                  className={
+                    data.canManage
+                      ? "flex shrink-0 items-center gap-1 self-end sm:self-auto"
+                      : "hidden"
+                  }
+                >
                   <div className="flex min-h-11 items-center gap-2 pr-1 sm:min-h-9">
                     <Switch
                       aria-label={`${item.enabled ? "Disable" : "Enable"} Q&A: ${item.question}`}

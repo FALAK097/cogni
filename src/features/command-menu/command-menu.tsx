@@ -63,28 +63,28 @@ const NAV_ITEMS: Array<{
 }> = [
   {
     id: "nav-inbox",
-    label: "Inbox",
+    label: "Conversations",
     keywords: "conversations helpdesk tickets messages",
     icon: Inbox,
     to: "/inbox",
   },
   {
     id: "nav-leads",
-    label: "Leads",
+    label: "Conversations · Contacts",
     keywords: "contacts customers pipeline",
     icon: Users,
     to: "/leads",
   },
   {
     id: "nav-knowledge",
-    label: "Knowledge",
+    label: "Knowledge Base",
     keywords: "sources documents docs",
     icon: BookOpen,
     to: "/knowledge",
   },
   {
     id: "nav-agent",
-    label: "Agent Studio",
+    label: "Widget",
     keywords: "cogni bot ai agent",
     icon: Bot,
     to: "/agent",

@@ -55,7 +55,14 @@ export async function assertPublicWidgetAccess(
       ? validateEmbedHostname(requestedHostname, allowedDomains)
       : false;
     const originAllowed = validateEmbedOrigin(origin, allowedDomains);
-    if (!hostnameAllowed && !originAllowed) {
+    // The iframe calls its own origin. Direct cross-origin calls must match the embedding site.
+    const sameOrigin = origin === new URL(request.url).origin;
+    const matchesCaller =
+      origin &&
+      originAllowed &&
+      new URL(origin).hostname.toLowerCase() ===
+        requestedHostname?.toLowerCase().replace(/\.$/, "");
+    if (!hostnameAllowed || (!sameOrigin && !matchesCaller)) {
       return { error: Response.json({ error: "This domain is not authorized." }, { status: 403 }) };
     }
   }
@@ -98,7 +105,10 @@ export async function requireAuthorizedVisitorSession(db: Db, publicKey: string,
   }
 
   const session = await getAuthorizedVisitorSession(db, publicKey, token);
-  if (!session) {
+  if (
+    !session ||
+    session.hostname !== resolveRequestHostname(request)?.toLowerCase().replace(/\.$/, "")
+  ) {
     return {
       error: Response.json({ error: "Widget session is invalid or expired." }, { status: 401 }),
     };

@@ -358,8 +358,8 @@ export function ChatSurface({
       capture.customFields.length > 0,
     [capture],
   );
-  const storageKey = `cogni:widget:${publicKey}`;
-  const leadStorageKey = `cogni:lead:${publicKey}`;
+  const storageKey = `cogni:widget:${publicKey}:${hostname}`;
+  const leadStorageKey = `cogni:lead:${publicKey}:${hostname}`;
 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
@@ -431,21 +431,24 @@ export function ChatSurface({
           ? null
           : (options?.overrideBrowserId ?? browserSessionId ?? stored?.browserSessionId ?? null);
 
-        const response = await fetch(`/api/widget/${publicKey}/session`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            ...(useToken ? { Authorization: `Bearer ${useToken}` } : {}),
-            ...(hostname ? { "x-widget-hostname": hostname } : {}),
-          },
-          body: JSON.stringify({
-            preview,
-            sessionId: existingBrowserId,
-            visitorId: effectiveVisitorId,
-            hostname,
-            metadata: { ...metadata, hostname },
-          }),
-        });
+        const requestSession = (credential: string | null) =>
+          fetch(`/api/widget/${publicKey}/session`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              ...(credential ? { Authorization: `Bearer ${credential}` } : {}),
+              ...(hostname ? { "x-widget-hostname": hostname } : {}),
+            },
+            body: JSON.stringify({
+              preview,
+              sessionId: credential ? existingBrowserId : null,
+              visitorId: effectiveVisitorId,
+              hostname,
+              metadata: { ...metadata, hostname },
+            }),
+          });
+        let response = await requestSession(useToken);
+        if (response.status === 401 && useToken && !preview) response = await requestSession(null);
         if (!response.ok) {
           const payload = (await response.json().catch(() => null)) as { error?: string } | null;
           throw new Error(payload?.error ?? "This chat is currently unavailable.");

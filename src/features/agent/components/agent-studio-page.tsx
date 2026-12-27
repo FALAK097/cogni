@@ -6,6 +6,8 @@ import { toast } from "sonner";
 import { ClientAvatar } from "@/components/brand/client-avatar";
 import { Loader2, Save } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import { promoteWorkspaceStatus } from "@/features/agency/server-fn";
 import {
@@ -52,6 +54,7 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
     formFromWidget(initialData.widget, { ...initialData.workspace, websiteUrl: null }),
   );
   const [domainDraft, setDomainDraft] = useState("");
+  const [publishOpen, setPublishOpen] = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);
   const [isGoingLive, setIsGoingLive] = useState(false);
 
@@ -77,7 +80,7 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
         : prev,
     );
     if (resetForm) {
-      const next = formFromWidget(result.widget, workspace);
+      const next = formFromWidget(result.widget, { ...workspace, websiteUrl: null });
       setForm(next);
       setBaseline(next);
     }
@@ -228,7 +231,7 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
-                  Agent
+                  Widget
                 </h1>
                 <span
                   className={cn(
@@ -299,7 +302,7 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
             <Button
               type="button"
               disabled={!canManage || isPublishing || saveMutation.isPending}
-              onClick={() => void handlePublish()}
+              onClick={() => setPublishOpen(true)}
               className="min-h-11 gap-2 rounded-xl px-4 transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] sm:min-h-9"
             >
               {isPublishing && <Loader2 className="size-4 animate-spin" />}
@@ -318,56 +321,86 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
         isLive={data.isLive}
         canPublish={canManage}
         publishing={isPublishing || saveMutation.isPending}
-        onPublish={() => void handlePublish()}
+        onPublish={() => setPublishOpen(true)}
         canGoLive={data.isAdmin && canManage}
         goingLive={isGoingLive}
         onGoLive={() => void handleGoLive()}
-        onOpenDomains={() =>
-          document.getElementById("agent-domains-heading")?.scrollIntoView({ block: "start" })
-        }
+        onOpenDomains={() => setPublishOpen(true)}
       />
-
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <form
           onSubmit={(event) => {
             event.preventDefault();
             handleSave();
           }}
-          className="order-2 space-y-4 lg:order-1"
+          className="min-w-0"
         >
-          <IdentitySection form={form} setForm={setForm} canManage={canManage} />
-          <AppearanceSection form={form} setForm={setForm} canManage={canManage} />
-          <VisitorIntakeSection form={form} setForm={setForm} canManage={canManage} />
+          <Tabs defaultValue="appearance">
+            <TabsList className="max-w-full">
+              <TabsTrigger value="appearance">Appearance</TabsTrigger>
+              <TabsTrigger value="agent">Agent</TabsTrigger>
+              <TabsTrigger value="behavior">Behavior</TabsTrigger>
+            </TabsList>
+            <TabsContent value="appearance">
+              <AppearanceSection form={form} setForm={setForm} canManage={canManage} />
+            </TabsContent>
+            <TabsContent value="agent">
+              <IdentitySection form={form} setForm={setForm} canManage={canManage} />
+            </TabsContent>
+            <TabsContent value="behavior">
+              <VisitorIntakeSection form={form} setForm={setForm} canManage={canManage} />
+            </TabsContent>
+          </Tabs>
+        </form>
+        <aside className="min-w-0 lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:self-start lg:overflow-y-auto">
+          <PlaygroundPanel
+            publicKey={data.publicKey}
+            widget={form}
+            workspace={workspace}
+            hasUnpublishedChanges={dirty || publication.hasUnpublishedChanges}
+          />
+        </aside>
+      </div>
+      <Dialog open={publishOpen} onOpenChange={setPublishOpen}>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
+          <DialogTitle>Publish widget</DialogTitle>
+          <DialogDescription>
+            Domain access changes when you save. Publish to update the live widget.
+          </DialogDescription>
           <DomainsSection
             form={form}
-            canManage={canManage}
+            canManage={canManage && !isPublishing}
             domainDraft={domainDraft}
             onDomainDraftChange={setDomainDraft}
             onAddDomain={handleAddDomain}
             onRemoveDomain={handleRemoveDomain}
           />
-        </form>
-
-        <aside className="order-1 flex flex-col gap-4 lg:sticky lg:top-6 lg:order-2 lg:self-start">
-          <div className="order-2 lg:order-1">
-            <PlaygroundPanel
-              publicKey={data.publicKey}
-              widget={data.widget}
-              workspace={workspace}
-              hasUnpublishedChanges={publication.hasUnpublishedChanges}
-            />
-          </div>
-          <div className="order-1 lg:order-2">
-            <EmbedPanel
-              appHost={data.appHost}
-              publicKey={data.publicKey}
-              demoSlug={workspace.demoSlug}
-              currentVersion={publication.current?.version ?? null}
-              domainsCount={form.authorizedDomains.length}
-            />
-          </div>
-        </aside>
-      </div>
+          <EmbedPanel
+            appHost={data.appHost}
+            publicKey={data.publicKey}
+            demoSlug={workspace.demoSlug}
+            currentVersion={publication.current?.version ?? null}
+            domains={data.widget.authorizedDomains}
+            enabled={data.widget.isEnabled}
+          />
+          {canManage && (
+            <Button
+              type="button"
+              disabled={
+                isPublishing ||
+                saveMutation.isPending ||
+                (!!publication.current &&
+                  !dirty &&
+                  !publication.hasUnpublishedChanges &&
+                  !domainDraft.trim())
+              }
+              onClick={() => void handlePublish()}
+            >
+              {isPublishing ? "Publishing…" : "Publish changes"}
+            </Button>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

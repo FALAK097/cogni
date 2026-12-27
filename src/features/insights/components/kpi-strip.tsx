@@ -62,8 +62,9 @@ export function KpiStrip({ kpis }: { kpis: DashboardAnalytics["kpis"] }) {
       changePercent: kpis.closedConversations.changePercent,
     },
     {
-      label: "Avg AI response",
+      label: "Avg AI reply time",
       value: kpis.avgAiResponseTime.formatted,
+      meta: "To completed reply",
       changePercent: kpis.avgAiResponseTime.changePercent,
       invert: true,
     },

@@ -132,6 +132,7 @@ function aggregatePeriod(conversations: ConversationRow[], timezone: string) {
   const allResponseTimes: number[] = [];
   const satisfactionResponses: { cohortDate: string; rating: "positive" | "negative" }[] = [];
   const sourceCounts = new Map<string, number>();
+  const handlingCounts = new Map<string, number>();
   const statusCounts = new Map<string, number>();
   const questionCounts = new Map<string, { count: number; conversationId: string }>();
   const negativeFeedback: NegativeFeedbackItem[] = [];
@@ -139,10 +140,21 @@ function aggregatePeriod(conversations: ConversationRow[], timezone: string) {
   const dailyCounts = new Map<string, number>();
 
   for (const conversation of conversations) {
-    const messages = parseMessages(conversation.messages);
+    const messages = parseMessages(conversation.messages).filter(
+      (message) => message.visibility !== "INTERNAL",
+    );
     const visitorMessages = messages.filter((message) => message.authorType === "VISITOR");
     const aiMessages = messages.filter((message) => message.authorType === "AI");
 
+    const human = messages.some((message) => message.authorType === "TEAM");
+    const handling = aiMessages.length
+      ? human
+        ? "AI and team"
+        : "AI only"
+      : human
+        ? "Team only"
+        : "No public reply";
+    handlingCounts.set(handling, (handlingCounts.get(handling) ?? 0) + 1);
     messagesSent += visitorMessages.length;
     messagesReceived += aiMessages.length;
 
@@ -186,7 +198,7 @@ function aggregatePeriod(conversations: ConversationRow[], timezone: string) {
     const responseTimes = collectAiResponseTimeSamplesMs(messages);
     allResponseTimes.push(...responseTimes);
 
-    for (const message of messages) {
+    for (const message of aiMessages) {
       if (message.feedback === "positive" || message.feedback === "negative") {
         satisfactionResponses.push({ cohortDate: dayKey, rating: message.feedback });
       }
@@ -234,6 +246,7 @@ function aggregatePeriod(conversations: ConversationRow[], timezone: string) {
     conversationsPerUser,
     sourceCounts,
     statusCounts,
+    handlingCounts,
     dailyCounts,
     dailySatisfaction: satisfaction.daily,
     topQuestions,
@@ -390,6 +403,7 @@ export async function getDashboardAnalytics(
       },
     },
     conversationsOverTime: buildTimeSeries(range.startDate, range.endDate, current.dailyCounts),
+    conversationsByHandler: toBreakdown(current.handlingCounts),
     conversationsBySource: toBreakdown(current.sourceCounts),
     conversationsByStatus: toBreakdown(current.statusCounts),
     topQuestions: current.topQuestions,

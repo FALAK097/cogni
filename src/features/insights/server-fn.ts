@@ -12,6 +12,7 @@ import { getDashboardAnalytics } from "@/features/analytics/server/dashboard-ana
 import type { DashboardAnalytics } from "@/features/analytics/types";
 import { normalizeTimezone } from "@/features/conversations/snooze-schedule";
 import { upsertQaPairHybridIndex } from "@/features/knowledge/server/hybrid-index";
+import { requireKnowledgeManager } from "@/features/knowledge/server/permissions.server";
 import { requireDashboardContext } from "@/lib/auth/dashboard-context";
 import {
   conversation,
@@ -129,7 +130,7 @@ export const resolveKnowledgeGap = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ data }) => {
-    const { db, session, workspace } = await requireDashboardContext();
+    const { db, session, workspace } = await requireKnowledgeManager();
     const now = new Date().toISOString();
 
     await db
@@ -164,7 +165,7 @@ export const createAnswerFromGap = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ data }) => {
-    const { db, session, workspace } = await requireDashboardContext();
+    const { db, session, workspace } = await requireKnowledgeManager();
     const now = new Date().toISOString();
     const qaPairId = randomUUID();
     const category = data.category.trim().toUpperCase().slice(0, 40) || "INSIGHTS";

@@ -5,11 +5,14 @@ import { BUILD_STEPS } from "@/features/onboarding-flow/constants";
 import type { BuildStatus, OnboardingProgressState } from "@/features/onboarding-flow/types";
 import { cn } from "@/lib/utils";
 
-function computePercent(progress: OnboardingProgressState | null, status: BuildStatus): number {
+function computePercent(
+  progress: OnboardingProgressState | null,
+  status: BuildStatus,
+): number | undefined {
   if (status === "COMPLETED") return 100;
-  if (!progress) return 4;
+  if (!progress || progress.totalSteps <= 0) return undefined;
   const total = Math.max(1, progress.totalSteps);
-  const ratio = Math.min(1, Math.max(0, progress.stepIndex / total));
+  const ratio = Math.min(1, Math.max(0, (progress.stepIndex - 1) / total));
   return Math.round(ratio * 100);
 }
 
@@ -75,9 +78,11 @@ export function BuildingStep({
         >
           {liveLabel}
         </output>
-        <span className="shrink-0 font-display text-lg font-semibold text-foreground tabular-nums">
-          {percent}%
-        </span>
+        {percent !== undefined && (
+          <span className="shrink-0 font-display text-lg font-semibold text-foreground tabular-nums">
+            {percent}%
+          </span>
+        )}
       </div>
 
       <progress

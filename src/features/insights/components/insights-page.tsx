@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 import { SatisfactionChart, ConversationsChart } from "./charts";
 import { CsatSummary } from "./csat-summary";
 import { FeedbackList } from "./feedback-list";
-import { KnowledgeGaps } from "./knowledge-gaps";
+
 import { KpiStrip } from "./kpi-strip";
 import { SourcesBreakdown } from "./sources-breakdown";
 import { TopQuestions } from "./top-questions";
@@ -177,15 +177,13 @@ export function InsightsPage({
         </div>
 
         <div className="grid gap-3 sm:gap-4 lg:grid-cols-3">
-          <div className="lg:col-span-2">
-            <TopQuestions items={data.topQuestions} />
-          </div>
+          <SourcesBreakdown title="Conversation status" items={data.conversationsByStatus} />
+          <SourcesBreakdown title="Public replies" items={data.conversationsByHandler} />
           <SourcesBreakdown items={data.conversationsBySource} />
         </div>
 
+        <TopQuestions items={data.topQuestions} />
         <FeedbackList items={data.negativeFeedback} />
-
-        <KnowledgeGaps gaps={data.knowledgeGaps} />
       </div>
     </div>
   );

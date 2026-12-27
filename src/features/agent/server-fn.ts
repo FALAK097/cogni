@@ -15,6 +15,7 @@ import {
 import { publishWidgetDraft } from "@/features/widget/server/widget-publication-service";
 import {
   ensureWorkspaceWidget,
+  validateEmbedHostname,
   getWidgetPublicationStatus,
   toWidgetWidgetConfig,
 } from "@/features/widget/server/widget-service";
@@ -207,3 +208,45 @@ export const setAgentEnabled = createServerFn({ method: "POST" })
 
     return { ok: true as const, enabled: data.enabled };
   });
+
+export const checkInstallation = createServerFn({ method: "GET" }).handler(async () => {
+  const { db, workspace } = await requireDashboardContext();
+  const widget = await ensureWorkspaceWidget(db, workspace.id);
+  const domains = toWidgetWidgetConfig(widget).authorizedDomains;
+  if (!widget.isEnabled || !widget.publishedVersion || !domains.length) return null;
+  const events = await db.query.domainEvent.findMany({
+    where: (event, { and, eq }) =>
+      and(
+        eq(event.workspaceId, workspace.id),
+        eq(event.entityId, widget.id),
+        eq(event.type, "widget.installed"),
+      ),
+    orderBy: (event, { desc }) => [desc(event.createdAt)],
+    limit: 100,
+    columns: { payload: true, createdAt: true },
+  });
+  for (const event of events) {
+    const signal = z
+      .object({ version: z.number(), hostname: z.string() })
+      .safeParse(JSON.parse(event.payload));
+    if (
+      !signal.success ||
+      signal.data.version !== widget.publishedVersion ||
+      !validateEmbedHostname(signal.data.hostname, domains)
+    )
+      continue;
+    const { hostname } = signal.data;
+    const session = await db.query.visitorSession.findFirst({
+      where: (v, { and, eq, gt, gte }) =>
+        and(
+          eq(v.widgetId, widget.id),
+          eq(v.hostname, hostname),
+          gt(v.messageCount, 0),
+          gte(v.createdAt, event.createdAt),
+        ),
+      columns: { id: true },
+    });
+    return { hostname, detectedAt: event.createdAt, conversation: !!session };
+  }
+  return null;
+});

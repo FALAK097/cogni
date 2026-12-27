@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
@@ -57,7 +57,7 @@ function mapRunStatus(status: string): BuildStatus {
 
 function deriveInitialState(flowState: OnboardingFlowState, forceNew: boolean): InitialWizardState {
   const workspace = forceNew
-    ? (flowState.workspaces[0] ?? null)
+    ? null
     : (flowState.workspaces.find((entry) => entry.latestOnboarding !== null) ??
       flowState.workspaces[0] ??
       null);
@@ -67,10 +67,6 @@ function deriveInitialState(flowState: OnboardingFlowState, forceNew: boolean): 
   }
 
   const status = mapRunStatus(run.status);
-  if (forceNew && (status === "COMPLETED" || workspace.status === "LIVE")) {
-    return { step: "start", workspaceId: null, workspaceName: null, job: null };
-  }
-
   const job: BuildJob = {
     workspaceId: workspace.id,
     workflowRunId: run.id,
@@ -107,6 +103,7 @@ export function OnboardingWizard({
   forceNew: boolean;
 }) {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const [initial] = useState(() => deriveInitialState(flowState, forceNew));
   const [step, setStep] = useState<WizardStep>(initial.step);
   const [workspaceId, setWorkspaceId] = useState<string | null>(initial.workspaceId);
@@ -320,6 +317,7 @@ export function OnboardingWizard({
       };
 
       setWorkspaceId(result.workspaceId);
+      void navigate({ to: "/onboarding", search: { resume: result.workspaceId }, replace: true });
       setJob(nextJob);
       setUploads([]);
       setBuildActionError(null);
@@ -387,6 +385,7 @@ export function OnboardingWizard({
     setBuildActionError(null);
     setIsRetrying(false);
     setStep("start");
+    void navigate({ to: "/onboarding", search: { new: true }, replace: true });
   }
 
   function handleDisplayNameChange(value: string) {
@@ -587,7 +586,8 @@ export function OnboardingWizard({
           </span>
         </div>
         <Link
-          to="/inbox"
+          to="/insights"
+          reloadDocument
           className="inline-flex min-h-11 items-center gap-1.5 rounded-xl px-2.5 text-sm font-medium text-muted-foreground transition-[color,background-color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
         >
           <ArrowLeft className="size-4" />
@@ -598,6 +598,23 @@ export function OnboardingWizard({
       <main className="mx-auto w-full max-w-2xl px-4 pb-16 pt-2 sm:px-6 sm:pt-4">
         <OnboardingStepper currentStep={step} />
         <div className="mt-5 sm:mt-6">{stepContent}</div>
+        {step === "building" && job && (job.status === "RUNNING" || job.status === "QUEUED") && (
+          <button
+            type="button"
+            className="mt-3 min-h-11 text-sm font-medium text-primary"
+            onClick={async () => {
+              try {
+                await switchActiveWorkspace({ data: { workspaceId: job.workspaceId } });
+                queryClient.clear();
+                window.location.assign("/agent");
+              } catch {
+                setBuildActionError("Could not open this workspace. Try again.");
+              }
+            }}
+          >
+            Customize widget while indexing →
+          </button>
+        )}
       </main>
     </div>
   );

@@ -80,6 +80,7 @@ export type DashboardAnalytics = {
   };
   conversationsOverTime: TimeSeriesPoint[];
   conversationsBySource: BreakdownItem[];
+  conversationsByHandler: BreakdownItem[];
   conversationsByStatus: BreakdownItem[];
   topQuestions: TopQuestion[];
   negativeFeedback: NegativeFeedbackItem[];
