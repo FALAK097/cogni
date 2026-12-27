@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { BauhausAvatar } from "@winkfold/avatars/bauhaus";
 import { ProfilesAvatar } from "@winkfold/avatars/profiles";
 
@@ -6,6 +7,7 @@ import { cn } from "@/lib/utils";
 /**
  * Deterministic, animated Winkfold SVG avatar wrapper with optional uploaded image fallback.
  * Uses direct pack subpath imports so only bauhaus + profiles are bundled.
+ * Pass `alt=""` when an adjacent label already identifies the avatar (decorative).
  */
 export function ClientAvatar({
   seed,
@@ -24,7 +26,10 @@ export function ClientAvatar({
   shape?: "circle" | "squircle" | "square";
   className?: string;
 }) {
-  if (imageUrl) {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const showImage = Boolean(imageUrl) && failedUrl !== imageUrl;
+
+  if (showImage && imageUrl) {
     const radiusClass =
       shape === "circle" ? "rounded-full" : shape === "square" ? "rounded-md" : "rounded-lg";
     return (
@@ -33,6 +38,9 @@ export function ClientAvatar({
         alt={alt}
         width={size}
         height={size}
+        decoding="async"
+        draggable={false}
+        onError={() => setFailedUrl(imageUrl)}
         className={cn("shrink-0 object-cover", radiusClass, className)}
         style={{ width: size, height: size }}
       />
@@ -44,6 +52,7 @@ export function ClientAvatar({
     return (
       <ProfilesAvatar
         name={name}
+        alt={alt}
         size={size}
         shape={shape}
         motion="hover"
@@ -55,6 +64,7 @@ export function ClientAvatar({
   return (
     <BauhausAvatar
       name={name}
+      alt={alt}
       size={size}
       shape={shape}
       motion="hover"

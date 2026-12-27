@@ -49,7 +49,7 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
     formFromWidget(initialData.widget, initialData.workspace),
   );
   const [baseline, setBaseline] = useState<AgentFormState>(() =>
-    formFromWidget(initialData.widget, initialData.workspace),
+    formFromWidget(initialData.widget, { ...initialData.workspace, websiteUrl: null }),
   );
   const [domainDraft, setDomainDraft] = useState("");
   const [isPublishing, setIsPublishing] = useState(false);
@@ -312,6 +312,7 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
       <SetupStrip
         readySourceCount={data.readySourceCount}
         published={Boolean(publication.current)}
+        publishedVersion={publication.current?.version ?? null}
         hasUnpublishedChanges={publication.hasUnpublishedChanges}
         hasEmbedDomain={data.hasEmbedDomain || form.authorizedDomains.length > 0}
         isLive={data.isLive}
@@ -347,20 +348,24 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
           />
         </form>
 
-        <aside className="order-1 space-y-4 lg:sticky lg:top-6 lg:order-2 lg:self-start">
-          <PlaygroundPanel
-            publicKey={data.publicKey}
-            widget={data.widget}
-            workspace={workspace}
-            hasUnpublishedChanges={publication.hasUnpublishedChanges}
-          />
-          <EmbedPanel
-            appHost={data.appHost}
-            publicKey={data.publicKey}
-            demoSlug={workspace.demoSlug}
-            currentVersion={publication.current?.version ?? null}
-            domainsCount={data.widget.authorizedDomains.length}
-          />
+        <aside className="order-1 flex flex-col gap-4 lg:sticky lg:top-6 lg:order-2 lg:self-start">
+          <div className="order-2 lg:order-1">
+            <PlaygroundPanel
+              publicKey={data.publicKey}
+              widget={data.widget}
+              workspace={workspace}
+              hasUnpublishedChanges={publication.hasUnpublishedChanges}
+            />
+          </div>
+          <div className="order-1 lg:order-2">
+            <EmbedPanel
+              appHost={data.appHost}
+              publicKey={data.publicKey}
+              demoSlug={workspace.demoSlug}
+              currentVersion={publication.current?.version ?? null}
+              domainsCount={form.authorizedDomains.length}
+            />
+          </div>
         </aside>
       </div>
     </div>

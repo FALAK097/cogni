@@ -6,7 +6,14 @@ import { toast } from "sonner";
 
 import { Loader2, Search, X } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -43,7 +50,7 @@ export function MergeLeadsDialog({
 
   const mutation = useMutation({
     mutationFn: () => {
-      if (!source || !target) throw new Error("Select a lead first.");
+      if (!selected || !source || !target) throw new Error("Select a lead first.");
       return mergeLeads({
         data: {
           sourceContactId: source.id,
@@ -75,25 +82,30 @@ export function MergeLeadsDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="rounded-2xl bg-popover p-5 shadow-none ring-0 sm:max-w-md"
+        className="gap-4 rounded-2xl bg-popover p-5 shadow-none ring-0 sm:max-w-md"
       >
-        <div className="flex items-center justify-between gap-3">
-          <DialogTitle className="font-display text-base font-semibold text-foreground">
-            Merge lead
-          </DialogTitle>
+        <DialogHeader className="flex-row items-center justify-between gap-3 space-y-0">
+          <div className="min-w-0">
+            <DialogTitle className="font-display text-base font-semibold text-foreground">
+              Merge lead
+            </DialogTitle>
+            <DialogDescription className="truncate text-xs text-muted-foreground">
+              {currentLead.name}
+            </DialogDescription>
+          </div>
           <Button
             type="button"
             variant="ghost"
             size="icon"
             aria-label="Close"
             onClick={() => handleOpenChange(false)}
-            className="size-10 shrink-0 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="size-11 shrink-0 text-muted-foreground hover:bg-muted hover:text-foreground sm:size-9"
           >
             <X className="size-4" />
           </Button>
-        </div>
+        </DialogHeader>
 
-        <div className="mt-4 space-y-4">
+        <div className="space-y-3">
           <div className="relative">
             <Search
               className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
@@ -102,32 +114,36 @@ export function MergeLeadsDialog({
             <Input
               type="search"
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setSelectedId(null);
+              }}
               placeholder="Search leads"
               aria-label="Search leads to merge"
-              className="h-11 min-h-11 w-full rounded-xl border-0 bg-muted pr-3 pl-9 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring sm:h-10 sm:min-h-10 sm:text-sm"
+              className="h-11 min-h-11 w-full rounded-xl pr-3 pl-9 text-base sm:h-10 sm:min-h-10 sm:text-sm"
             />
           </div>
 
-          <div className="max-h-56 space-y-1 overflow-y-auto">
+          <div className="max-h-56 space-y-0.5 overflow-y-auto">
             {isFetching && candidates.length === 0 ? (
-              <div className="flex items-center justify-center py-4 text-muted-foreground">
-                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              <div className="flex items-center justify-center py-6 text-muted-foreground">
+                <Loader2 className="size-4 animate-spin" aria-label="Searching leads" />
               </div>
             ) : candidates.length === 0 ? (
-              <p className="py-4 text-center text-sm text-muted-foreground">No other leads.</p>
+              <p className="py-6 text-center text-sm text-muted-foreground">No other leads.</p>
             ) : (
               candidates.map((lead) => {
                 const active = selectedId === lead.id;
                 return (
-                  <button
+                  <Button
                     key={lead.id}
                     type="button"
+                    variant="ghost"
                     aria-pressed={active}
                     onClick={() => setSelectedId(lead.id)}
                     className={cn(
-                      "flex min-h-11 w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left transition-[background-color,transform] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:scale-[0.99]",
-                      active ? "bg-accent text-foreground" : "hover:bg-muted",
+                      "flex h-auto min-h-11 w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left font-normal whitespace-normal transition-[background-color,transform] duration-150 ease-out active:scale-[0.99]",
+                      active ? "bg-accent text-foreground hover:bg-accent" : "hover:bg-muted",
                     )}
                   >
                     <span className="min-w-0">
@@ -145,7 +161,7 @@ export function MergeLeadsDialog({
                         Selected
                       </span>
                     )}
-                  </button>
+                  </Button>
                 );
               })
             )}
@@ -174,13 +190,13 @@ export function MergeLeadsDialog({
             </div>
           </div>
 
-          <div className="flex justify-end gap-2">
+          <DialogFooter className="pt-1">
             <Button
               type="button"
               variant="secondary"
               disabled={mutation.isPending}
               onClick={() => handleOpenChange(false)}
-              className="min-h-11 rounded-xl bg-muted px-4 text-sm text-foreground hover:bg-accent sm:min-h-10"
+              className="min-h-11 px-4 text-sm sm:min-h-10"
             >
               Cancel
             </Button>
@@ -188,12 +204,12 @@ export function MergeLeadsDialog({
               type="button"
               disabled={!selected || mutation.isPending}
               onClick={() => mutation.mutate()}
-              className="min-h-11 gap-2 rounded-xl px-5 sm:min-h-10"
+              className="min-h-11 gap-2 px-5 text-sm sm:min-h-10"
             >
               {mutation.isPending && <Loader2 className="size-4 animate-spin" />}
               Merge
             </Button>
-          </div>
+          </DialogFooter>
         </div>
       </DialogContent>
     </Dialog>

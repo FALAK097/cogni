@@ -2,6 +2,7 @@
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
+import { Skeleton } from "@/components/ui/skeleton";
 import { getCsatSummary } from "@/features/insights/server-fn";
 import { formatCount, INSIGHTS_QUERY_KEY, type InsightsRange } from "@/features/insights/utils";
 
@@ -36,7 +37,11 @@ export function CsatSummary({ range }: { range: InsightsRange }) {
         Customer satisfaction
       </h2>
       {isPending || !data ? (
-        <p className="mt-3 text-sm text-muted-foreground">Loading…</p>
+        <output className="mt-3 block space-y-2" aria-label="Loading satisfaction summary">
+          <Skeleton className="h-8 w-24 rounded-lg" />
+          <Skeleton className="h-3 w-32 rounded-md" />
+          <Skeleton className="h-16 w-full rounded-xl" />
+        </output>
       ) : data.total === 0 || data.average === null ? (
         <p className="mt-3 text-sm text-muted-foreground">No CSAT responses.</p>
       ) : (
@@ -56,11 +61,18 @@ export function CsatSummary({ range }: { range: InsightsRange }) {
                 const count = data.distribution[rating as 1 | 2 | 3 | 4 | 5];
                 const percent = data.total > 0 ? (count / data.total) * 100 : 0;
                 return (
-                  <div key={rating} className="flex items-center gap-2.5">
-                    <span className="w-6 shrink-0 text-xs text-muted-foreground tabular-nums">
+                  <div
+                    key={rating}
+                    className="flex items-center gap-2.5"
+                    aria-label={`${rating} of 5: ${count} ${count === 1 ? "response" : "responses"}`}
+                  >
+                    <span className="w-5 shrink-0 text-xs text-muted-foreground tabular-nums">
                       {rating}
                     </span>
-                    <div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-muted">
+                    <div
+                      className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-muted"
+                      aria-hidden="true"
+                    >
                       <div
                         className="h-full rounded-full bg-primary"
                         style={{
@@ -76,14 +88,14 @@ export function CsatSummary({ range }: { range: InsightsRange }) {
               })}
             </div>
           </div>
-          <div>
+          <div className="min-w-0">
             <h3 className="text-xs font-medium text-muted-foreground">Recent comments</h3>
             {data.comments.length === 0 ? (
               <p className="mt-2 text-sm text-muted-foreground">No comments yet.</p>
             ) : (
-              <ul className="mt-2 space-y-1">
+              <ul className="mt-2 space-y-1.5">
                 {data.comments.map((entry) => (
-                  <li key={entry.id} className="rounded-xl px-3 py-2">
+                  <li key={entry.id} className="rounded-xl bg-background px-3 py-2.5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-medium text-foreground tabular-nums">
                         {entry.rating} / 5

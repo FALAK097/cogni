@@ -7,6 +7,7 @@ import { ClientAvatar } from "@/components/brand/client-avatar";
 import { CogniMascot } from "@/components/brand/cogni-mascot";
 import { ExternalLink, RotateCcw, Send, ThumbsDown, ThumbsUp } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { Textarea } from "@/components/ui/textarea";
 import { getPublicDemoConfig } from "@/features/demo/server-fn";
 import {
@@ -74,17 +75,26 @@ function DemoPreviewPage() {
   const [activeCard, setActiveCard] = useState<OpenUiCardState | null>(null);
 
   useEffect(() => {
-    scrollEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    scrollEndRef.current?.scrollIntoView({
+      behavior: reduceMotion ? "auto" : "smooth",
+      block: "end",
+    });
   }, [messages, isStreaming]);
 
   if (!demo) {
     return (
-      <div className="flex min-h-dvh flex-col items-center justify-center bg-paper px-5 text-center">
-        <CogniMascot size={48} mood="idle" />
-        <h1 className="mt-4 font-display text-2xl font-bold text-foreground">Demo unavailable</h1>
+      <div className="flex min-h-dvh flex-col items-center justify-center bg-paper px-5 text-center text-foreground">
+        <CogniMascot size={56} mood="idle" />
+        <h1 className="mt-4 font-display text-2xl font-bold tracking-tight text-foreground">
+          This demo isn&apos;t available
+        </h1>
+        <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
+          The link may have expired, or the business paused its public demo.
+        </p>
         <Link
           to="/"
-          className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-primary px-5 text-sm font-medium text-primary-foreground transition-[opacity,transform] duration-150 ease-out hover:opacity-90 active:scale-[0.97]"
+          className={cn(buttonVariants({ size: "lg", className: "mt-6 rounded-xl px-5" }))}
         >
           Back to Cogni
         </Link>
@@ -137,6 +147,7 @@ function DemoPreviewPage() {
     }
     setInput("");
     setIsStreaming(true);
+    let activeAssistantId: string = tempAssistantId;
 
     try {
       const response = await fetch(`/api/demo/${demo.workspace.demoSlug}/chat`, {
@@ -157,7 +168,6 @@ function DemoPreviewPage() {
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
       let buffer = "";
-      let activeAssistantId: string = tempAssistantId;
 
       while (true) {
         const { done, value } = await reader.read();
@@ -212,9 +222,10 @@ function DemoPreviewPage() {
     } catch (error) {
       const message = error instanceof Error ? error.message : "Something went wrong.";
       toast.error(message);
+      const failedId = activeAssistantId;
       setMessages((prev) =>
         prev.map((m) =>
-          m.id === tempAssistantId && !m.body
+          (m.id === failedId || m.id === tempAssistantId) && !m.body
             ? { ...m, body: "I couldn't respond right now. Please try again." }
             : m,
         ),
@@ -245,7 +256,7 @@ function DemoPreviewPage() {
     );
 
     try {
-      await fetch(`/api/demo/${demo.workspace.demoSlug}/feedback`, {
+      const response = await fetch(`/api/demo/${demo.workspace.demoSlug}/feedback`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -255,6 +266,7 @@ function DemoPreviewPage() {
           reason,
         }),
       });
+      if (!response.ok) throw new Error("Feedback request failed.");
     } catch {
       toast.error("Could not save feedback.");
     }
@@ -296,12 +308,12 @@ function DemoPreviewPage() {
     >
       <div className="mx-auto flex min-h-dvh max-w-2xl flex-col bg-background">
         {/* Flat Header */}
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 bg-background/95 px-4 backdrop-blur-sm sm:px-6">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 bg-background px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <ClientAvatar
               seed={demo.workspace.avatarSeed}
               imageUrl={demo.workspace.logo}
-              alt={demo.workspace.name}
+              alt=""
               size={36}
               variant="bauhaus"
             />
@@ -324,20 +336,23 @@ function DemoPreviewPage() {
 
           <div className="flex shrink-0 items-center gap-1">
             {messages.length > 0 && (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon"
                 aria-label="New conversation"
                 disabled={isStreaming}
                 onClick={handleReset}
-                className="flex min-h-10 min-w-10 items-center justify-center rounded-lg text-muted-foreground transition-[background-color,color] duration-150 ease-out hover:bg-muted hover:text-foreground"
+                className="size-11 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
               >
                 <RotateCcw className="size-4" />
-              </button>
+              </Button>
             )}
             <Link
               to="/"
-              className="rounded-lg px-2.5 py-1.5 text-[11px] font-medium text-muted-foreground transition-colors duration-150 ease-out hover:bg-muted hover:text-foreground"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-muted-foreground transition-colors duration-150 ease-out hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
+              <CogniMascot size={18} mood="idle" trackCursor={false} />
               Cogni
             </Link>
           </div>
@@ -350,7 +365,7 @@ function DemoPreviewPage() {
               <ClientAvatar
                 seed={demo.workspace.avatarSeed}
                 imageUrl={demo.workspace.logo}
-                alt={demo.workspace.name}
+                alt=""
                 size={56}
                 variant="bauhaus"
               />
@@ -375,20 +390,21 @@ function DemoPreviewPage() {
               ) : (
                 <div className="mt-7 grid w-full max-w-lg gap-2 sm:grid-cols-2">
                   {demo.widget.starterPrompts.map((prompt) => (
-                    <button
+                    <Button
                       key={prompt}
                       type="button"
+                      variant="ghost"
                       onClick={() => void sendMessage(prompt)}
-                      className="min-h-11 rounded-xl bg-surface-subtle px-4 py-3 text-left text-sm font-medium text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-muted active:scale-[0.98]"
+                      className="h-auto min-h-11 justify-start whitespace-normal rounded-xl bg-surface-subtle px-4 py-3 text-left text-sm leading-snug font-medium text-foreground hover:bg-muted active:scale-[0.98]"
                     >
                       {prompt}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               )}
             </div>
           ) : (
-            <div className="space-y-5">
+            <div className="space-y-5" role="log" aria-label="Conversation">
               {messages.map((message, index) => {
                 const isLast = index === messages.length - 1;
                 const activeStream = isStreaming && isLast && message.role === "assistant";
@@ -411,7 +427,7 @@ function DemoPreviewPage() {
                     <ClientAvatar
                       seed={demo.workspace.avatarSeed}
                       imageUrl={demo.workspace.logo}
-                      alt={demo.workspace.name}
+                      alt=""
                       size={28}
                       variant="bauhaus"
                       className="mt-0.5"
@@ -445,7 +461,7 @@ function DemoPreviewPage() {
                                   href={href}
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="inline-flex max-w-56 items-center gap-1 rounded-lg bg-muted px-2.5 py-1 text-[11px] font-medium text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground"
+                                  className="inline-flex min-h-8 max-w-56 items-center gap-1 rounded-lg bg-muted px-2.5 py-1 text-[11px] font-medium text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                                 >
                                   <span className="truncate">{citation.title}</span>
                                   <ExternalLink className="size-3 shrink-0" />
@@ -467,47 +483,56 @@ function DemoPreviewPage() {
                       {!activeStream && message.body && conversationId && (
                         <div className="space-y-2">
                           <div className="flex items-center gap-1">
-                            <button
+                            <Button
                               type="button"
+                              variant="ghost"
+                              size="icon"
                               aria-label="Helpful"
+                              aria-pressed={message.feedback === "positive"}
                               onClick={() => void submitFeedback(message.id, "positive")}
                               className={cn(
-                                "flex min-h-9 min-w-9 items-center justify-center rounded-lg transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.95]",
+                                "size-11 rounded-lg",
                                 message.feedback === "positive"
                                   ? "bg-muted text-foreground"
                                   : "text-muted-foreground hover:bg-muted hover:text-foreground",
                               )}
                             >
                               <ThumbsUp className="size-3.5" />
-                            </button>
-                            <button
+                            </Button>
+                            <Button
                               type="button"
+                              variant="ghost"
+                              size="icon"
                               aria-label="Not helpful"
+                              aria-pressed={message.feedback === "negative"}
                               onClick={() => void submitFeedback(message.id, "negative")}
                               className={cn(
-                                "flex min-h-9 min-w-9 items-center justify-center rounded-lg transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.95]",
+                                "size-11 rounded-lg",
                                 message.feedback === "negative"
                                   ? "bg-muted text-foreground"
                                   : "text-muted-foreground hover:bg-muted hover:text-foreground",
                               )}
                             >
                               <ThumbsDown className="size-3.5" />
-                            </button>
+                            </Button>
                           </div>
 
                           {message.feedback === "negative" && message.showReasons && (
                             <div className="flex flex-wrap gap-1.5">
                               {NEGATIVE_REASONS.map((item) => (
-                                <button
+                                <Button
                                   key={item.id}
                                   type="button"
+                                  variant="ghost"
+                                  size="sm"
+                                  aria-pressed={message.feedbackReason === item.id}
                                   onClick={() =>
                                     void submitFeedback(message.id, "negative", item.id)
                                   }
-                                  className="min-h-8 rounded-lg bg-muted px-2.5 text-xs font-medium text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-accent active:scale-[0.97]"
+                                  className="h-auto min-h-11 rounded-lg bg-muted px-3 text-xs font-medium text-foreground hover:bg-accent sm:min-h-9"
                                 >
                                   {item.label}
-                                </button>
+                                </Button>
                               ))}
                             </div>
                           )}
@@ -522,25 +547,26 @@ function DemoPreviewPage() {
                   <OpenUiCard card={activeCard} onAction={handleCardAction} />
                 </div>
               ) : null}
-              <div ref={scrollEndRef} />
+              <div ref={scrollEndRef} className="h-px scroll-mb-24" />
             </div>
           )}
         </main>
 
         {/* Sticky Flat Composer */}
-        <footer className="sticky bottom-0 bg-background px-4 pb-4 pt-2 sm:px-6 sm:pb-6">
+        <footer className="sticky bottom-0 bg-background px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6 sm:pb-6">
           <form
             onSubmit={(event) => {
               event.preventDefault();
               void sendMessage(input);
             }}
-            className="flex items-end gap-2 rounded-2xl bg-muted p-1.5"
+            className="flex items-end gap-2 rounded-2xl bg-muted p-1.5 focus-within:ring-2 focus-within:ring-[color:var(--widget-primary)] focus-within:ring-offset-2 focus-within:ring-offset-background"
           >
             <Textarea
               rows={1}
               value={input}
               onChange={(event) => setInput(event.target.value)}
               onKeyDown={(event) => {
+                if (event.nativeEvent.isComposing) return;
                 if (event.key === "Enter" && !event.shiftKey) {
                   event.preventDefault();
                   void sendMessage(input);
@@ -548,7 +574,7 @@ function DemoPreviewPage() {
               }}
               placeholder={demo.widget.inputPlaceholder}
               aria-label="Message"
-              className="max-h-32 min-h-11 flex-1 resize-none border-0 bg-transparent px-3 py-2.5 text-base text-foreground shadow-none placeholder:text-muted-foreground sm:text-sm"
+              className="max-h-32 min-h-11 flex-1 resize-none border-0 bg-transparent px-3 py-2.5 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-0 sm:text-sm"
             />
             <Button
               type="submit"

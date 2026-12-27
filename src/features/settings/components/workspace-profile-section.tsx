@@ -24,12 +24,12 @@ import { TRADE_VERTICALS, type TradeVertical } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
 const FIELD_CLASS =
-  "min-h-11 h-11 w-full rounded-xl border-0 bg-background px-3 text-base text-foreground placeholder:text-muted-foreground shadow-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-10 sm:text-sm";
+  "h-11 min-h-11 w-full rounded-xl bg-background px-3 text-base text-foreground placeholder:text-muted-foreground sm:h-10 sm:min-h-10 sm:text-sm";
 const TEXTAREA_CLASS =
-  "min-h-16 w-full rounded-xl border-0 bg-background px-3 py-2.5 text-base text-foreground placeholder:text-muted-foreground shadow-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm";
+  "min-h-16 w-full rounded-xl bg-background px-3 py-2.5 text-base text-foreground placeholder:text-muted-foreground sm:min-h-20 sm:text-sm";
 const SELECT_TRIGGER_CLASS =
-  "h-11 w-full min-w-0 rounded-xl border-0 bg-background px-3 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=default]:h-11 sm:text-sm";
-const LABEL_CLASS = "mb-1.5 block text-xs font-medium text-muted-foreground";
+  "h-11 w-full min-w-0 rounded-xl bg-background px-3 text-base data-[size=default]:h-11 sm:h-10 sm:text-sm";
+const LABEL_CLASS = "mb-1.5 text-xs font-medium text-muted-foreground";
 
 const TRADE_OPTIONS = TRADE_VERTICALS.map((value) => ({
   value,
@@ -82,6 +82,8 @@ export function WorkspaceProfileSection({
   const [businessDays, setBusinessDays] = useState<number[]>(profile.businessDays);
   const [businessHoursStart, setBusinessHoursStart] = useState(profile.businessHoursStart);
   const [businessHoursEnd, setBusinessHoursEnd] = useState(profile.businessHoursEnd);
+  const [nameError, setNameError] = useState(false);
+  const [awayMessageError, setAwayMessageError] = useState(false);
 
   const timezoneOptions = (
     TIMEZONE_SUGGESTIONS.includes(timezone)
@@ -136,10 +138,11 @@ export function WorkspaceProfileSection({
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!canManage) return;
-    if (awayMessageEnabled && !awayMessage.trim()) {
-      toast.error("Write an after-hours auto-reply message.");
-      return;
-    }
+    const missingName = !name.trim();
+    const missingAway = awayMessageEnabled && !awayMessage.trim();
+    setNameError(missingName);
+    setAwayMessageError(missingAway);
+    if (missingName || missingAway) return;
     mutation.mutate();
   }
 
@@ -172,11 +175,19 @@ export function WorkspaceProfileSection({
               id="settings-name"
               type="text"
               required
+              maxLength={120}
+              aria-invalid={nameError || undefined}
               disabled={!canManage}
               value={name}
-              onChange={(event) => setName(event.target.value)}
+              onChange={(event) => {
+                setName(event.target.value);
+                if (nameError) setNameError(false);
+              }}
               className={FIELD_CLASS}
             />
+            {nameError && (
+              <p className="mt-1 text-xs text-destructive">Workspace name is required.</p>
+            )}
           </div>
           <div>
             <Label htmlFor="settings-trade" className={LABEL_CLASS}>
@@ -218,6 +229,7 @@ export function WorkspaceProfileSection({
               id="settings-website"
               type="text"
               inputMode="url"
+              maxLength={500}
               disabled={!canManage}
               placeholder="https://example.com"
               value={websiteUrl}
@@ -232,6 +244,8 @@ export function WorkspaceProfileSection({
             <Input
               id="settings-phone"
               type="tel"
+              autoComplete="tel"
+              maxLength={40}
               disabled={!canManage}
               placeholder="+1 555 010 2000"
               value={phone}
@@ -287,6 +301,7 @@ export function WorkspaceProfileSection({
             <Textarea
               id="settings-hours"
               rows={3}
+              maxLength={2000}
               disabled={!canManage}
               placeholder="Mon–Fri 9:00–17:00"
               value={businessHours}
@@ -305,21 +320,23 @@ export function WorkspaceProfileSection({
                 {BUSINESS_DAY_OPTIONS.map((day) => {
                   const selected = businessDays.includes(day.value);
                   return (
-                    <button
+                    <Button
                       key={day.value}
                       type="button"
+                      variant="ghost"
                       aria-pressed={selected}
+                      aria-label={day.label}
                       disabled={!canManage || (selected && businessDays.length === 1)}
                       onClick={() => toggleBusinessDay(day.value)}
                       className={cn(
-                        "min-h-11 min-w-11 rounded-xl px-3 text-sm font-medium transition-[background-color,color,transform] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10",
+                        "min-h-11 min-w-11 rounded-xl px-3 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10",
                         selected
-                          ? "bg-accent text-foreground"
-                          : "bg-background text-muted-foreground hover:text-foreground",
+                          ? "bg-accent text-foreground hover:bg-accent"
+                          : "bg-background text-muted-foreground hover:bg-background hover:text-foreground",
                       )}
                     >
                       {day.label}
-                    </button>
+                    </Button>
                   );
                 })}
               </div>
@@ -369,7 +386,10 @@ export function WorkspaceProfileSection({
                 id="settings-away-enabled"
                 checked={awayMessageEnabled}
                 disabled={!canManage}
-                onCheckedChange={setAwayMessageEnabled}
+                onCheckedChange={(checked) => {
+                  setAwayMessageEnabled(checked);
+                  if (!checked) setAwayMessageError(false);
+                }}
               />
             </div>
             <div>
@@ -381,21 +401,28 @@ export function WorkspaceProfileSection({
                 rows={3}
                 required={awayMessageEnabled}
                 maxLength={500}
+                aria-invalid={awayMessageError || undefined}
                 disabled={!canManage || !awayMessageEnabled}
                 value={awayMessage}
-                onChange={(event) => setAwayMessage(event.target.value)}
+                onChange={(event) => {
+                  setAwayMessage(event.target.value);
+                  if (awayMessageError && event.target.value.trim()) setAwayMessageError(false);
+                }}
                 className={TEXTAREA_CLASS}
               />
+              {awayMessageError && (
+                <p className="mt-1 text-xs text-destructive">Auto-reply message is required.</p>
+              )}
             </div>
           </div>
         </div>
 
         {canManage && (
-          <div className="mt-4 flex justify-end">
+          <div className="mt-5 flex justify-end">
             <Button
               type="submit"
               disabled={mutation.isPending || !isDirty}
-              className="min-h-11 gap-2 rounded-xl px-5 sm:min-h-10"
+              className="min-h-11 gap-2 px-5 text-sm sm:min-h-10"
             >
               {mutation.isPending && <Loader2 className="size-4 animate-spin" />}
               Save

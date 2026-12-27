@@ -3,6 +3,8 @@ import { Streamdown } from "streamdown";
 
 import { ClientAvatar } from "@/components/brand/client-avatar";
 import { RotateCcw, Send } from "@/components/icons";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import type { WidgetWidgetConfig } from "@/features/widget/domain";
 import { cn } from "@/lib/utils";
 
@@ -275,13 +277,14 @@ export function PlaygroundPanel({
         </div>
         {hasUnpublishedChanges && (
           <span className="shrink-0 rounded-md bg-background px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
-            Using saved draft
+            Draft
           </span>
         )}
       </div>
 
       <div
         ref={scrollRef}
+        aria-busy={isStreaming || isStarting}
         className="chat-scrollbar flex max-h-80 min-h-48 flex-col gap-3 overflow-y-auto pr-1"
       >
         {messages.length === 0 ? (
@@ -306,15 +309,16 @@ export function PlaygroundPanel({
               starterPrompts.length > 0 && (
                 <div className="grid gap-1.5 pl-8">
                   {starterPrompts.map((prompt) => (
-                    <button
+                    <Button
                       key={prompt}
                       type="button"
+                      variant="ghost"
                       disabled={composerDisabled}
                       onClick={() => void sendMessage(prompt)}
-                      className="min-h-11 rounded-xl bg-background px-3 py-2 text-left text-xs font-medium text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-muted active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 sm:min-h-9"
+                      className="h-auto min-h-11 justify-start rounded-xl bg-background px-3 py-2 text-left text-xs font-medium whitespace-normal text-foreground hover:bg-muted sm:min-h-9"
                     >
                       {prompt}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               )
@@ -370,13 +374,15 @@ export function PlaygroundPanel({
         >
           <span className="min-w-0">{error}</span>
           {!sessionId && !isStarting && (
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={() => void startSession(null)}
-              className="min-h-9 shrink-0 rounded-lg px-2 font-medium text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-muted active:scale-[0.97]"
+              className="min-h-11 shrink-0 rounded-lg px-2 font-medium text-foreground hover:bg-muted sm:min-h-8"
             >
               Retry
-            </button>
+            </Button>
           )}
         </div>
       )}
@@ -386,9 +392,9 @@ export function PlaygroundPanel({
           event.preventDefault();
           void sendMessage(input);
         }}
-        className="flex items-end gap-2 rounded-xl bg-background p-1.5"
+        className="flex items-end gap-2 rounded-xl bg-background p-1.5 transition-[box-shadow] duration-150 ease-out focus-within:ring-2 focus-within:ring-ring/30"
       >
-        <textarea
+        <Textarea
           rows={1}
           value={input}
           disabled={composerDisabled}
@@ -401,28 +407,31 @@ export function PlaygroundPanel({
           }}
           placeholder={widget.inputPlaceholder}
           aria-label="Message"
-          className="max-h-28 min-h-11 flex-1 resize-none bg-transparent px-3 py-2.5 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-none disabled:opacity-50 sm:text-sm"
+          className="max-h-28 min-h-11 w-auto flex-1 resize-none rounded-xl border-0 bg-transparent px-3 py-2.5 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-0 disabled:opacity-50 sm:text-sm md:text-sm"
         />
-        <button
+        <Button
           type="submit"
+          size="icon"
           aria-label="Send message"
           disabled={composerDisabled || !input.trim()}
-          className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground transition-[opacity,transform] duration-150 ease-out hover:opacity-90 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40"
+          className="size-11 min-h-11 min-w-11 shrink-0 rounded-xl"
         >
           <Send className="size-4" />
-        </button>
+        </Button>
       </form>
 
       <div className="flex items-center justify-between gap-2">
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="sm"
           disabled={isStreaming || isStarting}
           onClick={handleRestart}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-1 text-xs font-medium text-muted-foreground transition-[color,transform] duration-150 ease-out hover:text-foreground active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 sm:min-h-9"
+          className="min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-muted-foreground hover:text-foreground sm:min-h-9"
         >
           <RotateCcw className={cn("size-3.5", isStarting && "animate-spin")} />
           Restart
-        </button>
+        </Button>
       </div>
     </section>
   );

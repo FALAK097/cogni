@@ -1,7 +1,16 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import { Streamdown } from "streamdown";
 
 import { ClientAvatar } from "@/components/brand/client-avatar";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -9,6 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import { CsatCard } from "@/features/widget-chat/CsatCard";
 import {
   OpenUiCard,
@@ -21,6 +31,7 @@ import {
 } from "@/features/widget-chat/openui";
 import {
   ChevronDown,
+  Loader2,
   Phone,
   RotateCcw,
   Send,
@@ -231,6 +242,7 @@ function writeStorage(key: string, value: unknown) {
 function IntakeField({
   field,
   value,
+  required = false,
   onChange,
 }: {
   field: {
@@ -242,16 +254,20 @@ function IntakeField({
     options?: string[];
   };
   value: string;
+  required?: boolean;
   onChange: (value: string) => void;
 }) {
+  const inputId = useId();
+  const labelClass = "block text-xs font-medium text-black/65";
   const commonClass =
-    "min-h-11 w-full rounded-xl bg-white/80 px-3 text-base text-[#151b17] outline-none ring-offset-0 placeholder:text-black/35 focus-visible:ring-2 sm:text-sm";
-  return (
-    <label className="block min-w-0 space-y-1">
-      <span className="block text-[11px] font-semibold tracking-wide text-black/60 uppercase">
-        {field.label}
-      </span>
-      {field.type === "select" ? (
+    "h-11 min-h-11 w-full rounded-xl border-0 bg-white/85 px-3 text-base text-[#151b17] shadow-none placeholder:text-black/35 focus-visible:ring-2 focus-visible:ring-current sm:text-sm md:text-sm";
+
+  if (field.type === "select") {
+    return (
+      <div className="min-w-0 space-y-1.5">
+        <span id={`${inputId}-label`} className={labelClass}>
+          {field.label}
+        </span>
         <Select
           value={value || null}
           items={(field.options ?? []).map((option) => ({ value: option, label: option }))}
@@ -260,38 +276,55 @@ function IntakeField({
           }}
         >
           <SelectTrigger
-            aria-label={field.label}
-            className="h-11 w-full min-w-0 rounded-xl border-0 bg-white/80 px-3 text-base text-[#151b17] shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-current data-[size=default]:h-11 sm:text-sm"
+            aria-labelledby={`${inputId}-label`}
+            aria-required={required}
+            className="h-11 w-full min-w-0 rounded-xl border-0 bg-white/85 px-3 text-base text-[#151b17] shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-current data-[size=default]:h-11 sm:text-sm"
           >
             <SelectValue placeholder="Select" />
           </SelectTrigger>
           <SelectContent className="rounded-xl bg-white shadow-none ring-0">
             {(field.options ?? []).map((option) => (
-              <SelectItem key={option} value={option}>
+              <SelectItem key={option} value={option} className="min-h-11 sm:min-h-9">
                 {option}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
-      ) : field.type === "textarea" ? (
-        <textarea
+      </div>
+    );
+  }
+
+  if (field.type === "textarea") {
+    return (
+      <label htmlFor={inputId} className="block min-w-0 space-y-1.5">
+        <span className={labelClass}>{field.label}</span>
+        <Textarea
+          id={inputId}
           value={value}
+          required={required}
           onChange={(event) => onChange(event.target.value)}
           placeholder={field.placeholder}
           rows={2}
-          className={cn(commonClass, "py-2.5")}
+          className={cn(commonClass, "min-h-20 resize-none py-2.5")}
         />
-      ) : (
-        <input
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          type={field.type === "phone" ? "tel" : field.type}
-          autoComplete={field.autoComplete}
-          placeholder={field.placeholder}
-          inputMode={field.type === "phone" ? "tel" : undefined}
-          className={commonClass}
-        />
-      )}
+      </label>
+    );
+  }
+
+  return (
+    <label htmlFor={inputId} className="block min-w-0 space-y-1.5">
+      <span className={labelClass}>{field.label}</span>
+      <Input
+        id={inputId}
+        value={value}
+        required={required}
+        onChange={(event) => onChange(event.target.value)}
+        type={field.type === "phone" ? "tel" : field.type}
+        autoComplete={field.autoComplete}
+        placeholder={field.placeholder}
+        inputMode={field.type === "phone" ? "tel" : undefined}
+        className={commonClass}
+      />
     </label>
   );
 }
@@ -319,6 +352,12 @@ export function ChatSurface({
 }) {
   const headerInk = useMemo(() => readableInk(config.primaryColor), [config.primaryColor]);
   const capture = config.visitorCaptureConfig;
+  const hasIntakeFields = useMemo(
+    () =>
+      STANDARD_FIELDS.some((field) => capture.fields[field.key]?.enabled) ||
+      capture.customFields.length > 0,
+    [capture],
+  );
   const storageKey = `cogni:widget:${publicKey}`;
   const leadStorageKey = `cogni:lead:${publicKey}`;
 
@@ -344,7 +383,8 @@ export function ChatSurface({
   const [uploading, setUploading] = useState(false);
   const [closed, setClosed] = useState(false);
   const [pendingCsat, setPendingCsat] = useState<{ conversationId: string } | null>(null);
-  const [csatSubmitted, setCsatSubmitted] = useState(false);
+  const [csatSubmittedFor, setCsatSubmittedFor] = useState<string | null>(null);
+  const [intakeSubmitting, setIntakeSubmitting] = useState(false);
   const [csatDismissedFor, setCsatDismissedFor] = useState<string | null>(null);
   const [csatRating, setCsatRating] = useState<number | null>(null);
   const [csatComment, setCsatComment] = useState("");
@@ -436,7 +476,7 @@ export function ChatSurface({
           setMessages([]);
           setPendingLead(null);
           setPendingCsat(null);
-          setCsatSubmitted(false);
+          setCsatSubmittedFor(null);
           setCsatDismissedFor(null);
           setCsatRating(null);
           setCsatComment("");
@@ -455,6 +495,7 @@ export function ChatSurface({
           );
           setIntakeOpen(
             !preview &&
+              hasIntakeFields &&
               !savedLead &&
               !data.visitor?.leadCapturedAt &&
               capture.triggerMode === "ON_FIRST_CONVO",
@@ -480,6 +521,7 @@ export function ChatSurface({
 
         const shouldPrompt =
           !preview &&
+          hasIntakeFields &&
           !savedLead &&
           !data.visitor?.leadCapturedAt &&
           history.length === 0 &&
@@ -496,6 +538,7 @@ export function ChatSurface({
     [
       browserSessionId,
       capture.triggerMode,
+      hasIntakeFields,
       hostname,
       leadStorageKey,
       metadata,
@@ -515,12 +558,15 @@ export function ChatSurface({
   }, []);
 
   const showCsatCard = Boolean(
-    pendingCsat && !csatSubmitted && !preview && pendingCsat.conversationId !== csatDismissedFor,
+    pendingCsat &&
+    !preview &&
+    pendingCsat.conversationId !== csatSubmittedFor &&
+    pendingCsat.conversationId !== csatDismissedFor,
   );
 
   useEffect(() => {
     scrollEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [messages, streaming, intakeOpen, showCsatCard]);
+  }, [messages, streaming, intakeOpen, showCsatCard, activeCard, csatMessage]);
 
   useEffect(() => {
     if (intakeOpen) {
@@ -654,6 +700,7 @@ export function ChatSurface({
   );
 
   const openIntake = useCallback(() => {
+    if (!hasIntakeFields) return;
     setIntakeValues((previous) => {
       if (previous.name || previous.email || previous.phone) return previous;
       return {
@@ -665,10 +712,11 @@ export function ChatSurface({
     });
     setIntakeError(null);
     setIntakeOpen(true);
-  }, [storedLead, visitor]);
+  }, [hasIntakeFields, storedLead, visitor]);
 
   async function handleIntakeSubmit(event: React.FormEvent) {
     event.preventDefault();
+    if (intakeSubmitting) return;
     const validation = validateIntake(intakeValues, capture);
     if (!validation.ok) {
       setIntakeError(validation.error);
@@ -684,19 +732,24 @@ export function ChatSurface({
       zipCode: intakeValues.zipCode.trim(),
     };
 
-    if (visitorSessionId && token && !preview) {
-      const ok = await submitLead(values, visitorSessionId, token, "form");
-      if (!ok) {
-        setIntakeError("Could not save your details. Try again.");
+    setIntakeSubmitting(true);
+    try {
+      if (visitorSessionId && token && !preview) {
+        const ok = await submitLead(values, visitorSessionId, token, "form");
+        if (!ok) {
+          setIntakeError("Could not save your details. Try again.");
+          return;
+        }
+        setPendingLead(values);
+        setIntakeOpen(false);
         return;
       }
+
       setPendingLead(values);
       setIntakeOpen(false);
-      return;
+    } finally {
+      setIntakeSubmitting(false);
     }
-
-    setPendingLead(values);
-    setIntakeOpen(false);
   }
 
   async function sendMessage(rawText: string) {
@@ -904,7 +957,7 @@ export function ChatSurface({
 
       setMessages((previous) => {
         const nextUserTurns = previous.filter((message) => message.role === "user").length;
-        if (!preview && !captured && !intakeOpen) {
+        if (!preview && hasIntakeFields && !captured && !intakeOpen) {
           if (
             capture.triggerMode === "AFTER_N_MESSAGES" &&
             nextUserTurns >= capture.messageThreshold
@@ -927,7 +980,12 @@ export function ChatSurface({
         if (!hasThis) return previous;
         return previous.map((entry) =>
           entry.id === activeAssistantId
-            ? { ...entry, streaming: false, error: true, body: message }
+            ? {
+                ...entry,
+                streaming: false,
+                error: true,
+                body: entry.body.trim() ? `${entry.body}\n\n${message}` : message,
+              }
             : entry,
         );
       });
@@ -1027,7 +1085,11 @@ export function ChatSurface({
   }
 
   const submitCsat = useCallback(async () => {
-    if (!pendingCsat || csatRating === null || !visitorSessionId || !token || preview) return;
+    if (!pendingCsat || csatRating === null || csatSubmitting || preview) return;
+    if (!visitorSessionId || !token) {
+      setCsatError("Could not send feedback.");
+      return;
+    }
     setCsatSubmitting(true);
     setCsatError(null);
     try {
@@ -1049,7 +1111,7 @@ export function ChatSurface({
         const payload = (await response.json().catch(() => null)) as { error?: string } | null;
         throw new Error(payload?.error ?? "Could not send feedback.");
       }
-      setCsatSubmitted(true);
+      setCsatSubmittedFor(pendingCsat.conversationId);
       setPendingCsat(null);
       setCsatMessage("Thanks for the feedback.");
     } catch (error) {
@@ -1057,7 +1119,17 @@ export function ChatSurface({
     } finally {
       setCsatSubmitting(false);
     }
-  }, [csatComment, csatRating, hostname, pendingCsat, preview, publicKey, token, visitorSessionId]);
+  }, [
+    csatComment,
+    csatRating,
+    csatSubmitting,
+    hostname,
+    pendingCsat,
+    preview,
+    publicKey,
+    token,
+    visitorSessionId,
+  ]);
 
   function handleCardAction(event: {
     type: string;
@@ -1065,8 +1137,11 @@ export function ChatSurface({
     params?: Record<string, unknown>;
   }) {
     if (event.type === "cogni:open_intake") {
-      if (captured) void sendMessage("I'd like to share my details for a quote.");
-      else openIntake();
+      if (captured || preview || !hasIntakeFields) {
+        void sendMessage("I'd like to share my details for a quote.");
+      } else {
+        openIntake();
+      }
       return;
     }
     if (event.type === "open_url") {
@@ -1088,7 +1163,7 @@ export function ChatSurface({
     setPendingLead(null);
     setActiveCard(null);
     setPendingCsat(null);
-    setCsatSubmitted(false);
+    setCsatSubmittedFor(null);
     setCsatDismissedFor(null);
     setCsatRating(null);
     setCsatComment("");
@@ -1110,6 +1185,19 @@ export function ChatSurface({
   const showWelcome = !hasUserMessages && messages.length === 0;
   const isEmbedded = embedded || (typeof window !== "undefined" && window.parent !== window);
 
+  useEffect(() => {
+    if (!isEmbedded) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      setClosed(true);
+      if (typeof window !== "undefined" && window.parent !== window) {
+        window.parent.postMessage({ type: "cogni:widget:close" }, "*");
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isEmbedded]);
+
   if (closed) return null;
 
   return (
@@ -1127,7 +1215,7 @@ export function ChatSurface({
       }
     >
       <header
-        className="flex shrink-0 items-center gap-2.5 px-3.5 py-3"
+        className="flex shrink-0 items-center gap-2 px-3 py-2"
         style={{ backgroundColor: config.primaryColor, color: headerInk }}
       >
         {config.avatarStyle === "LOGO" && config.logoUrl ? (
@@ -1155,7 +1243,7 @@ export function ChatSurface({
           <a
             href={`tel:${config.emergencyPhone.replace(/[^\d+]/g, "")}`}
             aria-label={`Call ${config.emergencyPhone}`}
-            className="flex size-10 shrink-0 items-center justify-center rounded-xl transition-[background-color,transform] duration-150 ease-out hover:bg-white/15 active:scale-[0.95]"
+            className="flex size-11 shrink-0 items-center justify-center rounded-xl transition-[background-color,transform] duration-150 ease-out hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97]"
             style={{ color: headerInk }}
           >
             <Phone className="size-4" />
@@ -1166,7 +1254,7 @@ export function ChatSurface({
             type="button"
             onClick={handleNewChat}
             aria-label="Start a new conversation"
-            className="flex size-10 shrink-0 items-center justify-center rounded-xl transition-[background-color,transform] duration-150 ease-out hover:bg-white/15 active:scale-[0.95] disabled:opacity-40"
+            className="flex size-11 shrink-0 items-center justify-center rounded-xl transition-[background-color,transform] duration-150 ease-out hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40"
             style={{ color: headerInk }}
             disabled={streaming || booting}
           >
@@ -1178,7 +1266,7 @@ export function ChatSurface({
             type="button"
             onClick={handleClose}
             aria-label="Close chat"
-            className="flex size-10 shrink-0 items-center justify-center rounded-xl transition-[background-color,transform] duration-150 ease-out hover:bg-white/15 active:scale-[0.95]"
+            className="flex size-11 shrink-0 items-center justify-center rounded-xl transition-[background-color,transform] duration-150 ease-out hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97]"
             style={{ color: headerInk }}
           >
             <X className="size-4" />
@@ -1187,8 +1275,11 @@ export function ChatSurface({
       </header>
 
       <div
+        role="log"
+        aria-live={streaming ? "off" : "polite"}
+        aria-busy={streaming || booting}
+        aria-label="Conversation"
         className="chat-scrollbar min-h-0 flex-1 space-y-3 overflow-y-auto px-3.5 py-4"
-        aria-live="polite"
       >
         {booting ? (
           <div className="flex h-full items-center justify-center">
@@ -1199,12 +1290,12 @@ export function ChatSurface({
             </div>
           </div>
         ) : bootError ? (
-          <div className="rounded-2xl bg-black/5 px-3.5 py-3 text-sm">
+          <div role="alert" className="rounded-2xl bg-black/5 px-3.5 py-3 text-sm">
             <p>{bootError}</p>
             <button
               type="button"
               onClick={() => void startSession()}
-              className="mt-2 min-h-11 rounded-xl px-3 text-sm font-semibold"
+              className="mt-2 min-h-11 rounded-xl px-3 text-sm font-semibold transition-[opacity,transform] duration-150 ease-out hover:opacity-90 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97]"
               style={{ backgroundColor: config.primaryColor, color: headerInk }}
             >
               Try again
@@ -1243,8 +1334,9 @@ export function ChatSurface({
                   <button
                     key={prompt}
                     type="button"
+                    disabled={streaming || booting}
                     onClick={() => void sendMessage(prompt)}
-                    className="min-h-10 max-w-full rounded-xl bg-black/[0.055] px-3 py-2 text-left text-[13px] leading-snug transition-[background-color,transform] duration-150 ease-out hover:bg-black/[0.09] active:scale-[0.98]"
+                    className="min-h-11 max-w-full rounded-xl bg-black/[0.055] px-3 py-2 text-left text-[13px] leading-snug transition-[background-color,transform] duration-150 ease-out hover:bg-black/[0.09] focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50"
                   >
                     {prompt}
                   </button>
@@ -1255,8 +1347,8 @@ export function ChatSurface({
             {activeCard ? <OpenUiCard card={activeCard} onAction={handleCardAction} /> : null}
 
             {handoff ? (
-              <div className="flex items-center justify-between gap-2 rounded-xl bg-black/[0.055] px-3 py-2 text-xs">
-                <span className="font-medium">
+              <div className="flex items-center justify-between gap-2 rounded-xl bg-black/[0.055] px-3 py-1.5 text-xs">
+                <span className="min-w-0 font-medium">
                   {handoff.assigneeName
                     ? `Connected with ${handoff.assigneeName}`
                     : handoff.label || "Connecting you with a teammate"}
@@ -1264,10 +1356,8 @@ export function ChatSurface({
                 {config.emergencyPhone ? (
                   <a
                     href={`tel:${config.emergencyPhone.replace(/[^\d+]/g, "")}`}
-                    className="shrink-0 font-semibold underline underline-offset-2"
-                    style={{
-                      color: headerInk === "#ffffff" ? config.primaryColor : config.primaryColor,
-                    }}
+                    className="inline-flex min-h-11 shrink-0 items-center px-1 font-semibold underline underline-offset-2 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none sm:min-h-8"
+                    style={{ color: config.primaryColor }}
                   >
                     Call
                   </a>
@@ -1351,14 +1441,20 @@ export function ChatSurface({
                         {message.citations.map((citation) => {
                           const key = `${message.id}:${citation.documentId}`;
                           const expanded = expandedCitation === key;
+                          const sourceUrl =
+                            typeof citation.sourceUrl === "string" &&
+                            /^https?:\/\//i.test(citation.sourceUrl)
+                              ? citation.sourceUrl
+                              : null;
                           return (
                             <div key={key} className="max-w-full">
                               <button
                                 type="button"
+                                aria-expanded={expanded}
                                 onClick={() =>
                                   setExpandedCitation((previous) => (previous === key ? null : key))
                                 }
-                                className="inline-flex max-w-full items-center gap-1 rounded-lg bg-black/[0.055] px-2 py-1 text-left text-[11px] font-medium transition-colors duration-150 ease-out hover:bg-black/[0.09]"
+                                className="inline-flex min-h-11 max-w-full items-center gap-1 rounded-lg bg-black/[0.055] px-2.5 py-1 text-left text-xs font-medium transition-[background-color,transform] duration-150 ease-out hover:bg-black/[0.09] focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] sm:min-h-8"
                               >
                                 <span className="truncate">{citation.title}</span>
                                 <ChevronDown
@@ -1369,9 +1465,19 @@ export function ChatSurface({
                                 />
                               </button>
                               {expanded ? (
-                                <p className="mt-1 max-w-xs rounded-lg bg-black/[0.045] px-2 py-1.5 text-[11px] leading-relaxed opacity-80">
-                                  {citation.excerpt}
-                                </p>
+                                <div className="mt-1 max-w-xs rounded-lg bg-black/[0.045] px-2.5 py-2 text-xs leading-relaxed opacity-85">
+                                  <p>{citation.excerpt}</p>
+                                  {sourceUrl ? (
+                                    <a
+                                      href={sourceUrl}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                      className="mt-1 inline-flex min-h-11 items-center underline underline-offset-2 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none sm:min-h-8"
+                                    >
+                                      Open source
+                                    </a>
+                                  ) : null}
+                                </div>
                               ) : null}
                             </div>
                           );
@@ -1384,51 +1490,68 @@ export function ChatSurface({
                     !message.streaming &&
                     !message.error &&
                     message.id ? (
-                      <div className="mt-1 flex items-center gap-0.5">
+                      <div className="mt-1 flex flex-wrap items-center gap-0.5">
                         <button
                           type="button"
                           aria-label="Helpful"
+                          aria-pressed={message.feedback === "positive"}
                           onClick={() => void handleFeedback(message, "positive")}
                           className={cn(
-                            "flex size-10 items-center justify-center rounded-lg transition-[background-color,color,transform] duration-150 ease-out hover:bg-black/[0.05] active:scale-[0.95] sm:size-8",
-                            message.feedback === "positive" && "opacity-100",
+                            "flex size-11 items-center justify-center rounded-lg transition-[background-color,color,opacity,transform] duration-150 ease-out hover:bg-black/[0.05] focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] sm:size-8",
+                            message.feedback === "positive"
+                              ? "opacity-100"
+                              : "opacity-55 hover:opacity-100",
                           )}
                           style={
                             message.feedback === "positive"
                               ? { color: config.primaryColor }
-                              : { opacity: 0.55 }
+                              : undefined
                           }
                         >
-                          <ThumbsUp className="size-3.5" />
+                          <ThumbsUp className="size-4" />
                         </button>
                         <button
                           type="button"
                           aria-label="Not helpful"
+                          aria-pressed={message.feedback === "negative"}
                           onClick={() => void handleFeedback(message, "negative")}
                           className={cn(
-                            "flex size-10 items-center justify-center rounded-lg transition-[background-color,color,transform] duration-150 ease-out hover:bg-black/[0.05] active:scale-[0.95] sm:size-8",
+                            "flex size-11 items-center justify-center rounded-lg transition-[background-color,color,opacity,transform] duration-150 ease-out hover:bg-black/[0.05] focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] sm:size-8",
+                            message.feedback === "negative"
+                              ? "opacity-100"
+                              : "opacity-55 hover:opacity-100",
                           )}
                           style={
                             message.feedback === "negative"
-                              ? { color: config.primaryColor, opacity: 1 }
-                              : { opacity: 0.55 }
+                              ? { color: config.primaryColor }
+                              : undefined
                           }
                         >
-                          <ThumbsDown className="size-3.5" />
+                          <ThumbsDown className="size-4" />
                         </button>
                         {message.showReasons ||
                         (message.feedback === "negative" && !message.feedbackReason) ? (
-                          <div className="flex flex-wrap gap-1.5 pl-1">
-                            {NEGATIVE_REASONS.map((reason) => (
-                              <button
-                                key={reason.id}
-                                type="button"
-                                onClick={() => void handleFeedback(message, "negative", reason.id)}
-                                className="rounded-lg bg-black/[0.055] px-2 py-1 text-[11px] font-medium transition-colors duration-150 ease-out hover:bg-black/[0.09]"
-                              >
-                                {reason.label}
-                              </button>
-                            ))}
+                          <div className="flex w-full flex-wrap gap-1.5 pl-1 pt-0.5 sm:w-auto">
+                            {NEGATIVE_REASONS.map((reason) => {
+                              const selected = message.feedbackReason === reason.id;
+                              return (
+                                <button
+                                  key={reason.id}
+                                  type="button"
+                                  aria-pressed={selected}
+                                  onClick={() =>
+                                    void handleFeedback(message, "negative", reason.id)
+                                  }
+                                  className={cn(
+                                    "min-h-11 rounded-lg bg-black/[0.055] px-3 text-xs font-medium transition-[background-color,transform] duration-150 ease-out hover:bg-black/[0.09] focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] sm:min-h-8 sm:px-2",
+                                    selected && "bg-black/[0.09]",
+                                  )}
+                                  style={selected ? { color: config.primaryColor } : undefined}
+                                >
+                                  {reason.label}
+                                </button>
+                              );
+                            })}
                           </div>
                         ) : null}
                       </div>
@@ -1438,10 +1561,11 @@ export function ChatSurface({
               </div>
             ))}
 
-            {!preview && intakeOpen ? (
+            {!preview && intakeOpen && hasIntakeFields ? (
               <form
                 ref={intakeRef}
                 onSubmit={handleIntakeSubmit}
+                aria-busy={intakeSubmitting}
                 className="space-y-3 rounded-2xl bg-black/[0.045] p-3.5"
                 noValidate
               >
@@ -1459,6 +1583,7 @@ export function ChatSurface({
                           placeholder: field.key === "phone" ? "+1 555 123 4567" : undefined,
                         }}
                         value={intakeValues[field.key]}
+                        required={capture.fields[field.key]?.required ?? false}
                         onChange={(value) =>
                           setIntakeValues((previous) => ({ ...previous, [field.key]: value }))
                         }
@@ -1476,6 +1601,7 @@ export function ChatSurface({
                         options: field.options,
                       }}
                       value={intakeValues.custom[field.key] ?? ""}
+                      required={field.required}
                       onChange={(value) =>
                         setIntakeValues((previous) => ({
                           ...previous,
@@ -1493,17 +1619,20 @@ export function ChatSurface({
                 <div className="flex items-center gap-2">
                   <button
                     type="submit"
-                    className="min-h-11 flex-1 rounded-xl px-4 text-sm font-semibold transition-[opacity,transform] duration-150 ease-out hover:opacity-90 active:scale-[0.98]"
+                    disabled={intakeSubmitting}
+                    className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl px-4 text-sm font-semibold transition-[opacity,transform] duration-150 ease-out hover:opacity-90 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] disabled:pointer-events-none disabled:opacity-60"
                     style={{ backgroundColor: config.primaryColor, color: headerInk }}
                   >
-                    Continue
+                    {intakeSubmitting ? <Loader2 className="size-4 animate-spin" /> : null}
+                    {intakeSubmitting ? "Saving…" : "Continue"}
                   </button>
                   {!Object.values(capture.fields).some((rule) => rule.enabled && rule.required) &&
                   !capture.customFields.some((field) => field.required) ? (
                     <button
                       type="button"
+                      disabled={intakeSubmitting}
                       onClick={() => setIntakeOpen(false)}
-                      className="min-h-11 rounded-xl px-3 text-sm font-medium opacity-65 transition-opacity duration-150 ease-out hover:opacity-100"
+                      className="min-h-11 rounded-xl px-3 text-sm font-medium opacity-65 transition-[opacity,transform] duration-150 ease-out hover:opacity-100 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40"
                     >
                       Skip
                     </button>
@@ -1529,6 +1658,9 @@ export function ChatSurface({
                 onDismiss={() => {
                   setCsatDismissedFor(pendingCsat.conversationId);
                   setPendingCsat(null);
+                  setCsatError(null);
+                  setCsatRating(null);
+                  setCsatComment("");
                 }}
               />
             ) : null}
@@ -1541,29 +1673,33 @@ export function ChatSurface({
         )}
       </div>
 
-      <div className="shrink-0 px-3 pb-2 pt-1">
-        <div className="flex items-end gap-1.5 rounded-2xl bg-black/[0.055] p-1.5">
+      <div className="shrink-0 px-3 pb-1 pt-1">
+        <div className="flex items-end gap-1.5 rounded-2xl bg-black/[0.055] p-1.5 transition-[box-shadow] duration-150 ease-out focus-within:ring-2 focus-within:ring-current/30">
           {!preview && visitorSessionId && token ? (
             <>
               <input
                 ref={fileInputRef}
                 type="file"
                 accept="image/png,image/jpeg,image/gif,image/webp,application/pdf"
-                className="sr-only"
+                className="hidden"
                 onChange={(event) => void handleFileSelected(event.target.files?.[0] ?? null)}
               />
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploading || streaming || booting}
-                aria-label="Attach a photo or PDF"
-                className="flex size-11 shrink-0 items-center justify-center rounded-xl opacity-65 transition-[background-color,opacity,transform] duration-150 ease-out hover:bg-black/[0.06] hover:opacity-100 active:scale-[0.95] disabled:opacity-30"
+                aria-label={uploading ? "Uploading file" : "Attach a photo or PDF"}
+                className="flex size-11 shrink-0 items-center justify-center rounded-xl opacity-65 transition-[background-color,opacity,transform] duration-150 ease-out hover:bg-black/[0.06] hover:opacity-100 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] disabled:pointer-events-none disabled:opacity-30"
               >
-                <Upload className="size-4" />
+                {uploading ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : (
+                  <Upload className="size-4" />
+                )}
               </button>
             </>
           ) : null}
-          <textarea
+          <Textarea
             value={input}
             onChange={(event) => setInput(event.target.value)}
             onKeyDown={(event) => {
@@ -1576,27 +1712,27 @@ export function ChatSurface({
             rows={1}
             aria-label="Message"
             disabled={booting || Boolean(bootError)}
-            className="chat-scrollbar max-h-32 min-h-11 min-w-0 flex-1 resize-none bg-transparent px-2.5 py-2.5 text-base outline-none placeholder:text-current/45 disabled:opacity-50 sm:text-sm"
+            className="chat-scrollbar max-h-32 min-h-11 w-auto min-w-0 flex-1 resize-none rounded-xl border-0 bg-transparent px-2.5 py-2.5 text-base text-inherit shadow-none placeholder:text-current/45 focus-visible:ring-0 disabled:opacity-50 sm:text-sm md:text-sm"
           />
           <button
             type="button"
             onClick={() => void sendMessage(input)}
             disabled={streaming || booting || !input.trim()}
             aria-label="Send message"
-            className="flex size-11 shrink-0 items-center justify-center rounded-xl transition-[opacity,transform] duration-150 ease-out hover:opacity-90 active:scale-[0.95] disabled:opacity-35"
+            className="flex size-11 shrink-0 items-center justify-center rounded-xl transition-[opacity,transform] duration-150 ease-out hover:opacity-90 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] disabled:pointer-events-none disabled:opacity-35"
             style={{ backgroundColor: config.primaryColor, color: headerInk }}
           >
             <Send className="size-4" />
           </button>
         </div>
-        <div className="mt-1.5 flex items-center justify-between px-1 text-[10px] opacity-55">
+        <div className="flex min-h-11 items-center justify-between px-1 text-[11px] opacity-60">
           <span>
             {config.showBranding ? (
               <a
                 href="https://cogni.falakgala.dev"
                 target="_blank"
                 rel="noreferrer"
-                className="underline-offset-2 hover:underline"
+                className="inline-flex min-h-11 items-center rounded-md px-1 underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none"
               >
                 Powered by Cogni
               </a>
@@ -1607,7 +1743,7 @@ export function ChatSurface({
               href={config.privacyPolicyUrl}
               target="_blank"
               rel="noreferrer"
-              className="underline-offset-2 hover:underline"
+              className="inline-flex min-h-11 items-center rounded-md px-1 underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none"
             >
               Privacy
             </a>

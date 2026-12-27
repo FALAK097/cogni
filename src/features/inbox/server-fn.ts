@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { createServerFn } from "@tanstack/react-start";
 import { generateText } from "ai";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 
 import {
@@ -599,6 +599,178 @@ export const updateConversation = createServerFn({ method: "POST" })
     });
     if (!updated) throw new Error("Conversation not found.");
     return { ok: true, status: conversation.status, priority: updated.priority };
+  });
+
+const bulkUpdateConversationsSchema = z
+  .object({
+    conversationIds: z.array(z.string().min(1).max(128)).min(1).max(50),
+    action: z.enum([
+      "assign",
+      "add_label",
+      "remove_label",
+      "snooze",
+      "close",
+      "reopen",
+      "set_priority",
+    ]),
+    memberId: z.string().min(1).max(128).nullable().optional(),
+    label: z.string().trim().min(1).max(40).optional(),
+    snoozePreset: snoozePresetSchema.optional(),
+    priority: prioritySchema.optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.action === "assign" && data.memberId === undefined) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["memberId"],
+        message: "Choose a teammate.",
+      });
+    }
+    if (
+      (data.action === "add_label" || data.action === "remove_label") &&
+      data.label === undefined
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["label"],
+        message: "Enter a label.",
+      });
+    }
+    if (data.action === "snooze" && data.snoozePreset === undefined) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["snoozePreset"],
+        message: "Choose a snooze time.",
+      });
+    }
+    if (data.action === "set_priority" && data.priority === undefined) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["priority"],
+        message: "Choose a priority.",
+      });
+    }
+  });
+
+export const bulkUpdateConversations = createServerFn({ method: "POST" })
+  .validator(bulkUpdateConversationsSchema)
+  .handler(async ({ data }) => {
+    const ctx = await requireDashboardContext();
+    const { db, workspace } = ctx;
+    const ids = [...new Set(data.conversationIds)];
+    if (ids.length === 0) throw new Error("Select at least one conversation.");
+
+    const conversations = await db
+      .select({
+        id: conversationTable.id,
+        status: conversationTable.status,
+      })
+      .from(conversationTable)
+      .where(
+        and(
+          eq(conversationTable.workspaceId, workspace.id),
+          eq(conversationTable.isDemo, false),
+          inArray(conversationTable.id, ids),
+        ),
+      );
+    if (conversations.length !== ids.length) {
+      throw new Error("Some conversations are not in this workspace.");
+    }
+
+    const nowIso = new Date().toISOString();
+
+    if (data.action === "assign") {
+      const memberId = data.memberId ?? null;
+      if (memberId) {
+        const member = await db.query.workspaceMember.findFirst({
+          where: (fields, { and, eq }) =>
+            and(eq(fields.id, memberId), eq(fields.workspaceId, workspace.id)),
+          columns: { id: true },
+        });
+        if (!member) throw new Error("That teammate is not in this workspace.");
+      }
+      for (const conversation of conversations) {
+        const status = conversation.status === "CLOSED" ? "CLOSED" : memberId ? "ASSIGNED" : "OPEN";
+        const updated = await updateConversationState({
+          db,
+          workspaceId: workspace.id,
+          conversationId: conversation.id,
+          changes: {
+            assignedMemberId: memberId,
+            status,
+            snoozedUntil: null,
+            updatedAt: nowIso,
+          },
+        });
+        if (!updated) throw new Error("Conversation not found.");
+      }
+      return { ok: true, updated: conversations.length };
+    }
+
+    if (data.action === "snooze") {
+      if (!data.snoozePreset) throw new Error("Choose a snooze time.");
+      const snoozedUntil = getSnoozeUntil(data.snoozePreset, workspace.timezone);
+      for (const conversation of conversations) {
+        const updated = await updateConversationState({
+          db,
+          workspaceId: workspace.id,
+          conversationId: conversation.id,
+          changes: { snoozedUntil, updatedAt: nowIso },
+        });
+        if (!updated) throw new Error("Conversation not found.");
+      }
+      return { ok: true, updated: conversations.length, snoozedUntil };
+    }
+
+    if (data.action === "close" || data.action === "reopen") {
+      const targetStatus = data.action === "close" ? "CLOSED" : "OPEN";
+      for (const conversation of conversations) {
+        const updated = await setConversationStatus({
+          db,
+          workspaceId: workspace.id,
+          conversationId: conversation.id,
+          status: targetStatus,
+        });
+        if (!updated) throw new Error("Conversation not found.");
+      }
+      return { ok: true, updated: conversations.length };
+    }
+
+    if (data.action === "add_label" || data.action === "remove_label") {
+      if (!data.label) throw new Error("Enter a label.");
+      const label = data.label;
+      const labelAction = data.action === "add_label" ? "add" : "remove";
+      for (const conversation of conversations) {
+        const result = await changeConversationLabel({
+          db,
+          workspaceId: workspace.id,
+          conversationId: conversation.id,
+          action: labelAction,
+          label,
+        });
+        if (result.kind === "not-found") throw new Error("Conversation not found.");
+        if (result.kind === "limit") {
+          throw new Error("Some conversations already have the maximum number of labels.");
+        }
+      }
+      return { ok: true, updated: conversations.length };
+    }
+
+    if (!data.priority) throw new Error("Choose a priority.");
+    const priority = data.priority;
+    await runDbWriteOperation(db, async (tx) => {
+      const rows = await tx
+        .update(conversationTable)
+        .set({ priority, updatedAt: nowIso })
+        .where(
+          and(eq(conversationTable.workspaceId, workspace.id), inArray(conversationTable.id, ids)),
+        )
+        .returning({ id: conversationTable.id });
+      for (const row of rows) {
+        await recordConversationEvent(tx, workspace.id, row.id, "state");
+      }
+    });
+    return { ok: true, updated: conversations.length };
   });
 
 function formatAppointmentTime(startAt: string, timezone: string) {

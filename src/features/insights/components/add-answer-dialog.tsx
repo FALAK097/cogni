@@ -2,17 +2,24 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-import { Loader2 } from "@/components/icons";
+import { Loader2, X } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { createAnswerFromGap } from "@/features/insights/server-fn";
 import { hashKnowledgeGapQuestionClient, INSIGHTS_QUERY_KEY } from "@/features/insights/utils";
 
-const FIELD_CLASS =
-  "min-h-11 w-full rounded-xl border-0 bg-muted px-3.5 py-2.5 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring sm:text-sm";
+const FIELD_CLASS = "min-h-11 w-full rounded-xl px-3.5 text-base sm:text-sm";
+const LABEL_CLASS = "mb-1.5 text-xs font-medium text-muted-foreground";
 
 type AnswerInput = {
   questionHash: string;
@@ -67,18 +74,37 @@ export function AddAnswerDialog({
     }
   }
 
+  const canSave = !mutation.isPending && answer.trim().length >= 3 && question.trim().length >= 3;
+
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="gap-4 bg-popover shadow-none ring-0 sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>Add answer</DialogTitle>
+      <DialogContent
+        showCloseButton={false}
+        className="gap-4 rounded-2xl bg-popover p-5 shadow-none ring-0 sm:max-w-md"
+      >
+        <DialogHeader className="flex-row items-center justify-between gap-3 space-y-0">
+          <div className="min-w-0">
+            <DialogTitle className="font-display text-base font-semibold text-foreground">
+              Add answer
+            </DialogTitle>
+            <DialogDescription className="sr-only">
+              Save an answer to the knowledge base for this unanswered question.
+            </DialogDescription>
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label="Close"
+            onClick={onClose}
+            className="size-11 shrink-0 text-muted-foreground hover:bg-muted hover:text-foreground sm:size-9"
+          >
+            <X className="size-4" />
+          </Button>
         </DialogHeader>
         <form onSubmit={(event) => void handleSubmit(event)} className="space-y-3">
-          <div className="space-y-1.5">
-            <Label
-              htmlFor="gap-answer-question"
-              className="text-xs font-medium text-muted-foreground"
-            >
+          <div>
+            <Label htmlFor="gap-answer-question" className={LABEL_CLASS}>
               Question
             </Label>
             <Textarea
@@ -90,8 +116,8 @@ export function AddAnswerDialog({
               className={FIELD_CLASS}
             />
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="gap-answer-body" className="text-xs font-medium text-muted-foreground">
+          <div>
+            <Label htmlFor="gap-answer-body" className={LABEL_CLASS}>
               Answer
             </Label>
             <Textarea
@@ -104,42 +130,38 @@ export function AddAnswerDialog({
               className={FIELD_CLASS}
             />
           </div>
-          <div className="space-y-1.5">
-            <Label
-              htmlFor="gap-answer-category"
-              className="text-xs font-medium text-muted-foreground"
-            >
+          <div>
+            <Label htmlFor="gap-answer-category" className={LABEL_CLASS}>
               Category
             </Label>
             <Input
               id="gap-answer-category"
               type="text"
+              placeholder="Insights"
               value={category}
               onChange={(event) => setCategory(event.target.value)}
               className={FIELD_CLASS}
             />
           </div>
-          <div className="flex justify-end gap-2 pt-1">
+          <DialogFooter className="pt-1">
             <Button
               type="button"
-              variant="ghost"
+              variant="secondary"
               onClick={onClose}
               disabled={mutation.isPending}
-              className="min-h-11 rounded-xl bg-muted px-4 text-sm font-medium text-foreground hover:bg-accent sm:min-h-9"
+              className="min-h-11 px-4 text-sm font-medium sm:min-h-10"
             >
               Cancel
             </Button>
             <Button
               type="submit"
-              disabled={
-                mutation.isPending || answer.trim().length < 3 || question.trim().length < 3
-              }
-              className="min-h-11 gap-1.5 rounded-xl px-4 text-sm font-medium sm:min-h-9"
+              disabled={!canSave}
+              className="min-h-11 gap-1.5 px-4 text-sm font-medium sm:min-h-10"
             >
               {mutation.isPending && <Loader2 className="size-4 animate-spin" />}
               Save
             </Button>
-          </div>
+          </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>

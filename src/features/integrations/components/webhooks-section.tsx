@@ -4,9 +4,12 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-import { Check, Copy, Loader2, Plus, Send, Trash2, X } from "@/components/icons";
+import { Check, Copy, Loader2, Plus, Plug, Send, Trash2, X } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import {
   createWebhook,
@@ -150,15 +153,20 @@ export function WebhooksSection({
   }
 
   return (
-    <section className="mt-8">
+    <section className="mt-8" aria-labelledby="webhooks-heading">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-sm font-semibold text-foreground">Custom webhooks</h2>
+        <h2
+          id="webhooks-heading"
+          className="font-display text-base font-semibold tracking-tight text-foreground"
+        >
+          Custom webhooks
+        </h2>
         <Button
           type="button"
           variant="ghost"
           disabled={!isOwner || formOpen}
           onClick={() => setFormOpen(true)}
-          className="min-h-11 gap-1.5 rounded-lg bg-muted px-3 text-xs font-medium text-foreground hover:bg-accent sm:min-h-9"
+          className="min-h-11 gap-1.5 bg-muted px-3.5 text-xs font-medium text-foreground hover:bg-accent sm:min-h-9"
         >
           <Plus className="size-3.5" />
           Add webhook
@@ -177,41 +185,50 @@ export function WebhooksSection({
           }}
           className="mt-3 space-y-3 rounded-2xl bg-surface-subtle p-4"
         >
-          <input
-            type="url"
-            required
-            placeholder="https://example.com/webhooks/cogni"
-            aria-label="Webhook URL"
-            value={url}
-            onChange={(event) => setUrl(event.target.value)}
-            className="min-h-11 w-full rounded-xl bg-background px-3.5 text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:text-sm"
-          />
+          <div>
+            <Label
+              htmlFor="webhook-url"
+              className="mb-1.5 text-xs font-medium text-muted-foreground"
+            >
+              Endpoint URL
+            </Label>
+            <Input
+              id="webhook-url"
+              type="url"
+              required
+              placeholder="https://example.com/webhooks/cogni"
+              value={url}
+              onChange={(event) => setUrl(event.target.value)}
+              className="h-11 min-h-11 w-full rounded-xl bg-background px-3.5 text-base sm:h-10 sm:min-h-10 sm:text-sm"
+            />
+          </div>
           <fieldset className="m-0 min-w-0 border-0 p-0">
-            <legend className="sr-only">Events</legend>
+            <legend className="mb-1.5 text-xs font-medium text-muted-foreground">Events</legend>
             <div className="flex flex-wrap items-center gap-1.5">
               {WEBHOOK_EVENTS.map((event) => {
                 const selected = selectedEvents.includes(event);
                 return (
-                  <button
+                  <Button
                     key={event}
                     type="button"
+                    variant="ghost"
                     aria-pressed={selected}
                     onClick={() => toggleEvent(event)}
                     className={cn(
-                      "inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] sm:min-h-9",
+                      "inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-xs font-medium sm:min-h-9",
                       selected
-                        ? "bg-background text-foreground"
+                        ? "bg-background text-foreground hover:bg-background"
                         : "text-muted-foreground hover:bg-background/60 hover:text-foreground",
                     )}
                   >
                     {selected && <Check className="size-3.5" />}
                     {event}
-                  </button>
+                  </Button>
                 );
               })}
             </div>
           </fieldset>
-          <div className="flex justify-end gap-1.5">
+          <div className="flex justify-end gap-2">
             <Button
               type="button"
               variant="ghost"
@@ -219,14 +236,14 @@ export function WebhooksSection({
                 setFormOpen(false);
                 setUrl("");
               }}
-              className="min-h-11 rounded-lg px-3 text-xs font-medium text-muted-foreground hover:bg-background hover:text-foreground sm:min-h-9"
+              className="min-h-11 px-3 text-xs font-medium text-muted-foreground hover:bg-background hover:text-foreground sm:min-h-9"
             >
               Cancel
             </Button>
             <Button
               type="submit"
               disabled={createMutation.isPending || !url.trim() || selectedEvents.length === 0}
-              className="min-h-11 gap-1.5 rounded-lg px-4 text-xs font-medium sm:min-h-9"
+              className="min-h-11 gap-1.5 px-4 text-xs font-medium sm:min-h-9"
             >
               {createMutation.isPending && <Loader2 className="size-3.5 animate-spin" />}
               Create
@@ -244,19 +261,21 @@ export function WebhooksSection({
                 type="button"
                 variant="ghost"
                 onClick={() => void handleCopySecret(newSecret.secret)}
-                className="min-h-11 gap-1.5 rounded-lg bg-background px-3 text-xs font-medium text-foreground hover:bg-muted sm:min-h-9"
+                className="min-h-11 gap-1.5 bg-background px-3 text-xs font-medium text-foreground hover:bg-muted sm:min-h-9"
               >
                 <Copy className="size-3.5" />
                 Copy
               </Button>
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon"
                 aria-label="Dismiss signing secret"
                 onClick={() => setNewSecret(null)}
-                className="flex size-11 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground sm:size-9"
+                className="size-11 text-muted-foreground hover:bg-background hover:text-foreground sm:size-9"
               >
                 <X className="size-4" />
-              </button>
+              </Button>
             </div>
           </div>
           <div className="mt-1 truncate text-xs text-muted-foreground">{newSecret.url}</div>
@@ -268,9 +287,24 @@ export function WebhooksSection({
 
       <div className="mt-2 space-y-0.5">
         {webhooks.length === 0 ? (
-          <div className="rounded-2xl bg-surface-subtle px-5 py-8 text-center text-sm text-muted-foreground">
-            No webhooks yet.
-          </div>
+          <EmptyState
+            mode="inline"
+            icon={Plug}
+            title="No webhooks yet."
+            className="rounded-2xl bg-surface-subtle"
+          >
+            {isOwner && !formOpen && (
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => setFormOpen(true)}
+                className="min-h-11 gap-1.5 px-3.5 text-xs font-medium sm:min-h-9"
+              >
+                <Plus className="size-3.5" />
+                Add webhook
+              </Button>
+            )}
+          </EmptyState>
         ) : (
           webhooks.map((webhook) => {
             const isTesting = testingId === webhook.id;
@@ -282,7 +316,7 @@ export function WebhooksSection({
             return (
               <div
                 key={webhook.id}
-                className="flex flex-col gap-2.5 rounded-2xl px-3 py-3 transition-colors duration-150 ease-out hover:bg-surface-subtle sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-2.5 rounded-2xl px-3 py-3 transition-[background-color] duration-150 ease-out hover:bg-surface-subtle sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="min-w-0 flex-1 space-y-1.5">
                   <div className="truncate text-sm font-medium text-foreground" title={webhook.url}>
@@ -317,7 +351,7 @@ export function WebhooksSection({
                   </div>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-1">
+                <div className="flex shrink-0 items-center gap-1 self-end sm:self-auto">
                   <Switch
                     aria-label={`Enable webhook ${webhook.url}`}
                     checked={webhook.enabled}
@@ -331,7 +365,7 @@ export function WebhooksSection({
                     variant="ghost"
                     disabled={!isOwner || anyPending}
                     onClick={() => testMutation.mutate(webhook.id)}
-                    className="min-h-11 gap-1.5 rounded-lg px-2.5 text-xs font-medium text-muted-foreground hover:bg-background hover:text-foreground sm:min-h-9"
+                    className="min-h-11 gap-1.5 px-2.5 text-xs font-medium text-muted-foreground hover:bg-background hover:text-foreground sm:min-h-9"
                   >
                     {isTesting ? (
                       <Loader2 className="size-3.5 animate-spin" />
@@ -340,21 +374,26 @@ export function WebhooksSection({
                     )}
                     Test
                   </Button>
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="icon"
                     aria-label={`Delete webhook ${webhook.url}`}
                     disabled={!isOwner || anyPending}
                     onClick={() => setConfirmDelete(webhook)}
-                    className="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-background hover:text-destructive active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 sm:min-h-9 sm:min-w-9"
+                    className="size-11 text-muted-foreground hover:bg-background hover:text-destructive sm:size-9"
                   >
                     {isDeleting ? (
                       <Loader2 className="size-4 animate-spin" />
                     ) : (
                       <Trash2 className="size-4" />
                     )}
-                  </button>
+                  </Button>
                   {isUpdating && (
-                    <Loader2 className="size-3.5 animate-spin text-muted-foreground" />
+                    <Loader2
+                      className="size-3.5 animate-spin text-muted-foreground"
+                      aria-hidden="true"
+                    />
                   )}
                 </div>
               </div>

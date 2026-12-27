@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
 
@@ -6,6 +6,7 @@ import { ClientAvatar } from "@/components/brand/client-avatar";
 import { CogniMascot } from "@/components/brand/cogni-mascot";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Loader2 } from "@/components/icons";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -77,8 +78,25 @@ type HeroTabId = (typeof HERO_TABS)[number]["id"];
 function LandingPage() {
   const [activeTab, setActiveTab] = useState<HeroTabId>("inbox");
   const [demoOpen, setDemoOpen] = useState(false);
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const currentTab = HERO_TABS.find((t) => t.id === activeTab) ?? HERO_TABS[0];
+
+  function handleTabKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+    const currentIndex = HERO_TABS.findIndex((tab) => tab.id === activeTab);
+    let nextIndex = currentIndex;
+    if (event.key === "ArrowRight") nextIndex = (currentIndex + 1) % HERO_TABS.length;
+    else if (event.key === "ArrowLeft")
+      nextIndex = (currentIndex - 1 + HERO_TABS.length) % HERO_TABS.length;
+    else if (event.key === "Home") nextIndex = 0;
+    else if (event.key === "End") nextIndex = HERO_TABS.length - 1;
+    else return;
+
+    event.preventDefault();
+    const nextTab = HERO_TABS[nextIndex];
+    setActiveTab(nextTab.id);
+    tabRefs.current[nextIndex]?.focus();
+  }
 
   return (
     <div className="min-h-screen bg-pine-chrome text-foreground">
@@ -96,15 +114,21 @@ function LandingPage() {
             aria-label="Main"
             className="hidden items-center gap-7 text-base text-white/80 md:flex"
           >
-            <a href="#preview" className="transition-colors duration-150 ease-out hover:text-white">
+            <a
+              href="#preview"
+              className="inline-flex min-h-11 items-center transition-colors duration-150 ease-out hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lime"
+            >
               Inbox
             </a>
-            <a href="#compare" className="transition-colors duration-150 ease-out hover:text-white">
+            <a
+              href="#compare"
+              className="inline-flex min-h-11 items-center transition-colors duration-150 ease-out hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lime"
+            >
               Interactive UI
             </a>
             <a
               href="#workflow"
-              className="transition-colors duration-150 ease-out hover:text-white"
+              className="inline-flex min-h-11 items-center transition-colors duration-150 ease-out hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lime"
             >
               Workflow
             </a>
@@ -113,14 +137,14 @@ function LandingPage() {
           <div className="flex items-center gap-2">
             <Link
               to="/sign-in"
-              className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-white/90 transition-[color,background-color] duration-150 ease-out hover:bg-white/10 hover:text-white"
+              className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-white/90 transition-[color,background-color] duration-150 ease-out hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime"
             >
               Sign in
             </Link>
             <button
               type="button"
               onClick={() => setDemoOpen(true)}
-              className="inline-flex min-h-11 items-center rounded-lg bg-lime px-4 text-sm font-semibold text-pine-chrome transition-transform duration-150 ease-out active:scale-[0.97]"
+              className="inline-flex min-h-11 items-center rounded-lg bg-lime px-4 text-sm font-semibold text-pine-chrome transition-transform duration-150 ease-out active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               Request demo
             </button>
@@ -128,24 +152,31 @@ function LandingPage() {
         </div>
       </header>
 
-      <main id="preview" className="px-3 pt-4 pb-16 sm:px-6 sm:pt-8">
+      <main id="preview" className="scroll-mt-16 px-3 pt-4 pb-16 sm:px-6 sm:pt-8">
         <div className="mx-auto max-w-6xl">
           <div
             role="tablist"
             aria-label="Capabilities"
-            className="flex gap-1 overflow-x-auto pb-0 [scrollbar-width:none]"
+            className="flex gap-1 overflow-x-auto pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
-            {HERO_TABS.map((tab) => {
+            {HERO_TABS.map((tab, index) => {
               const selected = tab.id === activeTab;
               return (
                 <button
                   key={tab.id}
+                  ref={(node) => {
+                    tabRefs.current[index] = node;
+                  }}
+                  id={`hero-tab-${tab.id}`}
                   type="button"
                   role="tab"
                   aria-selected={selected}
+                  aria-controls="hero-panel"
+                  tabIndex={selected ? 0 : -1}
+                  onKeyDown={handleTabKeyDown}
                   onClick={() => setActiveTab(tab.id)}
                   className={cn(
-                    "min-h-11 shrink-0 rounded-t-2xl px-4 text-sm font-semibold text-pine-chrome transition-[transform,opacity] duration-150 ease-out active:scale-[0.98] sm:flex-1 sm:px-5",
+                    "min-h-11 shrink-0 rounded-t-2xl px-4 text-sm font-semibold text-pine-chrome transition-[transform,opacity] duration-150 ease-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine-chrome sm:flex-1 sm:px-5",
                     tab.color,
                     selected
                       ? "translate-y-0 opacity-100"
@@ -159,6 +190,9 @@ function LandingPage() {
           </div>
 
           <section
+            id="hero-panel"
+            role="tabpanel"
+            aria-labelledby={`hero-tab-${activeTab}`}
             className={cn(
               "rounded-b-3xl rounded-tr-3xl p-5 transition-colors duration-200 ease-out sm:p-10",
               currentTab.color,
@@ -175,13 +209,13 @@ function LandingPage() {
                 <button
                   type="button"
                   onClick={() => setDemoOpen(true)}
-                  className="inline-flex min-h-12 items-center justify-center rounded-xl bg-pine-chrome px-6 text-sm font-semibold text-white transition-transform duration-150 ease-out active:scale-[0.97]"
+                  className="inline-flex min-h-12 items-center justify-center rounded-xl bg-pine-chrome px-6 text-sm font-semibold text-white transition-transform duration-150 ease-out active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine-chrome"
                 >
                   Request custom demo
                 </button>
                 <Link
                   to="/sign-in"
-                  className="inline-flex min-h-12 items-center justify-center rounded-xl bg-white px-6 text-sm font-semibold text-pine-chrome transition-[transform,background-color] duration-150 ease-out hover:bg-paper active:scale-[0.97]"
+                  className="inline-flex min-h-12 items-center justify-center rounded-xl bg-white px-6 text-sm font-semibold text-pine-chrome transition-[transform,background-color] duration-150 ease-out hover:bg-paper active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine-chrome"
                 >
                   Agency sign in
                 </Link>
@@ -195,9 +229,9 @@ function LandingPage() {
         {/* Flat tonal comparison */}
         <section
           id="compare"
-          className="mx-auto mt-14 max-w-6xl rounded-3xl bg-paper px-5 py-10 sm:px-12 sm:py-14"
+          className="mx-auto mt-14 max-w-6xl scroll-mt-20 rounded-3xl bg-paper px-5 py-10 sm:px-12 sm:py-14"
         >
-          <h2 className="text-center font-display text-2xl font-bold tracking-[-0.03em] text-pine-chrome sm:text-4xl">
+          <h2 className="text-center font-display text-2xl font-bold tracking-[-0.03em] text-foreground sm:text-4xl">
             Plain answers leak leads. Interactive cards book them.
           </h2>
 
@@ -221,10 +255,10 @@ function LandingPage() {
               <div className="space-y-2.5 rounded-2xl bg-surface-subtle p-4">
                 <div className="flex items-center justify-between gap-2 rounded-xl bg-tag-bg px-3 py-2 text-xs font-semibold text-tag-fg">
                   <span>Active leak · Urgent</span>
-                  <span className="text-pine-chrome">Call now</span>
+                  <span className="text-foreground">Call now</span>
                 </div>
                 <div className="grid grid-cols-2 gap-2 text-xs">
-                  <div className="rounded-lg bg-background px-3 py-2.5 font-medium text-pine-chrome">
+                  <div className="rounded-lg bg-background px-3 py-2.5 font-medium text-foreground">
                     Tomorrow 8–10 AM
                   </div>
                   <div className="rounded-lg bg-brand-tint px-3 py-2.5 font-semibold text-primary">
@@ -243,11 +277,11 @@ function LandingPage() {
         {/* Flat 3-column workflow — no borders, no cards, no decorative numbers */}
         <section
           id="workflow"
-          className="mx-auto mt-10 max-w-6xl rounded-3xl bg-paper px-5 py-10 sm:px-12 sm:py-14"
+          className="mx-auto mt-10 max-w-6xl scroll-mt-20 rounded-3xl bg-paper px-5 py-10 sm:px-12 sm:py-14"
         >
           <div className="grid gap-8 md:grid-cols-3">
             <div>
-              <h3 className="font-display text-xl font-semibold text-pine-chrome">
+              <h3 className="font-display text-xl font-semibold text-foreground">
                 Paste the website
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
@@ -255,7 +289,7 @@ function LandingPage() {
               </p>
             </div>
             <div>
-              <h3 className="font-display text-xl font-semibold text-pine-chrome">
+              <h3 className="font-display text-xl font-semibold text-foreground">
                 Share the demo link
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
@@ -263,7 +297,7 @@ function LandingPage() {
               </p>
             </div>
             <div>
-              <h3 className="font-display text-xl font-semibold text-pine-chrome">
+              <h3 className="font-display text-xl font-semibold text-foreground">
                 Run from one inbox
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
@@ -283,13 +317,13 @@ function LandingPage() {
           <div className="flex items-center gap-6">
             <Link
               to="/privacy-policy"
-              className="inline-flex min-h-11 items-center transition-colors duration-150 ease-out hover:text-white"
+              className="inline-flex min-h-11 items-center transition-colors duration-150 ease-out hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime"
             >
               Privacy Policy
             </Link>
             <Link
               to="/terms"
-              className="inline-flex min-h-11 items-center transition-colors duration-150 ease-out hover:text-white"
+              className="inline-flex min-h-11 items-center transition-colors duration-150 ease-out hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime"
             >
               Terms
             </Link>
@@ -335,11 +369,11 @@ function HeroInboxPreview({ activeTab }: { activeTab: HeroTabId }) {
   ];
 
   return (
-    <div className="mx-auto mt-9 overflow-hidden rounded-2xl bg-background">
+    <div className="mx-auto mt-9 overflow-hidden rounded-2xl bg-background" aria-hidden="true">
       <div className="grid min-h-[320px] grid-cols-1 md:grid-cols-[184px_228px_1fr_204px]">
         <div className="hidden bg-surface-rail p-3 md:flex md:flex-col">
           <div className="flex items-center gap-2 px-1.5 py-1">
-            <ClientAvatar seed="summit-roofing" alt="Summit Roofing" size={24} variant="bauhaus" />
+            <ClientAvatar seed="summit-roofing" alt="" size={24} variant="bauhaus" />
             <span className="truncate text-xs font-semibold text-foreground">Summit Roofing</span>
           </div>
           <div className="mt-4 space-y-1 text-xs">
@@ -376,7 +410,7 @@ function HeroInboxPreview({ activeTab }: { activeTab: HeroTabId }) {
               >
                 <ClientAvatar
                   seed={thread.seed}
-                  alt={thread.name}
+                  alt=""
                   size={26}
                   variant="profiles"
                   shape="circle"
@@ -409,7 +443,7 @@ function HeroInboxPreview({ activeTab }: { activeTab: HeroTabId }) {
             <div className="flex items-start gap-2.5">
               <ClientAvatar
                 seed="hannah-brooks"
-                alt="Hannah Brooks"
+                alt=""
                 size={28}
                 variant="profiles"
                 shape="circle"
@@ -455,13 +489,7 @@ function HeroInboxPreview({ activeTab }: { activeTab: HeroTabId }) {
             <span className="text-muted-foreground">Cogni</span>
           </div>
           <div className="mt-4 flex items-center gap-2.5">
-            <ClientAvatar
-              seed="hannah-brooks"
-              alt="Hannah Brooks"
-              size={30}
-              variant="profiles"
-              shape="circle"
-            />
+            <ClientAvatar seed="hannah-brooks" alt="" size={30} variant="profiles" shape="circle" />
             <div className="min-w-0">
               <div className="truncate font-semibold text-foreground">Hannah Brooks</div>
               <div className="truncate text-[11px] text-muted-foreground">hannah@oakstreet.co</div>
@@ -539,7 +567,7 @@ function DemoRequestModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="border-0 bg-background shadow-none ring-0 sm:max-w-md">
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain border-0 bg-background shadow-none ring-0 sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 font-display">
             <CogniMascot size={24} mood="happy" trackCursor={false} />
@@ -552,6 +580,8 @@ function DemoRequestModal({
             <Input
               id="demo-business"
               required
+              autoComplete="organization"
+              disabled={submitting}
               placeholder="Summit Roofing Co."
               className="min-h-11 border-0 bg-muted text-base sm:text-sm"
               value={businessName}
@@ -563,6 +593,11 @@ function DemoRequestModal({
             <Input
               id="demo-website"
               required
+              inputMode="url"
+              autoComplete="url"
+              autoCapitalize="none"
+              spellCheck={false}
+              disabled={submitting}
               placeholder="https://summitroofing.com"
               className="min-h-11 border-0 bg-muted text-base sm:text-sm"
               value={websiteUrl}
@@ -575,6 +610,8 @@ function DemoRequestModal({
               <Input
                 id="demo-name"
                 required
+                autoComplete="name"
+                disabled={submitting}
                 placeholder="Alex Morgan"
                 className="min-h-11 border-0 bg-muted text-base sm:text-sm"
                 value={contactName}
@@ -585,6 +622,7 @@ function DemoRequestModal({
               <Label htmlFor="demo-trade">Trade</Label>
               <Select
                 value={trade}
+                disabled={submitting}
                 items={DEMO_TRADE_OPTIONS}
                 onValueChange={(value) => {
                   if (typeof value === "string") setTrade(value as TradeVertical);
@@ -612,6 +650,11 @@ function DemoRequestModal({
               id="demo-email"
               type="email"
               required
+              autoComplete="email"
+              inputMode="email"
+              autoCapitalize="none"
+              spellCheck={false}
+              disabled={submitting}
               placeholder="alex@summitroofing.com"
               className="min-h-11 border-0 bg-muted text-base sm:text-sm"
               value={email}
@@ -623,6 +666,7 @@ function DemoRequestModal({
             <Textarea
               id="demo-notes"
               rows={2}
+              disabled={submitting}
               placeholder="Jobber, Housecall Pro, emergency hours"
               className="border-0 bg-muted text-base sm:text-sm"
               value={notes}
@@ -633,8 +677,16 @@ function DemoRequestModal({
             type="submit"
             className="min-h-11 w-full transition-transform duration-150 ease-out active:scale-[0.97]"
             disabled={submitting}
+            aria-busy={submitting}
           >
-            {submitting ? "Sending…" : "Send request"}
+            {submitting ? (
+              <>
+                <Loader2 className="size-4 animate-spin" />
+                Sending…
+              </>
+            ) : (
+              "Send request"
+            )}
           </Button>
         </form>
       </DialogContent>

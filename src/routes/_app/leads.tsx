@@ -4,9 +4,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
 
 import { ClientAvatar } from "@/components/brand/client-avatar";
-import { CogniMascot } from "@/components/brand/cogni-mascot";
-import { Download, Loader2, Search, Upload } from "@/components/icons";
+import { Download, Loader2, Search, Upload, Users } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -42,6 +42,9 @@ const urgencyFilterOptions = [
   })),
 ];
 
+const FILTER_TAB_CLASS =
+  "min-h-11 shrink-0 rounded-lg px-3 text-sm font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] sm:min-h-8 sm:text-xs";
+
 function LeadsPage() {
   const initialData = Route.useLoaderData();
   const [searchInput, setSearchInput] = useState("");
@@ -70,7 +73,7 @@ function LeadsPage() {
 
   const isDefaultQuery = !filters.search && !filters.status && !filters.urgency;
 
-  const { data, isFetching } = useQuery({
+  const { data, isFetching, isError, refetch } = useQuery({
     queryKey: ["leads", "list", filters.search ?? "", filters.status ?? "", filters.urgency ?? ""],
     queryFn: () => listLeads({ data: filters }),
     initialData: isDefaultQuery ? initialData : undefined,
@@ -83,6 +86,13 @@ function LeadsPage() {
   const total = data?.total ?? 0;
   const hasActiveSearch =
     searchInput.trim().length > 0 || statusFilter !== "ALL" || urgencyFilter !== "ALL";
+
+  function clearFilters() {
+    setSearchInput("");
+    setDebouncedSearch("");
+    setStatusFilter("ALL");
+    setUrgencyFilter("ALL");
+  }
 
   async function handleExport() {
     setExporting(true);
@@ -108,13 +118,16 @@ function LeadsPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">Leads</h1>
           <span className="text-xs font-medium text-muted-foreground tabular-nums">
-            {total} total
+            {total} {total === 1 ? "lead" : "leads"}
           </span>
           {isFetching && (
-            <Loader2 className="size-3.5 animate-spin text-muted-foreground" aria-hidden="true" />
+            <Loader2
+              className="size-3.5 animate-spin text-muted-foreground"
+              aria-label="Refreshing leads"
+            />
           )}
         </div>
         <div className="flex items-center gap-2">
@@ -122,7 +135,7 @@ function LeadsPage() {
             type="button"
             variant="secondary"
             onClick={() => setImportOpen(true)}
-            className="min-h-11 gap-2 rounded-xl bg-surface-subtle px-4 text-sm text-foreground hover:bg-muted sm:min-h-9"
+            className="min-h-11 gap-2 px-4 text-sm sm:min-h-9"
           >
             <Upload className="size-4" />
             Import
@@ -132,7 +145,7 @@ function LeadsPage() {
             variant="secondary"
             disabled={exporting}
             onClick={() => void handleExport()}
-            className="min-h-11 gap-2 rounded-xl bg-surface-subtle px-4 text-sm text-foreground hover:bg-muted sm:min-h-9"
+            className="min-h-11 gap-2 px-4 text-sm sm:min-h-9"
           >
             {exporting ? (
               <Loader2 className="size-4 animate-spin" />
@@ -156,7 +169,7 @@ function LeadsPage() {
             onChange={(event) => setSearchInput(event.target.value)}
             placeholder="Search leads"
             aria-label="Search leads"
-            className="h-11 min-h-11 w-full rounded-xl border-0 bg-muted pr-3 pl-9 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring sm:h-10 sm:min-h-10 sm:text-sm"
+            className="h-11 min-h-11 w-full rounded-xl pr-3 pl-9 text-base sm:h-10 sm:min-h-10 sm:text-sm"
           />
         </div>
         <Select
@@ -182,45 +195,86 @@ function LeadsPage() {
         </Select>
       </div>
 
-      <div className="mt-3 flex items-center gap-1 overflow-x-auto pb-1">
-        <button
+      <div className="-mx-1 mt-3 flex items-center gap-1 overflow-x-auto px-1 pb-1">
+        <Button
           type="button"
+          variant="ghost"
           onClick={() => setStatusFilter("ALL")}
           aria-pressed={statusFilter === "ALL"}
           className={cn(
-            "min-h-10 shrink-0 rounded-lg px-3 text-sm font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] sm:min-h-8 sm:text-xs",
+            FILTER_TAB_CLASS,
             statusFilter === "ALL"
-              ? "bg-accent text-foreground"
+              ? "bg-accent text-foreground hover:bg-accent"
               : "text-muted-foreground hover:bg-surface-subtle hover:text-foreground",
           )}
         >
           All ({total})
-        </button>
+        </Button>
         {statuses.map((status) => (
-          <button
+          <Button
             key={status}
             type="button"
+            variant="ghost"
             onClick={() => setStatusFilter(status)}
             aria-pressed={statusFilter === status}
             className={cn(
-              "min-h-10 shrink-0 rounded-lg px-3 text-sm font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] sm:min-h-8 sm:text-xs",
+              FILTER_TAB_CLASS,
               statusFilter === status
-                ? "bg-accent text-foreground"
+                ? "bg-accent text-foreground hover:bg-accent"
                 : "text-muted-foreground hover:bg-surface-subtle hover:text-foreground",
             )}
           >
             {formatLeadStatus(status)} ({counts[status] ?? 0})
-          </button>
+          </Button>
         ))}
       </div>
 
-      {leads.length === 0 ? (
-        <div className="mt-4 flex flex-col items-center justify-center rounded-2xl bg-surface-subtle px-5 py-12 text-center">
-          <CogniMascot size={34} mood="idle" trackCursor={false} />
-          <p className="mt-3 text-sm font-medium text-foreground">
-            {hasActiveSearch ? "No matching leads." : "No leads yet."}
-          </p>
-        </div>
+      {isError && leads.length === 0 ? (
+        <EmptyState
+          mode="pane"
+          isError
+          icon={Users}
+          title="Could not load leads."
+          titleAs="h2"
+          className="mt-4 rounded-2xl bg-surface-subtle"
+        >
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => void refetch()}
+            className="min-h-11 px-4 text-sm sm:min-h-9"
+          >
+            Retry
+          </Button>
+        </EmptyState>
+      ) : leads.length === 0 ? (
+        <EmptyState
+          mode="pane"
+          icon={Users}
+          title={hasActiveSearch ? "No matching leads." : "No leads yet."}
+          titleAs="h2"
+          className="mt-4 rounded-2xl bg-surface-subtle"
+        >
+          {hasActiveSearch ? (
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={clearFilters}
+              className="min-h-11 px-4 text-sm sm:min-h-9"
+            >
+              Clear filters
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              onClick={() => setImportOpen(true)}
+              className="min-h-11 gap-2 px-4 text-sm sm:min-h-9"
+            >
+              <Upload className="size-4" />
+              Import leads
+            </Button>
+          )}
+        </EmptyState>
       ) : (
         <>
           <div className="mt-4 hidden md:block">
@@ -252,7 +306,7 @@ function LeadsPage() {
                   <tr
                     key={lead.id}
                     onClick={() => setSelectedLeadId(lead.id)}
-                    className="cursor-pointer transition-colors duration-150 ease-out hover:bg-accent/30 [&>td:first-child]:rounded-l-xl [&>td:last-child]:rounded-r-xl"
+                    className="cursor-pointer transition-[background-color] duration-150 ease-out hover:bg-accent/30 [&>td:first-child]:rounded-l-xl [&>td:last-child]:rounded-r-xl"
                   >
                     <td className="px-3 py-3">
                       <button
@@ -261,7 +315,7 @@ function LeadsPage() {
                           event.stopPropagation();
                           setSelectedLeadId(lead.id);
                         }}
-                        className="flex min-w-0 items-center gap-3 rounded-lg text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                        className="flex min-h-11 min-w-0 items-center gap-3 rounded-lg text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                       >
                         <ClientAvatar
                           seed={lead.email || lead.id}

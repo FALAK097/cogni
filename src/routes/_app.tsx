@@ -29,6 +29,7 @@ import {
   Users,
 } from "@/components/icons";
 import { ModeToggle } from "@/components/mode-toggle";
+import { CommandMenu } from "@/features/command-menu/command-menu";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -422,6 +423,8 @@ function AppShellLayout() {
           </SheetContent>
         </Sheet>
       </nav>
+
+      <CommandMenu isAdmin={appSession.isAdmin} />
     </div>
   );
 }

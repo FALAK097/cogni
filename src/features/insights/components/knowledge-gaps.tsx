@@ -2,7 +2,9 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-import { CogniMascot } from "@/components/brand/cogni-mascot";
+import { BookOpen, Loader2 } from "@/components/icons";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import type {
   KnowledgeGapItem,
   KnowledgeGapReviewStatus,
@@ -83,9 +85,14 @@ export function KnowledgeGaps({ gaps }: { gaps: KnowledgeGapSummary }) {
   const items = tabItems(gaps, tab);
 
   return (
-    <section className="rounded-2xl bg-surface-subtle p-4 sm:p-5">
+    <section
+      aria-labelledby="knowledge-gaps-heading"
+      className="rounded-2xl bg-surface-subtle p-4 sm:p-5"
+    >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-sm font-semibold text-foreground">Knowledge gaps</h2>
+        <h2 id="knowledge-gaps-heading" className="text-sm font-semibold text-foreground">
+          Knowledge gaps
+        </h2>
         <div
           className="-mx-1 flex items-center gap-1 overflow-x-auto px-1"
           role="tablist"
@@ -94,48 +101,52 @@ export function KnowledgeGaps({ gaps }: { gaps: KnowledgeGapSummary }) {
           {TABS.map((entry) => {
             const active = tab === entry.value;
             return (
-              <button
+              <Button
                 key={entry.value}
                 type="button"
+                variant="ghost"
                 role="tab"
                 aria-selected={active}
                 onClick={() => setTab(entry.value)}
                 className={cn(
-                  "min-h-10 shrink-0 rounded-lg px-3 text-xs font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:min-h-8",
+                  "min-h-11 shrink-0 rounded-lg px-3 text-xs font-medium sm:min-h-8",
                   active
-                    ? "bg-accent text-foreground"
+                    ? "bg-accent text-foreground hover:bg-accent"
                     : "text-muted-foreground hover:bg-background hover:text-foreground",
                 )}
               >
                 {entry.label} ({tabCount(gaps, entry.value)})
-              </button>
+              </Button>
             );
           })}
         </div>
       </div>
 
       {items.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-2 py-8 text-center">
-          <CogniMascot size={28} mood="idle" trackCursor={false} />
-          <p className="text-sm text-muted-foreground">
-            {tab === "OPEN"
+        <EmptyState
+          mode="inline"
+          icon={BookOpen}
+          title={
+            tab === "OPEN"
               ? "No open gaps."
               : tab === "RESOLVED"
                 ? "No resolved gaps."
-                : "No ignored gaps."}
-          </p>
-        </div>
+                : "No ignored gaps."
+          }
+          className="min-h-0 pt-6 pb-2"
+        />
       ) : (
         <ul className="mt-2 space-y-1">
           {items.map((gap) => {
             const busy = busyQuestion === gap.question;
+            const actionsDisabled = busy || busyQuestion !== null;
             return (
               <li
                 key={gap.question}
-                className="flex flex-col gap-2.5 rounded-xl px-2 py-3 transition-colors duration-150 ease-out hover:bg-background sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+                className="flex flex-col gap-2.5 rounded-xl px-2.5 py-3 transition-[background-color] duration-150 ease-out hover:bg-background sm:flex-row sm:items-center sm:justify-between sm:gap-4"
               >
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium text-foreground">{gap.question}</p>
+                  <p className="text-sm font-medium break-words text-foreground">{gap.question}</p>
                   <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
                     <span className="rounded-md bg-muted px-1.5 py-0.5 font-medium text-foreground tabular-nums">
                       {gap.count} {gap.count === 1 ? "ask" : "asks"}
@@ -157,42 +168,47 @@ export function KnowledgeGaps({ gaps }: { gaps: KnowledgeGapSummary }) {
                   </div>
                 </div>
 
-                <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                <div className="flex shrink-0 flex-wrap items-center gap-1.5 self-end sm:self-auto">
                   {tab === "OPEN" ? (
                     <>
-                      <button
+                      <Button
                         type="button"
                         onClick={() => setAnswerTarget(gap)}
-                        className="min-h-11 rounded-xl bg-primary px-3.5 text-xs font-medium text-primary-foreground transition-[opacity,transform] duration-150 ease-out hover:opacity-90 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:min-h-9"
+                        className="min-h-11 px-3.5 text-xs font-medium sm:min-h-9"
                       >
                         Add answer
-                      </button>
-                      <button
+                      </Button>
+                      <Button
                         type="button"
-                        disabled={busy || busyQuestion !== null}
+                        variant="ghost"
+                        disabled={actionsDisabled}
                         onClick={() => handleStatus(gap, "RESOLVED")}
-                        className="min-h-11 rounded-xl bg-background px-3 text-xs font-medium text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-accent active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50 sm:min-h-9"
+                        className="min-h-11 bg-background px-3 text-xs font-medium text-foreground hover:bg-accent sm:min-h-9"
                       >
+                        {busy && <Loader2 className="size-3.5 animate-spin" />}
                         Resolve
-                      </button>
-                      <button
+                      </Button>
+                      <Button
                         type="button"
-                        disabled={busy || busyQuestion !== null}
+                        variant="ghost"
+                        disabled={actionsDisabled}
                         onClick={() => handleStatus(gap, "IGNORED")}
-                        className="min-h-11 rounded-xl bg-background px-3 text-xs font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-accent hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50 sm:min-h-9"
+                        className="min-h-11 bg-background px-3 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-foreground sm:min-h-9"
                       >
                         Ignore
-                      </button>
+                      </Button>
                     </>
                   ) : (
-                    <button
+                    <Button
                       type="button"
-                      disabled={busy || busyQuestion !== null}
+                      variant="ghost"
+                      disabled={actionsDisabled}
                       onClick={() => handleStatus(gap, "OPEN")}
-                      className="min-h-11 rounded-xl bg-background px-3 text-xs font-medium text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-accent active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50 sm:min-h-9"
+                      className="min-h-11 bg-background px-3 text-xs font-medium text-foreground hover:bg-accent sm:min-h-9"
                     >
+                      {busy && <Loader2 className="size-3.5 animate-spin" />}
                       Reopen
-                    </button>
+                    </Button>
                   )}
                 </div>
               </li>

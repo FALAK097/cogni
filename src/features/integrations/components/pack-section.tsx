@@ -20,6 +20,7 @@ import {
 } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   disconnectIntegration,
   startIntegrationConnect,
@@ -114,86 +115,102 @@ export function PackSection({
   const busy = connectMutation.isPending || disconnectMutation.isPending;
 
   return (
-    <section className="mt-7">
-      <h2 className="text-sm font-semibold text-foreground">{title}</h2>
-      <div className="mt-2 space-y-0.5">
-        {packs.map((pack) => {
-          const meta = STATUS_META[pack.status] ?? {
-            label: pack.status,
-            className: "bg-muted text-muted-foreground",
-          };
-          const hasConnection = pack.status !== "DISCONNECTED";
-          const isBusy = busy && busySlug === pack.slug;
-          const disconnectDisabled = !isOwner || busy || pack.status === "DISCONNECTING";
-          const connectDisabled = !configured || !isOwner || busy;
+    <section className="mt-8" aria-labelledby={`packs-${title.replace(/\s+/g, "-").toLowerCase()}`}>
+      <h2
+        id={`packs-${title.replace(/\s+/g, "-").toLowerCase()}`}
+        className="font-display text-base font-semibold tracking-tight text-foreground"
+      >
+        {title}
+      </h2>
+      {packs.length === 0 ? (
+        <EmptyState
+          mode="inline"
+          icon={Plug}
+          title="No integrations available."
+          className="mt-2 rounded-2xl bg-surface-subtle"
+        />
+      ) : (
+        <div className="mt-2 space-y-0.5">
+          {packs.map((pack) => {
+            const meta = STATUS_META[pack.status] ?? {
+              label: pack.status,
+              className: "bg-muted text-muted-foreground",
+            };
+            const hasConnection = pack.status !== "DISCONNECTED";
+            const isBusy = busy && busySlug === pack.slug;
+            const disconnectDisabled = !isOwner || busy || pack.status === "DISCONNECTING";
+            const connectDisabled = !configured || !isOwner || busy;
 
-          return (
-            <div
-              key={pack.slug}
-              className="flex flex-col gap-3 rounded-2xl px-3 py-3 transition-colors duration-150 ease-out hover:bg-surface-subtle sm:flex-row sm:items-center sm:justify-between"
-            >
-              <div className="flex min-w-0 items-center gap-3">
-                <PackIcon slug={pack.slug} />
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="truncate text-sm font-medium text-foreground">
-                      {pack.name}
-                    </span>
-                    <span
-                      className={cn(
-                        "rounded-md px-2 py-0.5 text-[11px] font-medium",
-                        meta.className,
-                      )}
-                    >
-                      {meta.label}
-                    </span>
-                  </div>
-                  {hasConnection && (
-                    <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 text-xs text-muted-foreground">
-                      <span>{pack.toolkit}</span>
-                      {pack.displayName && pack.displayName !== pack.name && (
-                        <span className="truncate">{pack.displayName}</span>
-                      )}
-                      {pack.status === "ERROR" && pack.lastError && (
-                        <span className="truncate text-destructive">{pack.lastError}</span>
-                      )}
+            return (
+              <div
+                key={pack.slug}
+                className="flex flex-col gap-3 rounded-2xl px-3 py-3 transition-[background-color] duration-150 ease-out hover:bg-surface-subtle sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div className="flex min-w-0 items-start gap-3 sm:items-center">
+                  <span className="mt-0.5 flex shrink-0 sm:mt-0">
+                    <PackIcon slug={pack.slug} />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="truncate text-sm font-medium text-foreground">
+                        {pack.name}
+                      </span>
+                      <span
+                        className={cn(
+                          "rounded-md px-2 py-0.5 text-[11px] font-medium",
+                          meta.className,
+                        )}
+                      >
+                        {meta.label}
+                      </span>
                     </div>
+                    {hasConnection && (
+                      <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-muted-foreground">
+                        <span>{pack.toolkit}</span>
+                        {pack.displayName && pack.displayName !== pack.name && (
+                          <span className="truncate">{pack.displayName}</span>
+                        )}
+                        {pack.status === "ERROR" && pack.lastError && (
+                          <span className="truncate text-destructive">{pack.lastError}</span>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-2 self-end sm:self-auto">
+                  {hasConnection ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      disabled={disconnectDisabled}
+                      onClick={() => setConfirmDisconnect(pack)}
+                      className="min-h-11 gap-1.5 bg-muted px-3.5 text-xs font-medium text-foreground hover:bg-accent sm:min-h-9"
+                    >
+                      {isBusy && disconnectMutation.isPending && (
+                        <Loader2 className="size-3.5 animate-spin" />
+                      )}
+                      Disconnect
+                    </Button>
+                  ) : (
+                    <Button
+                      type="button"
+                      disabled={connectDisabled}
+                      onClick={() => connectMutation.mutate(pack.slug)}
+                      className="min-h-11 gap-1.5 px-3.5 text-xs font-medium sm:min-h-9"
+                    >
+                      {isBusy && connectMutation.isPending && (
+                        <Loader2 className="size-3.5 animate-spin" />
+                      )}
+                      Connect
+                    </Button>
                   )}
                 </div>
               </div>
-
-              <div className="flex shrink-0 items-center gap-2">
-                {hasConnection ? (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    disabled={disconnectDisabled}
-                    onClick={() => setConfirmDisconnect(pack)}
-                    className="min-h-11 gap-1.5 rounded-lg bg-muted px-3 text-xs font-medium text-foreground hover:bg-accent sm:min-h-9"
-                  >
-                    {isBusy && disconnectMutation.isPending && (
-                      <Loader2 className="size-3.5 animate-spin" />
-                    )}
-                    Disconnect
-                  </Button>
-                ) : (
-                  <Button
-                    type="button"
-                    disabled={connectDisabled}
-                    onClick={() => connectMutation.mutate(pack.slug)}
-                    className="min-h-11 gap-1.5 rounded-lg px-3.5 text-xs font-medium sm:min-h-9"
-                  >
-                    {isBusy && connectMutation.isPending && (
-                      <Loader2 className="size-3.5 animate-spin" />
-                    )}
-                    Connect
-                  </Button>
-                )}
-              </div>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      )}
       <ConfirmDialog
         open={confirmDisconnect !== null}
         onOpenChange={(open) => {

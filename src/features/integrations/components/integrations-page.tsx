@@ -83,7 +83,7 @@ export function IntegrationsPage({
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 sm:px-8 sm:py-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
             Integrations
           </h1>
@@ -94,10 +94,10 @@ export function IntegrationsPage({
       </div>
 
       {!overview.configured && (
-        <div className="mt-5 flex items-center gap-2.5 rounded-2xl bg-surface-subtle px-3.5 py-3 text-sm font-medium text-foreground">
-          <AlertCircle className="size-4 shrink-0 text-muted-foreground" />
+        <output className="mt-5 flex items-center gap-2.5 rounded-2xl bg-surface-subtle px-4 py-3 text-sm font-medium text-foreground">
+          <AlertCircle className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           Composio not configured
-        </div>
+        </output>
       )}
 
       <PackSection

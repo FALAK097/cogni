@@ -1,7 +1,9 @@
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { Copy, ExternalLink } from "@/components/icons";
-import { Button } from "@/components/ui/button";
+import { Check, Copy, ExternalLink } from "@/components/icons";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export function EmbedPanel({
   appHost,
@@ -16,11 +18,23 @@ export function EmbedPanel({
   currentVersion: number | null;
   domainsCount: number;
 }) {
+  const [copied, setCopied] = useState(false);
+  const resetTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (resetTimerRef.current !== null) window.clearTimeout(resetTimerRef.current);
+    };
+  }, []);
+
   const snippet = `<script src="https://${appHost}/loader.js" data-key="${publicKey}" async></script>`;
 
   async function handleCopy() {
     try {
       await navigator.clipboard.writeText(snippet);
+      setCopied(true);
+      if (resetTimerRef.current !== null) window.clearTimeout(resetTimerRef.current);
+      resetTimerRef.current = window.setTimeout(() => setCopied(false), 1600);
       toast.success(
         currentVersion ? "Embed snippet copied." : "Snippet copied. Publish to enable.",
       );
@@ -28,6 +42,11 @@ export function EmbedPanel({
       toast.error("Could not copy snippet.");
     }
   }
+
+  const linkClass = cn(
+    buttonVariants({ variant: "ghost", size: "sm" }),
+    "min-h-11 gap-1.5 rounded-xl bg-background px-3 text-xs font-medium text-foreground hover:bg-muted sm:min-h-9",
+  );
 
   return (
     <section
@@ -39,7 +58,7 @@ export function EmbedPanel({
           Embed
         </h2>
         <span className="text-[11px] font-medium text-muted-foreground tabular-nums">
-          {currentVersion ? `Published v${currentVersion}` : "Not published yet"}
+          {currentVersion ? `Published v${currentVersion}` : "Not published"}
         </span>
       </div>
 
@@ -48,35 +67,25 @@ export function EmbedPanel({
       </pre>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={() => void handleCopy()}
-            className="min-h-11 gap-1.5 rounded-xl bg-background px-3 text-xs font-medium text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-muted active:scale-[0.97] sm:min-h-9"
-          >
-            <Copy className="size-3.5" />
-            Copy snippet
-          </Button>
-          {!currentVersion && (
-            <span className="rounded-md bg-muted px-2 py-1 text-[11px] font-medium text-muted-foreground">
-              Publish to enable
-            </span>
-          )}
-        </div>
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={() => void handleCopy()}
+          className="min-h-11 gap-1.5 rounded-xl bg-background px-3 text-xs font-medium text-foreground hover:bg-muted sm:min-h-9"
+        >
+          {copied ? <Check className="size-3.5 text-primary" /> : <Copy className="size-3.5" />}
+          {copied ? "Copied" : "Copy snippet"}
+        </Button>
         <span className="text-xs text-muted-foreground tabular-nums">
-          {domainsCount} {domainsCount === 1 ? "domain" : "domains"}
+          {domainsCount === 0
+            ? "No domain"
+            : `${domainsCount} ${domainsCount === 1 ? "domain" : "domains"}`}
         </span>
       </div>
 
       <div className="flex flex-wrap items-center gap-1.5">
         {demoSlug && (
-          <a
-            href={`/demo/${demoSlug}`}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-background px-3 text-xs font-medium text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-muted active:scale-[0.97] sm:min-h-9"
-          >
+          <a href={`/demo/${demoSlug}`} target="_blank" rel="noreferrer" className={linkClass}>
             Open demo
             <ExternalLink className="size-3.5" />
           </a>
@@ -85,7 +94,7 @@ export function EmbedPanel({
           href={`/embed/${publicKey}?preview=1`}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-background px-3 text-xs font-medium text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-muted active:scale-[0.97] sm:min-h-9"
+          className={linkClass}
         >
           Preview
           <ExternalLink className="size-3.5" />

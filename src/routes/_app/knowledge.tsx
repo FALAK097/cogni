@@ -4,6 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
 
 import {
+  BookOpen,
   FileText,
   FileUp,
   Globe,
@@ -16,6 +17,11 @@ import {
 } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
 import {
   addTextSource,
   addUrlSource,
@@ -33,6 +39,23 @@ export const Route = createFileRoute("/_app/knowledge")({
   loader: async () => listWorkspaceKnowledge(),
   component: KnowledgePage,
 });
+
+type SourceMode = "URL" | "SITEMAP" | "FILE" | "TEXT";
+
+const SOURCE_MODES: { value: SourceMode; label: string }[] = [
+  { value: "URL", label: "URL" },
+  { value: "SITEMAP", label: "Sitemap" },
+  { value: "FILE", label: "File" },
+  { value: "TEXT", label: "Text" },
+];
+
+const INPUT_CLASS =
+  "h-11 min-h-11 w-full rounded-xl bg-background px-3.5 text-base text-foreground sm:h-10 sm:min-h-10 sm:text-sm";
+const TEXTAREA_CLASS =
+  "min-h-24 w-full rounded-xl bg-background px-3.5 py-2.5 text-base text-foreground sm:text-sm";
+const LABEL_CLASS = "mb-1.5 text-xs font-medium text-muted-foreground";
+const TAB_CLASS =
+  "min-h-11 rounded-lg px-3.5 text-sm font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] sm:min-h-8 sm:text-xs";
 
 function readFileAsBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -61,7 +84,7 @@ function KnowledgePage() {
 
   const [tab, setTab] = useState<"SOURCES" | "QA">("SOURCES");
   const [composerOpen, setComposerOpen] = useState(false);
-  const [sourceMode, setSourceMode] = useState<"URL" | "SITEMAP" | "FILE" | "TEXT">("URL");
+  const [sourceMode, setSourceMode] = useState<SourceMode>("URL");
   const [urlInput, setUrlInput] = useState("");
   const [titleInput, setTitleInput] = useState("");
   const [textContent, setTextContent] = useState("");
@@ -80,7 +103,12 @@ function KnowledgePage() {
   const [qaCategory, setQaCategory] = useState("GENERAL");
   const [qaEnabled, setQaEnabled] = useState(true);
 
-  const { data = initialData } = useQuery({
+  const {
+    data = initialData,
+    isError,
+    isFetching,
+    refetch,
+  } = useQuery({
     queryKey: ["knowledge", "list"],
     queryFn: () => listWorkspaceKnowledge(),
     initialData,
@@ -106,6 +134,11 @@ function KnowledgePage() {
     setQaCategory(item.category);
     setQaEnabled(item.enabled);
     setComposerOpen(true);
+  }
+
+  function openComposer() {
+    if (tab === "QA") resetQaForm();
+    setComposerOpen((open) => (tab === "QA" ? true : !open));
   }
 
   async function handleAddSourceSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -148,6 +181,7 @@ function KnowledgePage() {
     if (!file) return;
     if (file.size > 5 * 1024 * 1024) {
       toast.error("File exceeds 5 MB.");
+      event.target.value = "";
       return;
     }
 
@@ -252,96 +286,116 @@ function KnowledgePage() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 sm:px-8 sm:py-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
             Sources
           </h1>
           <span className="text-xs font-medium text-muted-foreground tabular-nums">
             {data.totals.chunks} chunks
           </span>
+          {isFetching && (
+            <Loader2
+              className="size-3.5 animate-spin text-muted-foreground"
+              aria-label="Refreshing knowledge"
+            />
+          )}
         </div>
         <Button
           type="button"
-          className="min-h-11 gap-2 rounded-xl px-4 transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] sm:min-h-9"
-          onClick={() => {
-            if (tab === "QA") resetQaForm();
-            setComposerOpen((open) => !open);
-          }}
+          className="min-h-11 gap-2 px-4 text-sm sm:min-h-9"
+          onClick={openComposer}
         >
           <Plus className="size-4" />
           {tab === "SOURCES" ? "Add source" : "Add Q&A"}
         </Button>
       </div>
 
-      {/* Flat Tonal Tab Switcher */}
       <div className="mt-5 flex items-center gap-1">
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          aria-pressed={tab === "SOURCES"}
           onClick={() => {
             setTab("SOURCES");
             setComposerOpen(false);
           }}
           className={cn(
-            "min-h-10 rounded-lg px-3.5 text-sm font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] sm:min-h-8 sm:text-xs",
+            TAB_CLASS,
             tab === "SOURCES"
-              ? "bg-accent text-foreground"
+              ? "bg-accent text-foreground hover:bg-accent"
               : "text-muted-foreground hover:bg-surface-subtle hover:text-foreground",
           )}
         >
           Sources ({data.totals.sources})
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
+          variant="ghost"
+          aria-pressed={tab === "QA"}
           onClick={() => {
             setTab("QA");
             setComposerOpen(false);
           }}
           className={cn(
-            "min-h-10 rounded-lg px-3.5 text-sm font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] sm:min-h-8 sm:text-xs",
+            TAB_CLASS,
             tab === "QA"
-              ? "bg-accent text-foreground"
+              ? "bg-accent text-foreground hover:bg-accent"
               : "text-muted-foreground hover:bg-surface-subtle hover:text-foreground",
           )}
         >
           Q&A ({data.totals.qaPairs})
-        </button>
+        </Button>
       </div>
 
-      {/* Inline Add Source / Q&A Composer */}
+      {isError && (
+        <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
+          <span>Could not refresh knowledge.</span>
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => void refetch()}
+            className="min-h-11 px-3 text-xs text-destructive hover:bg-destructive/10 sm:min-h-9"
+          >
+            Retry
+          </Button>
+        </div>
+      )}
+
       {composerOpen && tab === "SOURCES" && (
         <div className="mt-4 rounded-2xl bg-surface-subtle p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1">
-              {(["URL", "SITEMAP", "FILE", "TEXT"] as const).map((mode) => (
-                <button
-                  key={mode}
-                  type="button"
-                  onClick={() => setSourceMode(mode)}
-                  className={cn(
-                    "min-h-9 rounded-lg px-3 text-xs font-medium transition-[background-color,color] duration-150 ease-out",
-                    sourceMode === mode
-                      ? "bg-background text-foreground"
-                      : "text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  {mode === "URL"
-                    ? "URL"
-                    : mode === "SITEMAP"
-                      ? "Sitemap"
-                      : mode === "FILE"
-                        ? "File"
-                        : "Text"}
-                </button>
-              ))}
+              {SOURCE_MODES.map((mode) => {
+                const active = sourceMode === mode.value;
+                return (
+                  <Button
+                    key={mode.value}
+                    type="button"
+                    variant="ghost"
+                    aria-pressed={active}
+                    onClick={() => setSourceMode(mode.value)}
+                    className={cn(
+                      "min-h-11 rounded-lg px-3 text-xs font-medium sm:min-h-9",
+                      active
+                        ? "bg-background text-foreground hover:bg-background"
+                        : "text-muted-foreground hover:bg-background/70 hover:text-foreground",
+                    )}
+                  >
+                    {mode.label}
+                  </Button>
+                );
+              })}
             </div>
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon"
               aria-label="Close"
               onClick={() => setComposerOpen(false)}
-              className="flex size-9 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground"
+              className="size-11 text-muted-foreground hover:bg-background hover:text-foreground sm:size-9"
             >
               <X className="size-4" />
-            </button>
+            </Button>
           </div>
 
           {sourceMode === "FILE" ? (
@@ -351,60 +405,92 @@ function KnowledgePage() {
                 type="file"
                 accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
                 onChange={(event) => void handleFileUpload(event)}
-                className="hidden"
+                className="sr-only"
+                tabIndex={-1}
               />
               <Button
                 type="button"
                 disabled={busy}
-                className="min-h-11 gap-2 rounded-xl px-4 sm:min-h-9"
+                className="min-h-11 gap-2 px-4 text-sm sm:min-h-10"
                 onClick={() => fileInputRef.current?.click()}
               >
                 {busy ? <Loader2 className="size-4 animate-spin" /> : <FileUp className="size-4" />}
                 Choose PDF, DOCX, or TXT
               </Button>
+              <span className="text-xs text-muted-foreground">Up to 5 MB</span>
             </div>
           ) : (
             <form
               onSubmit={(event) => void handleAddSourceSubmit(event)}
               className="mt-4 space-y-3"
             >
-              <input
-                type="text"
-                placeholder="Title (optional for URL)"
-                required={sourceMode === "TEXT"}
-                value={titleInput}
-                onChange={(event) => setTitleInput(event.target.value)}
-                className="min-h-11 w-full rounded-xl bg-background px-3.5 text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:text-sm"
-              />
-              {sourceMode === "TEXT" ? (
-                <textarea
-                  required
-                  rows={5}
-                  placeholder="Paste policy, pricing, warranty, or service details"
-                  value={textContent}
-                  onChange={(event) => setTextContent(event.target.value)}
-                  className="w-full rounded-xl bg-background px-3.5 py-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:text-sm"
-                />
-              ) : (
-                <input
+              <div>
+                <Label htmlFor="knowledge-title" className={LABEL_CLASS}>
+                  {sourceMode === "TEXT" ? "Title" : "Title (optional)"}
+                </Label>
+                <Input
+                  id="knowledge-title"
                   type="text"
-                  inputMode="url"
-                  required
-                  placeholder={
-                    sourceMode === "SITEMAP"
-                      ? "https://example.com/sitemap.xml"
-                      : "https://example.com/services"
-                  }
-                  value={urlInput}
-                  onChange={(event) => setUrlInput(event.target.value)}
-                  className="min-h-11 w-full rounded-xl bg-background px-3.5 text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:text-sm"
+                  placeholder={sourceMode === "TEXT" ? "Warranty policy" : "Label for this source"}
+                  required={sourceMode === "TEXT"}
+                  minLength={sourceMode === "TEXT" ? 2 : undefined}
+                  maxLength={140}
+                  value={titleInput}
+                  onChange={(event) => setTitleInput(event.target.value)}
+                  className={INPUT_CLASS}
                 />
+              </div>
+              {sourceMode === "TEXT" ? (
+                <div>
+                  <Label htmlFor="knowledge-text" className={LABEL_CLASS}>
+                    Content
+                  </Label>
+                  <Textarea
+                    id="knowledge-text"
+                    required
+                    rows={5}
+                    placeholder="Paste policy, pricing, warranty, or service details"
+                    minLength={10}
+                    maxLength={50_000}
+                    value={textContent}
+                    onChange={(event) => setTextContent(event.target.value)}
+                    className={TEXTAREA_CLASS}
+                  />
+                </div>
+              ) : (
+                <div>
+                  <Label htmlFor="knowledge-url" className={LABEL_CLASS}>
+                    {sourceMode === "SITEMAP" ? "Sitemap URL" : "Page URL"}
+                  </Label>
+                  <Input
+                    id="knowledge-url"
+                    type="text"
+                    inputMode="url"
+                    required
+                    placeholder={
+                      sourceMode === "SITEMAP"
+                        ? "https://example.com/sitemap.xml"
+                        : "https://example.com/services"
+                    }
+                    value={urlInput}
+                    onChange={(event) => setUrlInput(event.target.value)}
+                    className={INPUT_CLASS}
+                  />
+                </div>
               )}
-              <div className="flex justify-end">
+              <div className="flex justify-end gap-2">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => setComposerOpen(false)}
+                  className="min-h-11 px-4 text-sm sm:min-h-10"
+                >
+                  Cancel
+                </Button>
                 <Button
                   type="submit"
                   disabled={busy}
-                  className="min-h-11 gap-2 rounded-xl px-5 sm:min-h-9"
+                  className="min-h-11 gap-2 px-5 text-sm sm:min-h-10"
                 >
                   {busy && <Loader2 className="size-4 animate-spin" />}
                   Index
@@ -424,46 +510,89 @@ function KnowledgePage() {
             <span className="text-sm font-semibold text-foreground">
               {editingQaId ? "Edit Q&A" : "New Q&A"}
             </span>
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon"
               aria-label="Close"
               onClick={() => {
                 resetQaForm();
                 setComposerOpen(false);
               }}
-              className="flex size-9 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground"
+              className="size-11 text-muted-foreground hover:bg-background hover:text-foreground sm:size-9"
             >
               <X className="size-4" />
-            </button>
+            </Button>
           </div>
-          <input
-            type="text"
-            required
-            placeholder="Question"
-            value={qaQuestion}
-            onChange={(event) => setQaQuestion(event.target.value)}
-            className="min-h-11 w-full rounded-xl bg-background px-3.5 text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:text-sm"
-          />
-          <textarea
-            required
-            rows={4}
-            placeholder="Answer"
-            value={qaAnswer}
-            onChange={(event) => setQaAnswer(event.target.value)}
-            className="w-full rounded-xl bg-background px-3.5 py-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:text-sm"
-          />
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <input
+          <div>
+            <Label htmlFor="knowledge-qa-question" className={LABEL_CLASS}>
+              Question
+            </Label>
+            <Input
+              id="knowledge-qa-question"
               type="text"
-              placeholder="Category"
-              value={qaCategory}
-              onChange={(event) => setQaCategory(event.target.value)}
-              className="min-h-10 w-44 rounded-xl bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              required
+              placeholder="Do you offer emergency service?"
+              value={qaQuestion}
+              onChange={(event) => setQaQuestion(event.target.value)}
+              className={INPUT_CLASS}
             />
+          </div>
+          <div>
+            <Label htmlFor="knowledge-qa-answer" className={LABEL_CLASS}>
+              Answer
+            </Label>
+            <Textarea
+              id="knowledge-qa-answer"
+              required
+              rows={4}
+              placeholder="Yes, 24/7 for urgent repairs."
+              value={qaAnswer}
+              onChange={(event) => setQaAnswer(event.target.value)}
+              className={TEXTAREA_CLASS}
+            />
+          </div>
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div className="min-w-44 flex-1 sm:max-w-56">
+              <Label htmlFor="knowledge-qa-category" className={LABEL_CLASS}>
+                Category
+              </Label>
+              <Input
+                id="knowledge-qa-category"
+                type="text"
+                placeholder="General"
+                value={qaCategory}
+                onChange={(event) => setQaCategory(event.target.value)}
+                className={INPUT_CLASS}
+              />
+            </div>
+            <div className="flex min-h-11 items-center gap-2">
+              <Label htmlFor="knowledge-qa-enabled" className="text-sm font-medium text-foreground">
+                Enabled
+              </Label>
+              <Switch
+                id="knowledge-qa-enabled"
+                checked={qaEnabled}
+                onCheckedChange={setQaEnabled}
+              />
+            </div>
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => {
+                resetQaForm();
+                setComposerOpen(false);
+              }}
+              className="min-h-11 px-4 text-sm sm:min-h-10"
+            >
+              Cancel
+            </Button>
             <Button
               type="submit"
               disabled={busy}
-              className="min-h-11 gap-2 rounded-xl px-5 sm:min-h-9"
+              className="min-h-11 gap-2 px-5 text-sm sm:min-h-10"
             >
               {busy && <Loader2 className="size-4 animate-spin" />}
               Save
@@ -472,32 +601,48 @@ function KnowledgePage() {
         </form>
       )}
 
-      {/* Sources List */}
       {tab === "SOURCES" && (
         <div className="mt-4 space-y-1">
           {data.documents.length === 0 ? (
-            <div className="rounded-2xl bg-surface-subtle px-5 py-10 text-center text-sm text-muted-foreground">
-              No sources indexed.
-            </div>
+            <EmptyState
+              mode="pane"
+              icon={BookOpen}
+              title="No sources indexed."
+              titleAs="h2"
+              className="rounded-2xl bg-surface-subtle"
+            >
+              <Button
+                type="button"
+                onClick={() => {
+                  setSourceMode("URL");
+                  setComposerOpen(true);
+                }}
+                className="min-h-11 gap-2 px-4 text-sm sm:min-h-9"
+              >
+                <Plus className="size-4" />
+                Add source
+              </Button>
+            </EmptyState>
           ) : (
             data.documents.map((doc) => {
               const isUrl = doc.sourceType === "URL" || doc.sourceType === "SITEMAP";
+              const syncing = syncingId === doc.id;
               return (
                 <div
                   key={doc.id}
-                  className="flex flex-col gap-2 rounded-2xl px-3 py-3 transition-colors duration-150 ease-out hover:bg-surface-subtle sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-2 rounded-2xl px-3 py-3 transition-[background-color] duration-150 ease-out hover:bg-surface-subtle sm:flex-row sm:items-center sm:justify-between"
                 >
-                  <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex min-w-0 items-start gap-3 sm:items-center">
                     {isUrl ? (
-                      <Globe className="size-4 shrink-0 text-muted-foreground" />
+                      <Globe className="mt-0.5 size-4 shrink-0 text-muted-foreground sm:mt-0" />
                     ) : (
-                      <FileText className="size-4 shrink-0 text-muted-foreground" />
+                      <FileText className="mt-0.5 size-4 shrink-0 text-muted-foreground sm:mt-0" />
                     )}
                     <div className="min-w-0">
                       <div className="truncate text-sm font-medium text-foreground">
                         {doc.title}
                       </div>
-                      <div className="flex flex-wrap items-center gap-x-2.5 text-xs text-muted-foreground">
+                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-muted-foreground">
                         <span>{doc.sourceType}</span>
                         <span className="tabular-nums">{doc.chunkCount} chunks</span>
                         <span>{formatShortDate(doc.lastSyncedAt ?? doc.updatedAt)}</span>
@@ -508,29 +653,37 @@ function KnowledgePage() {
                               doc.status === "FAILED" ? "text-destructive" : "text-foreground",
                             )}
                           >
-                            {doc.status}
+                            {doc.status.charAt(0) +
+                              doc.status.slice(1).toLowerCase().replace(/_/g, " ")}
                           </span>
                         )}
                       </div>
+                      {doc.status === "FAILED" && doc.errorMessage && (
+                        <p className="mt-1 line-clamp-2 text-xs text-destructive">
+                          {doc.errorMessage}
+                        </p>
+                      )}
                     </div>
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-1">
-                    {doc.sourceType === "URL" && (
-                      <button
+                  <div className="flex shrink-0 items-center gap-1 self-end sm:self-auto">
+                    {isUrl && (
+                      <Button
                         type="button"
+                        variant="ghost"
+                        size="icon"
                         aria-label={`Sync ${doc.title}`}
-                        disabled={syncingId === doc.id}
+                        disabled={syncing}
                         onClick={() => void handleResync(doc.id)}
-                        className="flex min-h-10 min-w-10 items-center justify-center rounded-lg text-muted-foreground transition-[background-color,color] duration-150 ease-out hover:bg-background hover:text-foreground sm:min-h-8 sm:min-w-8"
+                        className="size-11 text-muted-foreground hover:bg-background hover:text-foreground sm:size-9"
                       >
-                        <RefreshCw
-                          className={cn("size-4", syncingId === doc.id && "animate-spin")}
-                        />
-                      </button>
+                        <RefreshCw className={cn("size-4", syncing && "animate-spin")} />
+                      </Button>
                     )}
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="icon"
                       aria-label={`Delete ${doc.title}`}
                       onClick={() =>
                         setPendingConfirm({
@@ -540,10 +693,10 @@ function KnowledgePage() {
                           description: "The agent will stop using this source for answers.",
                         })
                       }
-                      className="flex min-h-10 min-w-10 items-center justify-center rounded-lg text-muted-foreground transition-[background-color,color] duration-150 ease-out hover:bg-background hover:text-destructive sm:min-h-8 sm:min-w-8"
+                      className="size-11 text-muted-foreground hover:bg-background hover:text-destructive sm:size-9"
                     >
                       <Trash2 className="size-4" />
-                    </button>
+                    </Button>
                   </div>
                 </div>
               );
@@ -552,13 +705,28 @@ function KnowledgePage() {
         </div>
       )}
 
-      {/* Q&A List */}
       {tab === "QA" && (
         <div className="mt-4 space-y-2">
           {data.qaPairs.length === 0 ? (
-            <div className="rounded-2xl bg-surface-subtle px-5 py-10 text-center text-sm text-muted-foreground">
-              No Q&A pairs yet.
-            </div>
+            <EmptyState
+              mode="pane"
+              icon={BookOpen}
+              title="No Q&A pairs yet."
+              titleAs="h2"
+              className="rounded-2xl bg-surface-subtle"
+            >
+              <Button
+                type="button"
+                onClick={() => {
+                  resetQaForm();
+                  setComposerOpen(true);
+                }}
+                className="min-h-11 gap-2 px-4 text-sm sm:min-h-9"
+              >
+                <Plus className="size-4" />
+                Add Q&A
+              </Button>
+            </EmptyState>
           ) : (
             data.qaPairs.map((item) => (
               <div
@@ -579,33 +747,37 @@ function KnowledgePage() {
                       {item.category}
                     </span>
                   </div>
-                  <p className="mt-1 text-sm text-muted-foreground">{item.answer}</p>
+                  <p className="mt-1 text-sm break-words whitespace-pre-wrap text-muted-foreground">
+                    {item.answer}
+                  </p>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-1">
-                  <button
+                <div className="flex shrink-0 items-center gap-1 self-end sm:self-auto">
+                  <div className="flex min-h-11 items-center gap-2 pr-1 sm:min-h-9">
+                    <Switch
+                      aria-label={`${item.enabled ? "Disable" : "Enable"} Q&A: ${item.question}`}
+                      checked={item.enabled}
+                      onCheckedChange={() => void handleToggleQa(item)}
+                    />
+                    <span className="w-6 text-xs font-medium text-muted-foreground">
+                      {item.enabled ? "On" : "Off"}
+                    </span>
+                  </div>
+                  <Button
                     type="button"
-                    onClick={() => void handleToggleQa(item)}
-                    className={cn(
-                      "min-h-9 rounded-lg px-2.5 text-xs font-medium transition-[background-color,color] duration-150 ease-out",
-                      item.enabled
-                        ? "bg-primary/12 text-primary"
-                        : "bg-muted text-muted-foreground",
-                    )}
-                  >
-                    {item.enabled ? "On" : "Off"}
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Edit Q&A"
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`Edit Q&A: ${item.question}`}
                     onClick={() => startEditQa(item)}
-                    className="flex min-h-10 min-w-10 items-center justify-center rounded-lg text-muted-foreground hover:bg-background hover:text-foreground sm:min-h-8 sm:min-w-8"
+                    className="size-11 text-muted-foreground hover:bg-background hover:text-foreground sm:size-9"
                   >
                     <Pencil className="size-4" />
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
-                    aria-label="Delete Q&A"
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`Delete Q&A: ${item.question}`}
                     onClick={() =>
                       setPendingConfirm({
                         kind: "qa",
@@ -615,10 +787,10 @@ function KnowledgePage() {
                           "This question and answer will be removed from the knowledge base.",
                       })
                     }
-                    className="flex min-h-10 min-w-10 items-center justify-center rounded-lg text-muted-foreground hover:bg-background hover:text-destructive sm:min-h-8 sm:min-w-8"
+                    className="size-11 text-muted-foreground hover:bg-background hover:text-destructive sm:size-9"
                   >
                     <Trash2 className="size-4" />
-                  </button>
+                  </Button>
                 </div>
               </div>
             ))

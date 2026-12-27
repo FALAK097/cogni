@@ -62,7 +62,10 @@ function EmbedPage() {
   }
 
   return (
-    <div className="h-dvh w-full overflow-hidden bg-white">
+    <div
+      className="h-dvh w-full overflow-hidden bg-white"
+      style={{ backgroundColor: result.config.backgroundColor }}
+    >
       <ChatSurface
         publicKey={publicKey}
         config={result.config}

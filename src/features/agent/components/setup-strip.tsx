@@ -1,17 +1,15 @@
 import { Link } from "@tanstack/react-router";
 
 import { Check, Dot, Loader2 } from "@/components/icons";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-const stepClass =
-  "inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition-[background-color,color,transform] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:min-h-9";
-
-const interactiveClass =
-  "hover:bg-background active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50";
+const stepClass = "min-h-11 h-auto gap-1.5 rounded-lg px-2.5 text-xs font-medium sm:min-h-9";
 
 export function SetupStrip({
   readySourceCount,
   published,
+  publishedVersion,
   hasUnpublishedChanges,
   hasEmbedDomain,
   isLive,
@@ -25,6 +23,7 @@ export function SetupStrip({
 }: {
   readySourceCount: number;
   published: boolean;
+  publishedVersion: number | null;
   hasUnpublishedChanges: boolean;
   hasEmbedDomain: boolean;
   isLive: boolean;
@@ -47,8 +46,8 @@ export function SetupStrip({
       <Link
         to="/knowledge"
         className={cn(
+          buttonVariants({ variant: "ghost", size: "sm" }),
           stepClass,
-          interactiveClass,
           knowledgeComplete ? "text-foreground" : "text-muted-foreground hover:text-foreground",
         )}
       >
@@ -61,16 +60,24 @@ export function SetupStrip({
       </Link>
 
       {publishedComplete ? (
-        <span className={cn(stepClass, "text-foreground")}>
+        <span className={cn("inline-flex items-center text-foreground", stepClass)}>
           <Check className="size-3.5 text-primary" />
-          Published
+          {publishedVersion ? `Published v${publishedVersion}` : "Published"}
         </span>
       ) : (
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="sm"
           disabled={!canPublish || publishing}
           onClick={onPublish}
-          className={cn(stepClass, interactiveClass, "text-muted-foreground hover:text-foreground")}
+          className={cn(
+            stepClass,
+            "text-muted-foreground hover:bg-background hover:text-foreground",
+            knowledgeComplete &&
+              hasEmbedDomain &&
+              "bg-primary text-primary-foreground hover:bg-primary hover:opacity-90",
+          )}
         >
           {publishing ? (
             <Loader2 className="size-3.5 animate-spin" />
@@ -78,15 +85,17 @@ export function SetupStrip({
             <Dot className="size-3.5" />
           )}
           {published ? "Publish changes" : "Publish"}
-        </button>
+        </Button>
       )}
 
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        size="sm"
         onClick={onOpenDomains}
         className={cn(
           stepClass,
-          interactiveClass,
+          "hover:bg-background",
           hasEmbedDomain ? "text-foreground" : "text-muted-foreground hover:text-foreground",
         )}
       >
@@ -96,25 +105,27 @@ export function SetupStrip({
           <Dot className="size-3.5" />
         )}
         Domain
-      </button>
+      </Button>
 
       {isLive ? (
-        <span className={cn(stepClass, "text-foreground")}>
+        <span className={cn("inline-flex items-center text-foreground", stepClass)}>
           <Check className="size-3.5 text-primary" />
           Live
         </span>
       ) : canGoLive ? (
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="sm"
           disabled={goingLive}
           onClick={onGoLive}
-          className={cn(stepClass, interactiveClass, "bg-background text-foreground")}
+          className={cn(stepClass, "bg-background text-foreground hover:bg-muted")}
         >
           {goingLive ? <Loader2 className="size-3.5 animate-spin" /> : <Dot className="size-3.5" />}
           Go live
-        </button>
+        </Button>
       ) : (
-        <span className={cn(stepClass, "text-muted-foreground")}>
+        <span className={cn("inline-flex items-center text-muted-foreground", stepClass)}>
           <Dot className="size-3.5" />
           Live
         </span>

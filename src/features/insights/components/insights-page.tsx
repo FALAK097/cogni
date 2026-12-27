@@ -1,6 +1,8 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 
+import { Loader2 } from "@/components/icons";
+import { Button } from "@/components/ui/button";
 import type { DashboardAnalytics } from "@/features/analytics/types";
 import { getInsightsData } from "@/features/insights/server-fn";
 import { INSIGHTS_RANGES, INSIGHTS_QUERY_KEY, type InsightsRange } from "@/features/insights/utils";
@@ -24,26 +26,27 @@ function RangeControl({
   return (
     <fieldset
       aria-label="Date range"
-      style={{ border: 0 }}
-      className="m-0 inline-flex min-w-0 items-center gap-0.5 rounded-xl bg-muted p-0.5"
+      className="m-0 inline-flex min-w-0 items-center gap-0.5 rounded-xl border-0 bg-muted p-0.5"
     >
       {INSIGHTS_RANGES.map((range) => {
         const active = value === range;
         return (
-          <button
+          <Button
             key={range}
             type="button"
+            variant="ghost"
             aria-pressed={active}
+            aria-label={`Last ${range} days`}
             onClick={() => onChange(range)}
             className={cn(
-              "min-h-11 rounded-lg px-3 text-xs font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:min-h-8",
+              "min-h-11 rounded-lg px-3 text-xs font-medium sm:min-h-8",
               active
-                ? "bg-background text-foreground"
-                : "text-muted-foreground hover:text-foreground",
+                ? "bg-background text-foreground hover:bg-background"
+                : "text-muted-foreground hover:bg-background/60 hover:text-foreground",
             )}
           >
             {range}D
-          </button>
+          </Button>
         );
       })}
     </fieldset>
@@ -59,7 +62,7 @@ export function InsightsPage({
 }) {
   const navigate = useNavigate();
 
-  const { data } = useQuery({
+  const { data, isFetching } = useQuery({
     queryKey: [...INSIGHTS_QUERY_KEY, range],
     queryFn: () => getInsightsData({ data: { range } }),
     initialData,
@@ -74,7 +77,17 @@ export function InsightsPage({
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">Insights</h1>
+        <div className="flex items-center gap-3">
+          <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
+            Insights
+          </h1>
+          {isFetching && (
+            <Loader2
+              className="size-3.5 animate-spin text-muted-foreground"
+              aria-label="Refreshing insights"
+            />
+          )}
+        </div>
         <RangeControl value={range} onChange={handleRangeChange} />
       </div>
 

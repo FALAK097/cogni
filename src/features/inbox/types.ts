@@ -1,7 +1,19 @@
 import type { MessageJson } from "@/features/conversations/server/conversation-service";
-import type { MacroActions } from "./macro-types";
+import type { SnoozePreset } from "@/features/conversations/snooze-schedule";
+import type { MacroActions, MacroPriority } from "./macro-types";
 
 export type { MessageJson };
+
+export type InboxPriority = MacroPriority;
+
+export type InboxBulkAction =
+  | { action: "assign"; memberId: string | null }
+  | { action: "add_label"; label: string }
+  | { action: "remove_label"; label: string }
+  | { action: "snooze"; snoozePreset: SnoozePreset }
+  | { action: "close" }
+  | { action: "reopen" }
+  | { action: "set_priority"; priority: InboxPriority };
 
 export const INBOX_FILTERS = [
   "all",

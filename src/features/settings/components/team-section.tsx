@@ -6,17 +6,8 @@ import { toast } from "sonner";
 
 import { ClientAvatar } from "@/components/brand/client-avatar";
 import { Copy, Loader2, Trash2, UserPlus } from "@/components/icons";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -36,13 +27,14 @@ import {
   inviteMember,
   removeMember,
   revokeInvite,
+  type WorkspaceInviteRow,
   type WorkspaceMemberRow,
   type WorkspaceSettingsData,
 } from "@/features/settings/server-fn";
 import { cn } from "@/lib/utils";
 
 const INPUT_CLASS =
-  "h-11 min-h-11 w-full rounded-xl border-0 bg-background px-3 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring sm:text-sm";
+  "h-11 min-h-11 w-full rounded-xl bg-background px-3 text-base text-foreground placeholder:text-muted-foreground sm:text-sm";
 const ROLE_OPTIONS = [
   { value: "MEMBER", label: "Member" },
   { value: "OWNER", label: "Owner" },
@@ -60,6 +52,7 @@ export function TeamSection({ data }: { data: WorkspaceSettingsData }) {
     url: string;
   } | null>(null);
   const [memberToRemove, setMemberToRemove] = useState<WorkspaceMemberRow | null>(null);
+  const [inviteToRevoke, setInviteToRevoke] = useState<WorkspaceInviteRow | null>(null);
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["settings", "workspace"] });
 
@@ -112,10 +105,12 @@ export function TeamSection({ data }: { data: WorkspaceSettingsData }) {
     mutationFn: (inviteId: string) => revokeInvite({ data: { inviteId } }),
     onSuccess: async (_, inviteId) => {
       setCreatedInvite((previous) => (previous?.id === inviteId ? null : previous));
+      setInviteToRevoke(null);
       toast.success("Invite revoked.");
       await refresh();
     },
     onError: (error) => {
+      setInviteToRevoke(null);
       toast.error(error instanceof Error ? error.message : "Could not revoke invite.");
     },
   });
@@ -162,7 +157,7 @@ export function TeamSection({ data }: { data: WorkspaceSettingsData }) {
             return (
               <div
                 key={member.id}
-                className="flex items-center justify-between gap-3 rounded-xl bg-background px-3 py-2.5"
+                className="flex flex-col gap-2 rounded-xl bg-background px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
               >
                 <div className="flex min-w-0 items-center gap-3">
                   <ClientAvatar
@@ -184,7 +179,7 @@ export function TeamSection({ data }: { data: WorkspaceSettingsData }) {
                   </div>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-1">
+                <div className="flex shrink-0 items-center gap-1 self-end sm:self-auto">
                   {data.canManage ? (
                     <>
                       <Select
@@ -214,14 +209,16 @@ export function TeamSection({ data }: { data: WorkspaceSettingsData }) {
                         </SelectContent>
                       </Select>
                       {!isSelf && (
-                        <button
+                        <Button
                           type="button"
+                          variant="ghost"
+                          size="icon"
                           aria-label={`Remove ${member.name}`}
                           onClick={() => setMemberToRemove(member)}
-                          className="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-destructive active:scale-[0.97] sm:min-h-9 sm:min-w-9"
+                          className="size-11 text-muted-foreground hover:bg-muted hover:text-destructive sm:size-9"
                         >
                           <Trash2 className="size-4" />
-                        </button>
+                        </Button>
                       )}
                     </>
                   ) : (
@@ -240,6 +237,7 @@ export function TeamSection({ data }: { data: WorkspaceSettingsData }) {
               <Input
                 type="email"
                 required
+                autoComplete="off"
                 value={inviteEmail}
                 onChange={(event) => setInviteEmail(event.target.value)}
                 placeholder="name@company.com"
@@ -270,7 +268,7 @@ export function TeamSection({ data }: { data: WorkspaceSettingsData }) {
               <Button
                 type="submit"
                 disabled={inviteMutation.isPending || !inviteEmail.trim()}
-                className="min-h-11 gap-2 rounded-xl px-4 text-sm sm:min-h-11"
+                className="min-h-11 gap-2 px-4 text-sm sm:min-h-11"
               >
                 {inviteMutation.isPending ? (
                   <Loader2 className="size-4 animate-spin" />
@@ -282,7 +280,7 @@ export function TeamSection({ data }: { data: WorkspaceSettingsData }) {
             </form>
 
             {createdInvite && (
-              <div className="mt-2 flex items-center justify-between gap-3 rounded-xl bg-background px-3 py-2.5">
+              <div className="mt-2 flex flex-col gap-2 rounded-xl bg-background px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                 <div className="min-w-0">
                   <div className="text-[11px] font-medium text-muted-foreground">
                     Invite link for {createdInvite.email}
@@ -291,14 +289,26 @@ export function TeamSection({ data }: { data: WorkspaceSettingsData }) {
                     {createdInvite.url}
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => void copyUrl(createdInvite.url)}
-                  className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg bg-muted px-3 text-xs font-medium text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-accent active:scale-[0.97] sm:min-h-9"
-                >
-                  <Copy className="size-3.5" />
-                  Copy link
-                </button>
+                <div className="flex shrink-0 items-center gap-1 self-end sm:self-auto">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => void copyUrl(createdInvite.url)}
+                    className="min-h-11 gap-1.5 bg-muted px-3 text-xs font-medium text-foreground hover:bg-accent sm:min-h-9"
+                  >
+                    <Copy className="size-3.5" />
+                    Copy link
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    aria-label="Dismiss invite link"
+                    onClick={() => setCreatedInvite(null)}
+                    className="min-h-11 px-2.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground sm:min-h-9"
+                  >
+                    Dismiss
+                  </Button>
+                </div>
               </div>
             )}
           </div>
@@ -313,7 +323,7 @@ export function TeamSection({ data }: { data: WorkspaceSettingsData }) {
               {data.invites.map((invite) => (
                 <div
                   key={invite.id}
-                  className="flex items-center justify-between gap-3 rounded-xl bg-background px-3 py-2.5"
+                  className="flex flex-col gap-2 rounded-xl bg-background px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
                 >
                   <div className="min-w-0">
                     <div className="truncate text-sm font-medium text-foreground">
@@ -324,24 +334,28 @@ export function TeamSection({ data }: { data: WorkspaceSettingsData }) {
                     </div>
                   </div>
                   {data.canManage && (
-                    <div className="flex shrink-0 items-center gap-1">
-                      <button
+                    <div className="flex shrink-0 items-center gap-1 self-end sm:self-auto">
+                      <Button
                         type="button"
+                        variant="ghost"
+                        size="icon"
                         aria-label={`Copy invite link for ${invite.email}`}
                         onClick={() => void copyInviteLink(invite.invitePath)}
-                        className="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.97] sm:min-h-9 sm:min-w-9"
+                        className="size-11 text-muted-foreground hover:bg-muted hover:text-foreground sm:size-9"
                       >
                         <Copy className="size-4" />
-                      </button>
-                      <button
+                      </Button>
+                      <Button
                         type="button"
+                        variant="ghost"
+                        size="icon"
                         aria-label={`Revoke invite for ${invite.email}`}
                         disabled={revokeMutation.isPending}
-                        onClick={() => revokeMutation.mutate(invite.id)}
-                        className="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-destructive active:scale-[0.97] disabled:opacity-50 sm:min-h-9 sm:min-w-9"
+                        onClick={() => setInviteToRevoke(invite)}
+                        className="size-11 text-muted-foreground hover:bg-muted hover:text-destructive sm:size-9"
                       >
                         <Trash2 className="size-4" />
-                      </button>
+                      </Button>
                     </div>
                   )}
                 </div>
@@ -351,42 +365,38 @@ export function TeamSection({ data }: { data: WorkspaceSettingsData }) {
         </div>
       </div>
 
-      <AlertDialog
+      <ConfirmDialog
         open={memberToRemove !== null}
         onOpenChange={(open) => {
           if (!open) setMemberToRemove(null);
         }}
-      >
-        <AlertDialogContent className="rounded-2xl bg-popover p-6 ring-0">
-          <AlertDialogHeader>
-            <AlertDialogTitle className="font-display text-lg font-semibold">
-              {memberToRemove ? `Remove ${memberToRemove.name}?` : "Remove member?"}
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              They will lose access to this workspace.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel
-              className="min-h-11 rounded-xl border-0 sm:min-h-10"
-              onClick={() => setMemberToRemove(null)}
-            >
-              Cancel
-            </AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              disabled={removeMutation.isPending}
-              className="min-h-11 rounded-xl border-0 sm:min-h-10"
-              onClick={() => {
-                if (memberToRemove) removeMutation.mutate(memberToRemove.id);
-              }}
-            >
-              {removeMutation.isPending && <Loader2 className="size-4 animate-spin" />}
-              Remove
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        title={memberToRemove ? `Remove ${memberToRemove.name}?` : "Remove member?"}
+        description="They will lose access to this workspace."
+        confirmLabel="Remove"
+        destructive
+        pending={removeMutation.isPending}
+        onConfirm={() => {
+          if (memberToRemove) removeMutation.mutate(memberToRemove.id);
+        }}
+      />
+      <ConfirmDialog
+        open={inviteToRevoke !== null}
+        onOpenChange={(open) => {
+          if (!open) setInviteToRevoke(null);
+        }}
+        title="Revoke this invite?"
+        description={
+          inviteToRevoke
+            ? `${inviteToRevoke.email} will no longer be able to join with this link.`
+            : "This invite link will stop working."
+        }
+        confirmLabel="Revoke"
+        destructive
+        pending={revokeMutation.isPending}
+        onConfirm={() => {
+          if (inviteToRevoke) revokeMutation.mutate(inviteToRevoke.id);
+        }}
+      />
     </section>
   );
 }

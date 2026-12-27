@@ -5,18 +5,15 @@ import {
   useTriggerAction,
   type ActionEvent,
 } from "@openuidev/react-lang";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { z } from "zod/v4";
 
 import { Phone, Send } from "@/components/icons";
+import { Input } from "@/components/ui/input";
 
-function cardClass() {
-  return "rounded-2xl bg-black/[0.055] p-3.5";
-}
-
-function actionButtonClass() {
-  return "min-h-11 rounded-xl bg-black/[0.07] px-3 text-left text-sm font-medium transition-[background-color,transform] duration-150 ease-out hover:bg-black/[0.12] active:scale-[0.98]";
-}
+const CARD_CLASS = "rounded-2xl bg-black/[0.055] p-3.5";
+const ACTION_BUTTON_CLASS =
+  "min-h-11 rounded-xl bg-black/[0.07] px-3 text-left text-sm font-medium transition-[background-color,transform] duration-150 ease-out hover:bg-black/[0.12] focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97]";
 
 const TriageSelector = defineComponent({
   name: "TriageSelector",
@@ -28,14 +25,14 @@ const TriageSelector = defineComponent({
   component: ({ props }) => {
     const triggerAction = useTriggerAction();
     return (
-      <div className={cardClass()}>
+      <div className={CARD_CLASS}>
         <div className="mb-2.5 text-sm font-semibold">{props.title}</div>
         <div className="flex flex-col gap-2">
           {props.options.map((option: string) => (
             <button
               key={option}
               type="button"
-              className={actionButtonClass()}
+              className={ACTION_BUTTON_CLASS}
               onClick={() => void triggerAction(option)}
             >
               {option}
@@ -59,14 +56,14 @@ const EmergencyBanner = defineComponent({
     const triggerAction = useTriggerAction();
     const hasPhone = typeof props.phone === "string" && props.phone.trim().length > 0;
     return (
-      <div className={cardClass()}>
+      <div className={CARD_CLASS}>
         <div className="text-sm font-semibold text-[#9a4d38]">{props.title}</div>
         <p className="mt-1 text-sm leading-relaxed">{props.guidance}</p>
         <div className="mt-3 flex flex-wrap gap-2">
           {hasPhone ? (
             <a
               href={`tel:${props.phone!.replace(/[^\d+]/g, "")}`}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#9a4d38] px-4 text-sm font-semibold text-white transition-[opacity,transform] duration-150 ease-out hover:opacity-90 active:scale-[0.98]"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#9a4d38] px-4 text-sm font-semibold text-white transition-[opacity,transform] duration-150 ease-out hover:opacity-90 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97]"
             >
               <Phone className="size-4" />
               Call now
@@ -74,7 +71,7 @@ const EmergencyBanner = defineComponent({
           ) : null}
           <button
             type="button"
-            className="min-h-11 rounded-xl bg-black/[0.07] px-4 text-sm font-medium transition-[background-color,transform] duration-150 ease-out hover:bg-black/[0.12] active:scale-[0.98]"
+            className="min-h-11 rounded-xl bg-black/[0.07] px-4 text-sm font-medium transition-[background-color,transform] duration-150 ease-out hover:bg-black/[0.12] focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97]"
             onClick={() =>
               void triggerAction(
                 "This is an emergency. Please connect me with the on-call team right away.",
@@ -98,35 +95,42 @@ const ServiceAreaCheck = defineComponent({
   }),
   component: ({ props }) => {
     const triggerAction = useTriggerAction();
+    const inputId = useId();
     const [postalCode, setPostalCode] = useState("");
     const trimmed = postalCode.trim();
     return (
-      <div className={cardClass()}>
-        <div className="text-sm font-semibold">{props.prompt}</div>
+      <form
+        className={CARD_CLASS}
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!trimmed) return;
+          void triggerAction(`Do you service postal code ${trimmed}?`);
+          setPostalCode("");
+        }}
+      >
+        <label htmlFor={inputId} className="block text-sm font-semibold">
+          {props.prompt}
+        </label>
         <div className="mt-2.5 flex items-end gap-2">
-          <input
+          <Input
+            id={inputId}
             value={postalCode}
             onChange={(event) => setPostalCode(event.target.value)}
             placeholder={props.placeholder ?? "ZIP / Postal code"}
             aria-label="ZIP or postal code"
             autoComplete="postal-code"
-            className="min-h-11 min-w-0 flex-1 rounded-xl bg-white/85 px-3 text-base text-[#151b17] outline-none placeholder:text-black/35 focus-visible:ring-2 focus-visible:ring-current sm:text-sm"
+            className="h-11 min-h-11 w-auto flex-1 rounded-xl border-0 bg-white/85 px-3 text-base text-[#151b17] shadow-none placeholder:text-black/35 focus-visible:ring-2 focus-visible:ring-current sm:text-sm md:text-sm"
           />
           <button
-            type="button"
+            type="submit"
             disabled={!trimmed}
             aria-label="Check service area"
-            className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-black/[0.07] transition-[background-color,transform] duration-150 ease-out hover:bg-black/[0.12] active:scale-[0.95] disabled:opacity-35"
-            onClick={() => {
-              if (!trimmed) return;
-              void triggerAction(`Do you service postal code ${trimmed}?`);
-              setPostalCode("");
-            }}
+            className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-black/[0.07] transition-[background-color,transform] duration-150 ease-out hover:bg-black/[0.12] focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] disabled:pointer-events-none disabled:opacity-35"
           >
             <Send className="size-4" />
           </button>
         </div>
-      </div>
+      </form>
     );
   },
 });
@@ -142,12 +146,12 @@ const LeadQuoteCard = defineComponent({
   component: ({ props }) => {
     const triggerAction = useTriggerAction();
     return (
-      <div className={cardClass()}>
+      <div className={CARD_CLASS}>
         <div className="text-sm font-semibold">{props.title}</div>
         <p className="mt-1 text-sm leading-relaxed">{props.body}</p>
         <button
           type="button"
-          className="mt-3 inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-semibold transition-[opacity,transform] duration-150 ease-out hover:opacity-90 active:scale-[0.98]"
+          className="mt-3 inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-semibold transition-[opacity,transform] duration-150 ease-out hover:opacity-90 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97]"
           style={{ backgroundColor: "var(--widget-primary)", color: "var(--widget-primary-ink)" }}
           onClick={() =>
             void triggerAction(props.actionLabel, undefined, {
@@ -173,14 +177,14 @@ const BookingSlotPicker = defineComponent({
   component: ({ props }) => {
     const triggerAction = useTriggerAction();
     return (
-      <div className={cardClass()}>
+      <div className={CARD_CLASS}>
         <div className="mb-2.5 text-sm font-semibold">{props.title}</div>
         <div className="grid grid-cols-2 gap-2">
           {props.slots.map((slot: string) => (
             <button
               key={slot}
               type="button"
-              className={actionButtonClass()}
+              className={ACTION_BUTTON_CLASS}
               onClick={() => void triggerAction(`I'd like to book ${slot}.`)}
             >
               {slot}
@@ -201,11 +205,11 @@ const ServiceSummaryCard = defineComponent({
     confirmation: z.string().optional(),
   }),
   component: ({ props }) => (
-    <div className={cardClass()}>
+    <div className={CARD_CLASS}>
       <div className="text-sm font-semibold">{props.title}</div>
       <ul className="mt-2 space-y-1.5">
         {props.lines.map((line: string) => (
-          <li key={line} className="text-sm leading-relaxed">
+          <li key={line} className="text-sm leading-relaxed break-words">
             {line}
           </li>
         ))}

@@ -3,7 +3,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-import { Loader2 } from "@/components/icons";
+import { Loader2, Sliders } from "@/components/icons";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Switch } from "@/components/ui/switch";
 import { saveToolPolicy } from "@/features/integrations/actions/server-fn";
 import { cn } from "@/lib/utils";
@@ -97,77 +99,100 @@ export function ToolPoliciesSection({
   }
 
   return (
-    <section className="mt-8">
-      <h2 className="text-sm font-semibold text-foreground">Tool policies</h2>
-      <div className="mt-2 space-y-0.5">
-        {tools.map((tool) => {
-          const key = `${tool.provider}:${tool.toolName}`;
-          const isPending = pendingKey === key;
-          const disabled = !isOwner || mutation.isPending;
+    <section className="mt-8" aria-labelledby="tool-policies-heading">
+      <h2
+        id="tool-policies-heading"
+        className="font-display text-base font-semibold tracking-tight text-foreground"
+      >
+        Tool policies
+      </h2>
+      {tools.length === 0 ? (
+        <EmptyState
+          mode="inline"
+          icon={Sliders}
+          title="No tool policies."
+          className="mt-2 rounded-2xl bg-surface-subtle"
+        />
+      ) : (
+        <div className="mt-2 space-y-0.5">
+          {tools.map((tool) => {
+            const key = `${tool.provider}:${tool.toolName}`;
+            const isPending = pendingKey === key;
+            const disabled = !isOwner || mutation.isPending;
 
-          return (
-            <div
-              key={key}
-              className="flex flex-col gap-3 rounded-2xl px-3 py-3 transition-colors duration-150 ease-out hover:bg-surface-subtle sm:flex-row sm:items-center sm:justify-between"
-            >
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-medium text-foreground">{tool.label}</span>
-                  <span
-                    className={cn(
-                      "rounded-md px-2 py-0.5 text-[11px] font-medium",
-                      RISK_CLASS[tool.riskLevel] ?? "bg-muted text-muted-foreground",
+            return (
+              <div
+                key={key}
+                className="flex flex-col gap-3 rounded-2xl px-3 py-3 transition-[background-color] duration-150 ease-out hover:bg-surface-subtle sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-sm font-medium text-foreground">{tool.label}</span>
+                    <span
+                      className={cn(
+                        "rounded-md px-2 py-0.5 text-[11px] font-medium",
+                        RISK_CLASS[tool.riskLevel] ?? "bg-muted text-muted-foreground",
+                      )}
+                    >
+                      {tool.riskLevel}
+                    </span>
+                    {!tool.requiresConnection && (
+                      <span className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                        No connection needed
+                      </span>
                     )}
-                  >
-                    {tool.riskLevel}
-                  </span>
-                </div>
-                <div className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground">
-                  <span>{tool.provider}</span>
-                  {isPending && <Loader2 className="size-3 animate-spin" />}
-                </div>
-              </div>
-
-              <div className="flex shrink-0 flex-wrap items-center gap-2">
-                <fieldset className="m-0 min-w-0 border-0 p-0">
-                  <legend className="sr-only">{tool.label} execution mode</legend>
-                  <div className="flex items-center gap-0.5">
-                    {MODES.map((mode) => {
-                      const active = tool.executionMode === mode;
-                      return (
-                        <button
-                          key={mode}
-                          type="button"
-                          aria-pressed={active}
-                          disabled={disabled}
-                          onClick={() => {
-                            if (active) return;
-                            saveTool(tool, { executionMode: mode });
-                          }}
-                          className={cn(
-                            "min-h-11 rounded-lg px-3 text-xs font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 sm:min-h-9",
-                            active
-                              ? "bg-accent text-foreground"
-                              : "text-muted-foreground hover:bg-background hover:text-foreground",
-                          )}
-                        >
-                          {mode === "AUTO" ? "Auto" : "Approval"}
-                        </button>
-                      );
-                    })}
                   </div>
-                </fieldset>
-                <Switch
-                  aria-label={`Enable ${tool.label}`}
-                  checked={tool.enabled}
-                  disabled={disabled}
-                  onCheckedChange={(checked) => saveTool(tool, { enabled: checked })}
-                />
+                  {tool.description && (
+                    <p className="mt-0.5 text-xs text-muted-foreground">{tool.description}</p>
+                  )}
+                  <div className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground">
+                    <span>{tool.provider}</span>
+                    {isPending && <Loader2 className="size-3 animate-spin" aria-hidden="true" />}
+                  </div>
+                </div>
+
+                <div className="flex shrink-0 flex-wrap items-center gap-2 self-end sm:self-auto">
+                  <fieldset className="m-0 min-w-0 border-0 p-0">
+                    <legend className="sr-only">{tool.label} execution mode</legend>
+                    <div className="flex items-center gap-0.5 rounded-xl bg-muted p-0.5">
+                      {MODES.map((mode) => {
+                        const active = tool.executionMode === mode;
+                        return (
+                          <Button
+                            key={mode}
+                            type="button"
+                            variant="ghost"
+                            aria-pressed={active}
+                            disabled={disabled}
+                            onClick={() => {
+                              if (active) return;
+                              saveTool(tool, { executionMode: mode });
+                            }}
+                            className={cn(
+                              "min-h-11 rounded-lg px-3 text-xs font-medium disabled:pointer-events-none disabled:opacity-50 sm:min-h-9",
+                              active
+                                ? "bg-background text-foreground hover:bg-background"
+                                : "text-muted-foreground hover:bg-background/60 hover:text-foreground",
+                            )}
+                          >
+                            {mode === "AUTO" ? "Auto" : "Approval"}
+                          </Button>
+                        );
+                      })}
+                    </div>
+                  </fieldset>
+                  <Switch
+                    aria-label={`Enable ${tool.label}`}
+                    checked={tool.enabled}
+                    disabled={disabled}
+                    onCheckedChange={(checked) => saveTool(tool, { enabled: checked })}
+                  />
+                </div>
               </div>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      )}
     </section>
   );
 }

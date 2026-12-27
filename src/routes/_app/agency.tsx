@@ -8,6 +8,7 @@ import { CogniMascot } from "@/components/brand/cogni-mascot";
 import {
   ArrowRight,
   Bot,
+  Check,
   Copy,
   ExternalLink,
   FileUp,
@@ -19,7 +20,7 @@ import {
   Trash2,
   X,
 } from "@/components/icons";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   DropdownMenu,
@@ -28,6 +29,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -44,6 +46,7 @@ import {
   rerunWorkspaceOnboarding,
   type AgencyWorkspaceRow,
 } from "@/features/agency/server-fn";
+import { getAgentStudioData, publishAgent } from "@/features/agent/server-fn";
 import { switchActiveWorkspace } from "@/features/auth/server-fn";
 import type { OnboardingProgressState } from "@/features/onboarding/server/run-onboarding";
 import { TRADE_VERTICALS, type TradeVertical, type WorkspaceStatus } from "@/lib/brand";
@@ -89,10 +92,29 @@ type ActiveOnboardingJob = {
   workspaceId: string;
   workflowRunId: string;
   demoSlug: string;
+  kind: "create" | "recrawl";
   status: string;
   progress: OnboardingProgressState | null;
   errorMessage: string | null;
 };
+
+async function copyToClipboard(text: string): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return;
+  } catch {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    const ok = document.execCommand("copy");
+    area.remove();
+    if (!ok) throw new Error("Copy failed");
+  }
+}
 
 function readFileAsBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -124,6 +146,15 @@ function AgencyPage() {
   const [isLiveSetupPending, setIsLiveSetupPending] = useState(false);
   const [activeJob, setActiveJob] = useState<ActiveOnboardingJob | null>(null);
   const [workspaceToDelete, setWorkspaceToDelete] = useState<AgencyWorkspaceRow | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const copyResetRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyResetRef.current !== null) window.clearTimeout(copyResetRef.current);
+    };
+  }, []);
 
   const { data: workspaces = initialWorkspaces } = useQuery({
     queryKey: ["agency", "workspaces"],
@@ -155,11 +186,16 @@ function AgencyPage() {
               : prev,
           );
           if (res.status === "COMPLETED") {
-            toast.success("Demo agent is ready.");
+            toast.success(
+              activeJob.kind === "recrawl" ? "Site re-crawled." : "Demo agent is ready.",
+            );
             void queryClient.invalidateQueries({ queryKey: ["agency", "workspaces"] });
             void router.invalidate();
           } else if (res.status === "FAILED") {
-            toast.error(res.errorMessage || "Onboarding failed.");
+            toast.error(
+              res.errorMessage ||
+                (activeJob.kind === "recrawl" ? "Re-crawl failed." : "Onboarding failed."),
+            );
           }
         })
         .catch(() => {
@@ -238,6 +274,7 @@ function AgencyPage() {
           workspaceId: result.workspaceId,
           workflowRunId: result.workflowRunId,
           demoSlug: result.demoSlug,
+          kind: "create",
           status: "COMPLETED",
           progress: result.progress,
           errorMessage: null,
@@ -248,6 +285,7 @@ function AgencyPage() {
           workspaceId: result.workspaceId,
           workflowRunId: result.workflowRunId,
           demoSlug: result.demoSlug,
+          kind: "create",
           status: "QUEUED",
           progress: null,
           errorMessage: null,
@@ -263,11 +301,14 @@ function AgencyPage() {
     }
   }
 
-  async function handleCopyDemo(demoSlug: string | null) {
+  async function handleCopyDemo(copyKey: string, demoSlug: string | null) {
     if (!demoSlug) return;
     const url = `${window.location.origin}/demo/${demoSlug}`;
     try {
-      await navigator.clipboard.writeText(url);
+      await copyToClipboard(url);
+      setCopiedKey(copyKey);
+      if (copyResetRef.current !== null) window.clearTimeout(copyResetRef.current);
+      copyResetRef.current = window.setTimeout(() => setCopiedKey(null), 1600);
       toast.success("Demo link copied.");
     } catch {
       toast.error("Could not copy link.");
@@ -303,9 +344,26 @@ function AgencyPage() {
         await promoteWorkspaceStatus({ data: { workspaceId, status: "LIVE" } });
       }
       await switchActiveWorkspace({ data: { workspaceId } });
+      let publishedVersion: number | null = null;
+      try {
+        const studio = await getAgentStudioData();
+        if (!studio.publication.current || studio.publication.hasUnpublishedChanges) {
+          const published = await publishAgent();
+          publishedVersion = published.version;
+        } else {
+          publishedVersion = studio.publication.current.version;
+        }
+      } catch {
+        // The studio opens with a publish action if auto-publish fails.
+      }
       await queryClient.invalidateQueries({ queryKey: ["agency", "workspaces"] });
+      queryClient.removeQueries({ queryKey: ["agent"] });
       await router.invalidate();
-      toast.success("Workspace live — publish your agent and copy the embed snippet.");
+      toast.success(
+        publishedVersion
+          ? `Live and published v${publishedVersion}.`
+          : "Workspace live. Publish to enable the embed.",
+      );
       await navigate({ to: "/agent" });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not open agent setup.");
@@ -332,6 +390,7 @@ function AgencyPage() {
         workspaceId,
         workflowRunId: result.workflowRunId,
         demoSlug: demoSlug ?? "",
+        kind: "recrawl",
         status: result.mode === "inline" ? "COMPLETED" : "QUEUED",
         progress: result.progress,
         errorMessage: null,
@@ -346,15 +405,18 @@ function AgencyPage() {
   }
 
   async function handleDelete(workspace: AgencyWorkspaceRow) {
+    if (isDeleting) return;
+    setIsDeleting(true);
     try {
       await deleteClientWorkspace({ data: { workspaceId: workspace.id } });
       await queryClient.invalidateQueries({ queryKey: ["agency", "workspaces"] });
       await router.invalidate();
       toast.success("Client removed.");
+      setWorkspaceToDelete(null);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not delete client.");
     } finally {
-      setWorkspaceToDelete(null);
+      setIsDeleting(false);
     }
   }
 
@@ -362,8 +424,14 @@ function AgencyPage() {
     activeJob?.status === "COMPLETED"
       ? 100
       : activeJob?.progress
-        ? Math.round((activeJob.progress.stepIndex / activeJob.progress.totalSteps) * 100)
+        ? Math.round(
+            (activeJob.progress.stepIndex / Math.max(1, activeJob.progress.totalSteps)) * 100,
+          )
         : 12;
+  const jobRunning = Boolean(
+    activeJob && activeJob.status !== "COMPLETED" && activeJob.status !== "FAILED",
+  );
+  const isCopied = (key: string) => copiedKey === key;
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 sm:px-8 sm:py-8">
@@ -371,7 +439,7 @@ function AgencyPage() {
         <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">Agency</h1>
         <Button
           type="button"
-          className="min-h-11 gap-2 rounded-xl px-4 transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] sm:min-h-9"
+          className="min-h-11 gap-2 rounded-xl px-4 sm:min-h-9"
           onClick={() => setComposerOpen((open) => !open)}
         >
           <Plus className="size-4" />
@@ -386,23 +454,27 @@ function AgencyPage() {
           className="mt-5 space-y-3 rounded-2xl bg-surface-subtle p-4 sm:p-5"
         >
           <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_200px_170px]">
-            <input
+            <Input
               type="text"
               inputMode="url"
+              autoComplete="url"
+              autoCapitalize="none"
+              spellCheck={false}
               required
               placeholder="https://client-website.com"
               value={websiteUrl}
               onChange={(event) => setWebsiteUrl(event.target.value)}
               aria-label="Website URL"
-              className="min-h-11 w-full rounded-xl bg-background px-3.5 text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:text-sm"
+              className="h-11 min-h-11 rounded-xl bg-background px-3.5 text-base text-foreground sm:text-sm md:h-11 md:text-sm"
             />
-            <input
+            <Input
               type="text"
+              autoComplete="organization"
               placeholder="Business name (optional)"
               value={businessName}
               onChange={(event) => setBusinessName(event.target.value)}
               aria-label="Business name"
-              className="min-h-11 w-full rounded-xl bg-background px-3.5 text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:text-sm"
+              className="h-11 min-h-11 rounded-xl bg-background px-3.5 text-base text-foreground sm:text-sm md:h-11 md:text-sm"
             />
             <Select
               value={tradeVertical}
@@ -419,7 +491,11 @@ function AgencyPage() {
               </SelectTrigger>
               <SelectContent className="rounded-xl bg-popover shadow-none ring-0">
                 {TRADE_OPTIONS.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
+                  <SelectItem
+                    key={option.value}
+                    value={option.value}
+                    className="min-h-11 sm:min-h-9"
+                  >
                     {option.label}
                   </SelectItem>
                 ))}
@@ -450,19 +526,21 @@ function AgencyPage() {
               {pendingFiles.map((file) => (
                 <span
                   key={file.id}
-                  className="inline-flex min-h-11 items-center gap-1 rounded-lg bg-muted pr-1 pl-2.5 text-xs font-medium text-foreground sm:min-h-9"
+                  className="inline-flex min-h-11 items-center gap-1 rounded-lg bg-muted pr-0.5 pl-2.5 text-xs font-medium text-foreground sm:min-h-9"
                 >
                   <span className="max-w-36 truncate">{file.name}</span>
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="icon"
                     aria-label={`Remove ${file.name}`}
                     onClick={() =>
                       setPendingFiles((prev) => prev.filter((item) => item.id !== file.id))
                     }
-                    className="flex size-11 items-center justify-center rounded-lg text-muted-foreground transition-[color,transform] duration-150 ease-out hover:text-foreground active:scale-[0.97] sm:size-7"
+                    className="size-11 min-h-11 min-w-11 rounded-lg text-muted-foreground hover:bg-background hover:text-foreground sm:size-7 sm:min-h-7 sm:min-w-7"
                   >
                     <X className="size-3.5" />
-                  </button>
+                  </Button>
                 </span>
               ))}
             </div>
@@ -470,7 +548,7 @@ function AgencyPage() {
             <Button
               type="submit"
               disabled={isCreating || !websiteUrl.trim()}
-              className="min-h-11 gap-2 rounded-xl px-5 transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] sm:min-h-9"
+              className="min-h-11 gap-2 rounded-xl px-5 sm:min-h-9"
             >
               {isCreating ? (
                 <>
@@ -487,7 +565,7 @@ function AgencyPage() {
 
       {/* Live Onboarding Progress Strip */}
       {activeJob && (
-        <div className="mt-4 rounded-2xl bg-surface-subtle px-4 py-3.5">
+        <div className="mt-4 rounded-2xl bg-surface-subtle px-4 py-3">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex min-w-0 items-center gap-2.5">
               <CogniMascot
@@ -502,13 +580,20 @@ function AgencyPage() {
                 trackCursor={false}
               />
               <div className="min-w-0">
-                <div className="truncate text-sm font-medium text-foreground">
+                <output
+                  aria-live="polite"
+                  className="block truncate text-sm font-medium text-foreground"
+                >
                   {activeJob.status === "COMPLETED"
-                    ? "Demo ready"
+                    ? activeJob.kind === "recrawl"
+                      ? "Site re-crawled"
+                      : "Demo ready"
                     : activeJob.status === "FAILED"
-                      ? activeJob.errorMessage || "Build failed"
-                      : activeJob.progress?.label || "Starting crawl"}
-                </div>
+                      ? activeJob.errorMessage ||
+                        (activeJob.kind === "recrawl" ? "Re-crawl failed" : "Build failed")
+                      : activeJob.progress?.label ||
+                        (activeJob.kind === "recrawl" ? "Starting re-crawl" : "Starting crawl")}
+                </output>
                 {(activeJob.status === "COMPLETED" || activeJob.progress) && (
                   <div className="mt-0.5 text-xs text-muted-foreground tabular-nums">
                     {activeJob.progress?.pagesCrawled ?? 0} pages ·{" "}
@@ -525,17 +610,24 @@ function AgencyPage() {
                   <Button
                     type="button"
                     variant="ghost"
-                    className="min-h-11 gap-1.5 rounded-xl bg-background px-3 text-xs font-medium text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-muted active:scale-[0.97] sm:min-h-9"
-                    onClick={() => void handleCopyDemo(activeJob.demoSlug)}
+                    className="min-h-11 gap-1.5 rounded-xl bg-background px-3 text-xs font-medium text-foreground hover:bg-muted sm:min-h-9"
+                    onClick={() => void handleCopyDemo("strip", activeJob.demoSlug)}
                   >
-                    <Copy className="size-3.5" />
-                    Copy demo link
+                    {isCopied("strip") ? (
+                      <Check className="size-3.5 text-primary" />
+                    ) : (
+                      <Copy className="size-3.5" />
+                    )}
+                    {isCopied("strip") ? "Copied" : "Copy demo link"}
                   </Button>
                   <a
                     href={`/demo/${activeJob.demoSlug}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-background px-3 text-xs font-medium text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-muted active:scale-[0.97] sm:min-h-9"
+                    className={cn(
+                      buttonVariants({ variant: "ghost", size: "sm" }),
+                      "min-h-11 gap-1.5 rounded-xl bg-background px-3 text-xs font-medium text-foreground hover:bg-muted sm:min-h-9",
+                    )}
                   >
                     <ExternalLink className="size-3.5" />
                     Open demo
@@ -547,7 +639,7 @@ function AgencyPage() {
                   type="button"
                   disabled={isLiveSetupPending}
                   onClick={() => void handleGoLiveAndSetup(activeJob.workspaceId)}
-                  className="min-h-11 gap-1.5 rounded-xl px-3.5 text-xs font-medium transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] sm:min-h-9"
+                  className="min-h-11 gap-1.5 rounded-xl px-3.5 text-xs font-medium sm:min-h-9"
                 >
                   {isLiveSetupPending ? (
                     <Loader2 className="size-3.5 animate-spin" />
@@ -557,24 +649,26 @@ function AgencyPage() {
                   Go live & set up embed
                 </Button>
               )}
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon"
                 aria-label="Dismiss progress"
                 onClick={() => setActiveJob(null)}
-                className="flex size-11 items-center justify-center rounded-lg text-muted-foreground transition-[color,transform] duration-150 ease-out hover:text-foreground active:scale-[0.97] sm:size-9"
+                className="size-11 min-h-11 min-w-11 rounded-lg text-muted-foreground hover:bg-background hover:text-foreground sm:size-9 sm:min-h-9 sm:min-w-9"
               >
                 <X className="size-4" />
-              </button>
+              </Button>
             </div>
           </div>
 
-          {activeJob.status !== "COMPLETED" && activeJob.status !== "FAILED" && (
-            <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-muted">
-              <div
-                className="h-full rounded-full bg-primary transition-[width] duration-300 ease-out"
-                style={{ width: `${progressPercent}%` }}
-              />
-            </div>
+          {jobRunning && (
+            <progress
+              aria-label="Onboarding progress"
+              value={progressPercent}
+              max={100}
+              className="mt-2.5 h-1.5 w-full appearance-none overflow-hidden rounded-full bg-muted [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-primary"
+            />
           )}
         </div>
       )}
@@ -585,19 +679,22 @@ function AgencyPage() {
           const active = filterStatus === status;
           const label = status === "ALL" ? `All (${workspaces.length})` : STATUS_LABEL[status];
           return (
-            <button
+            <Button
               key={status}
               type="button"
+              variant="ghost"
+              size="sm"
+              aria-pressed={active}
               onClick={() => setFilterStatus(status)}
               className={cn(
-                "min-h-11 shrink-0 rounded-lg px-3 text-sm font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] sm:min-h-8 sm:text-xs",
+                "min-h-11 shrink-0 rounded-lg px-3 text-sm font-medium sm:min-h-8 sm:text-xs",
                 active
-                  ? "bg-accent text-foreground"
+                  ? "bg-accent text-foreground hover:bg-accent"
                   : "text-muted-foreground hover:bg-surface-subtle hover:text-foreground",
               )}
             >
               {label}
-            </button>
+            </Button>
           );
         })}
       </div>
@@ -622,7 +719,7 @@ function AgencyPage() {
             return (
               <div
                 key={ws.id}
-                className="flex flex-col gap-3 rounded-2xl px-3 py-3 transition-colors duration-150 ease-out hover:bg-surface-subtle sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-3 rounded-2xl px-3 py-3 transition-[background-color] duration-150 ease-out hover:bg-surface-subtle sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="flex min-w-0 items-center gap-3">
                   <ClientAvatar
@@ -672,18 +769,25 @@ function AgencyPage() {
                       <Button
                         type="button"
                         variant="ghost"
-                        className="min-h-11 gap-1.5 rounded-xl px-2.5 text-xs font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-background hover:text-foreground active:scale-[0.97] sm:min-h-9"
-                        onClick={() => void handleCopyDemo(ws.demoSlug)}
+                        className="min-h-11 gap-1.5 rounded-xl px-2.5 text-xs font-medium text-muted-foreground hover:bg-background hover:text-foreground sm:min-h-9"
+                        onClick={() => void handleCopyDemo(`row:${ws.id}`, ws.demoSlug)}
                       >
-                        <Copy className="size-3.5" />
-                        Copy demo
+                        {isCopied(`row:${ws.id}`) ? (
+                          <Check className="size-3.5 text-primary" />
+                        ) : (
+                          <Copy className="size-3.5" />
+                        )}
+                        {isCopied(`row:${ws.id}`) ? "Copied" : "Copy demo"}
                       </Button>
                       <a
                         href={`/demo/${ws.demoSlug}`}
                         target="_blank"
                         rel="noreferrer"
                         aria-label={`Open ${ws.name} demo`}
-                        className="flex min-h-11 min-w-11 items-center justify-center rounded-xl text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-background hover:text-foreground active:scale-[0.97] sm:min-h-9 sm:min-w-9"
+                        className={cn(
+                          buttonVariants({ variant: "ghost", size: "icon" }),
+                          "size-11 min-h-11 min-w-11 rounded-xl text-muted-foreground hover:bg-background hover:text-foreground sm:size-9 sm:min-h-9 sm:min-w-9",
+                        )}
                       >
                         <ExternalLink className="size-3.5" />
                       </a>
@@ -693,7 +797,7 @@ function AgencyPage() {
                   <Button
                     type="button"
                     variant="ghost"
-                    className="min-h-11 gap-1.5 rounded-xl bg-muted px-3 text-xs font-medium text-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-accent active:scale-[0.97] sm:min-h-9"
+                    className="min-h-11 gap-1.5 rounded-xl bg-muted px-3 text-xs font-medium text-foreground hover:bg-accent sm:min-h-9"
                     onClick={() => void handleOpenAgent(ws.id)}
                   >
                     <Bot className="size-3.5" />
@@ -704,10 +808,10 @@ function AgencyPage() {
                     type="button"
                     variant="ghost"
                     className={cn(
-                      "min-h-11 rounded-xl px-3 text-xs font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] sm:min-h-9",
+                      "min-h-11 rounded-xl px-3 text-xs font-medium sm:min-h-9",
                       ws.status === "LIVE"
                         ? "text-muted-foreground hover:bg-background hover:text-foreground"
-                        : "bg-primary text-primary-foreground hover:opacity-90",
+                        : "bg-primary text-primary-foreground hover:bg-primary hover:opacity-90",
                     )}
                     onClick={() =>
                       void handleStatusChange(ws.id, ws.status === "LIVE" ? "PAUSED" : "LIVE")
@@ -722,7 +826,10 @@ function AgencyPage() {
                         <button
                           type="button"
                           aria-label={`${ws.name} actions`}
-                          className="flex min-h-11 min-w-11 items-center justify-center rounded-xl text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-background hover:text-foreground active:scale-[0.97] sm:min-h-9 sm:min-w-9"
+                          className={cn(
+                            buttonVariants({ variant: "ghost", size: "icon" }),
+                            "size-11 min-h-11 min-w-11 rounded-xl text-muted-foreground hover:bg-background hover:text-foreground sm:size-9 sm:min-h-9 sm:min-w-9",
+                          )}
                         >
                           <MoreHorizontal className="size-4" />
                         </button>
@@ -742,6 +849,7 @@ function AgencyPage() {
                       {ws.websiteUrl && (
                         <DropdownMenuItem
                           className="min-h-11 sm:min-h-9"
+                          disabled={jobRunning && activeJob?.workspaceId === ws.id}
                           onClick={() => void handleRecrawl(ws.id, ws.demoSlug)}
                         >
                           <RefreshCw className="mr-2 size-4" />
@@ -775,11 +883,12 @@ function AgencyPage() {
       <ConfirmDialog
         open={workspaceToDelete !== null}
         onOpenChange={(open) => {
-          if (!open) setWorkspaceToDelete(null);
+          if (!open && !isDeleting) setWorkspaceToDelete(null);
         }}
         title={workspaceToDelete ? `Delete ${workspaceToDelete.name}?` : "Delete client?"}
-        description="This removes the client workspace, its knowledge, and its conversations."
+        description="Removes the client workspace, knowledge, and conversations."
         confirmLabel="Delete"
+        pending={isDeleting}
         destructive
         onConfirm={() => {
           if (workspaceToDelete) void handleDelete(workspaceToDelete);

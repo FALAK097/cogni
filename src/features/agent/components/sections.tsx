@@ -450,15 +450,17 @@ export function VisitorIntakeSection({ form, setForm, canManage }: SectionProps)
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-medium text-muted-foreground">Custom fields</span>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             disabled={!canManage || capture.customFields.length >= AGENT_MAX_CUSTOM_FIELDS}
             onClick={addCustomField}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-background px-2.5 text-xs font-medium text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-muted active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 sm:min-h-8"
+            className="min-h-11 gap-1.5 rounded-lg bg-background px-2.5 text-xs font-medium text-foreground hover:bg-muted sm:min-h-8"
           >
             <Plus className="size-3.5" />
             Add field
-          </button>
+          </Button>
         </div>
 
         {capture.customFields.length > 0 && (
@@ -503,7 +505,11 @@ export function VisitorIntakeSection({ form, setForm, canManage }: SectionProps)
                     </SelectTrigger>
                     <SelectContent className="rounded-xl bg-popover shadow-none ring-0">
                       {CUSTOM_FIELD_TYPE_OPTIONS.map((option) => (
-                        <SelectItem key={option.value} value={option.value}>
+                        <SelectItem
+                          key={option.value}
+                          value={option.value}
+                          className="min-h-11 sm:min-h-8"
+                        >
                           {option.label}
                         </SelectItem>
                       ))}
@@ -523,15 +529,17 @@ export function VisitorIntakeSection({ form, setForm, canManage }: SectionProps)
                       />
                       <span>Required</span>
                     </div>
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="icon"
                       aria-label={`Remove custom field ${index + 1}`}
                       disabled={!canManage}
                       onClick={() => removeCustomField(index)}
-                      className="flex min-h-10 min-w-10 items-center justify-center rounded-lg text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-destructive active:scale-[0.95] disabled:pointer-events-none disabled:opacity-50 sm:min-h-8 sm:min-w-8"
+                      className="size-11 min-h-11 min-w-11 rounded-lg text-muted-foreground hover:bg-muted hover:text-destructive sm:size-8 sm:min-h-8 sm:min-w-8"
                     >
                       <Trash2 className="size-4" />
-                    </button>
+                    </Button>
                   </div>
                 </div>
 
@@ -589,15 +597,17 @@ export function DomainsSection({
               className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-background px-3.5 py-1.5 sm:min-h-10"
             >
               <span className="min-w-0 truncate font-mono text-sm text-foreground">{domain}</span>
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon"
                 aria-label={`Remove ${domain}`}
                 disabled={!canManage}
                 onClick={() => onRemoveDomain(domain)}
-                className="flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-destructive active:scale-[0.95] disabled:pointer-events-none disabled:opacity-50 sm:min-h-8 sm:min-w-8"
+                className="size-11 min-h-11 min-w-11 shrink-0 rounded-lg text-muted-foreground hover:bg-muted hover:text-destructive sm:size-8 sm:min-h-8 sm:min-w-8"
               >
                 <X className="size-4" />
-              </button>
+              </Button>
             </li>
           ))}
         </ul>

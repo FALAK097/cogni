@@ -1,8 +1,23 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type RefObject } from "react";
 
 import { ClientAvatar } from "@/components/brand/client-avatar";
 import { CogniMascot } from "@/components/brand/cogni-mascot";
-import { ChevronDown, Loader2, Save, Search, X } from "@/components/icons";
+import {
+  CheckCircle,
+  ChevronDown,
+  Clock,
+  HelpCircle,
+  Loader2,
+  MinusCircle,
+  Plus,
+  RotateCcw,
+  Save,
+  Search,
+  Sliders,
+  User,
+  X,
+} from "@/components/icons";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,10 +26,20 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { SNOOZE_PRESET_OPTIONS } from "@/features/conversations/snooze-schedule";
 import { cn } from "@/lib/utils";
 
 import { formatEnumLabel, formatRelativeTime, getUrgencyBadge } from "../format";
-import type { InboxCounts, InboxFilter, InboxListItem, InboxSavedView } from "../types";
+import { MACRO_PRIORITIES } from "../macro-types";
+import type {
+  InboxBulkAction,
+  InboxCounts,
+  InboxFilter,
+  InboxListItem,
+  InboxMember,
+  InboxSavedView,
+} from "../types";
 import { Pill } from "./ui";
 
 const PRIMARY_FILTERS: Array<{ value: InboxFilter; label: string }> = [
@@ -25,9 +50,13 @@ const PRIMARY_FILTERS: Array<{ value: InboxFilter; label: string }> = [
   { value: "snoozed", label: "Snoozed" },
 ];
 
+const BULK_BUTTON_CLASS =
+  "inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-background px-3 text-xs font-medium text-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-accent active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-45 md:min-h-8";
+
 export type InboxListProps = {
   conversations: InboxListItem[];
   counts: InboxCounts | undefined;
+  members: InboxMember[];
   filter: InboxFilter;
   onFilterChange: (filter: InboxFilter) => void;
   label: string | null;
@@ -41,8 +70,18 @@ export type InboxListProps = {
   deletingViewId: string | null;
   search: string;
   onSearchChange: (value: string) => void;
+  searchInputRef: RefObject<HTMLInputElement | null>;
   selectedId: string | null;
   onSelect: (id: string) => void;
+  selectionMode: boolean;
+  onToggleSelectionMode: () => void;
+  selectedIds: ReadonlySet<string>;
+  onToggleSelect: (id: string) => void;
+  onSelectAllVisible: () => void;
+  onClearSelection: () => void;
+  onBulkAction: (action: InboxBulkAction) => void;
+  bulkPending: boolean;
+  onOpenShortcuts: () => void;
   isLoading: boolean;
   isError: boolean;
   onRetry: () => void;
@@ -55,6 +94,7 @@ export type InboxListProps = {
 export function InboxList({
   conversations,
   counts,
+  members,
   filter,
   onFilterChange,
   label,
@@ -68,8 +108,18 @@ export function InboxList({
   deletingViewId,
   search,
   onSearchChange,
+  searchInputRef,
   selectedId,
   onSelect,
+  selectionMode,
+  onToggleSelectionMode,
+  selectedIds,
+  onToggleSelect,
+  onSelectAllVisible,
+  onClearSelection,
+  onBulkAction,
+  bulkPending,
+  onOpenShortcuts,
   isLoading,
   isError,
   onRetry,
@@ -100,6 +150,9 @@ export function InboxList({
     : [...PRIMARY_FILTERS, { value: filter, label: formatEnumLabel(filter) }];
   const trimmedSearch = search.trim();
   const labelOptions = label && !labels.includes(label) ? [label, ...labels] : labels;
+  const allVisibleSelected =
+    conversations.length > 0 && conversations.every((item) => selectedIds.has(item.id));
+  const someVisibleSelected = conversations.some((item) => selectedIds.has(item.id));
 
   async function handleSaveView(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -121,11 +174,34 @@ export function InboxList({
       )}
     >
       <div className="shrink-0 px-3 pt-3 pb-1 md:px-4 md:pt-4">
-        <div className="flex items-baseline justify-between gap-2 px-1">
+        <div className="flex items-center justify-between gap-1 px-1">
           <h1 className="font-display text-lg font-bold tracking-tight text-foreground">Inbox</h1>
-          <span className="text-xs font-medium text-muted-foreground tabular-nums">
-            {counts?.total ?? conversations.length}
-          </span>
+          <div className="flex shrink-0 items-center gap-0.5">
+            <span className="px-1 text-xs font-medium text-muted-foreground tabular-nums">
+              {counts?.total ?? conversations.length}
+            </span>
+            <button
+              type="button"
+              aria-label="Keyboard shortcuts"
+              onClick={onOpenShortcuts}
+              className="flex size-11 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:size-8"
+            >
+              <HelpCircle className="size-4" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              aria-pressed={selectionMode}
+              onClick={onToggleSelectionMode}
+              className={cn(
+                "inline-flex min-h-11 items-center justify-center rounded-full px-2.5 text-xs font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8",
+                selectionMode
+                  ? "bg-accent text-foreground"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground",
+              )}
+            >
+              {selectionMode ? "Done" : "Select"}
+            </button>
+          </div>
         </div>
 
         <div className="relative mt-2">
@@ -134,6 +210,7 @@ export function InboxList({
             aria-hidden="true"
           />
           <Input
+            ref={searchInputRef}
             type="text"
             inputMode="search"
             value={search}
@@ -328,6 +405,25 @@ export function InboxList({
         </div>
       </div>
 
+      {selectionMode && (
+        <div className="shrink-0 px-2 pb-1 md:px-3">
+          <BulkActionBar
+            key={selectedIds.size}
+            selectedCount={selectedIds.size}
+            allVisibleSelected={allVisibleSelected}
+            someVisibleSelected={someVisibleSelected}
+            members={members}
+            labels={labels}
+            conversations={conversations}
+            selectedIds={selectedIds}
+            pending={bulkPending}
+            onSelectAllVisible={onSelectAllVisible}
+            onClearSelection={onClearSelection}
+            onBulkAction={onBulkAction}
+          />
+        </div>
+      )}
+
       <div className="chat-scrollbar min-h-0 flex-1 overflow-y-auto px-2 pb-3">
         {isLoading && conversations.length === 0 ? (
           <div className="space-y-1.5 px-1 pt-1" aria-hidden="true">
@@ -367,6 +463,9 @@ export function InboxList({
                 item={item}
                 active={item.id === selectedId}
                 onSelect={onSelect}
+                selectionMode={selectionMode}
+                selected={selectedIds.has(item.id)}
+                onToggleSelect={onToggleSelect}
               />
             ))}
             {hasMore && (
@@ -387,14 +486,333 @@ export function InboxList({
   );
 }
 
+function BulkActionBar({
+  selectedCount,
+  allVisibleSelected,
+  someVisibleSelected,
+  members,
+  labels,
+  conversations,
+  selectedIds,
+  pending,
+  onSelectAllVisible,
+  onClearSelection,
+  onBulkAction,
+}: {
+  selectedCount: number;
+  allVisibleSelected: boolean;
+  someVisibleSelected: boolean;
+  members: InboxMember[];
+  labels: string[];
+  conversations: InboxListItem[];
+  selectedIds: ReadonlySet<string>;
+  pending: boolean;
+  onSelectAllVisible: () => void;
+  onClearSelection: () => void;
+  onBulkAction: (action: InboxBulkAction) => void;
+}) {
+  const [addingLabel, setAddingLabel] = useState(false);
+  const [bulkLabel, setBulkLabel] = useState("");
+  const hasSelection = selectedCount > 0;
+  const actionsDisabled = !hasSelection || pending;
+
+  const removableLabels = [
+    ...new Set(
+      conversations.filter((item) => selectedIds.has(item.id)).flatMap((item) => item.labels),
+    ),
+  ].sort((left, right) => left.localeCompare(right));
+  const selectedLabelSet = new Set(removableLabels);
+  const addableLabels = labels.filter((label) => !selectedLabelSet.has(label));
+
+  function submitLabel(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const label = bulkLabel.trim();
+    if (!label || actionsDisabled) return;
+    onBulkAction({ action: "add_label", label });
+    setBulkLabel("");
+    setAddingLabel(false);
+  }
+
+  function runAction(action: InboxBulkAction) {
+    if (actionsDisabled) return;
+    onBulkAction(action);
+  }
+
+  return (
+    <section className="rounded-2xl bg-muted p-1.5" aria-label="Bulk actions" aria-busy={pending}>
+      <div className="flex min-h-11 items-center gap-1 px-0.5 md:min-h-8">
+        <span className="flex min-w-0 flex-1 items-center gap-1.5 truncate px-1 text-xs font-semibold text-foreground tabular-nums">
+          {pending && <Loader2 className="size-3.5 shrink-0 animate-spin" aria-hidden="true" />}
+          {selectedCount} selected
+        </span>
+        <div className="flex shrink-0 items-center gap-0.5">
+          <div className="flex items-center">
+            <Checkbox
+              id="inbox-select-all"
+              checked={allVisibleSelected}
+              indeterminate={!allVisibleSelected && someVisibleSelected}
+              onCheckedChange={() => onSelectAllVisible()}
+              className="border-0 bg-background shadow-none focus-visible:ring-2 focus-visible:ring-ring"
+            />
+            <Label
+              htmlFor="inbox-select-all"
+              className="min-h-11 cursor-pointer px-2 text-xs font-medium text-muted-foreground md:min-h-8"
+            >
+              Select all
+            </Label>
+          </div>
+          {hasSelection && (
+            <button
+              type="button"
+              onClick={onClearSelection}
+              className="inline-flex min-h-11 items-center rounded-full px-2.5 text-xs font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-background hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8"
+            >
+              Clear
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="chat-scrollbar -mx-0.5 flex items-center gap-1 overflow-x-auto px-0.5 pb-0.5">
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <button
+                type="button"
+                disabled={actionsDisabled}
+                aria-label="Assign selected conversations"
+                className={BULK_BUTTON_CLASS}
+              >
+                <User className="size-3.5" aria-hidden="true" />
+                Assign
+              </button>
+            }
+          />
+          <DropdownMenuContent
+            align="start"
+            className="w-56 border-0 bg-popover p-1.5 shadow-none ring-0"
+          >
+            <DropdownMenuItem
+              disabled={pending}
+              className="min-h-11 md:min-h-9"
+              onClick={() => runAction({ action: "assign", memberId: null })}
+            >
+              <span className="min-w-0 flex-1 truncate">Unassigned</span>
+            </DropdownMenuItem>
+            {members.length > 0 && <DropdownMenuSeparator className="bg-accent" />}
+            {members.map((member) => (
+              <DropdownMenuItem
+                key={member.id}
+                disabled={pending}
+                className="min-h-11 md:min-h-9"
+                onClick={() => runAction({ action: "assign", memberId: member.id })}
+              >
+                <span className="min-w-0 flex-1 truncate">{member.name}</span>
+                <span className="text-[11px] text-muted-foreground">
+                  {formatEnumLabel(member.role)}
+                </span>
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+        <button
+          type="button"
+          disabled={actionsDisabled}
+          aria-expanded={addingLabel}
+          aria-label="Add label to selected conversations"
+          onClick={() => {
+            setAddingLabel((previous) => !previous);
+            setBulkLabel("");
+          }}
+          className={BULK_BUTTON_CLASS}
+        >
+          <Plus className="size-3.5" aria-hidden="true" />
+          Add label
+        </button>
+
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <button
+                type="button"
+                disabled={actionsDisabled || removableLabels.length === 0}
+                aria-label="Remove label from selected conversations"
+                className={BULK_BUTTON_CLASS}
+              >
+                <MinusCircle className="size-3.5" aria-hidden="true" />
+                Remove label
+              </button>
+            }
+          />
+          <DropdownMenuContent
+            align="start"
+            className="w-56 border-0 bg-popover p-1.5 shadow-none ring-0"
+          >
+            {removableLabels.map((label) => (
+              <DropdownMenuItem
+                key={label}
+                disabled={pending}
+                className="min-h-11 md:min-h-9"
+                onClick={() => runAction({ action: "remove_label", label })}
+              >
+                <span className="min-w-0 flex-1 truncate">{label}</span>
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <button
+                type="button"
+                disabled={actionsDisabled}
+                aria-label="Snooze selected conversations"
+                className={BULK_BUTTON_CLASS}
+              >
+                <Clock className="size-3.5" aria-hidden="true" />
+                Snooze
+              </button>
+            }
+          />
+          <DropdownMenuContent
+            align="start"
+            className="w-52 border-0 bg-popover p-1.5 shadow-none ring-0"
+          >
+            {SNOOZE_PRESET_OPTIONS.map((option) => (
+              <DropdownMenuItem
+                key={option.value}
+                disabled={pending}
+                className="min-h-11 md:min-h-9"
+                onClick={() => runAction({ action: "snooze", snoozePreset: option.value })}
+              >
+                <span className="min-w-0 flex-1 truncate">{option.label}</span>
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <button
+                type="button"
+                disabled={actionsDisabled}
+                aria-label="Set priority for selected conversations"
+                className={BULK_BUTTON_CLASS}
+              >
+                <Sliders className="size-3.5" aria-hidden="true" />
+                Priority
+              </button>
+            }
+          />
+          <DropdownMenuContent
+            align="start"
+            className="w-44 border-0 bg-popover p-1.5 shadow-none ring-0"
+          >
+            {MACRO_PRIORITIES.map((priority) => (
+              <DropdownMenuItem
+                key={priority}
+                disabled={pending}
+                className="min-h-11 md:min-h-9"
+                onClick={() => runAction({ action: "set_priority", priority })}
+              >
+                <span className="min-w-0 flex-1 truncate">{formatEnumLabel(priority)}</span>
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+        <button
+          type="button"
+          disabled={actionsDisabled}
+          aria-label="Close selected conversations"
+          onClick={() => runAction({ action: "close" })}
+          className={BULK_BUTTON_CLASS}
+        >
+          <CheckCircle className="size-3.5" aria-hidden="true" />
+          Close
+        </button>
+        <button
+          type="button"
+          disabled={actionsDisabled}
+          aria-label="Reopen selected conversations"
+          onClick={() => runAction({ action: "reopen" })}
+          className={BULK_BUTTON_CLASS}
+        >
+          <RotateCcw className="size-3.5" aria-hidden="true" />
+          Reopen
+        </button>
+      </div>
+
+      {addingLabel && (
+        <div className="mt-1 px-0.5">
+          <form onSubmit={submitLabel} className="flex items-center gap-1.5">
+            <Input
+              type="text"
+              value={bulkLabel}
+              maxLength={40}
+              disabled={pending}
+              onChange={(event) => setBulkLabel(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") {
+                  event.preventDefault();
+                  setAddingLabel(false);
+                  setBulkLabel("");
+                }
+              }}
+              placeholder="Label name"
+              aria-label="Label to add"
+              className="h-11 min-h-11 min-w-0 flex-1 rounded-full border-0 bg-background px-3 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring md:h-9 md:min-h-9 md:text-xs"
+            />
+            <button
+              type="submit"
+              disabled={!bulkLabel.trim() || pending}
+              className="min-h-11 shrink-0 rounded-full bg-primary px-3 text-xs font-medium text-primary-foreground transition-[background-color,transform,opacity] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-40 md:min-h-9"
+            >
+              Add
+            </button>
+          </form>
+          {addableLabels.length > 0 && (
+            <div className="chat-scrollbar mt-1 flex items-center gap-1 overflow-x-auto pb-0.5">
+              {addableLabels.map((label) => (
+                <button
+                  key={label}
+                  type="button"
+                  disabled={pending}
+                  onClick={() => {
+                    onBulkAction({ action: "add_label", label });
+                    setBulkLabel("");
+                    setAddingLabel(false);
+                  }}
+                  className="min-h-11 shrink-0 rounded-full bg-background px-3 text-xs font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-45 md:min-h-8"
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
 function ConversationRow({
   item,
   active,
   onSelect,
+  selectionMode,
+  selected,
+  onToggleSelect,
 }: {
   item: InboxListItem;
   active: boolean;
   onSelect: (id: string) => void;
+  selectionMode: boolean;
+  selected: boolean;
+  onToggleSelect: (id: string) => void;
 }) {
   const badge = getUrgencyBadge({
     status: item.status,
@@ -403,16 +821,8 @@ function ConversationRow({
   });
   const unread = item.unreadCount > 0;
 
-  return (
-    <button
-      type="button"
-      onClick={() => onSelect(item.id)}
-      aria-current={active ? "true" : undefined}
-      className={cn(
-        "flex min-h-[64px] w-full items-start gap-2.5 rounded-xl px-2.5 py-2 text-left transition-[background-color,transform] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:scale-[0.99]",
-        active ? "bg-accent" : "hover:bg-accent/60",
-      )}
-    >
+  const content = (
+    <>
       <ClientAvatar
         seed={item.contactId || item.contactName}
         imageUrl={item.contactAvatarUrl}
@@ -456,6 +866,48 @@ function ConversationRow({
           </div>
         )}
       </div>
+    </>
+  );
+
+  if (selectionMode) {
+    return (
+      <div
+        className={cn(
+          "flex min-h-[64px] w-full items-start gap-1 rounded-xl px-1.5 py-2 transition-[background-color] duration-150 ease-out",
+          selected ? "bg-accent" : "hover:bg-accent/60",
+        )}
+      >
+        <span className="flex size-11 shrink-0 items-start justify-center pt-1.5 md:pt-2">
+          <Checkbox
+            checked={selected}
+            onCheckedChange={() => onToggleSelect(item.id)}
+            aria-label={`Select ${item.contactName}`}
+            className="border-0 bg-background shadow-none focus-visible:ring-2 focus-visible:ring-ring"
+          />
+        </span>
+        <button
+          type="button"
+          onClick={() => onToggleSelect(item.id)}
+          aria-pressed={selected}
+          className="flex min-w-0 flex-1 items-start gap-2.5 rounded-lg text-left transition-[transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        >
+          {content}
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={() => onSelect(item.id)}
+      aria-current={active ? "true" : undefined}
+      className={cn(
+        "flex min-h-[64px] w-full items-start gap-2.5 rounded-xl px-2.5 py-2 text-left transition-[background-color,transform] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:scale-[0.97]",
+        active ? "bg-accent" : "hover:bg-accent/60",
+      )}
+    >
+      {content}
     </button>
   );
 }

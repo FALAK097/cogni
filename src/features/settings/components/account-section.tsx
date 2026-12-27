@@ -38,7 +38,7 @@ export function AccountSection({
         Account
       </h2>
       <div className="mt-3 rounded-2xl bg-surface-subtle p-4 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-3">
             <ClientAvatar
               seed={currentUser.email}
@@ -60,7 +60,7 @@ export function AccountSection({
             variant="secondary"
             disabled={signingOut}
             onClick={() => void handleSignOut()}
-            className="min-h-11 gap-2 rounded-xl bg-background px-4 text-sm text-foreground hover:bg-muted sm:min-h-10"
+            className="min-h-11 gap-2 self-start bg-background px-4 text-sm text-foreground hover:bg-muted sm:min-h-10 sm:self-auto"
           >
             {signingOut ? (
               <Loader2 className="size-4 animate-spin" />
@@ -73,13 +73,13 @@ export function AccountSection({
         <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1">
           <Link
             to="/privacy-policy"
-            className="inline-flex min-h-11 items-center text-sm text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground"
+            className="inline-flex min-h-11 items-center text-sm text-muted-foreground transition-[color] duration-150 ease-out hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             Privacy policy
           </Link>
           <Link
             to="/terms"
-            className="inline-flex min-h-11 items-center text-sm text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground"
+            className="inline-flex min-h-11 items-center text-sm text-muted-foreground transition-[color] duration-150 ease-out hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             Terms of service
           </Link>

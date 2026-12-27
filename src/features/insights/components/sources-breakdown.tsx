@@ -1,3 +1,5 @@
+import { BarChart } from "@/components/icons";
+import { EmptyState } from "@/components/ui/empty-state";
 import type { BreakdownItem } from "@/features/analytics/types";
 
 const BAR_COLORS = [
@@ -10,10 +12,20 @@ const BAR_COLORS = [
 
 export function SourcesBreakdown({ items }: { items: BreakdownItem[] }) {
   return (
-    <section className="rounded-2xl bg-surface-subtle p-4 sm:p-5">
-      <h2 className="text-sm font-semibold text-foreground">Conversation sources</h2>
+    <section
+      aria-labelledby="sources-breakdown-heading"
+      className="rounded-2xl bg-surface-subtle p-4 sm:p-5"
+    >
+      <h2 id="sources-breakdown-heading" className="text-sm font-semibold text-foreground">
+        Conversation sources
+      </h2>
       {items.length === 0 ? (
-        <p className="mt-3 text-sm text-muted-foreground">No sources yet.</p>
+        <EmptyState
+          mode="inline"
+          icon={BarChart}
+          title="No sources yet."
+          className="min-h-0 pt-4 pb-1"
+        />
       ) : (
         <div className="mt-4 space-y-3.5">
           {items.map((item, index) => (
@@ -24,7 +36,10 @@ export function SourcesBreakdown({ items }: { items: BreakdownItem[] }) {
                   {item.count} · {Math.round(item.percentage)}%
                 </span>
               </div>
-              <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-muted">
+              <div
+                className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-muted"
+                aria-hidden="true"
+              >
                 <div
                   className="h-full rounded-full"
                   style={{

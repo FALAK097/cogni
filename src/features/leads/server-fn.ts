@@ -831,6 +831,45 @@ export const mergeLeads = createServerFn({ method: "POST" })
     return { ok: true, targetId: target.id };
   });
 
+export const deleteLead = createServerFn({ method: "POST" })
+  .validator(z.object({ contactId: z.string().min(1).max(80) }))
+  .handler(async ({ data }): Promise<{ ok: true }> => {
+    const ctx = await requireDashboardContext();
+    const { db, workspace } = ctx;
+
+    const [lead] = await db
+      .select({ id: contact.id })
+      .from(contact)
+      .where(and(eq(contact.id, data.contactId), eq(contact.workspaceId, workspace.id)))
+      .limit(1);
+    if (!lead) throw new Error("Lead not found.");
+
+    await runDbWriteOperation(db, async (tx) => {
+      await tx
+        .update(agentRun)
+        .set({ contactId: null })
+        .where(and(eq(agentRun.workspaceId, workspace.id), eq(agentRun.contactId, lead.id)));
+      await tx
+        .update(visitorSession)
+        .set({ contactId: null })
+        .where(eq(visitorSession.contactId, lead.id));
+      await tx
+        .delete(ticket)
+        .where(and(eq(ticket.workspaceId, workspace.id), eq(ticket.contactId, lead.id)));
+      await tx
+        .delete(conversation)
+        .where(
+          and(eq(conversation.workspaceId, workspace.id), eq(conversation.contactId, lead.id)),
+        );
+      await tx.delete(contactNote).where(eq(contactNote.contactId, lead.id));
+      await tx
+        .delete(contact)
+        .where(and(eq(contact.id, lead.id), eq(contact.workspaceId, workspace.id)));
+    });
+
+    return { ok: true };
+  });
+
 const CSV_HEADERS = [
   "Name",
   "Email",

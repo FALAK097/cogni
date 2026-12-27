@@ -58,7 +58,7 @@ RESEND_WEBHOOK_SECRET=...
 INGESTION_SHARED_SECRET=...
 ```
 
-`CLOUDFLARE_API_TOKEN` needs Browser Rendering permission for the onboarding crawler. In development, email/password auth is enabled by default; production is locked to Google OAuth and the admin/invite allowlist.
+`CLOUDFLARE_API_TOKEN` needs Browser Rendering permission for the onboarding crawler. In development, email/password auth is enabled by default; production is locked to Google OAuth and the admin/invite allowlist. Register `http://localhost:3000/api/auth/callback/google` (dev) and `https://cogni.falakgala.dev/api/auth/callback/google` (production) as authorized redirect URIs on the Google OAuth client.
 
 AI chat uses `OPENAI_API_KEY` (primary `gpt-6-luna` with prompt caching) and `OPENROUTER_API_KEY` (`openrouter/free` fallback).
 

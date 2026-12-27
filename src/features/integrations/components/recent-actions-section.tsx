@@ -2,6 +2,8 @@
 
 import { formatDistanceToNow } from "date-fns";
 
+import { History } from "@/components/icons";
+import { EmptyState } from "@/components/ui/empty-state";
 import { cn } from "@/lib/utils";
 
 export type ActionRow = {
@@ -23,6 +25,21 @@ const STATUS_CLASS: Record<string, string> = {
   UNKNOWN: "bg-muted text-muted-foreground",
 };
 
+const STATUS_LABEL: Record<string, string> = {
+  COMPLETED: "Completed",
+  FAILED: "Failed",
+  PENDING: "Pending",
+  RUNNING: "Running",
+  NOT_SENT: "Not sent",
+  UNKNOWN: "Unknown",
+};
+
+function humanizeActionType(value: string): string {
+  const words = value.trim().toLowerCase().replace(/[_-]+/g, " ").split(/\s+/).filter(Boolean);
+  if (words.length === 0) return "Action";
+  return words.map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
+}
+
 function formatRelative(iso: string) {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "—";
@@ -37,36 +54,46 @@ export function RecentActionsSection({
   pendingApprovals: number;
 }) {
   return (
-    <section className="mt-8">
+    <section className="mt-8" aria-labelledby="recent-actions-heading">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold text-foreground">Recent actions</h2>
+        <h2
+          id="recent-actions-heading"
+          className="font-display text-base font-semibold tracking-tight text-foreground"
+        >
+          Recent actions
+        </h2>
         {pendingApprovals > 0 && (
-          <span className="text-xs font-medium text-muted-foreground tabular-nums">
-            {pendingApprovals} pending approvals
+          <span className="rounded-md bg-tag-bg px-2 py-0.5 text-[11px] font-medium text-tag-fg tabular-nums">
+            {pendingApprovals} {pendingApprovals === 1 ? "approval" : "approvals"} pending
           </span>
         )}
       </div>
-      <div className="mt-2 space-y-0.5">
-        {actions.length === 0 ? (
-          <div className="rounded-2xl bg-surface-subtle px-5 py-8 text-center text-sm text-muted-foreground">
-            No actions yet.
-          </div>
-        ) : (
-          actions.map((action) => (
+      {actions.length === 0 ? (
+        <EmptyState
+          mode="inline"
+          icon={History}
+          title="No actions yet."
+          className="mt-2 rounded-2xl bg-surface-subtle"
+        />
+      ) : (
+        <div className="mt-2 space-y-0.5">
+          {actions.map((action) => (
             <div
               key={action.id}
-              className="flex flex-col gap-2 rounded-2xl px-3 py-3 transition-colors duration-150 ease-out hover:bg-surface-subtle sm:flex-row sm:items-start sm:justify-between"
+              className="flex flex-col gap-2 rounded-2xl px-3 py-3 transition-[background-color] duration-150 ease-out hover:bg-surface-subtle sm:flex-row sm:items-start sm:justify-between"
             >
               <div className="min-w-0">
                 <div className="truncate text-sm font-medium text-foreground">
-                  {action.actionType}
+                  {humanizeActionType(action.actionType)}
                 </div>
                 <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 text-xs text-muted-foreground">
-                  <span>{action.provider}</span>
+                  <span>{humanizeActionType(action.provider)}</span>
                   <span>{formatRelative(action.createdAt)}</span>
                 </div>
                 {action.errorMessage && (
-                  <div className="mt-1 text-xs text-destructive">{action.errorMessage}</div>
+                  <div className="mt-1 text-xs break-words text-destructive">
+                    {action.errorMessage}
+                  </div>
                 )}
               </div>
               <span
@@ -75,12 +102,12 @@ export function RecentActionsSection({
                   STATUS_CLASS[action.status] ?? "bg-muted text-muted-foreground",
                 )}
               >
-                {action.status}
+                {STATUS_LABEL[action.status] ?? humanizeActionType(action.status)}
               </span>
             </div>
-          ))
-        )}
-      </div>
+          ))}
+        </div>
+      )}
     </section>
   );
 }

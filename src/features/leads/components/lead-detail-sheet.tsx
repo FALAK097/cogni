@@ -7,8 +7,9 @@ import { toast } from "sonner";
 
 import { ClientAvatar } from "@/components/brand/client-avatar";
 import { CogniMascot } from "@/components/brand/cogni-mascot";
-import { ChevronRight, Loader2, Plus, X } from "@/components/icons";
+import { ChevronRight, Loader2, Plus, Trash2, X } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -42,6 +43,7 @@ import {
 } from "@/features/leads/constants";
 import {
   addLeadNote,
+  deleteLead,
   getLeadDetail,
   updateLead,
   type LeadDetail,
@@ -49,11 +51,10 @@ import {
 import { cn } from "@/lib/utils";
 
 const INPUT_CLASS =
-  "h-11 min-h-11 w-full rounded-xl border-0 bg-muted px-3 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring sm:h-10 sm:min-h-10 sm:text-sm";
+  "h-11 min-h-11 w-full rounded-xl bg-muted px-3 text-base text-foreground sm:h-10 sm:min-h-10 sm:text-sm";
 const SELECT_TRIGGER_CLASS =
   "h-11 w-full min-w-0 rounded-xl border-0 bg-muted px-3 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=default]:h-11 sm:h-10 sm:text-sm";
-const TEXTAREA_CLASS =
-  "min-h-16 w-full rounded-xl border-0 bg-muted px-3 py-2.5 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring sm:text-sm";
+const TEXTAREA_CLASS = "min-h-16 w-full rounded-xl bg-muted px-3 py-2.5 text-base sm:text-sm";
 const LABEL_CLASS = "mb-1.5 block text-xs font-medium text-muted-foreground";
 const TAG_PATTERN = /^[\p{L}\p{N}][\p{L}\p{N} ._-]{0,49}$/u;
 
@@ -97,7 +98,7 @@ function LeadDetailBody({ contactId, onClose }: { contactId: string; onClose: ()
   if (isPending) {
     return (
       <div className="flex flex-1 items-center justify-center p-6 text-muted-foreground">
-        <Loader2 className="size-5 animate-spin" aria-hidden="true" />
+        <Loader2 className="size-5 animate-spin" aria-label="Loading lead" />
       </div>
     );
   }
@@ -109,7 +110,7 @@ function LeadDetailBody({ contactId, onClose }: { contactId: string; onClose: ()
         <Button
           type="button"
           variant="secondary"
-          className="min-h-11 rounded-xl bg-muted px-4 text-sm sm:min-h-10"
+          className="min-h-11 px-4 text-sm sm:min-h-9"
           onClick={() => void refetch()}
         >
           Retry
@@ -152,6 +153,7 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
   const [tagInput, setTagInput] = useState("");
   const [noteBody, setNoteBody] = useState("");
   const [mergeOpen, setMergeOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
 
   const statusOptions = (LEAD_STATUSES as readonly string[]).includes(leadStatus)
     ? [...LEAD_STATUSES]
@@ -196,6 +198,20 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
     },
     onError: (error) => {
       toast.error(error instanceof Error ? error.message : "Could not save lead.");
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: () => deleteLead({ data: { contactId: contact.id } }),
+    onSuccess: async () => {
+      setDeleteOpen(false);
+      toast.success("Lead deleted.");
+      await queryClient.invalidateQueries({ queryKey: ["leads"] });
+      onClose();
+    },
+    onError: (error) => {
+      setDeleteOpen(false);
+      toast.error(error instanceof Error ? error.message : "Could not delete lead.");
     },
   });
 
@@ -290,23 +306,25 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
             type="button"
             variant="secondary"
             onClick={() => setMergeOpen(true)}
-            className="min-h-10 rounded-xl bg-muted px-3 text-xs font-medium text-foreground hover:bg-accent"
+            className="min-h-11 px-3.5 text-xs font-medium sm:min-h-9"
           >
             Merge
           </Button>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon"
             aria-label="Close"
             onClick={onClose}
-            className="flex size-10 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.97]"
+            className="size-11 shrink-0 text-muted-foreground hover:bg-muted hover:text-foreground sm:size-9"
           >
             <X className="size-4" />
-          </button>
+          </Button>
         </div>
       </SheetHeader>
 
-      <div className="chat-scrollbar min-h-0 flex-1 space-y-7 overflow-y-auto px-5 pb-8 pt-2">
-        <form onSubmit={handleSave} className="space-y-4">
+      <div className="chat-scrollbar min-h-0 flex-1 space-y-7 overflow-y-auto px-5 pt-2 pb-8">
+        <form id="lead-detail-form" onSubmit={handleSave} className="space-y-5">
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <Label htmlFor="lead-name" className={LABEL_CLASS}>
@@ -315,6 +333,7 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
               <Input
                 id="lead-name"
                 type="text"
+                required
                 value={name}
                 onChange={(event) => setName(event.target.value)}
                 placeholder="Name"
@@ -441,17 +460,19 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
                 {tags.map((tag) => (
                   <span
                     key={tag}
-                    className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-muted px-2.5 text-xs font-medium text-foreground"
+                    className="inline-flex min-h-9 items-center gap-1 rounded-lg bg-muted pr-1 pl-2.5 text-xs font-medium text-foreground"
                   >
                     {tag}
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="icon-xs"
                       aria-label={`Remove tag ${tag}`}
                       onClick={() => setTags((previous) => previous.filter((item) => item !== tag))}
-                      className="text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground"
+                      className="size-7 text-muted-foreground hover:bg-accent hover:text-foreground"
                     >
                       <X className="size-3.5" />
-                    </button>
+                    </Button>
                   </span>
                 ))}
               </div>
@@ -475,7 +496,7 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
                 type="button"
                 variant="secondary"
                 onClick={handleAddTag}
-                className="min-h-11 rounded-xl bg-muted px-3 text-sm text-foreground hover:bg-accent sm:min-h-10"
+                className="min-h-11 px-3.5 text-sm sm:min-h-10"
               >
                 Add
               </Button>
@@ -506,14 +527,16 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
                       placeholder="Value"
                       className={cn(INPUT_CLASS, "min-w-0 flex-1")}
                     />
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="icon"
                       aria-label="Remove field"
                       onClick={() => removeCustomField(field.id)}
-                      className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.97] sm:min-h-10 sm:min-w-10"
+                      className="size-11 shrink-0 text-muted-foreground hover:bg-muted hover:text-foreground sm:size-10"
                     >
                       <X className="size-4" />
-                    </button>
+                    </Button>
                   </div>
                 ))}
               </div>
@@ -523,23 +546,12 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
               variant="ghost"
               onClick={addCustomField}
               className={cn(
-                "gap-1.5 rounded-xl bg-muted px-3 text-xs font-medium text-foreground hover:bg-accent",
-                customFields.length > 0 ? "mt-2 min-h-10" : "min-h-11 sm:min-h-10",
+                "gap-1.5 bg-muted px-3 text-xs font-medium text-foreground hover:bg-accent",
+                customFields.length > 0 ? "mt-2 min-h-11 sm:min-h-9" : "min-h-11 sm:min-h-9",
               )}
             >
               <Plus className="size-3.5" />
               Add field
-            </Button>
-          </div>
-
-          <div className="flex justify-end">
-            <Button
-              type="submit"
-              disabled={saveMutation.isPending}
-              className="min-h-11 gap-2 rounded-xl px-5 sm:min-h-10"
-            >
-              {saveMutation.isPending && <Loader2 className="size-4 animate-spin" />}
-              Save
             </Button>
           </div>
         </form>
@@ -561,7 +573,7 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
                   to="/inbox"
                   search={{ c: entry.id }}
                   onClick={onClose}
-                  className="flex items-center gap-3 rounded-xl bg-background px-3 py-2.5 transition-colors duration-150 ease-out hover:bg-accent/50"
+                  className="flex min-h-11 items-center gap-3 rounded-xl bg-background px-3 py-2.5 transition-[background-color] duration-150 ease-out hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
@@ -638,7 +650,7 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
               <Button
                 type="submit"
                 disabled={noteMutation.isPending || !noteBody.trim()}
-                className="min-h-11 gap-2 rounded-xl px-4 sm:min-h-10"
+                className="min-h-11 gap-2 px-4 text-sm sm:min-h-10"
               >
                 {noteMutation.isPending && <Loader2 className="size-4 animate-spin" />}
                 Add note
@@ -666,11 +678,54 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
           )}
         </section>
       </div>
+
+      <div className="flex shrink-0 items-center justify-between gap-2 bg-popover px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <Button
+          type="button"
+          variant="ghost"
+          disabled={deleteMutation.isPending}
+          onClick={() => setDeleteOpen(true)}
+          className="min-h-11 gap-2 px-3 text-sm text-muted-foreground hover:bg-muted hover:text-destructive sm:min-h-10"
+        >
+          <Trash2 className="size-4" />
+          Delete
+        </Button>
+        <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={onClose}
+            className="min-h-11 px-4 text-sm sm:min-h-10"
+          >
+            Close
+          </Button>
+          <Button
+            type="submit"
+            form="lead-detail-form"
+            disabled={saveMutation.isPending}
+            className="min-h-11 gap-2 px-5 text-sm sm:min-h-10"
+          >
+            {saveMutation.isPending && <Loader2 className="size-4 animate-spin" />}
+            Save
+          </Button>
+        </div>
+      </div>
+
       <MergeLeadsDialog
         open={mergeOpen}
         onOpenChange={setMergeOpen}
         currentLead={contact}
         onMerged={onClose}
+      />
+      <ConfirmDialog
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        title={contact.name ? `Delete ${contact.name}?` : "Delete this lead?"}
+        description="The lead and its conversations, notes, and tickets will be removed."
+        confirmLabel="Delete"
+        destructive
+        pending={deleteMutation.isPending}
+        onConfirm={() => deleteMutation.mutate()}
       />
     </>
   );
