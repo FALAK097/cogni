@@ -1,5 +1,18 @@
 import { format, parseISO } from "date-fns";
 
+import { resolveAnalyticsDateRange } from "@/features/analytics/date-range";
+
+export type InsightsFilter = { range?: InsightsRange; from?: string; to?: string };
+
+export function validCustomDates(from: string, to: string) {
+  try {
+    resolveAnalyticsDateRange(from, to, "UTC");
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export type InsightsRange = 7 | 30 | 90;
 
 export const INSIGHTS_RANGES: readonly InsightsRange[] = [7, 30, 90];

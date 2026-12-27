@@ -1,10 +1,10 @@
 "use client";
 
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { getCsatSummary } from "@/features/insights/server-fn";
-import { formatCount, INSIGHTS_QUERY_KEY, type InsightsRange } from "@/features/insights/utils";
+import { formatCount, INSIGHTS_QUERY_KEY, type InsightsFilter } from "@/features/insights/utils";
 
 function formatRelativeDate(iso: string): string {
   const date = new Date(iso);
@@ -21,11 +21,16 @@ function formatRelativeDate(iso: string): string {
   return formatter.format(Math.round(seconds / (60 * 60 * 24 * 30)), "month");
 }
 
-export function CsatSummary({ range }: { range: InsightsRange }) {
-  const { data, isPending } = useQuery({
-    queryKey: [...INSIGHTS_QUERY_KEY, "csat", range],
-    queryFn: () => getCsatSummary({ data: { range } }),
-    placeholderData: keepPreviousData,
+export function CsatSummary({
+  filter,
+  workspaceId,
+}: {
+  filter: InsightsFilter;
+  workspaceId: string;
+}) {
+  const { data, isPending, isError, refetch } = useQuery({
+    queryKey: [...INSIGHTS_QUERY_KEY, workspaceId, "csat", filter],
+    queryFn: () => getCsatSummary({ data: filter }),
   });
 
   return (
@@ -36,7 +41,11 @@ export function CsatSummary({ range }: { range: InsightsRange }) {
       <h2 id="csat-summary-heading" className="text-sm font-semibold text-foreground">
         Customer satisfaction
       </h2>
-      {isPending || !data ? (
+      {isError ? (
+        <button type="button" className="min-h-11 text-sm underline" onClick={() => void refetch()}>
+          Couldn’t load ratings. Retry
+        </button>
+      ) : isPending || !data ? (
         <output className="mt-3 block space-y-2" aria-label="Loading satisfaction summary">
           <Skeleton className="h-8 w-24 rounded-lg" />
           <Skeleton className="h-3 w-32 rounded-md" />
@@ -49,12 +58,15 @@ export function CsatSummary({ range }: { range: InsightsRange }) {
           <div>
             <div className="flex items-baseline gap-1.5">
               <span className="text-2xl font-semibold tracking-tight text-foreground tabular-nums sm:text-[28px]">
-                {data.average.toFixed(1)}
+                {Math.round((100 * (data.distribution[4] + data.distribution[5])) / data.total)}%
               </span>
-              <span className="text-sm font-medium text-muted-foreground tabular-nums">/ 5</span>
+              <span className="text-sm font-medium text-muted-foreground tabular-nums">
+                rated 4 or 5
+              </span>
             </div>
             <div className="mt-1 text-xs text-muted-foreground tabular-nums">
-              {formatCount(data.total)} {data.total === 1 ? "response" : "responses"}
+              Average {data.average.toFixed(1)} / 5 · {formatCount(data.total)}{" "}
+              {data.total === 1 ? "response" : "responses"}
             </div>
             <div className="mt-4 space-y-2">
               {[5, 4, 3, 2, 1].map((rating) => {

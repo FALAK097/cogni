@@ -238,7 +238,7 @@ function AppShellLayout() {
           <NavRow
             to="/insights"
             active={pathname.startsWith("/insights")}
-            label="Insights"
+            label="Dashboard"
             icon={<BarChart3 className="size-4" />}
             onClick={onNavigate}
           />

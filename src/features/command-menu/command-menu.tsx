@@ -98,7 +98,7 @@ const NAV_ITEMS: Array<{
   },
   {
     id: "nav-insights",
-    label: "Insights",
+    label: "Dashboard",
     keywords: "analytics charts reports",
     icon: BarChart3,
     to: "/insights",

@@ -1,11 +1,18 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 
 import { Loader2 } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import type { DashboardAnalytics } from "@/features/analytics/types";
 import { getInsightsData } from "@/features/insights/server-fn";
-import { INSIGHTS_RANGES, INSIGHTS_QUERY_KEY, type InsightsRange } from "@/features/insights/utils";
+import {
+  INSIGHTS_RANGES,
+  INSIGHTS_QUERY_KEY,
+  validCustomDates,
+  type InsightsFilter,
+  type InsightsRange,
+} from "@/features/insights/utils";
 import { cn } from "@/lib/utils";
 
 import { SatisfactionChart, ConversationsChart } from "./charts";
@@ -20,7 +27,7 @@ function RangeControl({
   value,
   onChange,
 }: {
-  value: InsightsRange;
+  value: InsightsRange | undefined;
   onChange: (range: InsightsRange) => void;
 }) {
   return (
@@ -55,22 +62,26 @@ function RangeControl({
 
 export function InsightsPage({
   initialData,
-  range,
+  filter,
+  workspaceId,
 }: {
   initialData: DashboardAnalytics;
-  range: InsightsRange;
+  filter: InsightsFilter;
+  workspaceId: string;
 }) {
+  const [editing, setEditing] = useState(false);
+  const [invalid, setInvalid] = useState(false);
   const navigate = useNavigate();
 
-  const { data, isFetching } = useQuery({
-    queryKey: [...INSIGHTS_QUERY_KEY, range],
-    queryFn: () => getInsightsData({ data: { range } }),
+  const { data, isFetching, isError, refetch } = useQuery({
+    queryKey: [...INSIGHTS_QUERY_KEY, workspaceId, filter],
+    queryFn: () => getInsightsData({ data: filter }),
     initialData,
-    placeholderData: keepPreviousData,
   });
 
   function handleRangeChange(next: InsightsRange) {
-    if (next === range) return;
+    setEditing(false);
+    if (next === filter.range) return;
     void navigate({ to: "/insights", search: { range: next } });
   }
 
@@ -79,22 +90,86 @@ export function InsightsPage({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
-            Insights
+            Dashboard
           </h1>
           {isFetching && (
             <Loader2
               className="size-3.5 animate-spin text-muted-foreground"
-              aria-label="Refreshing insights"
+              aria-label="Refreshing dashboard"
             />
           )}
         </div>
-        <RangeControl value={range} onChange={handleRangeChange} />
+        <div className="flex flex-wrap items-center gap-2">
+          <RangeControl value={filter.range} onChange={handleRangeChange} />
+          <Button
+            type="button"
+            variant={filter.from ? "secondary" : "ghost"}
+            className="min-h-11 sm:min-h-8"
+            aria-expanded={editing}
+            onClick={() => {
+              setInvalid(false);
+              setEditing(!editing);
+            }}
+          >
+            Custom
+          </Button>
+        </div>
       </div>
+      <div className="mt-2 text-sm text-muted-foreground">
+        <time>{data.dateRange.start}</time> – <time>{data.dateRange.end}</time> · Workspace time
+        {isError && (
+          <button type="button" className="ml-3 min-h-11 underline" onClick={() => void refetch()}>
+            Refresh failed. Retry
+          </button>
+        )}
+      </div>
+      {editing && (
+        <form
+          key={data.dateRange.start + data.dateRange.end}
+          className="mt-4 flex flex-wrap items-end gap-3"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const values = new FormData(event.currentTarget);
+            const from = String(values.get("from"));
+            const to = String(values.get("to"));
+            if (!validCustomDates(from, to)) {
+              setInvalid(true);
+              return;
+            }
+            setEditing(false);
+            void navigate({ to: "/insights", search: { from, to } });
+          }}
+        >
+          {(["from", "to"] as const).map((name) => (
+            <label key={name} className="grid gap-1 text-sm">
+              {name === "from" ? "From" : "To"}
+              <input
+                required
+                type="date"
+                name={name}
+                defaultValue={name === "from" ? data.dateRange.start : data.dateRange.end}
+                className="min-h-11 rounded-lg bg-muted px-3 text-base focus-visible:ring-2"
+              />
+            </label>
+          ))}
+          <Button className="min-h-11" type="submit">
+            Apply
+          </Button>
+          {invalid && (
+            <p role="alert" className="w-full text-sm text-destructive">
+              Choose dates in order, up to 366 days inclusive.
+            </p>
+          )}
+        </form>
+      )}
 
       <div className="mt-5 space-y-3 sm:space-y-4">
         <KpiStrip kpis={data.kpis} />
 
-        <CsatSummary range={range} />
+        <CsatSummary
+          workspaceId={workspaceId}
+          filter={{ from: data.dateRange.start, to: data.dateRange.end }}
+        />
 
         <div className="grid gap-3 sm:gap-4 lg:grid-cols-[1.5fr_1fr]">
           <ConversationsChart data={data.conversationsOverTime} />
