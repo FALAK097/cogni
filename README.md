@@ -1,128 +1,104 @@
 # Cogni
 
-Cogni is an AI-first customer support platform with an embedded chat widget, shared team inbox, knowledge-grounded answers, human handoff, integrations, and durable workflows.
+Private agency platform for building, previewing, and operating branded AI customer support and lead-capture agents for local home-service businesses (roofing, HVAC, plumbing, electrical, and general trades).
 
-## Stack
+Cogni is a single native **Cloudflare Worker** built with **TanStack Start**, **Vite 8**, **`@cloudflare/vite-plugin`**, **Drizzle ORM + D1**, **R2**, **Workers AI + Vectorize**, **Durable Objects**, **Queues**, and **Workflows**. The dashboard UI uses **Base UI**, **shadcn** primitives, **Hugeicons**, **Winkfold** avatars, and **OpenUI** cards.
 
-- Next.js 16 App Router, React 19, TypeScript
-- Tailwind CSS v4, shadcn/ui with Base UI, Hugeicons
-- Better Auth with Google OAuth
-- Drizzle ORM using local SQLite (`node:sqlite`) for development/tests and Cloudflare D1 in production
-- TanStack Query, next-themes, Vercel AI SDK
+## Product Surfaces
 
-## Quick Start
+- `/` — Landing page and demo request flow
+- `/sign-in` — Google OAuth (production) or local email/password (development only)
+- `/agency` — Client directory and URL-first onboarding: paste a business website, optionally attach up to 3 documents, and watch the crawl/extract/index/QA build progress
+- `/inbox` — Three-pane live support inbox with labels, saved views, assignment, snooze, macros/saved replies, slash commands, canned replies, Internal notes, AI takeover, and mobile drill-down
+- `/leads` — Lead CRM with search/filter, CSV import, CSV export, lead detail editing, custom fields/tags/notes, and lead merge
+- `/agent` — Agent Studio: identity, appearance, visitor intake, authorized domains, publish, live playground, embed snippet, and preview/demo links
+- `/knowledge` — Website, uploaded document, text, and Q&A knowledge management with hybrid indexing
+- `/integrations` — Composio action packs, signed outbound webhooks, and per-tool policies
+- `/insights` — Conversation analytics, AI answer feedback, post-conversation CSAT (average, distribution, comments), top questions, sources, and unanswered-question knowledge gaps
+- `/settings` — Workspace profile, availability and after-hours auto-reply, team members/invites, saved replies (macros), and automation rules
+- `/demo/$slug` — Zero-login personalized demo chat
+- `/embed/$publicKey` — Isolated widget chat frame loaded by the ~5 KB `public/loader.js`
+- `/privacy-policy`, `/terms`
 
-1. Install dependencies:
+## Support & Lead Features
 
-   ```bash
-   pnpm install
-   ```
+- **Onboarding**: URL crawl via Cloudflare Browser Rendering (with safe HTML fetch fallback), brand extraction, chunking, knowledge indexing, starter Q&A generation, automatic demo workspace/widget creation, and optional PDF/DOCX/TXT attachments.
+- **Inbox**: Real-time polling, filters, label filters, saved views, assignment, priority, snooze presets, AI pause/takeover, closing conversations, and macros that send a reply and apply actions (labels, priority, assignment, snooze, pause AI, close).
+- **Automation rules**: Triggered on new message, new conversation, lead capture, or escalation; condition matching (message, priority, status, label, lead urgency/source/status, trade, first message, outside business hours) and 13 actions.
+- **After-hours auto-reply**: Workspace business days/hours and timezone aware (including overnight windows), with an optional auto-reply message when outside hours.
+- **Post-conversation CSAT**: Widget asks for a 1–5 rating and optional comment after a conversation closes; responses appear in Insights.
+- **Widget chat**: Structured SSE (`meta`, `delta`, `handoff`, `done`, `error`) with Streamdown markdown, deterministic OpenUI trade cards, citations, answer feedback, visitor intake, lead capture, photo/PDF uploads, and non-destructive polling fallback.
 
-2. Configure environment variables by copying `.env.example` to `.env.local` and initialize the local SQLite database:
-
-   ```bash
-   cp .env.example .env.local
-   pnpm db:migrate
-   ```
-
-3. Run the development server:
-
-   ```bash
-   pnpm dev
-   ```
-
-   Development is pinned to `http://localhost:3000`. Keep `BETTER_AUTH_URL`, Google's
-   authorized JavaScript origin, and the redirect URI
-   `http://localhost:3000/api/auth/callback/google` on that same origin. If port 3000
-   is occupied, stop the other local server or explicitly update all three settings
-   before changing ports; the dev command does not silently select another port.
-
-## Environment Variables
-
-Copy `.env.example` to `.env.local` and fill in the values:
-
-```env
-ENV="development"
-DATABASE_URL="file:./.data/cogni.db"
-BETTER_AUTH_SECRET="at-least-32-random-characters"
-BETTER_AUTH_URL="http://localhost:3000"
-GOOGLE_CLIENT_ID=""
-GOOGLE_CLIENT_SECRET=""
-
-# Cloudflare APIs
-CLOUDFLARE_ACCOUNT_ID=""
-CLOUDFLARE_API_TOKEN=""
-CLOUDFLARE_AI_SEARCH_TOKEN=""
-R2_BUCKET_NAME="widget-development"
-R2_ACCESS_KEY_ID=""
-R2_SECRET_ACCESS_KEY=""
-CLOUDFLARE_INGESTION_QUEUE_URL=""
-INGESTION_SHARED_SECRET=""
-SEARCH_INDEX="widget-search-development"
-OPENAI_API_KEY=""
-GEMINI_API_KEY=""
-```
-
-## Commands
+## Local Development
 
 ```bash
-pnpm dev               # Start development server
-pnpm test:widget-stream # Check widget stream framing and failure recovery
-pnpm build             # Build the production bundle
-pnpm start             # Run the built application
-pnpm check             # Run formatting + types + linting checks
-pnpm lint              # Run Oxlint checks
-pnpm fmt               # Format code using Oxfmt
-pnpm typecheck         # Verify TypeScript types
-pnpm db:generate       # Generate Drizzle SQL migrations
-pnpm db:migrate        # Apply Drizzle migrations to local SQLite
-pnpm db:migrate:local  # Apply Drizzle migrations to local Wrangler D1 state
-pnpm db:migrate:remote # Apply Drizzle migrations to remote Cloudflare D1
-pnpm db:studio         # Open Drizzle Studio
+pnpm install
+pnpm db:migrate:local
+pnpm dev
 ```
 
-## Cloudflare Workers Deployment
+The Vite Cloudflare plugin runs inside `workerd` with local D1/R2/Durable Objects/Workflows persisted under `.wrangler/state`.
 
-The application runs on Cloudflare Workers using OpenNext (`@opennextjs/cloudflare`), Cloudflare D1 (`cogni-db` bound as `DB`), and targets `https://cogni.falakgala.dev`.
+Create `.dev.vars` (gitignored) with the secrets required by `cloudflare.config.ts`:
 
-### Automated Deployment via Cloudflare Workers Builds (Git Integration)
+```dotenv
+BETTER_AUTH_SECRET=...
+GOOGLE_CLIENT_ID=...
+GOOGLE_CLIENT_SECRET=...
+OPENAI_API_KEY=...
+OPENROUTER_API_KEY=...
+CLOUDFLARE_ACCOUNT_ID=...
+CLOUDFLARE_API_TOKEN=...
+COMPOSIO_API_KEY=...
+COMPOSIO_WEBHOOK_SECRET=...
+CRON_SECRET=...
+RESEND_API_KEY=...
+RESEND_FROM_EMAIL=...
+RESEND_WEBHOOK_SECRET=...
+INGESTION_SHARED_SECRET=...
+```
 
-The `cogni` Worker is natively integrated with GitHub using Cloudflare Workers Builds (`cf builds triggers`). Every push to the `main` branch automatically triggers:
+`CLOUDFLARE_API_TOKEN` needs Browser Rendering permission for the onboarding crawler. In development, email/password auth is enabled by default; production is locked to Google OAuth and the admin/invite allowlist.
 
-1. Repository checkout (`FALAK097/cogni` on branch `main`)
-2. OpenNext Cloudflare compilation (`pnpm run build:cf`)
-3. Worker deployment to Cloudflare (`npx wrangler deploy`)
+AI chat uses `OPENAI_API_KEY` (primary `gpt-6-luna` with prompt caching) and `OPENROUTER_API_KEY` (`openrouter/free` fallback).
 
-### Worker Secrets & Environment Variables
+## Database Changes
 
-Non-secret variables and bindings (including the `DB` D1 database and `0 3 * * *` cron trigger) are configured in [`wrangler.jsonc`](wrangler.jsonc). Secret credentials must be set in Cloudflare via `wrangler secret put` or via Cloudflare Dashboard (**Workers & Pages** > `cogni` > **Settings** > **Variables and Secrets**):
+1. Edit `src/lib/db/schema.ts` (and `src/lib/db/relations.ts` if needed).
+2. Run `pnpm db:generate --name <name>`.
+3. Run `pnpm db:migrate:local` and `pnpm db:migrate:remote`.
+
+## Verification
 
 ```bash
-pnpm exec wrangler secret put BETTER_AUTH_SECRET
-pnpm exec wrangler secret put GOOGLE_CLIENT_ID
-pnpm exec wrangler secret put GOOGLE_CLIENT_SECRET
-pnpm exec wrangler secret put CLOUDFLARE_API_TOKEN
-pnpm exec wrangler secret put INGESTION_SHARED_SECRET
-pnpm exec wrangler secret put CRON_SECRET
-pnpm exec wrangler secret put OPENAI_API_KEY
-pnpm exec wrangler secret put GEMINI_API_KEY
-pnpm exec wrangler secret put R2_ACCESS_KEY_ID
-pnpm exec wrangler secret put R2_SECRET_ACCESS_KEY
+pnpm lint
+pnpm typecheck
+pnpm fmt:check
+SKIP_ENV_VALIDATION=1 pnpm build
 ```
 
-### Google OAuth Redirect URI
+## Deploy
 
-Add the production custom domain callback URI to your Google Cloud Console OAuth 2.0 Client credentials:
-
-```text
-https://cogni.falakgala.dev/api/auth/callback/google
-```
-
-### Database Migrations
-
-Apply SQLite migrations to local Wrangler D1 state or remote production Cloudflare D1:
+Production deploys build through the Cloudflare Vite plugin and upload the generated Worker output:
 
 ```bash
-pnpm db:migrate:local   # local Wrangler D1 state
-pnpm db:migrate:remote  # remote Cloudflare D1 (cogni-db)
+pnpm deploy   # cf deploy
 ```
+
+Secrets live on the `cogni` Worker and are referenced by `cloudflare.config.ts`; none are committed. Bindings include D1 (`cogni-db`), R2 (`widget-prod-uploads`), Queue (`cogni-ingestion` + DLQ), Vectorize (`cogni-kb-vectors`), Durable Object (`ConversationRoomDO`), and Workflows (`cogni-onboarding-crawl`, `cogni-source-sync`).
+
+## Embed Script
+
+```html
+<script src="https://cogni.falakgala.dev/loader.js" data-key="PUBLIC_KEY" async></script>
+```
+
+The loader mounts only a closed Shadow DOM launcher; the chat UI loads lazily inside a same-origin iframe. Domains must be authorized in Agent Studio and the widget published before the snippet loads.
+
+## Architecture Notes
+
+- Public routes: `/`, `/sign-in`, `/privacy-policy`, `/terms`, `/invite/$token`, `/demo/$slug`, `/embed/$publicKey`.
+- Production access is locked to `ADMIN_ALLOWLIST_EMAILS` (default `galafalak09@gmail.com`); invited clients are gated by `ALLOW_INVITED_CLIENT_LOGIN` and active workspace invites/memberships.
+- Tenant isolation: every query is scoped by verified `workspaceId`; Vectorize namespaces and R2 prefixes are workspace-scoped.
+- Hybrid retrieval: Vectorize semantic lane plus D1 FTS5 lexical lane fused with Reciprocal Rank Fusion and optional Workers AI reranking.
+- UI rules: flat tonal surfaces, no heavy cards/borders/shadows/gradients, 44px mobile touch targets, `text-base` mobile inputs, keyboard-navigable Base UI controls, and exact transition properties.

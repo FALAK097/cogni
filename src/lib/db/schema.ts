@@ -105,6 +105,15 @@ export const workspace = sqliteTable(
     phone: text(),
     serviceAreas: text().default("[]").notNull(),
     businessHours: text(),
+    awayMessageEnabled: integer({ mode: "boolean" }).default(false).notNull(),
+    awayMessage: text()
+      .default(
+        "We're currently outside business hours. Leave your details and our team will follow up first thing.",
+      )
+      .notNull(),
+    businessDays: text().default("[1,2,3,4,5]").notNull(),
+    businessHoursStart: text().default("09:00").notNull(),
+    businessHoursEnd: text().default("17:00").notNull(),
     demoSlug: text(),
     avatarSeed: text(),
     createdAt: timestampString().default(isoNowDefault).notNull(),
@@ -490,6 +499,7 @@ export const inboxMacro = sqliteTable(
     id: text().primaryKey().notNull(),
     name: text().notNull(),
     content: text().notNull(),
+    actions: text().default("{}").notNull(),
     createdAt: timestampString().default(isoNowDefault).notNull(),
     updatedAt: timestampString().notNull(),
     workspaceId: text()
@@ -503,6 +513,52 @@ export const inboxMacro = sqliteTable(
   (table) => [
     uniqueIndex("inbox_macro_workspace_name_key").on(table.workspaceId, sql`lower(${table.name})`),
     index("inbox_macro_workspace_createdAt_idx").on(table.workspaceId, table.createdAt),
+  ],
+);
+
+export const automationRule = sqliteTable(
+  "automation_rule",
+  {
+    id: text().primaryKey().notNull(),
+    name: text().notNull(),
+    trigger: text().default("MESSAGE_RECEIVED").notNull(),
+    conditions: text().default("[]").notNull(),
+    actions: text().default("[]").notNull(),
+    active: integer({ mode: "boolean" }).default(true).notNull(),
+    lastRunAt: timestampString(),
+    createdAt: timestampString().default(isoNowDefault).notNull(),
+    updatedAt: timestampString().notNull(),
+    workspaceId: text()
+      .notNull()
+      .references(() => workspace.id, { onDelete: "cascade", onUpdate: "cascade" }),
+  },
+  (table) => [
+    index("automation_rule_workspace_active_idx").on(table.workspaceId, table.active),
+    index("automation_rule_workspace_trigger_idx").on(table.workspaceId, table.trigger),
+  ],
+);
+
+export const csatResponse = sqliteTable(
+  "csat_response",
+  {
+    id: text().primaryKey().notNull(),
+    rating: integer().notNull(),
+    comment: text(),
+    createdAt: timestampString().default(isoNowDefault).notNull(),
+    workspaceId: text()
+      .notNull()
+      .references(() => workspace.id, { onDelete: "cascade", onUpdate: "cascade" }),
+    conversationId: text()
+      .notNull()
+      .references(() => conversation.id, { onDelete: "cascade", onUpdate: "cascade" }),
+  },
+  (table) => [
+    uniqueIndex("csat_response_workspace_conversation_key").on(
+      table.workspaceId,
+      table.conversationId,
+    ),
+    index("csat_response_workspace_createdAt_idx").on(table.workspaceId, table.createdAt),
+    check("csat_response_rating_check", sql`${table.rating} between 1 and 5`),
   ],
 );
 

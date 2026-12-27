@@ -1,0 +1,90 @@
+"use client";
+
+import { useState } from "react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { toast } from "sonner";
+
+import { ClientAvatar } from "@/components/brand/client-avatar";
+import { Loader2, LogOut } from "@/components/icons";
+import { Button } from "@/components/ui/button";
+import type { WorkspaceSettingsData } from "@/features/settings/server-fn";
+import { authClient } from "@/lib/auth/client";
+
+export function AccountSection({
+  currentUser,
+}: {
+  currentUser: WorkspaceSettingsData["currentUser"];
+}) {
+  const navigate = useNavigate();
+  const [signingOut, setSigningOut] = useState(false);
+
+  async function handleSignOut() {
+    setSigningOut(true);
+    try {
+      await authClient.signOut();
+      await navigate({ to: "/" });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not sign out.");
+      setSigningOut(false);
+    }
+  }
+
+  return (
+    <section aria-labelledby="settings-account-heading">
+      <h2
+        id="settings-account-heading"
+        className="font-display text-lg font-semibold tracking-tight text-foreground"
+      >
+        Account
+      </h2>
+      <div className="mt-3 rounded-2xl bg-surface-subtle p-4 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <ClientAvatar
+              seed={currentUser.email}
+              imageUrl={currentUser.image}
+              alt={currentUser.name}
+              size={36}
+              variant="profiles"
+              shape="circle"
+            />
+            <div className="min-w-0">
+              <div className="truncate text-sm font-semibold text-foreground">
+                {currentUser.name}
+              </div>
+              <div className="truncate text-xs text-muted-foreground">{currentUser.email}</div>
+            </div>
+          </div>
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={signingOut}
+            onClick={() => void handleSignOut()}
+            className="min-h-11 gap-2 rounded-xl bg-background px-4 text-sm text-foreground hover:bg-muted sm:min-h-10"
+          >
+            {signingOut ? (
+              <Loader2 className="size-4 animate-spin" />
+            ) : (
+              <LogOut className="size-4" />
+            )}
+            Sign out
+          </Button>
+        </div>
+        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1">
+          <Link
+            to="/privacy-policy"
+            className="inline-flex min-h-11 items-center text-sm text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground"
+          >
+            Privacy policy
+          </Link>
+          <Link
+            to="/terms"
+            className="inline-flex min-h-11 items-center text-sm text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground"
+          >
+            Terms of service
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}

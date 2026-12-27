@@ -2,6 +2,8 @@ import { randomUUID } from "node:crypto";
 import { and, desc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/db/client";
 import { user as userTable, widget as widgetTable, widgetPublication } from "@/lib/db/schema";
+import { DEFAULT_OPENAI_MODEL } from "@/lib/ai/providers";
+import { env } from "@/lib/env/server";
 import { bookingSettingsReadSchema } from "@/features/integrations/server/booking";
 import {
   createWidgetPublicationSnapshot,
@@ -16,6 +18,7 @@ import {
   normalizeLogoUrl,
   normalizePosition,
   parseJsonArray,
+  parseVisitorCaptureConfig,
   type WidgetPublicConfig,
   type WidgetWidgetConfig,
   type WidgetBorderRadiusStyle,
@@ -41,6 +44,8 @@ export async function ensureWorkspaceWidget(db: Db, workspaceId: string) {
       id: randomUUID(),
       publicKey: randomUUID().replace(/-/g, ""),
       workspaceId,
+      modelProvider: "OPENAI",
+      modelName: DEFAULT_OPENAI_MODEL,
       updatedAt: new Date().toISOString(),
     })
     .returning();
@@ -135,6 +140,13 @@ export function toWidgetWidgetConfig(widget: WidgetRecord): WidgetWidgetConfig {
     leadCaptureMessageThreshold: widget.leadCaptureMessageThreshold,
     enableBrochure: widget.enableBrochure,
     brochureSuggestionText: widget.brochureSuggestionText,
+    openUiEnabled: widget.openUiEnabled,
+    avatarStyle: widget.avatarStyle === "LOGO" ? "LOGO" : "WINKFOLD",
+    avatarVariant: widget.avatarVariant || "bauhaus",
+    defaultCountryCode: widget.defaultCountryCode || "US",
+    emergencyPhone: widget.emergencyPhone ?? null,
+    starterPrompts: parseJsonArray(widget.starterPrompts),
+    visitorCaptureConfig: parseVisitorCaptureConfig(widget.visitorCaptureConfig),
   };
 }
 
@@ -176,6 +188,13 @@ export function toWidgetPublicConfig(settings: WidgetWidgetConfig): WidgetPublic
     enableBrochure: settings.enableBrochure,
     brochureSuggestionText: settings.brochureSuggestionText,
     allowedDomains: settings.authorizedDomains,
+    openUiEnabled: settings.openUiEnabled,
+    avatarStyle: settings.avatarStyle,
+    avatarVariant: settings.avatarVariant,
+    defaultCountryCode: settings.defaultCountryCode,
+    emergencyPhone: settings.emergencyPhone,
+    starterPrompts: settings.starterPrompts,
+    visitorCaptureConfig: settings.visitorCaptureConfig,
   };
 }
 
@@ -253,19 +272,29 @@ export async function getPublicWidget(db: Db, publicKey: string) {
 export function validateEmbedOrigin(origin: string | null, allowedDomains: string[]) {
   if (!origin) return false;
 
+  try {
+    const hostname = new URL(origin).hostname.toLowerCase();
+    return validateEmbedHostname(hostname, allowedDomains);
+  } catch {
+    return false;
+  }
+}
+
+export function validateEmbedHostname(
+  hostname: string | null | undefined,
+  allowedDomains: string[],
+) {
+  if (!hostname) return false;
+  const normalized = hostname.trim().toLowerCase().replace(/\.$/, "");
+  if (!normalized || normalized.length > 253 || /[/:?#@\s]/.test(normalized)) return false;
+
   const effectiveDomains =
     allowedDomains.length > 0
       ? allowedDomains
-      : process.env.NODE_ENV === "development"
+      : env.ENV === "development" || process.env.NODE_ENV === "development"
         ? ["localhost", "127.0.0.1"]
         : [];
 
   if (effectiveDomains.length === 0) return false;
-
-  try {
-    const hostname = new URL(origin).hostname.toLowerCase();
-    return effectiveDomains.some((allowed) => hostnameMatches(hostname, allowed));
-  } catch {
-    return false;
-  }
+  return effectiveDomains.some((allowed) => hostnameMatches(normalized, allowed));
 }

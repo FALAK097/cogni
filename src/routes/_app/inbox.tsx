@@ -1,41 +1,80 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 
-import { ClientAvatar } from "@/components/brand/client-avatar";
-import { CogniMascot } from "@/components/brand/cogni-mascot";
+import { InboxPage } from "@/features/inbox/components/inbox-page";
+import { isInboxFilter, type InboxFilter } from "@/features/inbox/types";
+
+type InboxSearch = {
+  c?: string;
+  f?: InboxFilter;
+  label?: string;
+};
 
 export const Route = createFileRoute("/_app/inbox")({
-  component: InboxPage,
+  validateSearch: (search: Record<string, unknown>): InboxSearch => {
+    const conversationId =
+      typeof search.c === "string" && search.c.trim().length > 0 && search.c.length <= 128
+        ? search.c
+        : undefined;
+    const filter = isInboxFilter(search.f) ? search.f : undefined;
+    const rawLabel = typeof search.label === "string" ? search.label.trim().toLowerCase() : "";
+    const label = rawLabel.length > 0 && rawLabel.length <= 40 ? rawLabel : undefined;
+    return {
+      ...(conversationId ? { c: conversationId } : {}),
+      ...(filter ? { f: filter } : {}),
+      ...(label ? { label } : {}),
+    };
+  },
+  component: InboxRoute,
 });
 
-function InboxPage() {
+function InboxRoute() {
+  const search = Route.useSearch();
+  const navigate = useNavigate({ from: Route.fullPath });
+  const selectedId = search.c ?? null;
+  const filter: InboxFilter = search.f ?? "open";
+  const label = search.label ?? null;
+
+  function handleSelectConversation(id: string | null) {
+    void navigate({
+      search: (previous) => ({ ...previous, c: id ?? undefined }),
+      replace: true,
+    });
+  }
+
+  function handleFilterChange(nextFilter: InboxFilter) {
+    void navigate({
+      search: (previous) => ({ ...previous, f: nextFilter }),
+      replace: true,
+    });
+  }
+
+  function handleLabelChange(nextLabel: string | null) {
+    void navigate({
+      search: (previous) => ({ ...previous, label: nextLabel ?? undefined }),
+      replace: true,
+    });
+  }
+
+  function handleApplyView(nextFilter: InboxFilter, nextLabel: string | null) {
+    void navigate({
+      search: (previous) => ({
+        ...previous,
+        f: nextFilter,
+        label: nextLabel ?? undefined,
+      }),
+      replace: true,
+    });
+  }
+
   return (
-    <div className="grid h-full min-h-[540px] grid-cols-1 md:grid-cols-[260px_1fr_260px]">
-      <section className="flex flex-col bg-surface-subtle">
-        <div className="flex h-14 items-center justify-between px-4">
-          <h1 className="font-display text-sm font-semibold text-foreground">Inbox</h1>
-          <span className="text-xs font-medium text-muted-foreground">0</span>
-        </div>
-        <div className="flex flex-1 flex-col items-center justify-center p-6 text-center">
-          <CogniMascot size={34} mood="idle" trackCursor={false} />
-          <p className="mt-3 text-sm font-medium text-foreground">No conversations</p>
-        </div>
-      </section>
-
-      <section className="hidden flex-col bg-background md:flex">
-        <div className="flex h-14 items-center justify-between px-5">
-          <span className="text-sm font-medium text-muted-foreground">Open</span>
-        </div>
-      </section>
-
-      <aside className="hidden flex-col bg-surface-subtle md:flex">
-        <div className="flex h-14 items-center gap-4 px-4 text-xs font-medium">
-          <span className="text-foreground">Details</span>
-          <span className="text-muted-foreground">Cogni</span>
-        </div>
-        <div className="flex flex-col items-center p-6">
-          <ClientAvatar seed="visitor" alt="Visitor" size={40} variant="profiles" shape="circle" />
-        </div>
-      </aside>
-    </div>
+    <InboxPage
+      selectedId={selectedId}
+      filter={filter}
+      label={label}
+      onSelectConversation={handleSelectConversation}
+      onFilterChange={handleFilterChange}
+      onLabelChange={handleLabelChange}
+      onApplyView={handleApplyView}
+    />
   );
 }

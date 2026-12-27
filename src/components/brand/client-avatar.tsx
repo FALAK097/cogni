@@ -1,10 +1,11 @@
-import { Avatar, type AvatarVariant } from "@winkfold/avatars";
+import { BauhausAvatar } from "@winkfold/avatars/bauhaus";
+import { ProfilesAvatar } from "@winkfold/avatars/profiles";
 
 import { cn } from "@/lib/utils";
 
 /**
  * Deterministic, animated Winkfold SVG avatar wrapper with optional uploaded image fallback.
- * Used for contractor workspaces, outreach demo bots, team members, and homeowners.
+ * Uses direct pack subpath imports so only bauhaus + profiles are bundled.
  */
 export function ClientAvatar({
   seed,
@@ -19,7 +20,7 @@ export function ClientAvatar({
   imageUrl?: string | null;
   alt: string;
   size?: number;
-  variant?: AvatarVariant;
+  variant?: "bauhaus" | "profiles";
   shape?: "circle" | "squircle" | "square";
   className?: string;
 }) {
@@ -38,11 +39,23 @@ export function ClientAvatar({
     );
   }
 
+  const name = seed || alt || "cogni";
+  if (variant === "profiles") {
+    return (
+      <ProfilesAvatar
+        name={name}
+        size={size}
+        shape={shape}
+        motion="hover"
+        className={cn("shrink-0", className)}
+      />
+    );
+  }
+
   return (
-    <Avatar
-      name={seed || alt || "cogni"}
+    <BauhausAvatar
+      name={name}
       size={size}
-      variant={variant}
       shape={shape}
       motion="hover"
       className={cn("shrink-0", className)}

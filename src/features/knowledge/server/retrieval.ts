@@ -1,27 +1,44 @@
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 
+import {
+  embedTexts,
+  isQaSyntheticId,
+  stripQaSyntheticPrefix,
+} from "@/features/knowledge/server/hybrid-index";
+import { readWorkerEnv } from "@/lib/cloudflare/bindings";
 import type { Db } from "@/lib/db/client";
 import { getDb } from "@/lib/db/client";
-import { chunkArray } from "@/lib/db/utils";
 import {
   document as documentTable,
   documentChunk as documentChunkTable,
   documentRevision,
+  qaPair as qaPairTable,
 } from "@/lib/db/schema";
-import {
-  type CloudflareSearchChunk,
-  type CloudflareSearchFilters,
-  searchCloudflareIndex,
-} from "@/lib/search/cloudflare-search";
+import { chunkArray } from "@/lib/db/utils";
+import { logInfo } from "@/lib/logging/logger";
+import { searchCloudflareIndex } from "@/lib/search/cloudflare-search";
 
-type KnowledgeContext = {
+export type KnowledgeContext = {
   documentId: string;
   title: string;
   content: string;
   revisionId: string | null;
   revisionNumber: number | null;
+  sourceUrl?: string | null;
+  sourceKind?: "document" | "qa_pair";
 };
+
 type SearchKnowledge = typeof searchCloudflareIndex;
+
+type RankedCandidate = {
+  id: string;
+  item: KnowledgeContext;
+  rrfScore: number;
+};
+
+const RRF_K = 60;
+const QA_PAIR_RRF_BOOST = 1.15;
+const RERANKER_MODEL = "@cf/baai/bge-reranker-base" as const;
 
 const lexicalStopWords = new Set([
   "a",
@@ -78,6 +95,15 @@ function getLexicalSearchTerms(query: string) {
   return [...new Set(terms ?? [])].slice(0, 8);
 }
 
+function buildFtsMatchQuery(query: string): string | null {
+  const terms = getLexicalSearchTerms(query);
+  if (terms.length === 0) return null;
+  return terms
+    .map((term) => `"${term.replace(/"/g, "")}"*`)
+    .filter((token) => token.length > 3)
+    .join(" OR ");
+}
+
 function escapeGlobCharacter(character: string) {
   if (character === "*") return "[*]";
   if (character === "?") return "[?]";
@@ -110,21 +136,342 @@ function lexicalContains(value: string) {
   );
 }
 
-function readSearchMetadataString(metadata: Record<string, unknown> | undefined, key: string) {
-  const value = metadata?.[key] ?? metadata?.[key.toLowerCase()];
-  return typeof value === "string" && value.length > 0 ? value : null;
+const FOLLOW_UP_MARKER_PATTERN =
+  /\b(it|that|they|those|this|these|what about|how about|how much|and|also|same)\b/i;
+
+export function rewriteRetrievalQuery(
+  history: { role: "user" | "assistant"; content: string }[],
+  latestMessage: string,
+): string {
+  const cleanedLatest = latestMessage.trim();
+  if (!cleanedLatest || history.length === 0) return cleanedLatest;
+  if (cleanedLatest.length >= 45 && !FOLLOW_UP_MARKER_PATTERN.test(cleanedLatest)) {
+    return cleanedLatest;
+  }
+
+  const lastUserTurn = [...history]
+    .reverse()
+    .find((entry) => entry.role === "user" && entry.content.trim().length > 0);
+  if (!lastUserTurn) return cleanedLatest;
+  return `${lastUserTurn.content.trim().slice(0, 120)} — ${cleanedLatest}`;
+}
+
+async function hydrateDocumentChunksByIds(
+  db: Db,
+  workspaceId: string,
+  chunkIds: string[],
+  requestedSet: Set<string> | null,
+): Promise<Map<string, KnowledgeContext>> {
+  const map = new Map<string, KnowledgeContext>();
+  if (chunkIds.length === 0) return map;
+
+  for (const idBatch of chunkArray(chunkIds, 80)) {
+    const rows = await db
+      .select({
+        chunkId: documentChunkTable.id,
+        documentId: documentTable.id,
+        title: documentTable.title,
+        sourceUrl: documentTable.sourceUrl,
+        content: documentChunkTable.content,
+        revisionId: documentRevision.id,
+        revisionNumber: documentRevision.revisionNumber,
+      })
+      .from(documentChunkTable)
+      .innerJoin(documentTable, eq(documentChunkTable.documentId, documentTable.id))
+      .leftJoin(
+        documentRevision,
+        and(
+          eq(documentRevision.documentId, documentTable.id),
+          eq(documentRevision.workspaceId, documentTable.workspaceId),
+          eq(documentRevision.status, "CURRENT"),
+        ),
+      )
+      .where(
+        and(
+          eq(documentTable.workspaceId, workspaceId),
+          eq(documentTable.status, "READY"),
+          inArray(documentChunkTable.id, idBatch),
+        ),
+      );
+
+    for (const row of rows) {
+      if (requestedSet && !requestedSet.has(row.documentId)) continue;
+      map.set(row.chunkId, {
+        documentId: row.documentId,
+        title: row.title,
+        content: row.content,
+        revisionId: row.revisionId ?? null,
+        revisionNumber: row.revisionNumber ?? null,
+        sourceUrl: row.sourceUrl ?? null,
+        sourceKind: "document",
+      });
+    }
+  }
+
+  return map;
+}
+
+async function hydrateQaPairsByIds(
+  db: Db,
+  workspaceId: string,
+  qaIds: string[],
+): Promise<Map<string, KnowledgeContext>> {
+  const map = new Map<string, KnowledgeContext>();
+  if (qaIds.length === 0) return map;
+
+  for (const idBatch of chunkArray(qaIds, 80)) {
+    const rows = await db
+      .select({
+        id: qaPairTable.id,
+        question: qaPairTable.question,
+        answer: qaPairTable.answer,
+      })
+      .from(qaPairTable)
+      .where(
+        and(
+          eq(qaPairTable.workspaceId, workspaceId),
+          eq(qaPairTable.enabled, true),
+          inArray(qaPairTable.id, idBatch),
+        ),
+      );
+
+    for (const row of rows) {
+      const syntheticId = `qa:${row.id}`;
+      map.set(syntheticId, {
+        documentId: syntheticId,
+        title: row.question,
+        content: `Q: ${row.question}\nA: ${row.answer}`,
+        revisionId: null,
+        revisionNumber: null,
+        sourceUrl: null,
+        sourceKind: "qa_pair",
+      });
+    }
+  }
+
+  return map;
+}
+
+async function runVectorLane(
+  db: Db,
+  workspaceId: string,
+  query: string,
+  requestedSet: Set<string> | null,
+): Promise<{ id: string; item: KnowledgeContext }[]> {
+  const vectorIndex = readWorkerEnv()?.VECTOR_INDEX;
+  if (!vectorIndex) return [];
+
+  const vectors = await embedTexts([query]);
+  const queryVector = vectors?.[0];
+  if (!queryVector) return [];
+
+  let matches: VectorizeMatch[] = [];
+  try {
+    const response = await vectorIndex.query(queryVector, {
+      topK: 15,
+      namespace: workspaceId,
+      returnMetadata: "all",
+    });
+    matches = response.matches ?? [];
+  } catch (error) {
+    logInfo("knowledge.retrieval.vector_unavailable", {
+      workspaceId,
+      error: error instanceof Error ? error.message : "Vectorize query failed.",
+    });
+    return [];
+  }
+
+  if (matches.length === 0) return [];
+
+  const docChunkIds: string[] = [];
+  const qaPairIds: string[] = [];
+  for (const match of matches) {
+    if (isQaSyntheticId(match.id)) {
+      if (!requestedSet) {
+        qaPairIds.push(stripQaSyntheticPrefix(match.id));
+      }
+    } else {
+      docChunkIds.push(match.id);
+    }
+  }
+
+  const [docMap, qaMap] = await Promise.all([
+    hydrateDocumentChunksByIds(db, workspaceId, docChunkIds, requestedSet),
+    hydrateQaPairsByIds(db, workspaceId, qaPairIds),
+  ]);
+
+  const ordered: { id: string; item: KnowledgeContext }[] = [];
+  for (const match of matches) {
+    const item = isQaSyntheticId(match.id) ? qaMap.get(match.id) : docMap.get(match.id);
+    if (item) {
+      ordered.push({ id: match.id, item });
+    }
+  }
+  return ordered;
+}
+
+type FtsRow = {
+  chunk_id: string;
+  document_id: string;
+  title: string;
+  content: string;
+  rank: number;
+};
+
+async function runFtsLane(
+  db: Db,
+  workspaceId: string,
+  query: string,
+  requestedSet: Set<string> | null,
+): Promise<{ id: string; item: KnowledgeContext }[]> {
+  const matchQuery = buildFtsMatchQuery(query);
+  if (!matchQuery) return [];
+
+  let rows: FtsRow[] = [];
+  try {
+    const result = await db.$client
+      .prepare(
+        "SELECT chunk_id, document_id, title, content, bm25(document_chunk_fts, 2.0, 1.0) AS rank FROM document_chunk_fts WHERE workspace_id = ? AND document_chunk_fts MATCH ? ORDER BY rank LIMIT 15",
+      )
+      .bind(workspaceId, matchQuery)
+      .all<FtsRow>();
+    rows = result.results ?? [];
+  } catch (error) {
+    logInfo("knowledge.retrieval.fts_unavailable", {
+      workspaceId,
+      error: error instanceof Error ? error.message : "FTS5 query failed.",
+    });
+    return [];
+  }
+
+  if (rows.length === 0) return [];
+
+  const docChunkIds: string[] = [];
+  const qaPairIds: string[] = [];
+  for (const row of rows) {
+    if (isQaSyntheticId(row.document_id)) {
+      if (!requestedSet) {
+        qaPairIds.push(stripQaSyntheticPrefix(row.document_id));
+      }
+    } else {
+      docChunkIds.push(row.chunk_id);
+    }
+  }
+
+  const [docMap, qaMap] = await Promise.all([
+    hydrateDocumentChunksByIds(db, workspaceId, docChunkIds, requestedSet),
+    hydrateQaPairsByIds(db, workspaceId, qaPairIds),
+  ]);
+
+  const ordered: { id: string; item: KnowledgeContext }[] = [];
+  for (const row of rows) {
+    const item = isQaSyntheticId(row.document_id)
+      ? qaMap.get(row.document_id)
+      : docMap.get(row.chunk_id);
+    if (item) {
+      ordered.push({ id: row.chunk_id, item });
+    }
+  }
+  return ordered;
+}
+
+function fuseWithRrf(
+  vectorLane: { id: string; item: KnowledgeContext }[],
+  ftsLane: { id: string; item: KnowledgeContext }[],
+): RankedCandidate[] {
+  const fused = new Map<string, RankedCandidate>();
+
+  const accumulate = (lane: { id: string; item: KnowledgeContext }[]) => {
+    lane.forEach((entry, index) => {
+      const rank = index + 1;
+      const boost = entry.item.sourceKind === "qa_pair" ? QA_PAIR_RRF_BOOST : 1;
+      const contribution = (1 / (RRF_K + rank)) * boost;
+      const existing = fused.get(entry.id);
+      if (existing) {
+        existing.rrfScore += contribution;
+      } else {
+        fused.set(entry.id, {
+          id: entry.id,
+          item: entry.item,
+          rrfScore: contribution,
+        });
+      }
+    });
+  };
+
+  accumulate(vectorLane);
+  accumulate(ftsLane);
+
+  return [...fused.values()].sort((left, right) => right.rrfScore - left.rrfScore).slice(0, 10);
+}
+
+async function rerankCandidates(
+  query: string,
+  candidates: RankedCandidate[],
+  safeLimit: number,
+): Promise<KnowledgeContext[]> {
+  if (candidates.length <= safeLimit) {
+    return candidates.map((entry) => entry.item);
+  }
+
+  const ai = readWorkerEnv()?.AI;
+  if (!ai) {
+    return candidates.slice(0, safeLimit).map((entry) => entry.item);
+  }
+
+  try {
+    const rerankPromise = (
+      ai as unknown as {
+        run: (model: string, input: unknown) => Promise<unknown>;
+      }
+    ).run(RERANKER_MODEL, {
+      query,
+      top_k: safeLimit,
+      contexts: candidates.map((entry) => ({ text: entry.item.content.slice(0, 1500) })),
+    });
+    const timeoutPromise = new Promise<null>((resolve) => {
+      setTimeout(() => resolve(null), 1_500);
+    });
+    const output = (await Promise.race([rerankPromise, timeoutPromise])) as {
+      response?: { id?: number; score?: number }[];
+    } | null;
+
+    const scores = output?.response;
+    if (!Array.isArray(scores) || scores.length === 0) {
+      return candidates.slice(0, safeLimit).map((entry) => entry.item);
+    }
+
+    const picked: KnowledgeContext[] = [];
+    const seen = new Set<number>();
+    const sorted = [...scores].sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
+    for (const entry of sorted) {
+      if (typeof entry.id !== "number" || entry.id < 0 || entry.id >= candidates.length) {
+        continue;
+      }
+      if (seen.has(entry.id)) continue;
+      seen.add(entry.id);
+      const candidate = candidates[entry.id];
+      if (candidate) picked.push(candidate.item);
+      if (picked.length >= safeLimit) break;
+    }
+
+    if (picked.length > 0) return picked;
+  } catch {
+    // Fall back silently to RRF order when reranker is unavailable.
+  }
+
+  return candidates.slice(0, safeLimit).map((entry) => entry.item);
 }
 
 export async function retrieveKnowledgeContextWith({
   db,
-  search,
   workspaceId,
   query,
   limit = 4,
   documentIds,
 }: {
   db: Db;
-  search: SearchKnowledge;
+  search?: SearchKnowledge;
   workspaceId: string;
   query: string;
   limit?: number;
@@ -135,124 +482,35 @@ export async function retrieveKnowledgeContextWith({
 
   const safeLimit = Number.isFinite(limit) ? Math.max(1, Math.min(Math.trunc(limit), 10)) : 4;
   const requestedDocumentIds = documentIds ? [...new Set(documentIds)] : null;
-  const searchFilters: CloudflareSearchFilters = requestedDocumentIds
-    ? { workspaceid: workspaceId, documentid: { $in: requestedDocumentIds } }
-    : { workspaceid: workspaceId };
-  let searchMatches: CloudflareSearchChunk[] = [];
-  try {
-    searchMatches = await search({
-      query: normalized,
-      limit: safeLimit,
-      filters: searchFilters,
-    });
-  } catch {
-    // Keep knowledge answers available through lexical retrieval when remote search is unavailable.
-  }
-
-  const searchDocumentIds = [
-    ...new Set(
-      searchMatches
-        .map((match) => readSearchMetadataString(match.item?.metadata, "documentId"))
-        .filter((documentId): documentId is string => Boolean(documentId)),
-    ),
-  ];
-
   const requestedSet = requestedDocumentIds ? new Set(requestedDocumentIds) : null;
-  const candidateDocumentIds = requestedSet
-    ? searchDocumentIds.filter((id) => requestedSet.has(id))
-    : searchDocumentIds;
 
-  if (candidateDocumentIds.length > 0) {
-    const documents = (
-      await Promise.all(
-        chunkArray(candidateDocumentIds, 80).map((idBatch) =>
-          db
-            .select({
-              id: documentTable.id,
-              title: documentTable.title,
-              providerItemKey: documentRevision.providerItemKey,
-              revisionId: documentRevision.id,
-              revisionNumber: documentRevision.revisionNumber,
-            })
-            .from(documentTable)
-            .leftJoin(
-              documentRevision,
-              and(
-                eq(documentRevision.documentId, documentTable.id),
-                eq(documentRevision.workspaceId, documentTable.workspaceId),
-                eq(documentRevision.status, "CURRENT"),
-              ),
-            )
-            .where(
-              and(
-                eq(documentTable.workspaceId, workspaceId),
-                eq(documentTable.status, "READY"),
-                inArray(documentTable.id, idBatch),
-              ),
-            ),
-        ),
-      )
-    ).flat();
-    const titlesByDocumentId = new Map(
-      documents.map((document) => [document.id, document.title] as const),
-    );
-    const keysByDocumentId = new Map(
-      documents.map((document) => [document.id, document.providerItemKey ?? `${document.id}.txt`]),
-    );
-    const revisionsByDocumentId = new Map(
-      documents.map((document) => [
-        document.id,
-        {
-          revisionId: document.revisionId ?? null,
-          revisionNumber: document.revisionNumber ?? null,
-        },
-      ]),
-    );
+  const [vectorLane, ftsLane] = await Promise.all([
+    runVectorLane(db, workspaceId, normalized, requestedSet),
+    runFtsLane(db, workspaceId, normalized, requestedSet),
+  ]);
 
-    const contexts = searchMatches.flatMap((match: CloudflareSearchChunk) => {
-      const documentId = readSearchMetadataString(match.item?.metadata, "documentId");
-      const title = documentId ? titlesByDocumentId.get(documentId) : null;
-      const currentItemKey = documentId ? keysByDocumentId.get(documentId) : null;
-      if (
-        !documentId ||
-        !title ||
-        !currentItemKey ||
-        match.item?.key !== currentItemKey ||
-        !match.text.trim()
-      )
-        return [];
-      const revision = revisionsByDocumentId.get(documentId);
-      return [
-        {
-          documentId,
-          title,
-          content: match.text,
-          revisionId: revision?.revisionId ?? null,
-          revisionNumber: revision?.revisionNumber ?? null,
-        },
-      ];
-    });
-    if (contexts.length > 0) return contexts.slice(0, safeLimit);
+  if (vectorLane.length > 0 || ftsLane.length > 0) {
+    const fused = fuseWithRrf(vectorLane, ftsLane);
+    return rerankCandidates(normalized, fused, safeLimit);
   }
 
   const lexicalTerms = getLexicalSearchTerms(normalized);
   const fallbackTerms = lexicalTerms.length > 0 ? lexicalTerms : [normalized.slice(0, 120)];
 
   const fetchLexicalMatches = (documentIdBatch: string[] | null) => {
-    const termMatches = fallbackTerms.map((term) => {
-      return sql`(${lexicalContains(term)})`;
-    });
+    const termMatches = fallbackTerms.map((term) => sql`(${lexicalContains(term)})`);
     const lexicalScore = sql<number>`(${sql.join(
       termMatches.map((match) => sql`case when ${match} then 1 else 0 end`),
       sql` + `,
     )})`;
     const phraseMatch = sql<number>`case when ${lexicalContains(normalized)} then 1 else 0 end`;
-    const minimumMatches = Math.max(1, Math.ceil(fallbackTerms.length * 0.6));
+    const minimumMatches = Math.max(1, Math.ceil(fallbackTerms.length * 0.5));
 
     return db
       .select({
         documentId: documentTable.id,
         title: documentTable.title,
+        sourceUrl: documentTable.sourceUrl,
         content: documentChunkTable.content,
         position: documentChunkTable.position,
         score: lexicalScore,
@@ -285,8 +543,6 @@ export async function retrieveKnowledgeContextWith({
   const lexicalMatches = requestedDocumentIds
     ? (
         await Promise.all(
-          // Each of eight terms can bind twice per expression and the score is repeated
-          // in SELECT, WHERE, and ORDER BY. Keep space under D1's 100 bind limit.
           chunkArray(requestedDocumentIds, 32).map((idBatch) => fetchLexicalMatches(idBatch)),
         )
       )
@@ -300,32 +556,51 @@ export async function retrieveKnowledgeContextWith({
         .slice(0, safeLimit)
     : await fetchLexicalMatches(null);
 
-  return lexicalMatches.map((match) => {
-    const hasCurrentRevision =
-      match.revisionId !== null &&
-      match.revisionId !== undefined &&
-      match.revisionNumber !== null &&
-      match.revisionNumber !== undefined;
-    if (hasCurrentRevision) {
-      return {
-        documentId: match.documentId,
-        title: match.title,
-        content: match.content,
-        revisionId: match.revisionId,
-        revisionNumber: match.revisionNumber,
-      };
+  const results: KnowledgeContext[] = lexicalMatches.map((match) => ({
+    documentId: match.documentId,
+    title: match.title,
+    content: match.content,
+    revisionId: match.revisionId ?? null,
+    revisionNumber: match.revisionNumber ?? null,
+    sourceUrl: match.sourceUrl ?? null,
+    sourceKind: "document",
+  }));
+
+  if (!requestedSet && results.length < safeLimit) {
+    const qaRows = await db
+      .select({
+        id: qaPairTable.id,
+        question: qaPairTable.question,
+        answer: qaPairTable.answer,
+      })
+      .from(qaPairTable)
+      .where(and(eq(qaPairTable.workspaceId, workspaceId), eq(qaPairTable.enabled, true)))
+      .limit(40);
+
+    const matchedQa = qaRows
+      .map((row) => {
+        const haystack = `${row.question} ${row.answer}`.toLowerCase();
+        const hits = fallbackTerms.filter((term) => haystack.includes(term.toLowerCase())).length;
+        return { row, hits };
+      })
+      .filter((entry) => entry.hits > 0)
+      .sort((a, b) => b.hits - a.hits)
+      .slice(0, safeLimit - results.length);
+
+    for (const entry of matchedQa) {
+      results.push({
+        documentId: `qa:${entry.row.id}`,
+        title: entry.row.question,
+        content: `Q: ${entry.row.question}\nA: ${entry.row.answer}`,
+        revisionId: null,
+        revisionNumber: null,
+        sourceUrl: null,
+        sourceKind: "qa_pair",
+      });
     }
-    const fallbackItem = {
-      documentId: match.documentId,
-      title: match.title,
-      content: match.content,
-    } as KnowledgeContext;
-    Object.defineProperties(fallbackItem, {
-      revisionId: { value: null, enumerable: false, configurable: true, writable: true },
-      revisionNumber: { value: null, enumerable: false, configurable: true, writable: true },
-    });
-    return fallbackItem;
-  });
+  }
+
+  return results;
 }
 
 export async function retrieveKnowledgeContext(

@@ -1,0 +1,390 @@
+import { useEffect, useRef, useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+
+import { BookOpen, Loader2, Send, Sparkles } from "@/components/icons";
+import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
+
+import { isInboxShortcutBlocked } from "../keyboard";
+import type { InboxMacro } from "../types";
+import { inboxKeys } from "../query";
+import { draftReply, replyToConversation } from "../server-fn";
+
+export function Composer({
+  conversationId,
+  macros,
+}: {
+  conversationId: string;
+  macros: InboxMacro[];
+}) {
+  const queryClient = useQueryClient();
+  const [mode, setMode] = useState<"reply" | "note">("reply");
+  const [text, setText] = useState("");
+  const [draft, setDraft] = useState<string | null>(null);
+  const [savedRepliesOpen, setSavedRepliesOpen] = useState(false);
+  const [slashMode, setSlashMode] = useState(false);
+  const [replyQuery, setReplyQuery] = useState("");
+  const [activeIndex, setActiveIndex] = useState(0);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const savedReplies = macros.filter((macro) => macro.content.trim().length > 0);
+  const normalizedQuery = slashMode ? replyQuery.trim().toLowerCase() : "";
+  const filteredReplies = normalizedQuery
+    ? savedReplies.filter((macro) => macro.name.toLowerCase().includes(normalizedQuery))
+    : savedReplies;
+  const activeReplyIndex =
+    filteredReplies.length === 0 ? -1 : Math.min(activeIndex, filteredReplies.length - 1);
+
+  const sendMutation = useMutation({
+    mutationFn: (payload: { body: string; kind: "reply" | "note" }) =>
+      replyToConversation({
+        data: { conversationId, body: payload.body, kind: payload.kind },
+      }),
+    onSuccess: async (_result, payload) => {
+      setText("");
+      if (payload.kind === "reply") setDraft(null);
+      toast.success(payload.kind === "reply" ? "Reply sent." : "Note added.");
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: inboxKeys.detail(conversationId) }),
+        queryClient.invalidateQueries({ queryKey: inboxKeys.lists() }),
+      ]);
+      textareaRef.current?.focus();
+    },
+    onError: (error) => {
+      toast.error(error instanceof Error ? error.message : "Could not send message.");
+    },
+  });
+
+  const draftMutation = useMutation({
+    mutationFn: () => draftReply({ data: { conversationId } }),
+    onSuccess: (result) => {
+      const nextDraft = result.draft.trim();
+      if (nextDraft) setDraft(nextDraft);
+    },
+    onError: (error) => {
+      toast.error(error instanceof Error ? error.message : "Could not draft a reply.");
+    },
+  });
+
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
+  }, [text]);
+
+  useEffect(() => {
+    if (!savedRepliesOpen) return;
+    function handlePointerDown(event: MouseEvent) {
+      if (!containerRef.current?.contains(event.target as Node)) {
+        setSavedRepliesOpen(false);
+        setSlashMode(false);
+        setReplyQuery("");
+        setActiveIndex(0);
+      }
+    }
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      setSavedRepliesOpen(false);
+      if (slashMode) {
+        setText((previous) => (previous.startsWith("/") ? "" : previous));
+      }
+      setSlashMode(false);
+      setReplyQuery("");
+      setActiveIndex(0);
+    }
+    document.addEventListener("mousedown", handlePointerDown);
+    window.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      window.removeEventListener("keydown", handleEscape);
+    };
+  }, [savedRepliesOpen, slashMode]);
+
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key.toLowerCase() !== "r") return;
+      if (isInboxShortcutBlocked(event)) return;
+      event.preventDefault();
+      textareaRef.current?.focus();
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  function submit() {
+    const body = text.trim();
+    if (!body || sendMutation.isPending) return;
+    sendMutation.mutate({ body, kind: mode });
+  }
+
+  function applySavedReply(macro: InboxMacro) {
+    const content = macro.content.trim();
+    if (!content) return;
+    const wasSlash = slashMode;
+    const element = textareaRef.current;
+    const start = element?.selectionStart ?? text.length;
+    const end = element?.selectionEnd ?? text.length;
+    const nextText = wasSlash ? content : text.slice(0, start) + content + text.slice(end);
+    setMode("reply");
+    setText(nextText);
+    setSavedRepliesOpen(false);
+    setSlashMode(false);
+    setReplyQuery("");
+    setActiveIndex(0);
+    requestAnimationFrame(() => {
+      const el = textareaRef.current;
+      if (!el) return;
+      el.focus();
+      const caret = wasSlash ? content.length : start + content.length;
+      el.setSelectionRange(caret, caret);
+    });
+  }
+
+  function handleTextChange(event: React.ChangeEvent<HTMLTextAreaElement>) {
+    const next = event.target.value;
+    const startsSlash = next.startsWith("/") && !next.includes("\n");
+    const shouldOpenSlash = startsSlash && (slashMode || text.length === 0);
+    if (shouldOpenSlash) {
+      setSlashMode(true);
+      setSavedRepliesOpen(true);
+      setReplyQuery(next.slice(1));
+      setActiveIndex(0);
+    } else if (slashMode) {
+      setSlashMode(false);
+      setReplyQuery("");
+      setSavedRepliesOpen(false);
+      setActiveIndex(0);
+    } else if (savedRepliesOpen) {
+      setSavedRepliesOpen(false);
+      setActiveIndex(0);
+    }
+    setText(next);
+  }
+
+  function toggleSavedReplies() {
+    if (savedRepliesOpen) {
+      setSavedRepliesOpen(false);
+      setSlashMode(false);
+      setReplyQuery("");
+      setActiveIndex(0);
+      return;
+    }
+    setSavedRepliesOpen(true);
+    setSlashMode(false);
+    setReplyQuery("");
+    setActiveIndex(0);
+  }
+
+  function handleKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
+    if (savedRepliesOpen) {
+      if (event.key === "ArrowDown" && filteredReplies.length > 0) {
+        event.preventDefault();
+        setActiveIndex((index) => (index + 1) % filteredReplies.length);
+        return;
+      }
+      if (event.key === "ArrowUp" && filteredReplies.length > 0) {
+        event.preventDefault();
+        setActiveIndex((index) => (index - 1 + filteredReplies.length) % filteredReplies.length);
+        return;
+      }
+      if (
+        event.key === "Enter" &&
+        !event.shiftKey &&
+        filteredReplies.length > 0 &&
+        activeReplyIndex >= 0
+      ) {
+        event.preventDefault();
+        const macro = filteredReplies[activeReplyIndex];
+        if (macro) applySavedReply(macro);
+        return;
+      }
+    }
+    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+      event.preventDefault();
+      submit();
+    }
+  }
+
+  function handleUseDraft() {
+    if (!draft) return;
+    setMode("reply");
+    setText(draft);
+    setDraft(null);
+    requestAnimationFrame(() => {
+      const el = textareaRef.current;
+      if (!el) return;
+      el.focus();
+      el.setSelectionRange(el.value.length, el.value.length);
+    });
+  }
+
+  return (
+    <div className="shrink-0 bg-background px-4 pt-2 pb-4 md:px-6">
+      <div ref={containerRef} className="relative mx-auto flex w-full max-w-3xl flex-col gap-2">
+        {savedRepliesOpen && (
+          <div
+            data-inbox-overlay="true"
+            className="absolute right-0 bottom-full z-30 mb-2 w-full max-w-sm rounded-2xl bg-popover p-1.5 shadow-none"
+          >
+            {filteredReplies.length === 0 ? (
+              <p className="px-3 py-2 text-xs text-muted-foreground">No saved replies</p>
+            ) : (
+              <ul
+                id="composer-saved-replies"
+                aria-label="Saved replies"
+                className="chat-scrollbar max-h-56 overflow-y-auto"
+              >
+                {filteredReplies.map((macro, index) => {
+                  const active = index === activeReplyIndex;
+                  return (
+                    <li key={macro.id}>
+                      <button
+                        type="button"
+                        id={`saved-reply-${macro.id}`}
+                        aria-current={active ? "true" : undefined}
+                        onMouseDown={(event) => event.preventDefault()}
+                        onMouseEnter={() => setActiveIndex(index)}
+                        onClick={() => applySavedReply(macro)}
+                        className={cn(
+                          "flex min-h-11 w-full flex-col items-start justify-center rounded-xl px-3 py-2 text-left transition-[background-color,color] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-9",
+                          active
+                            ? "bg-accent text-foreground"
+                            : "text-foreground hover:bg-accent/60",
+                        )}
+                      >
+                        <span className="w-full truncate text-xs font-medium">{macro.name}</span>
+                        <span className="w-full truncate text-[11px] text-muted-foreground">
+                          {macro.content}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        )}
+
+        <div className="flex items-center justify-between gap-2">
+          <div className="inline-flex items-center gap-0.5 rounded-full bg-muted p-1">
+            <button
+              type="button"
+              aria-pressed={mode === "reply"}
+              onClick={() => setMode("reply")}
+              className={cn(
+                "min-h-11 rounded-full px-3 text-xs font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8",
+                mode === "reply"
+                  ? "bg-background text-foreground"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              Reply
+            </button>
+            <button
+              type="button"
+              aria-pressed={mode === "note"}
+              onClick={() => setMode("note")}
+              className={cn(
+                "min-h-11 rounded-full px-3 text-xs font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8",
+                mode === "note"
+                  ? "bg-background text-foreground"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              Note
+            </button>
+          </div>
+
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              aria-label="Saved replies"
+              aria-haspopup="listbox"
+              aria-expanded={savedRepliesOpen}
+              onClick={toggleSavedReplies}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-muted px-3 text-xs font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8"
+            >
+              <BookOpen className="size-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">Saved replies</span>
+            </button>
+
+            <button
+              type="button"
+              disabled={draftMutation.isPending}
+              onClick={() => draftMutation.mutate()}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-muted px-3 text-xs font-medium text-muted-foreground transition-[background-color,color,transform,opacity] duration-150 ease-out hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-60 md:min-h-8"
+            >
+              {draftMutation.isPending ? (
+                <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+              ) : (
+                <Sparkles className="size-3.5" aria-hidden="true" />
+              )}
+              {draftMutation.isPending ? "Drafting" : "Draft reply"}
+            </button>
+          </div>
+        </div>
+
+        {draftMutation.isError && (
+          <p className="px-1 text-xs text-destructive">Draft unavailable. Try again.</p>
+        )}
+
+        {draft && (
+          <div className="rounded-2xl bg-surface-subtle p-3">
+            <p className="text-sm leading-relaxed break-words whitespace-pre-wrap text-foreground [overflow-wrap:anywhere]">
+              {draft}
+            </p>
+            <div className="mt-2 flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handleUseDraft}
+                className="min-h-11 rounded-full bg-primary px-4 text-xs font-medium text-primary-foreground transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8"
+              >
+                Use draft
+              </button>
+              <button
+                type="button"
+                onClick={() => setDraft(null)}
+                className="min-h-11 rounded-full px-3 text-xs font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8"
+              >
+                Discard
+              </button>
+            </div>
+          </div>
+        )}
+
+        <div className="flex items-end gap-2">
+          <Textarea
+            ref={textareaRef}
+            rows={1}
+            value={text}
+            onChange={handleTextChange}
+            onKeyDown={handleKeyDown}
+            placeholder={mode === "reply" ? "Write a reply…" : "Write an internal note…"}
+            aria-label={mode === "reply" ? "Reply to customer" : "Internal note"}
+            className="chat-scrollbar max-h-40 min-h-11 flex-1 resize-none overflow-y-auto rounded-2xl border-0 bg-muted px-4 py-2.5 text-base leading-relaxed text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring md:text-sm"
+          />
+          <button
+            type="button"
+            disabled={!text.trim() || sendMutation.isPending}
+            onClick={submit}
+            aria-label={mode === "reply" ? "Send reply" : "Add internal note"}
+            className={cn(
+              "flex size-11 shrink-0 items-center justify-center rounded-full transition-[background-color,transform,opacity] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-40",
+              mode === "reply" ? "bg-primary text-primary-foreground" : "bg-tag-bg text-tag-fg",
+            )}
+          >
+            {sendMutation.isPending ? (
+              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+            ) : (
+              <Send className="size-4" aria-hidden="true" />
+            )}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

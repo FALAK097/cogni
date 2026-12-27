@@ -75,7 +75,11 @@ function conversationWhereCond(
   label?: string,
 ) {
   const normalizedQuery = query?.trim();
-  const conds = [eq(c.workspaceId, workspaceId), conversationFilterCond(c, filter, membershipId)];
+  const conds = [
+    eq(c.workspaceId, workspaceId),
+    eq(c.isDemo, false),
+    conversationFilterCond(c, filter, membershipId),
+  ];
 
   if (channel) conds.push(eq(c.channel, channel));
   if (assignee === "unassigned") conds.push(isNull(c.assignedMemberId));
@@ -298,6 +302,7 @@ export async function getInboxPage(
   );
   const baseWhere = and(
     eq(conversationTable.workspaceId, workspaceId),
+    eq(conversationTable.isDemo, false),
     getInboxConversationBaseCond(conversationTable),
   );
   const cursorWhere = options.cursor
@@ -424,6 +429,7 @@ export async function getConversation(
       and(
         eq(fields.id, conversationId),
         eq(fields.workspaceId, workspaceId),
+        eq(fields.isDemo, false),
         getInboxConversationBaseCond(fields as typeof conversationTable),
       ),
     with: {

@@ -26,6 +26,17 @@ import { Route as DemoSlugRouteImport } from './routes/demo.$slug'
 import { Route as EmbedPublicKeyRouteImport } from './routes/embed.$publicKey'
 import { Route as InviteTokenRouteImport } from './routes/invite.$token'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiFilesSplatRouteImport } from './routes/api/files/$'
+import { Route as ApiIntegrationsCallbackRouteImport } from './routes/api/integrations/callback'
+import { Route as ApiDemoSlugChatRouteImport } from './routes/api/demo.$slug.chat'
+import { Route as ApiDemoSlugFeedbackRouteImport } from './routes/api/demo.$slug.feedback'
+import { Route as ApiWidgetPublicKeyChatRouteImport } from './routes/api/widget.$publicKey.chat'
+import { Route as ApiWidgetPublicKeyConfigRouteImport } from './routes/api/widget.$publicKey.config'
+import { Route as ApiWidgetPublicKeyCsatRouteImport } from './routes/api/widget.$publicKey.csat'
+import { Route as ApiWidgetPublicKeyFeedbackRouteImport } from './routes/api/widget.$publicKey.feedback'
+import { Route as ApiWidgetPublicKeyLeadCaptureRouteImport } from './routes/api/widget.$publicKey.lead-capture'
+import { Route as ApiWidgetPublicKeySessionRouteImport } from './routes/api/widget.$publicKey.session'
+import { Route as ApiWidgetPublicKeyUploadRouteImport } from './routes/api/widget.$publicKey.upload'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -111,6 +122,66 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiFilesSplatRoute = ApiFilesSplatRouteImport.update({
+  id: '/api/files/$',
+  path: '/api/files/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiIntegrationsCallbackRoute = ApiIntegrationsCallbackRouteImport.update({
+  id: '/api/integrations/callback',
+  path: '/api/integrations/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiDemoSlugChatRoute = ApiDemoSlugChatRouteImport.update({
+  id: '/api/demo/$slug/chat',
+  path: '/api/demo/$slug/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiDemoSlugFeedbackRoute = ApiDemoSlugFeedbackRouteImport.update({
+  id: '/api/demo/$slug/feedback',
+  path: '/api/demo/$slug/feedback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiWidgetPublicKeyChatRoute = ApiWidgetPublicKeyChatRouteImport.update({
+  id: '/api/widget/$publicKey/chat',
+  path: '/api/widget/$publicKey/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiWidgetPublicKeyConfigRoute =
+  ApiWidgetPublicKeyConfigRouteImport.update({
+    id: '/api/widget/$publicKey/config',
+    path: '/api/widget/$publicKey/config',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiWidgetPublicKeyCsatRoute = ApiWidgetPublicKeyCsatRouteImport.update({
+  id: '/api/widget/$publicKey/csat',
+  path: '/api/widget/$publicKey/csat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiWidgetPublicKeyFeedbackRoute =
+  ApiWidgetPublicKeyFeedbackRouteImport.update({
+    id: '/api/widget/$publicKey/feedback',
+    path: '/api/widget/$publicKey/feedback',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiWidgetPublicKeyLeadCaptureRoute =
+  ApiWidgetPublicKeyLeadCaptureRouteImport.update({
+    id: '/api/widget/$publicKey/lead-capture',
+    path: '/api/widget/$publicKey/lead-capture',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiWidgetPublicKeySessionRoute =
+  ApiWidgetPublicKeySessionRouteImport.update({
+    id: '/api/widget/$publicKey/session',
+    path: '/api/widget/$publicKey/session',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiWidgetPublicKeyUploadRoute =
+  ApiWidgetPublicKeyUploadRouteImport.update({
+    id: '/api/widget/$publicKey/upload',
+    path: '/api/widget/$publicKey/upload',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -129,6 +200,17 @@ export interface FileRoutesByFullPath {
   '/embed/$publicKey': typeof EmbedPublicKeyRoute
   '/invite/$token': typeof InviteTokenRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/files/$': typeof ApiFilesSplatRoute
+  '/api/integrations/callback': typeof ApiIntegrationsCallbackRoute
+  '/api/demo/$slug/chat': typeof ApiDemoSlugChatRoute
+  '/api/demo/$slug/feedback': typeof ApiDemoSlugFeedbackRoute
+  '/api/widget/$publicKey/chat': typeof ApiWidgetPublicKeyChatRoute
+  '/api/widget/$publicKey/config': typeof ApiWidgetPublicKeyConfigRoute
+  '/api/widget/$publicKey/csat': typeof ApiWidgetPublicKeyCsatRoute
+  '/api/widget/$publicKey/feedback': typeof ApiWidgetPublicKeyFeedbackRoute
+  '/api/widget/$publicKey/lead-capture': typeof ApiWidgetPublicKeyLeadCaptureRoute
+  '/api/widget/$publicKey/session': typeof ApiWidgetPublicKeySessionRoute
+  '/api/widget/$publicKey/upload': typeof ApiWidgetPublicKeyUploadRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -147,6 +229,17 @@ export interface FileRoutesByTo {
   '/embed/$publicKey': typeof EmbedPublicKeyRoute
   '/invite/$token': typeof InviteTokenRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/files/$': typeof ApiFilesSplatRoute
+  '/api/integrations/callback': typeof ApiIntegrationsCallbackRoute
+  '/api/demo/$slug/chat': typeof ApiDemoSlugChatRoute
+  '/api/demo/$slug/feedback': typeof ApiDemoSlugFeedbackRoute
+  '/api/widget/$publicKey/chat': typeof ApiWidgetPublicKeyChatRoute
+  '/api/widget/$publicKey/config': typeof ApiWidgetPublicKeyConfigRoute
+  '/api/widget/$publicKey/csat': typeof ApiWidgetPublicKeyCsatRoute
+  '/api/widget/$publicKey/feedback': typeof ApiWidgetPublicKeyFeedbackRoute
+  '/api/widget/$publicKey/lead-capture': typeof ApiWidgetPublicKeyLeadCaptureRoute
+  '/api/widget/$publicKey/session': typeof ApiWidgetPublicKeySessionRoute
+  '/api/widget/$publicKey/upload': typeof ApiWidgetPublicKeyUploadRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -167,6 +260,17 @@ export interface FileRoutesById {
   '/embed/$publicKey': typeof EmbedPublicKeyRoute
   '/invite/$token': typeof InviteTokenRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/files/$': typeof ApiFilesSplatRoute
+  '/api/integrations/callback': typeof ApiIntegrationsCallbackRoute
+  '/api/demo/$slug/chat': typeof ApiDemoSlugChatRoute
+  '/api/demo/$slug/feedback': typeof ApiDemoSlugFeedbackRoute
+  '/api/widget/$publicKey/chat': typeof ApiWidgetPublicKeyChatRoute
+  '/api/widget/$publicKey/config': typeof ApiWidgetPublicKeyConfigRoute
+  '/api/widget/$publicKey/csat': typeof ApiWidgetPublicKeyCsatRoute
+  '/api/widget/$publicKey/feedback': typeof ApiWidgetPublicKeyFeedbackRoute
+  '/api/widget/$publicKey/lead-capture': typeof ApiWidgetPublicKeyLeadCaptureRoute
+  '/api/widget/$publicKey/session': typeof ApiWidgetPublicKeySessionRoute
+  '/api/widget/$publicKey/upload': typeof ApiWidgetPublicKeyUploadRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -187,6 +291,17 @@ export interface FileRouteTypes {
     | '/embed/$publicKey'
     | '/invite/$token'
     | '/api/auth/$'
+    | '/api/files/$'
+    | '/api/integrations/callback'
+    | '/api/demo/$slug/chat'
+    | '/api/demo/$slug/feedback'
+    | '/api/widget/$publicKey/chat'
+    | '/api/widget/$publicKey/config'
+    | '/api/widget/$publicKey/csat'
+    | '/api/widget/$publicKey/feedback'
+    | '/api/widget/$publicKey/lead-capture'
+    | '/api/widget/$publicKey/session'
+    | '/api/widget/$publicKey/upload'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -205,6 +320,17 @@ export interface FileRouteTypes {
     | '/embed/$publicKey'
     | '/invite/$token'
     | '/api/auth/$'
+    | '/api/files/$'
+    | '/api/integrations/callback'
+    | '/api/demo/$slug/chat'
+    | '/api/demo/$slug/feedback'
+    | '/api/widget/$publicKey/chat'
+    | '/api/widget/$publicKey/config'
+    | '/api/widget/$publicKey/csat'
+    | '/api/widget/$publicKey/feedback'
+    | '/api/widget/$publicKey/lead-capture'
+    | '/api/widget/$publicKey/session'
+    | '/api/widget/$publicKey/upload'
   id:
     | '__root__'
     | '/'
@@ -224,6 +350,17 @@ export interface FileRouteTypes {
     | '/embed/$publicKey'
     | '/invite/$token'
     | '/api/auth/$'
+    | '/api/files/$'
+    | '/api/integrations/callback'
+    | '/api/demo/$slug/chat'
+    | '/api/demo/$slug/feedback'
+    | '/api/widget/$publicKey/chat'
+    | '/api/widget/$publicKey/config'
+    | '/api/widget/$publicKey/csat'
+    | '/api/widget/$publicKey/feedback'
+    | '/api/widget/$publicKey/lead-capture'
+    | '/api/widget/$publicKey/session'
+    | '/api/widget/$publicKey/upload'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -236,6 +373,17 @@ export interface RootRouteChildren {
   EmbedPublicKeyRoute: typeof EmbedPublicKeyRoute
   InviteTokenRoute: typeof InviteTokenRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiFilesSplatRoute: typeof ApiFilesSplatRoute
+  ApiIntegrationsCallbackRoute: typeof ApiIntegrationsCallbackRoute
+  ApiDemoSlugChatRoute: typeof ApiDemoSlugChatRoute
+  ApiDemoSlugFeedbackRoute: typeof ApiDemoSlugFeedbackRoute
+  ApiWidgetPublicKeyChatRoute: typeof ApiWidgetPublicKeyChatRoute
+  ApiWidgetPublicKeyConfigRoute: typeof ApiWidgetPublicKeyConfigRoute
+  ApiWidgetPublicKeyCsatRoute: typeof ApiWidgetPublicKeyCsatRoute
+  ApiWidgetPublicKeyFeedbackRoute: typeof ApiWidgetPublicKeyFeedbackRoute
+  ApiWidgetPublicKeyLeadCaptureRoute: typeof ApiWidgetPublicKeyLeadCaptureRoute
+  ApiWidgetPublicKeySessionRoute: typeof ApiWidgetPublicKeySessionRoute
+  ApiWidgetPublicKeyUploadRoute: typeof ApiWidgetPublicKeyUploadRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -359,6 +507,83 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/files/$': {
+      id: '/api/files/$'
+      path: '/api/files/$'
+      fullPath: '/api/files/$'
+      preLoaderRoute: typeof ApiFilesSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/integrations/callback': {
+      id: '/api/integrations/callback'
+      path: '/api/integrations/callback'
+      fullPath: '/api/integrations/callback'
+      preLoaderRoute: typeof ApiIntegrationsCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/demo/$slug/chat': {
+      id: '/api/demo/$slug/chat'
+      path: '/api/demo/$slug/chat'
+      fullPath: '/api/demo/$slug/chat'
+      preLoaderRoute: typeof ApiDemoSlugChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/demo/$slug/feedback': {
+      id: '/api/demo/$slug/feedback'
+      path: '/api/demo/$slug/feedback'
+      fullPath: '/api/demo/$slug/feedback'
+      preLoaderRoute: typeof ApiDemoSlugFeedbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/widget/$publicKey/chat': {
+      id: '/api/widget/$publicKey/chat'
+      path: '/api/widget/$publicKey/chat'
+      fullPath: '/api/widget/$publicKey/chat'
+      preLoaderRoute: typeof ApiWidgetPublicKeyChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/widget/$publicKey/config': {
+      id: '/api/widget/$publicKey/config'
+      path: '/api/widget/$publicKey/config'
+      fullPath: '/api/widget/$publicKey/config'
+      preLoaderRoute: typeof ApiWidgetPublicKeyConfigRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/widget/$publicKey/csat': {
+      id: '/api/widget/$publicKey/csat'
+      path: '/api/widget/$publicKey/csat'
+      fullPath: '/api/widget/$publicKey/csat'
+      preLoaderRoute: typeof ApiWidgetPublicKeyCsatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/widget/$publicKey/feedback': {
+      id: '/api/widget/$publicKey/feedback'
+      path: '/api/widget/$publicKey/feedback'
+      fullPath: '/api/widget/$publicKey/feedback'
+      preLoaderRoute: typeof ApiWidgetPublicKeyFeedbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/widget/$publicKey/lead-capture': {
+      id: '/api/widget/$publicKey/lead-capture'
+      path: '/api/widget/$publicKey/lead-capture'
+      fullPath: '/api/widget/$publicKey/lead-capture'
+      preLoaderRoute: typeof ApiWidgetPublicKeyLeadCaptureRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/widget/$publicKey/session': {
+      id: '/api/widget/$publicKey/session'
+      path: '/api/widget/$publicKey/session'
+      fullPath: '/api/widget/$publicKey/session'
+      preLoaderRoute: typeof ApiWidgetPublicKeySessionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/widget/$publicKey/upload': {
+      id: '/api/widget/$publicKey/upload'
+      path: '/api/widget/$publicKey/upload'
+      fullPath: '/api/widget/$publicKey/upload'
+      preLoaderRoute: typeof ApiWidgetPublicKeyUploadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -396,6 +621,17 @@ const rootRouteChildren: RootRouteChildren = {
   EmbedPublicKeyRoute: EmbedPublicKeyRoute,
   InviteTokenRoute: InviteTokenRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiFilesSplatRoute: ApiFilesSplatRoute,
+  ApiIntegrationsCallbackRoute: ApiIntegrationsCallbackRoute,
+  ApiDemoSlugChatRoute: ApiDemoSlugChatRoute,
+  ApiDemoSlugFeedbackRoute: ApiDemoSlugFeedbackRoute,
+  ApiWidgetPublicKeyChatRoute: ApiWidgetPublicKeyChatRoute,
+  ApiWidgetPublicKeyConfigRoute: ApiWidgetPublicKeyConfigRoute,
+  ApiWidgetPublicKeyCsatRoute: ApiWidgetPublicKeyCsatRoute,
+  ApiWidgetPublicKeyFeedbackRoute: ApiWidgetPublicKeyFeedbackRoute,
+  ApiWidgetPublicKeyLeadCaptureRoute: ApiWidgetPublicKeyLeadCaptureRoute,
+  ApiWidgetPublicKeySessionRoute: ApiWidgetPublicKeySessionRoute,
+  ApiWidgetPublicKeyUploadRoute: ApiWidgetPublicKeyUploadRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

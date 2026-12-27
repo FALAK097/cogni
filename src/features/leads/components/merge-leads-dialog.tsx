@@ -1,0 +1,201 @@
+"use client";
+
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+
+import { Loader2, Search, X } from "@/components/icons";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { listLeads, mergeLeads, type LeadRow } from "@/features/leads/server-fn";
+import { cn } from "@/lib/utils";
+
+export function MergeLeadsDialog({
+  open,
+  onOpenChange,
+  currentLead,
+  onMerged,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  currentLead: Pick<LeadRow, "id" | "name" | "email" | "phone">;
+  onMerged: () => void;
+}) {
+  const queryClient = useQueryClient();
+  const [search, setSearch] = useState("");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [mergeIntoSelected, setMergeIntoSelected] = useState(false);
+
+  const { data, isFetching } = useQuery({
+    queryKey: ["leads", "list", "merge", search.trim()],
+    queryFn: () => listLeads({ data: { search: search.trim() || undefined } }),
+    enabled: open,
+    placeholderData: (previous) => previous,
+  });
+
+  const candidates = (data?.rows ?? []).filter((row) => row.id !== currentLead.id);
+  const selected = candidates.find((row) => row.id === selectedId) ?? null;
+  const source = mergeIntoSelected ? currentLead : selected;
+  const target = mergeIntoSelected ? selected : currentLead;
+
+  const mutation = useMutation({
+    mutationFn: () => {
+      if (!source || !target) throw new Error("Select a lead first.");
+      return mergeLeads({
+        data: {
+          sourceContactId: source.id,
+          targetContactId: target.id,
+        },
+      });
+    },
+    onSuccess: async () => {
+      toast.success("Leads merged.");
+      await queryClient.invalidateQueries({ queryKey: ["leads"] });
+      handleOpenChange(false);
+      onMerged();
+    },
+    onError: (error) => {
+      toast.error(error instanceof Error ? error.message : "Could not merge leads.");
+    },
+  });
+
+  function handleOpenChange(next: boolean) {
+    if (!next) {
+      setSearch("");
+      setSelectedId(null);
+      setMergeIntoSelected(false);
+    }
+    onOpenChange(next);
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogContent
+        showCloseButton={false}
+        className="rounded-2xl bg-popover p-5 shadow-none ring-0 sm:max-w-md"
+      >
+        <div className="flex items-center justify-between gap-3">
+          <DialogTitle className="font-display text-base font-semibold text-foreground">
+            Merge lead
+          </DialogTitle>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label="Close"
+            onClick={() => handleOpenChange(false)}
+            className="size-10 shrink-0 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+          >
+            <X className="size-4" />
+          </Button>
+        </div>
+
+        <div className="mt-4 space-y-4">
+          <div className="relative">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <Input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search leads"
+              aria-label="Search leads to merge"
+              className="h-11 min-h-11 w-full rounded-xl border-0 bg-muted pr-3 pl-9 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring sm:h-10 sm:min-h-10 sm:text-sm"
+            />
+          </div>
+
+          <div className="max-h-56 space-y-1 overflow-y-auto">
+            {isFetching && candidates.length === 0 ? (
+              <div className="flex items-center justify-center py-4 text-muted-foreground">
+                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              </div>
+            ) : candidates.length === 0 ? (
+              <p className="py-4 text-center text-sm text-muted-foreground">No other leads.</p>
+            ) : (
+              candidates.map((lead) => {
+                const active = selectedId === lead.id;
+                return (
+                  <button
+                    key={lead.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setSelectedId(lead.id)}
+                    className={cn(
+                      "flex min-h-11 w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left transition-[background-color,transform] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:scale-[0.99]",
+                      active ? "bg-accent text-foreground" : "hover:bg-muted",
+                    )}
+                  >
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-medium text-foreground">
+                        {lead.name}
+                      </span>
+                      {(lead.email || lead.phone) && (
+                        <span className="block truncate text-xs text-muted-foreground">
+                          {lead.email || lead.phone}
+                        </span>
+                      )}
+                    </span>
+                    {active && (
+                      <span className="shrink-0 text-xs font-medium text-muted-foreground">
+                        Selected
+                      </span>
+                    )}
+                  </button>
+                );
+              })
+            )}
+          </div>
+
+          <div className="flex min-h-11 items-center justify-between gap-3">
+            <Label htmlFor="merge-into-selected" className="text-sm font-medium text-foreground">
+              Merge this lead into another
+            </Label>
+            <Switch
+              id="merge-into-selected"
+              checked={mergeIntoSelected}
+              disabled={!selected}
+              onCheckedChange={setMergeIntoSelected}
+            />
+          </div>
+
+          <div className="rounded-xl bg-muted px-3 py-2.5 text-xs">
+            <div className="flex justify-between gap-3">
+              <span className="text-muted-foreground">Source</span>
+              <span className="truncate font-medium text-foreground">{source?.name ?? "—"}</span>
+            </div>
+            <div className="mt-1 flex justify-between gap-3">
+              <span className="text-muted-foreground">Target</span>
+              <span className="truncate font-medium text-foreground">{target?.name ?? "—"}</span>
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2">
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={mutation.isPending}
+              onClick={() => handleOpenChange(false)}
+              className="min-h-11 rounded-xl bg-muted px-4 text-sm text-foreground hover:bg-accent sm:min-h-10"
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              disabled={!selected || mutation.isPending}
+              onClick={() => mutation.mutate()}
+              className="min-h-11 gap-2 rounded-xl px-5 sm:min-h-10"
+            >
+              {mutation.isPending && <Loader2 className="size-4 animate-spin" />}
+              Merge
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

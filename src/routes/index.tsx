@@ -8,6 +8,13 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { submitDemoRequest } from "@/features/demo-requests/server";
 import { BRAND, TRADE_VERTICALS, type TradeVertical } from "@/lib/brand";
@@ -16,6 +23,15 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/")({
   component: LandingPage,
 });
+
+const DEMO_TRADE_OPTIONS = TRADE_VERTICALS.map((value) => ({
+  value,
+  label: value
+    .toLowerCase()
+    .split("_")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" "),
+}));
 
 const HERO_TABS = [
   {
@@ -567,18 +583,27 @@ function DemoRequestModal({
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="demo-trade">Trade</Label>
-              <select
-                id="demo-trade"
+              <Select
                 value={trade}
-                onChange={(e) => setTrade(e.target.value as TradeVertical)}
-                className="flex min-h-11 w-full rounded-lg bg-muted px-3 text-base outline-ring/60 focus-visible:outline-2 sm:text-sm"
+                items={DEMO_TRADE_OPTIONS}
+                onValueChange={(value) => {
+                  if (typeof value === "string") setTrade(value as TradeVertical);
+                }}
               >
-                {TRADE_VERTICALS.map((option) => (
-                  <option key={option} value={option}>
-                    {option.replace("_", " ")}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger
+                  id="demo-trade"
+                  className="h-11 w-full min-w-0 rounded-xl border-0 bg-muted px-3 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=default]:h-11 sm:text-sm"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="rounded-xl bg-popover shadow-none ring-0">
+                  {DEMO_TRADE_OPTIONS.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </div>
           <div className="space-y-1.5">

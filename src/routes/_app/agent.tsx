@@ -1,9 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { AgentStudioPage } from "@/features/agent/components/agent-studio-page";
+import { getAgentStudioData } from "@/features/agent/server-fn";
+
 export const Route = createFileRoute("/_app/agent")({
-  component: () => (
-    <div className="mx-auto max-w-5xl px-5 py-6 sm:px-8 sm:py-8">
-      <h1 className="font-display text-2xl font-bold tracking-tight">Agent</h1>
-    </div>
-  ),
+  loader: async () => getAgentStudioData(),
+  component: AgentRoute,
 });
+
+function AgentRoute() {
+  const data = Route.useLoaderData();
+  return <AgentStudioPage key={data.workspace.id} initialData={data} />;
+}

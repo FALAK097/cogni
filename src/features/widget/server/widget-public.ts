@@ -7,20 +7,33 @@ import {
   toWidgetBookingConfig,
   toWidgetWidgetConfig,
   toWidgetPublicConfig,
+  validateEmbedHostname,
   validateEmbedOrigin,
 } from "@/features/widget/server/widget-service";
 import { parseJsonArray } from "@/features/widget/domain";
 import { getRequestOrigin } from "@/features/widget/server/widget-utils";
 import { requireDashboardContext } from "@/lib/auth/dashboard-context";
 
+function resolveRequestHostname(request: Request) {
+  const headerHostname = request.headers.get("x-widget-hostname");
+  if (headerHostname) return headerHostname;
+  const origin = getRequestOrigin(request);
+  if (!origin) return null;
+  try {
+    return new URL(origin).hostname;
+  } catch {
+    return null;
+  }
+}
+
 export async function assertPublicWidgetAccess(
   db: Db,
   publicKey: string,
   request: Request,
-  options?: { preview?: boolean },
+  options?: { preview?: boolean; hostname?: string | null },
 ) {
   const widget = await getPublicWidget(db, publicKey);
-  if (!widget || !widget.isEnabled) {
+  if (!widget || (!options?.preview && !widget.isEnabled)) {
     return { error: Response.json({ error: "Widget is unavailable." }, { status: 404 }) };
   }
 
@@ -36,8 +49,15 @@ export async function assertPublicWidgetAccess(
   const origin = getRequestOrigin(request);
   const allowedDomains = parseJsonArray(widget.authorizedDomains);
 
-  if (!options?.preview && !validateEmbedOrigin(origin, allowedDomains)) {
-    return { error: Response.json({ error: "This domain is not authorized." }, { status: 403 }) };
+  if (!options?.preview) {
+    const requestedHostname = options?.hostname ?? resolveRequestHostname(request);
+    const hostnameAllowed = requestedHostname
+      ? validateEmbedHostname(requestedHostname, allowedDomains)
+      : false;
+    const originAllowed = validateEmbedOrigin(origin, allowedDomains);
+    if (!hostnameAllowed && !originAllowed) {
+      return { error: Response.json({ error: "This domain is not authorized." }, { status: 403 }) };
+    }
   }
 
   return {
@@ -113,4 +133,8 @@ export async function getAuthorizedVisitorSession(db: Db, publicKey: string, tok
   }
 
   return null;
+}
+
+export function isOriginAllowedForWidget(origin: string | null, allowedDomains: string[]) {
+  return validateEmbedOrigin(origin, allowedDomains);
 }

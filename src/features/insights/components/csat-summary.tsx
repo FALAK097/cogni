@@ -1,0 +1,107 @@
+"use client";
+
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+
+import { getCsatSummary } from "@/features/insights/server-fn";
+import { formatCount, INSIGHTS_QUERY_KEY, type InsightsRange } from "@/features/insights/utils";
+
+function formatRelativeDate(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  const seconds = Math.round((date.getTime() - Date.now()) / 1000);
+  const absolute = Math.abs(seconds);
+  if (absolute < 60) return "Just now";
+  const formatter = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
+  if (absolute < 60 * 60) return formatter.format(Math.round(seconds / 60), "minute");
+  if (absolute < 60 * 60 * 24) return formatter.format(Math.round(seconds / 3600), "hour");
+  if (absolute < 60 * 60 * 24 * 30) {
+    return formatter.format(Math.round(seconds / (60 * 60 * 24)), "day");
+  }
+  return formatter.format(Math.round(seconds / (60 * 60 * 24 * 30)), "month");
+}
+
+export function CsatSummary({ range }: { range: InsightsRange }) {
+  const { data, isPending } = useQuery({
+    queryKey: [...INSIGHTS_QUERY_KEY, "csat", range],
+    queryFn: () => getCsatSummary({ data: { range } }),
+    placeholderData: keepPreviousData,
+  });
+
+  return (
+    <section
+      aria-labelledby="csat-summary-heading"
+      className="rounded-2xl bg-surface-subtle p-4 sm:p-5"
+    >
+      <h2 id="csat-summary-heading" className="text-sm font-semibold text-foreground">
+        Customer satisfaction
+      </h2>
+      {isPending || !data ? (
+        <p className="mt-3 text-sm text-muted-foreground">Loading…</p>
+      ) : data.total === 0 || data.average === null ? (
+        <p className="mt-3 text-sm text-muted-foreground">No CSAT responses.</p>
+      ) : (
+        <div className="mt-3 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+          <div>
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-2xl font-semibold tracking-tight text-foreground tabular-nums sm:text-[28px]">
+                {data.average.toFixed(1)}
+              </span>
+              <span className="text-sm font-medium text-muted-foreground tabular-nums">/ 5</span>
+            </div>
+            <div className="mt-1 text-xs text-muted-foreground tabular-nums">
+              {formatCount(data.total)} {data.total === 1 ? "response" : "responses"}
+            </div>
+            <div className="mt-4 space-y-2">
+              {[5, 4, 3, 2, 1].map((rating) => {
+                const count = data.distribution[rating as 1 | 2 | 3 | 4 | 5];
+                const percent = data.total > 0 ? (count / data.total) * 100 : 0;
+                return (
+                  <div key={rating} className="flex items-center gap-2.5">
+                    <span className="w-6 shrink-0 text-xs text-muted-foreground tabular-nums">
+                      {rating}
+                    </span>
+                    <div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-muted">
+                      <div
+                        className="h-full rounded-full bg-primary"
+                        style={{
+                          width: `${Math.max(percent > 0 ? 2 : 0, Math.min(100, percent))}%`,
+                        }}
+                      />
+                    </div>
+                    <span className="w-8 shrink-0 text-right text-[11px] text-muted-foreground tabular-nums">
+                      {count}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+          <div>
+            <h3 className="text-xs font-medium text-muted-foreground">Recent comments</h3>
+            {data.comments.length === 0 ? (
+              <p className="mt-2 text-sm text-muted-foreground">No comments yet.</p>
+            ) : (
+              <ul className="mt-2 space-y-1">
+                {data.comments.map((entry) => (
+                  <li key={entry.id} className="rounded-xl px-3 py-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-medium text-foreground tabular-nums">
+                        {entry.rating} / 5
+                      </span>
+                      <span className="text-[11px] text-muted-foreground tabular-nums">
+                        {formatRelativeDate(entry.createdAt)}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-sm break-words whitespace-pre-wrap text-foreground">
+                      {entry.comment}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

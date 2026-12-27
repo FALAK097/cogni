@@ -14,7 +14,13 @@ import {
 } from "@/lib/db/client";
 import { readObject } from "@/lib/storage/index";
 import { isWorkersRuntime } from "@/lib/cloudflare/runtime";
-import { chunkText, stripHtml } from "@/features/knowledge/server/chunk";
+import {
+  chunkMarkdownDocument,
+  chunkText,
+  htmlToMarkdown,
+  stripHtml,
+} from "@/features/knowledge/server/chunk";
+import { syncDocumentHybridIndex } from "@/features/knowledge/server/hybrid-index";
 import { extractPdfText } from "@/features/knowledge/server/extract-pdf";
 import { crawlSitemapText } from "@/features/knowledge/server/crawl";
 import {
@@ -65,7 +71,7 @@ export async function extractDocumentContent({
     if (html === null) {
       throw new Error("Could not fetch the URL.");
     }
-    return { text: stripHtml(html), warning: null };
+    return { text: htmlToMarkdown(html), warning: null };
   }
 
   if (!storageKey) {
@@ -100,7 +106,16 @@ export async function indexDocumentContent(
   processingToken: number,
   warning: string | null = null,
 ): Promise<{ status: "indexed"; readyToken: number } | { status: "stale" }> {
-  const chunks = chunkText(text);
+  const [docMeta] = await db
+    .select({ title: documentTable.title, sourceUrl: documentTable.sourceUrl })
+    .from(documentTable)
+    .where(and(eq(documentTable.id, documentId), eq(documentTable.workspaceId, workspaceId)))
+    .limit(1);
+
+  const markdownChunks = docMeta
+    ? chunkMarkdownDocument(text, { title: docMeta.title, sourceUrl: docMeta.sourceUrl })
+    : [];
+  const chunks = markdownChunks.length > 0 ? markdownChunks : chunkText(text);
   if (chunks.length === 0) {
     throw new Error("No extractable text found.");
   }
@@ -431,15 +446,39 @@ export async function indexDocumentContent(
         })
         .where(and(eq(documentTable.id, documentId), eq(documentTable.workspaceId, workspaceId)));
 
-      return { status: "indexed" as const, readyToken };
+      return {
+        status: "indexed" as const,
+        readyToken,
+        indexedChunks: chunkValues.map((row) => ({ id: row.id, content: row.content })),
+        obsoleteChunkIds: existingChunkIds,
+      };
     });
+
+    if (result.status === "indexed") {
+      await syncDocumentHybridIndex(db, {
+        workspaceId,
+        documentId,
+        title: docMeta?.title ?? "Untitled",
+        sourceUrl: docMeta?.sourceUrl ?? null,
+        chunks: result.indexedChunks,
+        obsoleteChunkIds: result.obsoleteChunkIds,
+      }).catch((hybridError) => {
+        logError("knowledge.hybrid_index.sync_failed", {
+          workspaceId,
+          documentId,
+          error: hybridError instanceof Error ? hybridError.message : "Hybrid index sync failed.",
+        });
+      });
+    }
 
     try {
       await drainSearchItemCleanup(db, 10, workspaceId);
     } catch {
       logError("knowledge.search_item_cleanup.drain_failed", { workspaceId, documentId });
     }
-    return result;
+    return result.status === "indexed"
+      ? { status: "indexed", readyToken: result.readyToken }
+      : result;
   } catch (error) {
     if (uploadAttempted) {
       let compensated = false;

@@ -11,6 +11,13 @@ import { fromZonedTime, toZonedTime } from "date-fns-tz";
 
 export type SnoozePreset = "one-hour" | "four-hours" | "tomorrow-morning" | "next-monday";
 
+export const SNOOZE_PRESET_OPTIONS: ReadonlyArray<{ value: SnoozePreset; label: string }> = [
+  { value: "one-hour", label: "In 1 hour" },
+  { value: "four-hours", label: "In 4 hours" },
+  { value: "tomorrow-morning", label: "Tomorrow morning" },
+  { value: "next-monday", label: "Next Monday" },
+];
+
 export function normalizeTimezone(timezone: string | null | undefined) {
   if (!timezone) return "UTC";
   try {

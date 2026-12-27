@@ -8,8 +8,8 @@ import { conversationLabelSchema } from "@/features/conversations/inbox-paginati
 export interface CreateInboxSavedViewInput {
   name: string;
   filter: string;
-  channel: string | null;
-  assigneeFilter: string;
+  channel?: string | null;
+  assigneeFilter?: string;
   labelFilter?: string | null;
 }
 
@@ -49,17 +49,20 @@ export async function createInboxSavedView(
   input: CreateInboxSavedViewInput,
   db: Db = getDb(),
 ) {
-  if (input.assigneeFilter !== "all" && input.assigneeFilter !== "unassigned") {
+  const assigneeFilter = input.assigneeFilter ?? "all";
+  if (assigneeFilter !== "all" && assigneeFilter !== "unassigned") {
     const assignedMember = await db.query.workspaceMember.findFirst({
       where: and(
-        eq(workspaceMember.id, input.assigneeFilter),
+        eq(workspaceMember.id, assigneeFilter),
         eq(workspaceMember.workspaceId, workspaceId),
       ),
       columns: { id: true },
     });
     if (!assignedMember) throw new InboxSavedViewAssigneeError();
   }
-  if (input.labelFilter && !conversationLabelSchema.safeParse(input.labelFilter).success) {
+
+  const rawLabel = input.labelFilter?.trim();
+  if (rawLabel && !conversationLabelSchema.safeParse(rawLabel).success) {
     throw new Error("That conversation label is invalid.");
   }
 
@@ -68,11 +71,11 @@ export async function createInboxSavedView(
       .insert(inboxSavedView)
       .values({
         id: randomUUID(),
-        name: input.name,
+        name: input.name.trim(),
         filter: input.filter,
-        channel: input.channel,
-        assigneeFilter: input.assigneeFilter,
-        labelFilter: input.labelFilter?.trim().toLowerCase() ?? null,
+        channel: input.channel ?? null,
+        assigneeFilter,
+        labelFilter: rawLabel ? rawLabel.toLowerCase() : null,
         workspaceId,
         createdByMembershipId: membershipId,
         updatedAt: new Date().toISOString(),
@@ -96,22 +99,10 @@ export async function createInboxSavedView(
   }
 }
 
-export async function deleteInboxSavedView(
-  workspaceId: string,
-  viewId: string,
-  membershipId: string,
-  canManageWorkspace: boolean,
-  db: Db = getDb(),
-) {
+export async function deleteInboxSavedView(workspaceId: string, viewId: string, db: Db = getDb()) {
   const deleted = await db
     .delete(inboxSavedView)
-    .where(
-      and(
-        eq(inboxSavedView.id, viewId),
-        eq(inboxSavedView.workspaceId, workspaceId),
-        ...(canManageWorkspace ? [] : [eq(inboxSavedView.createdByMembershipId, membershipId)]),
-      ),
-    )
+    .where(and(eq(inboxSavedView.id, viewId), eq(inboxSavedView.workspaceId, workspaceId)))
     .returning({ id: inboxSavedView.id });
 
   return deleted.length > 0;

@@ -1,9 +1,365 @@
+import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { toast } from "sonner";
+
+import { ClientAvatar } from "@/components/brand/client-avatar";
+import { CogniMascot } from "@/components/brand/cogni-mascot";
+import { Download, Loader2, Search, Upload } from "@/components/icons";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { ImportLeadsDialog } from "@/features/leads/components/import-leads-dialog";
+import { LeadStatusPill, LeadUrgencyPill } from "@/features/leads/components/lead-badges";
+import { LeadDetailSheet } from "@/features/leads/components/lead-detail-sheet";
+import {
+  LEAD_STATUSES,
+  LEAD_URGENCIES,
+  formatLeadSource,
+  formatLeadStatus,
+  formatLeadUrgency,
+  formatRelativeTime,
+} from "@/features/leads/constants";
+import { exportLeads, listLeads } from "@/features/leads/server-fn";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_app/leads")({
-  component: () => (
-    <div className="mx-auto max-w-5xl px-5 py-6 sm:px-8 sm:py-8">
-      <h1 className="font-display text-2xl font-bold tracking-tight">Leads</h1>
-    </div>
-  ),
+  loader: async () => listLeads({ data: {} }),
+  component: LeadsPage,
 });
+
+const urgencyFilterOptions = [
+  { value: "ALL", label: "All urgency" },
+  ...LEAD_URGENCIES.map((urgency) => ({
+    value: urgency,
+    label: formatLeadUrgency(urgency),
+  })),
+];
+
+function LeadsPage() {
+  const initialData = Route.useLoaderData();
+  const [searchInput, setSearchInput] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("ALL");
+  const [urgencyFilter, setUrgencyFilter] = useState("ALL");
+  const [selectedLeadId, setSelectedLeadId] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedSearch(searchInput.trim()), 250);
+    return () => window.clearTimeout(timer);
+  }, [searchInput]);
+
+  const filters = {
+    search: debouncedSearch || undefined,
+    status: statusFilter === "ALL" ? undefined : statusFilter,
+    urgency:
+      urgencyFilter === "ALL"
+        ? undefined
+        : (LEAD_URGENCIES as readonly string[]).includes(urgencyFilter)
+          ? (urgencyFilter as (typeof LEAD_URGENCIES)[number])
+          : undefined,
+  };
+
+  const isDefaultQuery = !filters.search && !filters.status && !filters.urgency;
+
+  const { data, isFetching } = useQuery({
+    queryKey: ["leads", "list", filters.search ?? "", filters.status ?? "", filters.urgency ?? ""],
+    queryFn: () => listLeads({ data: filters }),
+    initialData: isDefaultQuery ? initialData : undefined,
+    placeholderData: (previous) => previous,
+  });
+
+  const leads = data?.rows ?? [];
+  const counts = data?.counts ?? {};
+  const statuses = data?.statuses ?? [...LEAD_STATUSES];
+  const total = data?.total ?? 0;
+  const hasActiveSearch =
+    searchInput.trim().length > 0 || statusFilter !== "ALL" || urgencyFilter !== "ALL";
+
+  async function handleExport() {
+    setExporting(true);
+    try {
+      const csv = await exportLeads({ data: filters });
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `leads-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      toast.success("Leads exported.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not export leads.");
+    } finally {
+      setExporting(false);
+    }
+  }
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-4">
+          <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">Leads</h1>
+          <span className="text-xs font-medium text-muted-foreground tabular-nums">
+            {total} total
+          </span>
+          {isFetching && (
+            <Loader2 className="size-3.5 animate-spin text-muted-foreground" aria-hidden="true" />
+          )}
+        </div>
+        <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => setImportOpen(true)}
+            className="min-h-11 gap-2 rounded-xl bg-surface-subtle px-4 text-sm text-foreground hover:bg-muted sm:min-h-9"
+          >
+            <Upload className="size-4" />
+            Import
+          </Button>
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={exporting}
+            onClick={() => void handleExport()}
+            className="min-h-11 gap-2 rounded-xl bg-surface-subtle px-4 text-sm text-foreground hover:bg-muted sm:min-h-9"
+          >
+            {exporting ? (
+              <Loader2 className="size-4 animate-spin" />
+            ) : (
+              <Download className="size-4" />
+            )}
+            Export CSV
+          </Button>
+        </div>
+      </div>
+
+      <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:items-center">
+        <div className="relative min-w-0 flex-1">
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
+          />
+          <Input
+            type="search"
+            value={searchInput}
+            onChange={(event) => setSearchInput(event.target.value)}
+            placeholder="Search leads"
+            aria-label="Search leads"
+            className="h-11 min-h-11 w-full rounded-xl border-0 bg-muted pr-3 pl-9 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring sm:h-10 sm:min-h-10 sm:text-sm"
+          />
+        </div>
+        <Select
+          value={urgencyFilter}
+          items={urgencyFilterOptions}
+          onValueChange={(next) => {
+            if (typeof next === "string") setUrgencyFilter(next);
+          }}
+        >
+          <SelectTrigger
+            aria-label="Filter by urgency"
+            className="h-11 w-full min-w-0 rounded-xl border-0 bg-muted px-3 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=default]:h-11 sm:h-10 sm:w-44 sm:text-sm"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent className="rounded-xl bg-popover shadow-none ring-0">
+            {urgencyFilterOptions.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="mt-3 flex items-center gap-1 overflow-x-auto pb-1">
+        <button
+          type="button"
+          onClick={() => setStatusFilter("ALL")}
+          aria-pressed={statusFilter === "ALL"}
+          className={cn(
+            "min-h-10 shrink-0 rounded-lg px-3 text-sm font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] sm:min-h-8 sm:text-xs",
+            statusFilter === "ALL"
+              ? "bg-accent text-foreground"
+              : "text-muted-foreground hover:bg-surface-subtle hover:text-foreground",
+          )}
+        >
+          All ({total})
+        </button>
+        {statuses.map((status) => (
+          <button
+            key={status}
+            type="button"
+            onClick={() => setStatusFilter(status)}
+            aria-pressed={statusFilter === status}
+            className={cn(
+              "min-h-10 shrink-0 rounded-lg px-3 text-sm font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] sm:min-h-8 sm:text-xs",
+              statusFilter === status
+                ? "bg-accent text-foreground"
+                : "text-muted-foreground hover:bg-surface-subtle hover:text-foreground",
+            )}
+          >
+            {formatLeadStatus(status)} ({counts[status] ?? 0})
+          </button>
+        ))}
+      </div>
+
+      {leads.length === 0 ? (
+        <div className="mt-4 flex flex-col items-center justify-center rounded-2xl bg-surface-subtle px-5 py-12 text-center">
+          <CogniMascot size={34} mood="idle" trackCursor={false} />
+          <p className="mt-3 text-sm font-medium text-foreground">
+            {hasActiveSearch ? "No matching leads." : "No leads yet."}
+          </p>
+        </div>
+      ) : (
+        <>
+          <div className="mt-4 hidden md:block">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="text-xs font-medium text-muted-foreground">
+                  <th scope="col" className="px-3 py-2.5 font-medium">
+                    Contact
+                  </th>
+                  <th scope="col" className="w-36 px-3 py-2.5 font-medium">
+                    Phone
+                  </th>
+                  <th scope="col" className="w-44 px-3 py-2.5 font-medium">
+                    Service
+                  </th>
+                  <th scope="col" className="w-28 px-3 py-2.5 font-medium">
+                    Status
+                  </th>
+                  <th scope="col" className="w-24 px-3 py-2.5 font-medium">
+                    Source
+                  </th>
+                  <th scope="col" className="w-32 px-3 py-2.5 font-medium">
+                    Last activity
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {leads.map((lead) => (
+                  <tr
+                    key={lead.id}
+                    onClick={() => setSelectedLeadId(lead.id)}
+                    className="cursor-pointer transition-colors duration-150 ease-out hover:bg-accent/30 [&>td:first-child]:rounded-l-xl [&>td:last-child]:rounded-r-xl"
+                  >
+                    <td className="px-3 py-3">
+                      <button
+                        type="button"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          setSelectedLeadId(lead.id);
+                        }}
+                        className="flex min-w-0 items-center gap-3 rounded-lg text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                      >
+                        <ClientAvatar
+                          seed={lead.email || lead.id}
+                          imageUrl={lead.avatarUrl}
+                          alt={lead.name}
+                          size={32}
+                          variant="profiles"
+                          shape="circle"
+                        />
+                        <span className="min-w-0">
+                          <span className="block truncate font-medium text-foreground">
+                            {lead.name}
+                          </span>
+                          {lead.email && (
+                            <span className="block truncate text-xs text-muted-foreground">
+                              {lead.email}
+                            </span>
+                          )}
+                        </span>
+                      </button>
+                    </td>
+                    <td className="px-3 py-3">
+                      <span className="text-xs text-muted-foreground tabular-nums">
+                        {lead.phone || "—"}
+                      </span>
+                    </td>
+                    <td className="px-3 py-3">
+                      <div className="flex flex-col items-start gap-1">
+                        <span className="max-w-full truncate text-foreground">
+                          {lead.serviceType || "—"}
+                        </span>
+                        <LeadUrgencyPill urgency={lead.urgency} />
+                      </div>
+                    </td>
+                    <td className="px-3 py-3">
+                      <LeadStatusPill status={lead.leadStatus} />
+                    </td>
+                    <td className="px-3 py-3">
+                      <span className="text-xs text-muted-foreground">
+                        {formatLeadSource(lead.source)}
+                      </span>
+                    </td>
+                    <td className="px-3 py-3">
+                      <span className="text-xs text-muted-foreground tabular-nums">
+                        {formatRelativeTime(lead.updatedAt)}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="mt-4 space-y-1 md:hidden">
+            {leads.map((lead) => (
+              <button
+                key={lead.id}
+                type="button"
+                onClick={() => setSelectedLeadId(lead.id)}
+                className="flex min-h-11 w-full flex-col gap-2 rounded-2xl px-3 py-3 text-left transition-[background-color,transform] duration-150 ease-out hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:scale-[0.99]"
+              >
+                <span className="flex items-center justify-between gap-3">
+                  <span className="flex min-w-0 items-center gap-3">
+                    <ClientAvatar
+                      seed={lead.email || lead.id}
+                      imageUrl={lead.avatarUrl}
+                      alt={lead.name}
+                      size={34}
+                      variant="profiles"
+                      shape="circle"
+                    />
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-semibold text-foreground">
+                        {lead.name}
+                      </span>
+                      {lead.email && (
+                        <span className="block truncate text-xs text-muted-foreground">
+                          {lead.email}
+                        </span>
+                      )}
+                    </span>
+                  </span>
+                  <LeadStatusPill status={lead.leadStatus} className="shrink-0" />
+                </span>
+                <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground">
+                  {lead.phone && <span className="tabular-nums">{lead.phone}</span>}
+                  {lead.serviceType && <span className="text-foreground">{lead.serviceType}</span>}
+                  <LeadUrgencyPill urgency={lead.urgency} />
+                  <span className="ml-auto tabular-nums">{formatRelativeTime(lead.updatedAt)}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+
+      <LeadDetailSheet contactId={selectedLeadId} onClose={() => setSelectedLeadId(null)} />
+      <ImportLeadsDialog open={importOpen} onOpenChange={setImportOpen} />
+    </div>
+  );
+}

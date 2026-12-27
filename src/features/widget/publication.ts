@@ -72,6 +72,61 @@ export const widgetPublishedConfigSchema = z
     leadCaptureMessageThreshold: z.number().int().min(1).max(100),
     enableBrochure: z.boolean(),
     brochureSuggestionText: z.string().trim().min(1).max(120),
+    openUiEnabled: z.boolean().default(true),
+    avatarStyle: z.enum(["WINKFOLD", "LOGO"]).default("WINKFOLD"),
+    avatarVariant: z.string().trim().min(1).max(40).default("bauhaus"),
+    defaultCountryCode: z.string().trim().min(2).max(2).default("US"),
+    emergencyPhone: z.string().trim().max(40).nullable().default(null),
+    starterPrompts: z.array(z.string().trim().min(1).max(120)).max(8).default([]),
+    visitorCaptureConfig: z
+      .object({
+        triggerMode: z
+          .enum(["ON_FIRST_CONVO", "AFTER_N_MESSAGES", "ON_INTENT"])
+          .default("ON_FIRST_CONVO"),
+        messageThreshold: z.number().int().min(1).max(10).default(2),
+        intentKeywords: z.array(z.string().max(40)).max(20).default([]),
+        fields: z
+          .object({
+            name: z.object({ enabled: z.boolean(), required: z.boolean() }),
+            email: z.object({ enabled: z.boolean(), required: z.boolean() }),
+            phone: z.object({ enabled: z.boolean(), required: z.boolean() }),
+            address: z.object({ enabled: z.boolean(), required: z.boolean() }),
+            zipCode: z.object({ enabled: z.boolean(), required: z.boolean() }),
+          })
+          .default({
+            name: { enabled: true, required: true },
+            email: { enabled: true, required: true },
+            phone: { enabled: true, required: false },
+            address: { enabled: false, required: false },
+            zipCode: { enabled: false, required: false },
+          }),
+        customFields: z
+          .array(
+            z.object({
+              key: z.string().trim().min(1).max(60),
+              label: z.string().trim().min(1).max(80),
+              type: z.enum(["text", "email", "phone", "select", "textarea"]),
+              required: z.boolean(),
+              placeholder: z.string().max(120).optional(),
+              options: z.array(z.string().max(80)).max(12).optional(),
+            }),
+          )
+          .max(12)
+          .default([]),
+      })
+      .default({
+        triggerMode: "ON_FIRST_CONVO",
+        messageThreshold: 2,
+        intentKeywords: ["quote", "estimate", "book", "schedule", "emergency", "callback"],
+        fields: {
+          name: { enabled: true, required: true },
+          email: { enabled: true, required: true },
+          phone: { enabled: true, required: false },
+          address: { enabled: false, required: false },
+          zipCode: { enabled: false, required: false },
+        },
+        customFields: [],
+      }),
   })
   .strict();
 
@@ -194,5 +249,12 @@ export function toWidgetDraftStorageValues(config: WidgetPublishedConfig) {
     leadCaptureMessageThreshold: config.leadCaptureMessageThreshold,
     enableBrochure: config.enableBrochure,
     brochureSuggestionText: config.brochureSuggestionText,
+    openUiEnabled: config.openUiEnabled,
+    avatarStyle: config.avatarStyle,
+    avatarVariant: config.avatarVariant,
+    defaultCountryCode: config.defaultCountryCode,
+    emergencyPhone: config.emergencyPhone,
+    starterPrompts: stringifyJsonArray(config.starterPrompts),
+    visitorCaptureConfig: JSON.stringify(config.visitorCaptureConfig),
   };
 }

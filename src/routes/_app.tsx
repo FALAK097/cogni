@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Link,
   Outlet,
@@ -7,6 +8,7 @@ import {
   useRouter,
   useRouterState,
 } from "@tanstack/react-router";
+import { formatDistanceToNow } from "date-fns";
 import { toast } from "sonner";
 
 import { ClientAvatar } from "@/components/brand/client-avatar";
@@ -27,7 +29,6 @@ import {
   Users,
 } from "@/components/icons";
 import { ModeToggle } from "@/components/mode-toggle";
-import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -37,6 +38,11 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { getAppShellSession, switchActiveWorkspace } from "@/features/auth/server-fn";
+import {
+  listNotifications,
+  markAllNotificationsRead,
+  markNotificationRead,
+} from "@/features/notifications/server-fn";
 import { authClient } from "@/lib/auth/client";
 import { cn } from "@/lib/utils";
 
@@ -53,7 +59,30 @@ function AppShellLayout() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const router = useRouter();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
+  const notificationsQuery = useQuery({
+    queryKey: ["notifications", appSession.activeWorkspace.id],
+    queryFn: () => listNotifications(),
+    refetchInterval: 15_000,
+  });
+  const notifications = notificationsQuery.data?.items ?? [];
+  const unreadCount = notificationsQuery.data?.unreadCount ?? 0;
+
+  async function handleNotificationClick(id: string, type: string) {
+    void markNotificationRead({ data: { id } }).then(() =>
+      queryClient.invalidateQueries({ queryKey: ["notifications", appSession.activeWorkspace.id] }),
+    );
+    await navigate({ to: type.startsWith("lead") ? "/leads" : "/inbox" });
+    setMobileMoreOpen(false);
+  }
+
+  async function handleMarkAllRead() {
+    await markAllNotificationsRead();
+    await queryClient.invalidateQueries({
+      queryKey: ["notifications", appSession.activeWorkspace.id],
+    });
+  }
 
   async function handleSwitchWorkspace(workspaceId: string) {
     if (workspaceId === appSession.activeWorkspace.id) return;
@@ -270,16 +299,72 @@ function AppShellLayout() {
 
         <div className="flex shrink-0 items-center">
           <ModeToggle />
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label="Notifications"
-            className="size-10 transition-[color,transform] duration-150 ease-out hover:bg-transparent hover:text-foreground active:scale-[0.95]"
-            onClick={() => toast.info("No unread notifications.")}
-          >
-            <Bell className="size-4" />
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <button
+                  type="button"
+                  aria-label={
+                    unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"
+                  }
+                  className="relative flex size-10 items-center justify-center rounded-lg text-muted-foreground transition-[color,transform] duration-150 ease-out hover:text-foreground active:scale-[0.95]"
+                >
+                  <Bell className="size-4" />
+                  {unreadCount > 0 ? (
+                    <span className="absolute top-2 right-2 size-1.5 rounded-full bg-[#9a4d38]" />
+                  ) : null}
+                </button>
+              }
+            />
+            <DropdownMenuContent align="end" className="w-[320px] border-0 p-0 shadow-none ring-0">
+              <div className="flex items-center justify-between px-3 py-2.5">
+                <span className="text-xs font-semibold">Notifications</span>
+                {unreadCount > 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => void handleMarkAllRead()}
+                    className="min-h-8 rounded-lg px-2 text-xs font-medium text-muted-foreground transition-colors duration-150 ease-out hover:bg-accent hover:text-foreground"
+                  >
+                    Mark all read
+                  </button>
+                ) : null}
+              </div>
+              <div className="chat-scrollbar max-h-80 overflow-y-auto px-1.5 pb-1.5">
+                {notifications.length === 0 ? (
+                  <div className="px-2.5 py-6 text-center text-xs text-muted-foreground">
+                    No notifications
+                  </div>
+                ) : (
+                  notifications.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => void handleNotificationClick(item.id, item.type)}
+                      className={cn(
+                        "flex w-full min-h-11 flex-col items-start gap-0.5 rounded-lg px-2.5 py-2 text-left transition-colors duration-150 ease-out hover:bg-accent",
+                        !item.readAt && "bg-surface-subtle",
+                      )}
+                    >
+                      <span className="flex w-full items-center gap-2">
+                        <span className="min-w-0 flex-1 truncate text-xs font-semibold">
+                          {item.title}
+                        </span>
+                        {!item.readAt ? (
+                          <span className="size-1.5 shrink-0 rounded-full bg-[#9a4d38]" />
+                        ) : null}
+                      </span>
+                      <span className="line-clamp-2 text-[11px] leading-snug text-muted-foreground">
+                        {item.body}
+                      </span>
+                      <span className="text-[10px] text-muted-foreground/80">
+                        {formatDistanceToNow(new Date(item.createdAt), { addSuffix: true })}
+                      </span>
+                    </button>
+                  ))
+                )}
+              </div>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
     </div>

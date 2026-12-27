@@ -26,10 +26,8 @@ export default defineConfig(({ mode }) => {
       },
       env: {
         DB: bindings.d1({
-          name: isDev ? "cogni-db-dev" : "cogni-db",
-          id: isDev
-            ? "00000000-0000-0000-0000-000000000000"
-            : "752d0d66-9897-4fb9-a8b2-fe40ca1a8071",
+          name: "cogni-db",
+          id: "752d0d66-9897-4fb9-a8b2-fe40ca1a8071",
         }),
         UPLOADS: bindings.r2({
           name: isDev ? "widget-development" : "widget-prod-uploads",
@@ -71,6 +69,9 @@ export default defineConfig(({ mode }) => {
         GOOGLE_CLIENT_SECRET: bindings.secret(),
         OPENAI_API_KEY: bindings.secret(),
         OPENROUTER_API_KEY: bindings.secret(),
+        CLOUDFLARE_API_TOKEN: bindings.secret(),
+        FIRECRAWL_API_KEY: bindings.secret(),
+        CONTEXT_DEV_API_KEY: bindings.secret(),
         COMPOSIO_API_KEY: bindings.secret(),
         COMPOSIO_WEBHOOK_SECRET: bindings.secret(),
         CRON_SECRET: bindings.secret(),

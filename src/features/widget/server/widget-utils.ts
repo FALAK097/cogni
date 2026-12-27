@@ -5,10 +5,14 @@ import type { MessageJson } from "@/features/conversations/server/conversation-s
 export type WidgetHistoryMessage = {
   id: string;
   role: "user" | "assistant";
+  origin?: "VISITOR" | "AI" | "TEAM";
   authorType?: "TEAM";
   authorName?: string;
   content: string;
   metadata?: Record<string, unknown>;
+  citations?: MessageJson["citations"];
+  feedback?: MessageJson["feedback"];
+  feedbackReason?: MessageJson["feedbackReason"];
   createdAt?: string;
 };
 
@@ -19,6 +23,7 @@ export function toWidgetHistoryMessages(messages: MessageJson[]): WidgetHistoryM
       return {
         id: message.id,
         role: message.authorType === "VISITOR" ? "user" : "assistant",
+        origin: message.authorType,
         ...(message.authorType === "TEAM"
           ? {
               authorType: "TEAM" as const,
@@ -27,6 +32,10 @@ export function toWidgetHistoryMessages(messages: MessageJson[]): WidgetHistoryM
           : {}),
         content: message.body,
         createdAt: message.createdAt,
+        ...(message.citations ? { citations: message.citations } : {}),
+        ...(message.feedback ? { feedback: message.feedback } : {}),
+        ...(message.feedbackReason ? { feedbackReason: message.feedbackReason } : {}),
+        ...(message.metadata ? { metadata: message.metadata } : {}),
       };
     });
 }

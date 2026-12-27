@@ -15,6 +15,13 @@
       "when": 1798384358770,
       "tag": "0001_cogni_v2_foundation",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798388726089,
+      "tag": "0002_cogni_chatwoot_parity",
+      "breakpoints": true
     }
   ]
 }

@@ -11,6 +11,139 @@ export type WidgetFontFamily = (typeof WIDGET_FONT_FAMILIES)[number];
 export const WIDGET_FONT_SIZES = ["12px", "13px", "14px", "15px", "16px"] as const;
 export type WidgetFontSize = (typeof WIDGET_FONT_SIZES)[number];
 
+export type VisitorFieldKey = "name" | "email" | "phone" | "address" | "zipCode";
+
+export type VisitorCaptureTriggerMode = "ON_FIRST_CONVO" | "AFTER_N_MESSAGES" | "ON_INTENT";
+
+export type VisitorCustomFieldType = "text" | "email" | "phone" | "select" | "textarea";
+
+export type VisitorCustomField = {
+  key: string;
+  label: string;
+  type: VisitorCustomFieldType;
+  required: boolean;
+  placeholder?: string;
+  options?: string[];
+};
+
+export type VisitorFieldRule = {
+  enabled: boolean;
+  required: boolean;
+};
+
+export type VisitorCaptureConfig = {
+  triggerMode: VisitorCaptureTriggerMode;
+  messageThreshold: number;
+  intentKeywords: string[];
+  fields: Record<VisitorFieldKey, VisitorFieldRule>;
+  customFields: VisitorCustomField[];
+};
+
+export const DEFAULT_VISITOR_CAPTURE_CONFIG: VisitorCaptureConfig = {
+  triggerMode: "ON_FIRST_CONVO",
+  messageThreshold: 2,
+  intentKeywords: ["quote", "estimate", "book", "schedule", "emergency", "callback"],
+  fields: {
+    name: { enabled: true, required: true },
+    email: { enabled: true, required: true },
+    phone: { enabled: true, required: false },
+    address: { enabled: false, required: false },
+    zipCode: { enabled: false, required: false },
+  },
+  customFields: [],
+};
+
+const visitorFieldKeys: VisitorFieldKey[] = ["name", "email", "phone", "address", "zipCode"];
+
+function toBoolean(value: unknown, fallback: boolean): boolean {
+  return typeof value === "boolean" ? value : fallback;
+}
+
+export function parseVisitorCaptureConfig(raw: string | null | undefined): VisitorCaptureConfig {
+  if (!raw) {
+    return structuredClone(DEFAULT_VISITOR_CAPTURE_CONFIG);
+  }
+
+  try {
+    const parsed = JSON.parse(raw) as Partial<VisitorCaptureConfig> | null;
+    if (!parsed || typeof parsed !== "object") {
+      return structuredClone(DEFAULT_VISITOR_CAPTURE_CONFIG);
+    }
+
+    const triggerMode: VisitorCaptureTriggerMode =
+      parsed.triggerMode === "AFTER_N_MESSAGES" || parsed.triggerMode === "ON_INTENT"
+        ? parsed.triggerMode
+        : "ON_FIRST_CONVO";
+
+    const fields = { ...DEFAULT_VISITOR_CAPTURE_CONFIG.fields };
+    if (parsed.fields && typeof parsed.fields === "object") {
+      for (const key of visitorFieldKeys) {
+        const rule = parsed.fields[key];
+        if (rule && typeof rule === "object") {
+          fields[key] = {
+            enabled: toBoolean(rule.enabled, fields[key].enabled),
+            required: toBoolean(rule.required, fields[key].required),
+          };
+        }
+      }
+    }
+
+    const customFields = Array.isArray(parsed.customFields)
+      ? parsed.customFields
+          .filter((field): field is VisitorCustomField => {
+            if (!field || typeof field !== "object") return false;
+            const candidate = field as Partial<VisitorCustomField>;
+            return (
+              typeof candidate.key === "string" &&
+              candidate.key.trim().length > 0 &&
+              typeof candidate.label === "string" &&
+              candidate.label.trim().length > 0 &&
+              ["text", "email", "phone", "select", "textarea"].includes(candidate.type ?? "")
+            );
+          })
+          .map((field) => ({
+            key: field.key.trim().slice(0, 60),
+            label: field.label.trim().slice(0, 80),
+            type: field.type,
+            required: Boolean(field.required),
+            placeholder:
+              typeof field.placeholder === "string" ? field.placeholder.slice(0, 120) : undefined,
+            options: Array.isArray(field.options)
+              ? field.options
+                  .filter((option): option is string => typeof option === "string")
+                  .slice(0, 12)
+              : undefined,
+          }))
+          .slice(0, 12)
+      : [];
+
+    return {
+      triggerMode,
+      messageThreshold:
+        typeof parsed.messageThreshold === "number" && Number.isFinite(parsed.messageThreshold)
+          ? Math.min(10, Math.max(1, Math.round(parsed.messageThreshold)))
+          : DEFAULT_VISITOR_CAPTURE_CONFIG.messageThreshold,
+      intentKeywords: Array.isArray(parsed.intentKeywords)
+        ? parsed.intentKeywords
+            .filter(
+              (keyword): keyword is string =>
+                typeof keyword === "string" && keyword.trim().length > 0,
+            )
+            .map((keyword) => keyword.trim().slice(0, 40))
+            .slice(0, 20)
+        : [...DEFAULT_VISITOR_CAPTURE_CONFIG.intentKeywords],
+      fields,
+      customFields,
+    };
+  } catch {
+    return structuredClone(DEFAULT_VISITOR_CAPTURE_CONFIG);
+  }
+}
+
+export function defaultVisitorCaptureConfigJson(): string {
+  return JSON.stringify(DEFAULT_VISITOR_CAPTURE_CONFIG);
+}
+
 export type WidgetWidgetConfig = {
   publicKey: string;
   workspaceId: string;
@@ -56,6 +189,13 @@ export type WidgetWidgetConfig = {
   leadCaptureMessageThreshold: number;
   enableBrochure: boolean;
   brochureSuggestionText: string;
+  openUiEnabled: boolean;
+  avatarStyle: "WINKFOLD" | "LOGO";
+  avatarVariant: string;
+  defaultCountryCode: string;
+  emergencyPhone: string | null;
+  starterPrompts: string[];
+  visitorCaptureConfig: VisitorCaptureConfig;
 };
 
 export type WidgetSettings = WidgetWidgetConfig;
@@ -126,6 +266,13 @@ export type WidgetPublicConfig = {
   enableBrochure: boolean;
   brochureSuggestionText: string;
   allowedDomains: string[];
+  openUiEnabled: boolean;
+  avatarStyle: "WINKFOLD" | "LOGO";
+  avatarVariant: string;
+  defaultCountryCode: string;
+  emergencyPhone: string | null;
+  starterPrompts: string[];
+  visitorCaptureConfig: VisitorCaptureConfig;
 };
 
 export const widgetModelOptions: Record<WidgetModelProvider, { label: string; value: string }[]> = {

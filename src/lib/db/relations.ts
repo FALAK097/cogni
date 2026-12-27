@@ -14,6 +14,8 @@ import {
   conversationEvent,
   inboxSavedView,
   inboxMacro,
+  automationRule,
+  csatResponse,
   agentTestCase,
   agentTestRun,
   agentTestImprovement,
@@ -98,6 +100,8 @@ export const workspaceRelations = relations(workspace, ({ many }) => ({
   conversationEvents: many(conversationEvent),
   inboxSavedViews: many(inboxSavedView),
   inboxMacros: many(inboxMacro),
+  automationRules: many(automationRule),
+  csatResponses: many(csatResponse),
   agentTestCases: many(agentTestCase),
   agentTestRuns: many(agentTestRun),
   agentTestImprovements: many(agentTestImprovement),
@@ -183,6 +187,25 @@ export const conversationRelations = relations(conversation, ({ one, many }) => 
   tickets: many(ticket),
   agentRuns: many(agentRun),
   workflowRuns: many(workflowRun),
+  csatResponses: many(csatResponse),
+}));
+
+export const automationRuleRelations = relations(automationRule, ({ one }) => ({
+  workspace: one(workspace, {
+    fields: [automationRule.workspaceId],
+    references: [workspace.id],
+  }),
+}));
+
+export const csatResponseRelations = relations(csatResponse, ({ one }) => ({
+  workspace: one(workspace, {
+    fields: [csatResponse.workspaceId],
+    references: [workspace.id],
+  }),
+  conversation: one(conversation, {
+    fields: [csatResponse.conversationId],
+    references: [conversation.id],
+  }),
 }));
 
 export const ticketRelations = relations(ticket, ({ one }) => ({

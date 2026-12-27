@@ -6,10 +6,18 @@ import {
   type WorkflowStep,
 } from "cloudflare:workers";
 
+import { and, eq, isNotNull, lte } from "drizzle-orm";
+
 import { drainConversationQaQueue } from "@/features/conversation-qa/server/queue";
 import { drainSearchItemCleanup } from "@/features/knowledge/server/source-revisions";
+import { runSourceSync } from "@/features/knowledge/server/sync";
+import {
+  executeOnboardingPipeline,
+  type StepRunner,
+} from "@/features/onboarding/server/run-onboarding";
 import { setActiveWorkerEnv } from "@/lib/cloudflare/bindings";
 import { getDb } from "@/lib/db/client";
+import { document as documentTable } from "@/lib/db/schema";
 import { env as appEnv } from "@/lib/env/server";
 import { drainIngestionQueue, processIngestionWorkflowRun } from "@/lib/jobs/ingestion";
 import { logError } from "@/lib/logging/logger";
@@ -17,6 +25,7 @@ import { pruneExpiredRateLimitBuckets } from "@/lib/rate-limit/shared";
 
 export type OnboardingCrawlPayload = {
   workspaceId: string;
+  workflowRunId: string;
   websiteUrl: string;
   uploadedFileKeys?: string[];
 };
@@ -47,26 +56,31 @@ export class OnboardingCrawlWorkflow extends WorkflowEntrypoint<
 > {
   async run(event: WorkflowEvent<OnboardingCrawlPayload>, step: WorkflowStep) {
     setActiveWorkerEnv(this.env);
-    return step.do("phase0-placeholder", async () => ({
+    return executeOnboardingPipeline({
+      db: getDb(),
       workspaceId: event.payload.workspaceId,
+      workflowRunId: event.payload.workflowRunId,
       websiteUrl: event.payload.websiteUrl,
-      status: "queued",
-    }));
+      uploadedFileKeys: event.payload.uploadedFileKeys ?? [],
+      runStep: ((name: string, fn: () => Promise<unknown>) =>
+        step.do(name, fn as () => Promise<never>)) as StepRunner,
+    });
   }
 }
 
 /**
  * Weekly incremental source re-crawl and SHA-256 diff workflow.
- * Phase 2 implements incremental Browser Rendering /crawl + Vectorize/FTS5 upsert.
  */
 export class SourceSyncWorkflow extends WorkflowEntrypoint<CloudflareEnv, SourceSyncPayload> {
   async run(event: WorkflowEvent<SourceSyncPayload>, step: WorkflowStep) {
     setActiveWorkerEnv(this.env);
-    return step.do("phase0-placeholder", async () => ({
-      workspaceId: event.payload.workspaceId,
-      documentId: event.payload.documentId ?? null,
-      status: "queued",
-    }));
+    return step.do("sync-sources", async () =>
+      runSourceSync({
+        db: getDb(),
+        workspaceId: event.payload.workspaceId,
+        documentId: event.payload.documentId,
+      }),
+    );
   }
 }
 
@@ -170,6 +184,34 @@ export default {
         });
         await drainSearchItemCleanup(db, 50);
         await drainConversationQaQueue(db, 4);
+
+        const nowIso = new Date().toISOString();
+        const dueDocs = await db
+          .select({ workspaceId: documentTable.workspaceId })
+          .from(documentTable)
+          .where(
+            and(
+              eq(documentTable.sourceType, "URL"),
+              isNotNull(documentTable.syncIntervalHours),
+              lte(documentTable.nextSyncAt, nowIso),
+            ),
+          )
+          .limit(30);
+        const dueWorkspaceIds = [...new Set(dueDocs.map((row) => row.workspaceId))].slice(0, 10);
+        for (const workspaceId of dueWorkspaceIds) {
+          if (env.SOURCE_SYNC_WORKFLOW) {
+            try {
+              await env.SOURCE_SYNC_WORKFLOW.create({
+                id: `sync-${workspaceId}-${Date.now()}`,
+                params: { workspaceId },
+              });
+              continue;
+            } catch {
+              // Fall back to inline sync when Workflow dispatch fails.
+            }
+          }
+          await runSourceSync({ db, workspaceId });
+        }
       } catch (error) {
         logError("cron.maintenance.failed", {
           error: error instanceof Error ? error.message : "Unknown cron failure",

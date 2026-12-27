@@ -1,0 +1,392 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+
+import { ClientAvatar } from "@/components/brand/client-avatar";
+import { Copy, Loader2, Trash2, UserPlus } from "@/components/icons";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  formatShortDate,
+  normalizeRoleValue,
+  roleLabel,
+  type WorkspaceRole,
+} from "@/features/settings/constants";
+import {
+  changeMemberRole,
+  inviteMember,
+  removeMember,
+  revokeInvite,
+  type WorkspaceMemberRow,
+  type WorkspaceSettingsData,
+} from "@/features/settings/server-fn";
+import { cn } from "@/lib/utils";
+
+const INPUT_CLASS =
+  "h-11 min-h-11 w-full rounded-xl border-0 bg-background px-3 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring sm:text-sm";
+const ROLE_OPTIONS = [
+  { value: "MEMBER", label: "Member" },
+  { value: "OWNER", label: "Owner" },
+] as const;
+const ROLE_PILL_CLASS =
+  "rounded-md bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground";
+
+export function TeamSection({ data }: { data: WorkspaceSettingsData }) {
+  const queryClient = useQueryClient();
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteRole, setInviteRole] = useState<WorkspaceRole>("MEMBER");
+  const [createdInvite, setCreatedInvite] = useState<{
+    id: string;
+    email: string;
+    url: string;
+  } | null>(null);
+  const [memberToRemove, setMemberToRemove] = useState<WorkspaceMemberRow | null>(null);
+
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ["settings", "workspace"] });
+
+  const roleMutation = useMutation({
+    mutationFn: (input: { memberId: string; role: WorkspaceRole }) =>
+      changeMemberRole({ data: input }),
+    onSuccess: async () => {
+      toast.success("Role updated.");
+      await refresh();
+    },
+    onError: async (error) => {
+      toast.error(error instanceof Error ? error.message : "Could not update role.");
+      await refresh();
+    },
+  });
+
+  const removeMutation = useMutation({
+    mutationFn: (memberId: string) => removeMember({ data: { memberId } }),
+    onSuccess: async () => {
+      setMemberToRemove(null);
+      toast.success("Member removed.");
+      await refresh();
+    },
+    onError: async (error) => {
+      setMemberToRemove(null);
+      toast.error(error instanceof Error ? error.message : "Could not remove member.");
+      await refresh();
+    },
+  });
+
+  const inviteMutation = useMutation({
+    mutationFn: (input: { email: string; role: WorkspaceRole }) => inviteMember({ data: input }),
+    onSuccess: async (result) => {
+      setInviteEmail("");
+      setInviteRole("MEMBER");
+      setCreatedInvite({
+        id: result.invite.id,
+        email: result.invite.email,
+        url: `${window.location.origin}${result.invite.invitePath}`,
+      });
+      toast.success("Invite created.");
+      await refresh();
+    },
+    onError: (error) => {
+      toast.error(error instanceof Error ? error.message : "Could not create invite.");
+    },
+  });
+
+  const revokeMutation = useMutation({
+    mutationFn: (inviteId: string) => revokeInvite({ data: { inviteId } }),
+    onSuccess: async (_, inviteId) => {
+      setCreatedInvite((previous) => (previous?.id === inviteId ? null : previous));
+      toast.success("Invite revoked.");
+      await refresh();
+    },
+    onError: (error) => {
+      toast.error(error instanceof Error ? error.message : "Could not revoke invite.");
+    },
+  });
+
+  async function copyInviteLink(invitePath: string) {
+    const url = `${window.location.origin}${invitePath}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success("Invite link copied.");
+    } catch {
+      toast.error("Could not copy link.");
+    }
+  }
+
+  async function copyUrl(url: string) {
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success("Invite link copied.");
+    } catch {
+      toast.error("Could not copy link.");
+    }
+  }
+
+  function handleInvite(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const email = inviteEmail.trim();
+    if (!email) return;
+    inviteMutation.mutate({ email, role: inviteRole });
+  }
+
+  return (
+    <section aria-labelledby="settings-team-heading">
+      <h2
+        id="settings-team-heading"
+        className="font-display text-lg font-semibold tracking-tight text-foreground"
+      >
+        Team
+      </h2>
+
+      <div className="mt-3 rounded-2xl bg-surface-subtle p-4 sm:p-6">
+        <div className="space-y-2">
+          {data.members.map((member) => {
+            const isSelf = member.id === data.membershipId;
+            return (
+              <div
+                key={member.id}
+                className="flex items-center justify-between gap-3 rounded-xl bg-background px-3 py-2.5"
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <ClientAvatar
+                    seed={member.email}
+                    imageUrl={member.image}
+                    alt={member.name}
+                    size={32}
+                    variant="profiles"
+                    shape="circle"
+                  />
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="truncate text-sm font-medium text-foreground">
+                        {member.name}
+                      </span>
+                      {isSelf && <span className={ROLE_PILL_CLASS}>You</span>}
+                    </div>
+                    <div className="truncate text-xs text-muted-foreground">{member.email}</div>
+                  </div>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-1">
+                  {data.canManage ? (
+                    <>
+                      <Select
+                        value={normalizeRoleValue(member.role)}
+                        items={ROLE_OPTIONS}
+                        disabled={isSelf || roleMutation.isPending}
+                        onValueChange={(next) => {
+                          if (next !== "MEMBER" && next !== "OWNER") return;
+                          const current = normalizeRoleValue(member.role);
+                          if (next === current) return;
+                          roleMutation.mutate({ memberId: member.id, role: next });
+                        }}
+                      >
+                        <SelectTrigger
+                          aria-label={`Role for ${member.name}`}
+                          size="sm"
+                          className="h-11 min-w-28 rounded-xl border-0 bg-muted px-3 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=sm]:h-11 sm:h-9 sm:text-xs"
+                        >
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="rounded-xl bg-popover shadow-none ring-0">
+                          {ROLE_OPTIONS.map((option) => (
+                            <SelectItem key={option.value} value={option.value}>
+                              {option.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      {!isSelf && (
+                        <button
+                          type="button"
+                          aria-label={`Remove ${member.name}`}
+                          onClick={() => setMemberToRemove(member)}
+                          className="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-destructive active:scale-[0.97] sm:min-h-9 sm:min-w-9"
+                        >
+                          <Trash2 className="size-4" />
+                        </button>
+                      )}
+                    </>
+                  ) : (
+                    <span className={ROLE_PILL_CLASS}>{roleLabel(member.role)}</span>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {data.canManage && (
+          <div className="mt-5">
+            <h3 className="text-xs font-medium text-muted-foreground">Invite member</h3>
+            <form onSubmit={handleInvite} className="mt-2 flex flex-col gap-2 sm:flex-row">
+              <Input
+                type="email"
+                required
+                value={inviteEmail}
+                onChange={(event) => setInviteEmail(event.target.value)}
+                placeholder="name@company.com"
+                aria-label="Invite email"
+                className={cn(INPUT_CLASS, "min-w-0 flex-1")}
+              />
+              <Select
+                value={inviteRole}
+                items={ROLE_OPTIONS}
+                onValueChange={(next) => {
+                  if (next === "MEMBER" || next === "OWNER") setInviteRole(next);
+                }}
+              >
+                <SelectTrigger
+                  aria-label="Invite role"
+                  className="h-11 w-full min-w-0 rounded-xl border-0 bg-background px-3 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=default]:h-11 sm:w-32 sm:text-sm"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="rounded-xl bg-popover shadow-none ring-0">
+                  {ROLE_OPTIONS.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Button
+                type="submit"
+                disabled={inviteMutation.isPending || !inviteEmail.trim()}
+                className="min-h-11 gap-2 rounded-xl px-4 text-sm sm:min-h-11"
+              >
+                {inviteMutation.isPending ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : (
+                  <UserPlus className="size-4" />
+                )}
+                Invite
+              </Button>
+            </form>
+
+            {createdInvite && (
+              <div className="mt-2 flex items-center justify-between gap-3 rounded-xl bg-background px-3 py-2.5">
+                <div className="min-w-0">
+                  <div className="text-[11px] font-medium text-muted-foreground">
+                    Invite link for {createdInvite.email}
+                  </div>
+                  <div className="truncate font-mono text-xs text-foreground">
+                    {createdInvite.url}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void copyUrl(createdInvite.url)}
+                  className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg bg-muted px-3 text-xs font-medium text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-accent active:scale-[0.97] sm:min-h-9"
+                >
+                  <Copy className="size-3.5" />
+                  Copy link
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className="mt-5">
+          <h3 className="text-xs font-medium text-muted-foreground">Pending invites</h3>
+          {data.invites.length === 0 ? (
+            <p className="mt-2 text-xs text-muted-foreground">No pending invites.</p>
+          ) : (
+            <div className="mt-2 space-y-2">
+              {data.invites.map((invite) => (
+                <div
+                  key={invite.id}
+                  className="flex items-center justify-between gap-3 rounded-xl bg-background px-3 py-2.5"
+                >
+                  <div className="min-w-0">
+                    <div className="truncate text-sm font-medium text-foreground">
+                      {invite.email}
+                    </div>
+                    <div className="text-xs text-muted-foreground">
+                      {roleLabel(invite.role)} · Expires {formatShortDate(invite.expiresAt)}
+                    </div>
+                  </div>
+                  {data.canManage && (
+                    <div className="flex shrink-0 items-center gap-1">
+                      <button
+                        type="button"
+                        aria-label={`Copy invite link for ${invite.email}`}
+                        onClick={() => void copyInviteLink(invite.invitePath)}
+                        className="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.97] sm:min-h-9 sm:min-w-9"
+                      >
+                        <Copy className="size-4" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Revoke invite for ${invite.email}`}
+                        disabled={revokeMutation.isPending}
+                        onClick={() => revokeMutation.mutate(invite.id)}
+                        className="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-destructive active:scale-[0.97] disabled:opacity-50 sm:min-h-9 sm:min-w-9"
+                      >
+                        <Trash2 className="size-4" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      <AlertDialog
+        open={memberToRemove !== null}
+        onOpenChange={(open) => {
+          if (!open) setMemberToRemove(null);
+        }}
+      >
+        <AlertDialogContent className="rounded-2xl bg-popover p-6 ring-0">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="font-display text-lg font-semibold">
+              {memberToRemove ? `Remove ${memberToRemove.name}?` : "Remove member?"}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              They will lose access to this workspace.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel
+              className="min-h-11 rounded-xl border-0 sm:min-h-10"
+              onClick={() => setMemberToRemove(null)}
+            >
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              disabled={removeMutation.isPending}
+              className="min-h-11 rounded-xl border-0 sm:min-h-10"
+              onClick={() => {
+                if (memberToRemove) removeMutation.mutate(memberToRemove.id);
+              }}
+            >
+              {removeMutation.isPending && <Loader2 className="size-4 animate-spin" />}
+              Remove
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </section>
+  );
+}

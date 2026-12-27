@@ -3,10 +3,12 @@ import { and, asc, eq } from "drizzle-orm";
 
 import { getDb, isUniqueConstraintError, type Db } from "@/lib/db/client";
 import { inboxMacro } from "@/lib/db/schema";
+import { serializeMacroActions, type MacroActions } from "@/features/inbox/macro-types";
 
 export interface InboxMacroInput {
   name: string;
   content: string;
+  actions?: MacroActions;
 }
 
 export class InboxMacroNameConflictError extends Error {
@@ -23,6 +25,7 @@ export async function listInboxMacros(workspaceId: string, db: Db = getDb()) {
       id: true,
       name: true,
       content: true,
+      actions: true,
       createdByMembershipId: true,
     },
     orderBy: [asc(inboxMacro.name)],
@@ -42,6 +45,7 @@ export async function createInboxMacro(
         id: randomUUID(),
         name: input.name.trim(),
         content: input.content.trim(),
+        actions: serializeMacroActions(input.actions),
         workspaceId,
         createdByMembershipId: membershipId,
         updatedAt: new Date().toISOString(),
@@ -50,6 +54,7 @@ export async function createInboxMacro(
         id: inboxMacro.id,
         name: inboxMacro.name,
         content: inboxMacro.content,
+        actions: inboxMacro.actions,
         createdByMembershipId: inboxMacro.createdByMembershipId,
       });
 
@@ -74,6 +79,7 @@ export async function updateInboxMacro(
       .set({
         name: input.name.trim(),
         content: input.content.trim(),
+        actions: serializeMacroActions(input.actions),
         updatedAt: new Date().toISOString(),
       })
       .where(
@@ -87,6 +93,7 @@ export async function updateInboxMacro(
         id: inboxMacro.id,
         name: inboxMacro.name,
         content: inboxMacro.content,
+        actions: inboxMacro.actions,
         createdByMembershipId: inboxMacro.createdByMembershipId,
       });
 
