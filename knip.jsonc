@@ -1,14 +1,14 @@
 {
   "$schema": "https://unpkg.com/knip@5/schema.json",
   "entry": [
-    "open-next.config.ts",
+    "src/server.ts",
+    "src/router.tsx",
+    "src/routes/**/*.{ts,tsx}",
     "scripts/**/*.{js,mjs,ts}",
-    "workers/*/src/index.ts",
-    "src/features/**/actions*.ts",
     "src/components/ui/**/*.{ts,tsx}",
     "src/components/icons.tsx",
   ],
-  "project": ["src/**/*.{js,jsx,ts,tsx}", "scripts/**/*.{js,mjs,ts}", "workers/*/src/**/*.ts"],
+  "project": ["src/**/*.{js,jsx,ts,tsx}", "scripts/**/*.{js,mjs,ts}"],
   "ignoreDependencies": ["tw-animate-css", "tailwindcss", "shadcn"],
   "ignoreExportsUsedInFile": true,
   "rules": {

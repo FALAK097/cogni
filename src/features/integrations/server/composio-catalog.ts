@@ -1,5 +1,3 @@
-import "server-only";
-
 import type { AuthSchemeType } from "@composio/core";
 import { z } from "zod";
 

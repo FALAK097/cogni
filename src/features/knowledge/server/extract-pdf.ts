@@ -1,5 +1,3 @@
-import "server-only";
-
 import { extractText, getDocumentProxy } from "unpdf";
 
 const MAX_PDF_IMAGE_SIZE = 16_777_216;

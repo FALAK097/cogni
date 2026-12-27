@@ -30,6 +30,7 @@ dev.db-*
 /out/
 /.open-next/
 /.wrangler/
+/.cloudflare/
 .dev.vars
 .dev.vars.*
 

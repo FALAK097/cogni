@@ -36,7 +36,10 @@ import {
   approvalRequest,
   agentRun,
   integrationAction,
+  integrationToolPolicy,
   knowledgeGapReview,
+  qaPair,
+  workspaceWebhook,
 } from "./schema";
 
 export const sessionRelations = relations(session, ({ one }) => ({
@@ -115,6 +118,9 @@ export const workspaceRelations = relations(workspace, ({ many }) => ({
   approvalRequests: many(approvalRequest),
   agentRuns: many(agentRun),
   integrationActions: many(integrationAction),
+  integrationToolPolicies: many(integrationToolPolicy),
+  qaPairs: many(qaPair),
+  workspaceWebhooks: many(workspaceWebhook),
   knowledgeGapReviews: many(knowledgeGapReview),
 }));
 
@@ -509,6 +515,27 @@ export const agentRunRelations = relations(agentRun, ({ one }) => ({
 export const integrationActionRelations = relations(integrationAction, ({ one }) => ({
   workspace: one(workspace, {
     fields: [integrationAction.workspaceId],
+    references: [workspace.id],
+  }),
+}));
+
+export const qaPairRelations = relations(qaPair, ({ one }) => ({
+  workspace: one(workspace, {
+    fields: [qaPair.workspaceId],
+    references: [workspace.id],
+  }),
+}));
+
+export const integrationToolPolicyRelations = relations(integrationToolPolicy, ({ one }) => ({
+  workspace: one(workspace, {
+    fields: [integrationToolPolicy.workspaceId],
+    references: [workspace.id],
+  }),
+}));
+
+export const workspaceWebhookRelations = relations(workspaceWebhook, ({ one }) => ({
+  workspace: one(workspace, {
+    fields: [workspaceWebhook.workspaceId],
     references: [workspace.id],
   }),
 }));

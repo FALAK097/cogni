@@ -1,30 +1,89 @@
-import "server-only";
-
+import { and, eq, gt, isNull } from "drizzle-orm";
+import { APIError, betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { betterAuth } from "better-auth";
-import { cache } from "react";
+import { tanstackStartCookies } from "better-auth/tanstack-start";
 
 import { ensureDefaultWorkspace } from "@/lib/auth/provision-workspace";
 import { getDb } from "@/lib/db/client";
-import { env } from "@/lib/env/server";
 import * as schema from "@/lib/db/schema";
+import { env } from "@/lib/env/server";
 
 export function isEmailPasswordAuthEnabled(): boolean {
-  const isProduction =
-    process.env.NODE_ENV === "production" ||
-    env.ENV === "production" ||
-    process.env.ENV === "production";
-
+  const isProduction = env.ENV === "production";
   if (isProduction) {
     return false;
   }
 
-  const rawOptIn = env.LOCAL_DEV_EMAIL_PASSWORD_AUTH ?? process.env.LOCAL_DEV_EMAIL_PASSWORD_AUTH;
+  const rawOptIn = env.LOCAL_DEV_EMAIL_PASSWORD_AUTH;
   if (rawOptIn !== undefined) {
     return rawOptIn === "true";
   }
 
   return true;
+}
+
+export function getAdminAllowlistEmails(): string[] {
+  const raw = env.ADMIN_ALLOWLIST_EMAILS || "galafalak09@gmail.com";
+  return raw
+    .split(",")
+    .map((entry) => entry.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+export function isAgencyAdminEmail(email: string | null | undefined): boolean {
+  if (!email) return false;
+  return getAdminAllowlistEmails().includes(email.trim().toLowerCase());
+}
+
+async function isEmailAuthorizedForLogin(email: string): Promise<boolean> {
+  if (env.ENV !== "production") {
+    return true;
+  }
+
+  const normalized = email.trim().toLowerCase();
+  if (isAgencyAdminEmail(normalized)) {
+    return true;
+  }
+
+  if (env.ALLOW_INVITED_CLIENT_LOGIN !== "true") {
+    return false;
+  }
+
+  const db = getDb();
+  const nowIso = new Date().toISOString();
+  const [invite] = await db
+    .select({ id: schema.workspaceInvite.id })
+    .from(schema.workspaceInvite)
+    .where(
+      and(
+        eq(schema.workspaceInvite.email, normalized),
+        isNull(schema.workspaceInvite.acceptedAt),
+        gt(schema.workspaceInvite.expiresAt, nowIso),
+      ),
+    )
+    .limit(1);
+
+  if (invite) {
+    return true;
+  }
+
+  const [existingUser] = await db
+    .select({ id: schema.user.id })
+    .from(schema.user)
+    .where(eq(schema.user.email, normalized))
+    .limit(1);
+
+  if (!existingUser) {
+    return false;
+  }
+
+  const [membership] = await db
+    .select({ id: schema.workspaceMember.id })
+    .from(schema.workspaceMember)
+    .where(eq(schema.workspaceMember.userId, existingUser.id))
+    .limit(1);
+
+  return Boolean(membership);
 }
 
 function createAuth() {
@@ -38,29 +97,29 @@ function createAuth() {
     };
   }
 
+  const isProd = env.ENV === "production";
+
   return betterAuth({
-    appName: "cogni",
+    appName: "Cogni",
     baseURL: env.BETTER_AUTH_URL || "https://cogni.falakgala.dev",
     secret: env.BETTER_AUTH_SECRET || "cogni-build-fixture-secret-not-for-runtime-2026",
     database: drizzleAdapter(db, {
       provider: "sqlite",
-      schema: schema,
+      schema,
     }),
     emailAndPassword: {
       enabled: isEmailPasswordAuthEnabled(),
       requireEmailVerification: false,
       async sendResetPassword({ user }) {
-        if (process.env.NODE_ENV !== "production") {
-          console.log(`[Better Auth Local Fallback] Password reset requested for ${user.email}`);
+        if (!isProd) {
+          console.info(`[Better Auth Dev] Password reset requested for ${user.email}`);
         }
       },
     },
     emailVerification: {
       async sendVerificationEmail({ user }) {
-        if (process.env.NODE_ENV !== "production") {
-          console.log(
-            `[Better Auth Local Fallback] Verification email requested for ${user.email}`,
-          );
+        if (!isProd) {
+          console.info(`[Better Auth Dev] Verification email requested for ${user.email}`);
         }
       },
     },
@@ -69,24 +128,67 @@ function createAuth() {
       Boolean,
     ),
     advanced: {
-      useSecureCookies: process.env.NODE_ENV === "production",
+      useSecureCookies: isProd,
       cookiePrefix: "ba",
       defaultCookieAttributes: {
-        secure: process.env.NODE_ENV === "production",
+        secure: isProd,
         sameSite: "lax",
         httpOnly: true,
+      },
+      ipAddress: {
+        ipAddressHeaders: ["cf-connecting-ip"],
       },
     },
     databaseHooks: {
       user: {
         create: {
+          before: async (user) => {
+            const allowed = await isEmailAuthorizedForLogin(user.email);
+            if (!allowed) {
+              throw new APIError("FORBIDDEN", {
+                message: "Private agency access only.",
+              });
+            }
+            return { data: user };
+          },
           after: async (user) => {
-            await ensureDefaultWorkspace(db, user);
+            if (isAgencyAdminEmail(user.email) || env.ENV !== "production") {
+              await ensureDefaultWorkspace(db, user);
+            }
+          },
+        },
+      },
+      session: {
+        create: {
+          before: async (session) => {
+            if (env.ENV !== "production") {
+              return { data: session };
+            }
+
+            const [accountUser] = await db
+              .select({ email: schema.user.email })
+              .from(schema.user)
+              .where(eq(schema.user.id, session.userId))
+              .limit(1);
+
+            const allowed = accountUser
+              ? await isEmailAuthorizedForLogin(accountUser.email)
+              : false;
+            if (!allowed) {
+              throw new APIError("FORBIDDEN", {
+                message: "Private agency access only.",
+              });
+            }
+            return { data: session };
           },
         },
       },
     },
+    // tanstackStartCookies() must remain LAST in plugins[].
+    plugins: [tanstackStartCookies()],
   });
 }
 
-export const getAuth = cache(() => createAuth());
+export function getAuth() {
+  return createAuth();
+}

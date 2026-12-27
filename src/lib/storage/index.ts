@@ -1,5 +1,3 @@
-import "server-only";
-
 import { deleteR2Object, getR2Object, isR2Configured, putR2Object } from "@/lib/cloudflare/r2";
 import { isWorkersRuntime } from "@/lib/cloudflare/runtime";
 import { env } from "@/lib/env/server";

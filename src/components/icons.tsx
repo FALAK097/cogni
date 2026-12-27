@@ -74,6 +74,7 @@ import {
   MoonIcon,
   MoreHorizontalIcon,
   MoreVerticalIcon,
+  Notification01Icon,
   PauseIcon as PauseHugeIcon,
   PencilIcon,
   PhoneOffIcon,
@@ -159,6 +160,7 @@ export const ArrowUpDown = createIcon(ArrowUpDownIcon, "ArrowUpDown");
 export const ArrowUpRight = createIcon(ArrowUpRight01Icon, "ArrowUpRight");
 export const BarChart = createIcon(BarChartIcon, "BarChart");
 export const BarChart3 = createIcon(BarChartIcon, "BarChart3");
+export const Bell = createIcon(Notification01Icon, "Bell");
 export const Book = createIcon(Book01Icon, "Book");
 export const BookOpen = createIcon(BookOpen01Icon, "BookOpen");
 export const BookOpenCheck = createIcon(BookOpen01Icon, "BookOpenCheck");

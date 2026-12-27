@@ -1,6 +1,6 @@
 export type WidgetPosition = "bottom-left" | "bottom-right";
 export type WidgetLauncherSize = "sm" | "md" | "lg";
-export type WidgetModelProvider = "OPENAI" | "GOOGLE";
+export type WidgetModelProvider = "OPENAI" | "OPENROUTER";
 export type WidgetTheme = "light" | "dark";
 export type WidgetBorderRadiusStyle = "none" | "default" | "full";
 export type WidgetShadowSize = "none" | "md" | "lg";
@@ -130,16 +130,11 @@ export type WidgetPublicConfig = {
 
 export const widgetModelOptions: Record<WidgetModelProvider, { label: string; value: string }[]> = {
   OPENAI: [
-    { label: "GPT-4o mini", value: "gpt-4o-mini" },
-    { label: "GPT-4o", value: "gpt-4o" },
-    { label: "GPT-5 mini", value: "gpt-5-mini" },
-    { label: "GPT-5.1", value: "gpt-5.1" },
+    { label: "GPT-6 Luna (Default)", value: "gpt-6-luna" },
+    { label: "GPT-5.4 Nano", value: "gpt-5.4-nano" },
+    { label: "GPT-5.4 Mini", value: "gpt-5.4-mini" },
   ],
-  GOOGLE: [
-    { label: "Gemini 1.5 Flash", value: "gemini-1.5-flash" },
-    { label: "Gemini 2.5 Flash", value: "gemini-2.5-flash" },
-    { label: "Gemini 2.5 Pro", value: "gemini-2.5-pro" },
-  ],
+  OPENROUTER: [{ label: "OpenRouter Free (Fallback)", value: "openrouter/free" }],
 };
 
 export function parseJsonArray(value: string, fallback: string[] = []) {

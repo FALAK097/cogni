@@ -1,11 +1,9 @@
-"use client";
-
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
+import { useNavigate, useRouter } from "@tanstack/react-router";
 
 import { api, requireData } from "@/lib/api/client";
-import { queryKeys } from "@/lib/query-keys";
 import { authClient } from "@/lib/auth/client";
+import { queryKeys } from "@/lib/query-keys";
 
 type AuthMeResponse = {
   session?: {
@@ -62,22 +60,15 @@ export function useSwitchWorkspace() {
       return requireData(data, error, "Failed to switch workspace");
     },
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.auth.all });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.workspaces.all });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.analytics.all });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.documents.all });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.knowledgeBase.all });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.widget.all });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.integrations.all });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.conversations.all });
-      router.refresh();
+      void queryClient.invalidateQueries();
+      void router.invalidate();
     },
   });
 }
 
 export function useLogout() {
   const queryClient = useQueryClient();
-  const router = useRouter();
+  const navigate = useNavigate();
 
   return useMutation({
     mutationFn: async () => {
@@ -85,8 +76,8 @@ export function useLogout() {
       return { ok: true };
     },
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.auth.all });
-      router.push("/");
+      queryClient.clear();
+      void navigate({ to: "/" });
     },
   });
 }

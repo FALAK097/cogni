@@ -1,0 +1,58 @@
+import type { QueryClient } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { HeadContent, Outlet, Scripts, createRootRouteWithContext } from "@tanstack/react-router";
+
+import { ThemeProvider } from "@/components/theme-provider";
+import { Toaster } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { BRAND } from "@/lib/brand";
+import appCss from "@/styles/app.css?url";
+
+export type RouterContext = {
+  queryClient: QueryClient;
+};
+
+export const Route = createRootRouteWithContext<RouterContext>()({
+  head: () => ({
+    meta: [
+      { charSet: "utf-8" },
+      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { title: `${BRAND.name} — ${BRAND.tagline}` },
+      { name: "description", content: BRAND.description },
+      { name: "theme-color", content: "#0e2a1f" },
+    ],
+    links: [
+      { rel: "stylesheet", href: appCss },
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap",
+      },
+    ],
+  }),
+  component: RootDocument,
+});
+
+function RootDocument() {
+  const { queryClient } = Route.useRouteContext();
+
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <HeadContent />
+      </head>
+      <body className="min-h-screen antialiased">
+        <ThemeProvider defaultTheme="light">
+          <QueryClientProvider client={queryClient}>
+            <TooltipProvider>
+              <Outlet />
+            </TooltipProvider>
+            <Toaster />
+          </QueryClientProvider>
+        </ThemeProvider>
+        <Scripts />
+      </body>
+    </html>
+  );
+}

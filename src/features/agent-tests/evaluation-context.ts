@@ -18,7 +18,7 @@ export function resolveAgentTestModelIdentity(
     modelProvider: WidgetModelProvider;
     modelName: string;
   },
-  overrides: { provider?: WidgetModelProvider; modelName?: string },
+  overrides: { provider?: WidgetModelProvider; modelName?: string } = {},
 ) {
   const modelProvider = overrides.provider ?? widget.modelProvider;
   const modelName = overrides.modelName ?? widget.modelName;
@@ -45,7 +45,7 @@ export function resolvePublishedAgentTestModelIdentity(
     modelProvider: WidgetModelProvider;
     modelName: string;
   },
-  overrides: { provider?: WidgetModelProvider; modelName?: string },
+  overrides: { provider?: WidgetModelProvider; modelName?: string } = {},
 ) {
   const modelProvider = overrides.provider ?? publication.modelProvider;
   const modelName = overrides.modelName ?? publication.modelName;
@@ -66,7 +66,7 @@ export function resolvePublishedAgentTestModelIdentity(
 
 export function resolveAgentTestPublishCandidateIdentity(
   input: { widgetId: string; config: WidgetPublishedConfig },
-  overrides: { provider?: WidgetModelProvider; modelName?: string },
+  overrides: { provider?: WidgetModelProvider; modelName?: string } = {},
 ) {
   const modelProvider = overrides.provider ?? input.config.modelProvider;
   const modelName = overrides.modelName ?? input.config.modelName;

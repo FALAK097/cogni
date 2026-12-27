@@ -1,5 +1,3 @@
-import "server-only";
-
 import { eachDayOfInterval, format, parseISO } from "date-fns";
 import { formatInTimeZone } from "date-fns-tz";
 import { desc } from "drizzle-orm";

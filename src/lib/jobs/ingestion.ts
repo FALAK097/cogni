@@ -1,15 +1,12 @@
-import "server-only";
-
-import { after } from "next/server";
 import { and, eq, inArray, isNull, lt, or } from "drizzle-orm";
 import { z } from "zod";
 
 import { processDocument } from "@/features/knowledge/server/process-document";
 import { updateKnowledgeSourceStatus } from "@/features/knowledge/server/source-revisions";
+import { readWorkerEnv } from "@/lib/cloudflare/bindings";
 import type { Db } from "@/lib/db/client";
 import { workflowRun } from "@/lib/db/schema";
 import { logError } from "@/lib/logging/logger";
-import { env } from "@/lib/env/server";
 import { failWorkflowRun } from "@/lib/workflows/runner";
 
 export const ingestionJobSchema = z.object({
@@ -68,28 +65,26 @@ export async function enqueueDocumentProcessing({
   }
 
   if (created) {
-    const published = await publishCloudflareIngestionJob(created.id, workspaceId);
-    if (!published) scheduleIngestionDrain(db);
+    await publishIngestionQueueMessage(created.id, workspaceId);
   }
   return { mode: "queued" as const, created: Boolean(created), workflowRunId: created?.id ?? null };
 }
 
-type IngestionQueueBinding = {
-  send: (body: {
-    workflowRunId: string;
-    workspaceId: string;
-    callbackUrl: string;
-  }) => Promise<void>;
-};
+async function publishIngestionQueueMessage(workflowRunId: string, workspaceId: string) {
+  const queueBinding = readWorkerEnv()?.INGESTION_QUEUE;
+  if (!queueBinding) return false;
 
-function resolveIngestionQueueBinding(): IngestionQueueBinding | undefined {
-  const cfContext = (
-    globalThis as unknown as Record<
-      symbol,
-      { env?: { INGESTION_QUEUE?: IngestionQueueBinding } } | undefined
-    >
-  )[Symbol.for("__cloudflare-context__")];
-  return cfContext?.env?.INGESTION_QUEUE;
+  try {
+    await queueBinding.send({ workflowRunId, workspaceId });
+    return true;
+  } catch (error) {
+    logError("knowledge.ingestion.publish_failed", {
+      workflowRunId,
+      workspaceId,
+      error: error instanceof Error ? error.message : "Unknown queue binding failure.",
+    });
+    return false;
+  }
 }
 
 function isWorkersRuntime(): boolean {
@@ -97,71 +92,6 @@ function isWorkersRuntime(): boolean {
     typeof globalThis.navigator?.userAgent === "string" &&
     globalThis.navigator.userAgent === "Cloudflare-Workers"
   );
-}
-
-async function publishCloudflareIngestionJob(workflowRunId: string, workspaceId: string) {
-  if (!env.INGESTION_SHARED_SECRET) return false;
-  const callbackUrl = new URL(
-    "/api/internal/ingestion",
-    env.BETTER_AUTH_URL || "https://cogni.falakgala.dev",
-  );
-  if (callbackUrl.protocol !== "https:") return false;
-
-  const payload = {
-    workflowRunId,
-    workspaceId,
-    callbackUrl: callbackUrl.toString(),
-  };
-
-  const queueBinding = resolveIngestionQueueBinding();
-  if (queueBinding) {
-    try {
-      await queueBinding.send(payload);
-      return true;
-    } catch (error) {
-      logError("knowledge.ingestion.publish_failed", {
-        workflowRunId,
-        workspaceId,
-        error: error instanceof Error ? error.message : "Unknown queue binding failure.",
-      });
-      return false;
-    }
-  }
-
-  if (!env.CLOUDFLARE_INGESTION_QUEUE_URL) return false;
-
-  try {
-    const response = await fetch(env.CLOUDFLARE_INGESTION_QUEUE_URL, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${env.INGESTION_SHARED_SECRET}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(10_000),
-    });
-    if (!response.ok) throw new Error(`Cloudflare queue returned ${response.status}.`);
-    return true;
-  } catch (error) {
-    logError("knowledge.ingestion.publish_failed", {
-      workflowRunId,
-      workspaceId,
-      error: error instanceof Error ? error.message : "Unknown queue publishing failure.",
-    });
-    return false;
-  }
-}
-
-function scheduleIngestionDrain(db: Db) {
-  try {
-    after(async () => {
-      await drainIngestionQueue(db, 3, {
-        allowStaleRunning: env.INGESTION_RECLAIM_STALE !== "false",
-      });
-    });
-  } catch {
-    // A cron drain is the durable fallback when no Next.js request context is available.
-  }
 }
 
 export async function drainIngestionQueue(

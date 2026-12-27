@@ -1,5 +1,3 @@
-import "server-only";
-
 export function matchesEscalationKeywords(message: string, keywords: string) {
   const normalized = message.toLowerCase();
   return keywords

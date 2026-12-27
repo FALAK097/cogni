@@ -50,7 +50,7 @@ export const widgetPublishedConfigSchema = z
     logoUrl: z.string().nullable(),
     instructions: z.string().trim().min(1).max(4_000),
     escalationKeywords: z.string().trim().min(1).max(500),
-    modelProvider: z.enum(["OPENAI", "GOOGLE"]),
+    modelProvider: z.enum(["OPENAI", "OPENROUTER"]),
     modelName: z.string().trim().min(1).max(80),
     theme: z.enum(["light", "dark"]),
     userBubbleColor: hexColor,

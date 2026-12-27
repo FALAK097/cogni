@@ -1,5 +1,3 @@
-import "server-only";
-
 import { tool } from "ai";
 import { z } from "zod";
 
@@ -11,7 +9,12 @@ const availabilityInput = z
   .object({
     startAt: z.iso.datetime().describe("Start of the search window as an ISO timestamp."),
     endAt: z.iso.datetime().describe("End of the search window as an ISO timestamp."),
-    timezone: z.string().trim().min(1).max(80).describe("IANA timezone, for example Asia/Kolkata."),
+    timezone: z
+      .string()
+      .trim()
+      .min(1)
+      .max(80)
+      .describe("IANA timezone, for example America/New_York."),
   })
   .refine((value) => new Date(value.endAt) > new Date(value.startAt), {
     message: "The end of the search window must be after its start.",

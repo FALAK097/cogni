@@ -1,5 +1,3 @@
-import "server-only";
-
 import { and, eq, ne, gt, sql } from "drizzle-orm";
 import {
   conversation as conversationTable,

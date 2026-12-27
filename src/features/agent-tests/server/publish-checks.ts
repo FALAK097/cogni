@@ -1,5 +1,3 @@
-import "../../../lib/cloudflare/server-only";
-
 import { createHash, randomUUID } from "node:crypto";
 import * as orm from "drizzle-orm";
 
@@ -156,13 +154,10 @@ export function resolveAgentTestPublishDraftIdentity(
   saved: Parameters<typeof toWidgetPublishedConfig>[0],
   config = getAgentTestPublishDraftConfig(saved),
 ) {
-  if (saved.modelProvider !== "OPENAI" && saved.modelProvider !== "GOOGLE") {
+  if (saved.modelProvider !== "OPENAI" && saved.modelProvider !== "OPENROUTER") {
     throw new AgentTestPublishCheckError("The current model configuration is unavailable.");
   }
-  return resolveAgentTestPublishCandidateIdentity(
-    { widgetId: saved.id, config },
-    { provider: env.WIDGET_MODEL_PROVIDER, modelName: env.WIDGET_MODEL_NAME },
-  );
+  return resolveAgentTestPublishCandidateIdentity({ widgetId: saved.id, config });
 }
 
 export async function startAgentTestPublishCheck(
@@ -256,16 +251,13 @@ export async function getAgentTestPublishPreview(
     return {
       variant: "baseline" as const,
       settings,
-      identity: resolvePublishedAgentTestModelIdentity(
-        {
-          widgetId: saved.id,
-          version: publication.version,
-          publishedAt: publication.publishedAt,
-          modelProvider: snapshot.config.modelProvider,
-          modelName: snapshot.config.modelName,
-        },
-        { provider: env.WIDGET_MODEL_PROVIDER, modelName: env.WIDGET_MODEL_NAME },
-      ),
+      identity: resolvePublishedAgentTestModelIdentity({
+        widgetId: saved.id,
+        version: publication.version,
+        publishedAt: publication.publishedAt,
+        modelProvider: snapshot.config.modelProvider,
+        modelName: snapshot.config.modelName,
+      }),
       checkId: check.id,
     };
   }

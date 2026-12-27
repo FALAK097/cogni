@@ -8,7 +8,7 @@ const signedPreviewEvidencePayloadSchema = z.object({
   prompt: z.string().max(4_000),
   outcome: z.enum(["answer", "handoff"]),
   grounded: z.boolean(),
-  modelProvider: z.enum(["OPENAI", "GOOGLE"]),
+  modelProvider: z.enum(["OPENAI", "OPENROUTER"]),
   modelName: z.string().min(1).max(120),
   configFingerprint: z.string().regex(/^[a-f0-9]{64}$/),
   sources: z

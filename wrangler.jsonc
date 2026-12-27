@@ -1,18 +1,12 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "cogni",
-  "main": "cloudflare-worker.js",
+  "main": "./src/server.ts",
   "account_id": "598a393819cd44e21ef2145dabea9a2f",
   "compatibility_date": "2026-11-08",
   "compatibility_flags": ["nodejs_compat"],
   "limits": { "cpu_ms": 10000 },
   "workers_dev": false,
-  "minify": false,
-  "upload_source_maps": false,
-  "assets": {
-    "directory": ".open-next/assets",
-    "binding": "ASSETS",
-  },
   "observability": {
     "enabled": true,
   },
@@ -30,26 +24,21 @@
       "binding": "UPLOADS",
       "bucket_name": "widget-prod-uploads",
     },
-    {
-      "binding": "NEXT_INC_CACHE_R2_BUCKET",
-      "bucket_name": "widget-prod-next-cache",
-    },
   ],
-  "services": [
+  "ai": {
+    "binding": "AI",
+  },
+  "vectorize": [
     {
-      "binding": "WORKER_SELF_REFERENCE",
-      "service": "cogni",
+      "binding": "VECTOR_INDEX",
+      "index_name": "cogni-kb-vectors",
     },
   ],
   "durable_objects": {
     "bindings": [
       {
-        "name": "NEXT_CACHE_DO_QUEUE",
-        "class_name": "DOQueueHandler",
-      },
-      {
-        "name": "NEXT_TAG_CACHE_DO_SHARDED",
-        "class_name": "DOShardedTagCache",
+        "name": "CONVERSATION_ROOM",
+        "class_name": "ConversationRoomDO",
       },
     ],
   },
@@ -58,19 +47,24 @@
       "tag": "v1",
       "new_sqlite_classes": ["DOQueueHandler", "DOShardedTagCache"],
     },
+    {
+      "tag": "v2",
+      "deleted_classes": ["DOQueueHandler", "DOShardedTagCache"],
+      "new_sqlite_classes": ["ConversationRoomDO"],
+    },
   ],
-  "vars": {
-    "ENV": "production",
-    "NODE_ENV": "production",
-    "NEXTJS_ENV": "production",
-    "BETTER_AUTH_URL": "https://cogni.falakgala.dev",
-    "APP_ROOT_DOMAIN": "cogni.falakgala.dev",
-    "CLOUDFLARE_ACCOUNT_ID": "598a393819cd44e21ef2145dabea9a2f",
-    "R2_BUCKET_NAME": "widget-prod-uploads",
-    "SEARCH_INDEX": "widget-prod-search",
-    "WIDGET_MODEL_PROVIDER": "GOOGLE",
-    "WIDGET_MODEL_NAME": "gemini-2.5-flash",
-  },
+  "workflows": [
+    {
+      "name": "cogni-onboarding-crawl",
+      "binding": "ONBOARDING_WORKFLOW",
+      "class_name": "OnboardingCrawlWorkflow",
+    },
+    {
+      "name": "cogni-source-sync",
+      "binding": "SOURCE_SYNC_WORKFLOW",
+      "class_name": "SourceSyncWorkflow",
+    },
+  ],
   "queues": {
     "producers": [
       {
@@ -91,6 +85,16 @@
   "triggers": {
     "crons": ["0 3 * * *"],
   },
+  "vars": {
+    "ENV": "production",
+    "BETTER_AUTH_URL": "https://cogni.falakgala.dev",
+    "APP_ROOT_DOMAIN": "cogni.falakgala.dev",
+    "ADMIN_ALLOWLIST_EMAILS": "galafalak09@gmail.com",
+    "ALLOW_INVITED_CLIENT_LOGIN": "false",
+    "OPENROUTER_FREE_MODEL": "openrouter/free",
+    "CLOUDFLARE_ACCOUNT_ID": "598a393819cd44e21ef2145dabea9a2f",
+    "R2_BUCKET_NAME": "widget-prod-uploads",
+  },
   "env": {
     "development": {
       "d1_databases": [
@@ -106,29 +110,36 @@
           "binding": "UPLOADS",
           "bucket_name": "widget-development",
         },
-        {
-          "binding": "NEXT_INC_CACHE_R2_BUCKET",
-          "bucket_name": "widget-development-next-cache",
-        },
       ],
-      "services": [
+      "ai": {
+        "binding": "AI",
+      },
+      "vectorize": [
         {
-          "binding": "WORKER_SELF_REFERENCE",
-          "service": "cogni-development",
+          "binding": "VECTOR_INDEX",
+          "index_name": "cogni-kb-vectors-dev",
         },
       ],
       "durable_objects": {
         "bindings": [
           {
-            "name": "NEXT_CACHE_DO_QUEUE",
-            "class_name": "DOQueueHandler",
-          },
-          {
-            "name": "NEXT_TAG_CACHE_DO_SHARDED",
-            "class_name": "DOShardedTagCache",
+            "name": "CONVERSATION_ROOM",
+            "class_name": "ConversationRoomDO",
           },
         ],
       },
+      "workflows": [
+        {
+          "name": "cogni-onboarding-crawl-dev",
+          "binding": "ONBOARDING_WORKFLOW",
+          "class_name": "OnboardingCrawlWorkflow",
+        },
+        {
+          "name": "cogni-source-sync-dev",
+          "binding": "SOURCE_SYNC_WORKFLOW",
+          "class_name": "SourceSyncWorkflow",
+        },
+      ],
       "queues": {
         "producers": [
           {
@@ -139,15 +150,13 @@
       },
       "vars": {
         "ENV": "development",
-        "NODE_ENV": "production",
-        "NEXTJS_ENV": "production",
         "UPLOAD_STORAGE": "r2",
-        "BETTER_AUTH_URL": "http://127.0.0.1:8787",
+        "BETTER_AUTH_URL": "http://127.0.0.1:3000",
         "APP_ROOT_DOMAIN": "cogni.falakgala.dev",
+        "ADMIN_ALLOWLIST_EMAILS": "galafalak09@gmail.com",
+        "ALLOW_INVITED_CLIENT_LOGIN": "true",
+        "OPENROUTER_FREE_MODEL": "openrouter/free",
         "R2_BUCKET_NAME": "widget-development",
-        "SEARCH_INDEX": "cogni-search-development",
-        "WIDGET_MODEL_PROVIDER": "GOOGLE",
-        "WIDGET_MODEL_NAME": "gemini-2.5-flash",
       },
     },
   },

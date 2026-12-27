@@ -1,11 +1,8 @@
-import "server-only";
-
-import { cookies, headers } from "next/headers";
-import { cache } from "react";
-import { redirect } from "next/navigation";
+import { redirect } from "@tanstack/react-router";
+import { getCookie, getRequestHeaders } from "@tanstack/react-start/server";
 
 import { ensureDefaultWorkspace } from "@/lib/auth/provision-workspace";
-import { getAuth } from "@/lib/auth/server";
+import { getAuth, isAgencyAdminEmail } from "@/lib/auth/server";
 import { getDb } from "@/lib/db/client";
 
 export async function listUserWorkspaces(userId: string) {
@@ -18,37 +15,42 @@ export async function listUserWorkspaces(userId: string) {
   });
 }
 
-export const requireAuth = cache(async function requireAuth() {
+export async function requireAuth() {
+  const headers = getRequestHeaders();
   const session = await getAuth().api.getSession({
-    headers: await headers(),
+    headers,
   });
 
   if (!session) {
-    redirect("/");
+    throw redirect({ to: "/sign-in" });
   }
 
   return session;
-});
+}
 
-export const requireDashboardContext = cache(async function requireDashboardContext() {
+export async function requireDashboardContext() {
   const session = await requireAuth();
-
   const db = getDb();
-  await ensureDefaultWorkspace(db, session.user);
-  const cookieStore = await cookies();
-  const activeWorkspaceId = cookieStore.get("active_workspace_id")?.value;
+
+  if (isAgencyAdminEmail(session.user.email)) {
+    await ensureDefaultWorkspace(db, session.user);
+  }
+
+  const activeWorkspaceId = getCookie("active_workspace_id");
   const memberships = await listUserWorkspaces(session.user.id);
   const membership =
     memberships.find((entry) => entry.workspaceId === activeWorkspaceId) ?? memberships[0];
 
   if (!membership) {
-    redirect("/");
+    throw redirect({ to: "/sign-in" });
   }
 
   return {
     db,
     membership,
+    memberships,
+    isAdmin: isAgencyAdminEmail(session.user.email),
     session,
     workspace: membership.workspace,
   };
-});
+}

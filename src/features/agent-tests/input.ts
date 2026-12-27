@@ -63,7 +63,7 @@ export const agentTestRunInputSchema = z.object({
       z.object({
         id: z.string().uuid(),
         status: z.enum(["passed", "mismatch", "error", "not_run"]),
-        modelProvider: z.enum(["OPENAI", "GOOGLE"]).optional(),
+        modelProvider: z.enum(["OPENAI", "OPENROUTER"]).optional(),
         modelName: z.string().min(1).max(120).optional(),
         configFingerprint: z
           .string()
@@ -82,7 +82,7 @@ export const agentTestEvaluationContextSchema = z.object({
   version: z.literal(1),
   configFingerprint: z.string().regex(/^[a-f0-9]{64}$/),
   configBasis: z.literal("widget-draft-revision-v1"),
-  modelProvider: z.enum(["OPENAI", "GOOGLE"]),
+  modelProvider: z.enum(["OPENAI", "OPENROUTER"]),
   modelName: z.string().min(1).max(120),
   cases: z
     .array(
@@ -122,7 +122,7 @@ export type AgentTestImprovement = {
   evaluationReferences: {
     configBasis: "widget-draft-revision-v1";
     configFingerprint: string;
-    modelProvider: "OPENAI" | "GOOGLE";
+    modelProvider: "OPENAI" | "OPENROUTER";
     modelName: string;
     sources: { documentId: string; revisionId: string | null; revisionNumber: number | null }[];
   };

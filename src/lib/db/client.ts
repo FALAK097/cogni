@@ -1,24 +1,19 @@
-import "../cloudflare/server-only";
-
 import { drizzle, type AnyD1Database, type DrizzleD1Database } from "drizzle-orm/d1";
-import { cache } from "react";
 
-import * as schema from "@/lib/db/schema";
-import * as relations from "./relations";
-import { env } from "@/lib/env/server";
+import { readWorkerEnv } from "@/lib/cloudflare/bindings";
 import {
   getLocalD1Database,
   getLocalStoreFromClient,
   runLocalWriteTransaction,
 } from "@/lib/db/local-d1";
+import * as relations from "@/lib/db/relations";
+import * as schema from "@/lib/db/schema";
+import { env } from "@/lib/env/server";
 
 const fullSchema = { ...schema, ...relations };
 
 function resolveD1Binding(): AnyD1Database | undefined {
-  const cfContext = (
-    globalThis as unknown as Record<symbol, { env?: { DB?: AnyD1Database } } | undefined>
-  )[Symbol.for("__cloudflare-context__")];
-  return cfContext?.env?.DB;
+  return readWorkerEnv()?.DB as AnyD1Database | undefined;
 }
 
 export function createDbForUrl(databaseUrl?: string) {
@@ -31,17 +26,14 @@ export type Db = DrizzleD1Database<typeof fullSchema> & {
   $client: AnyD1Database;
 };
 
-export const getDb = cache(() => createDbForUrl() as Db);
+export function getDb(): Db {
+  return createDbForUrl() as Db;
+}
 
 export function isInteractiveTransactionSupported(database: Db): boolean {
   return getLocalStoreFromClient(database.$client) !== null;
 }
 
-/**
- * Runs a multi-statement write operation inside a real SQLite transaction locally
- * (where `node:sqlite` supports `BEGIN IMMEDIATE` / `SAVEPOINT`), or sequentially
- * on Cloudflare D1 where interactive SQL `BEGIN` statements are disallowed.
- */
 export async function runDbWriteOperation<T>(
   database: Db,
   operation: (executor: Db) => Promise<T>,

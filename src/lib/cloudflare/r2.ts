@@ -1,5 +1,3 @@
-import "server-only";
-
 import {
   DeleteObjectCommand,
   GetObjectCommand,
@@ -7,6 +5,7 @@ import {
   S3Client,
 } from "@aws-sdk/client-s3";
 
+import { readWorkerEnv } from "@/lib/cloudflare/bindings";
 import { env } from "@/lib/env/server";
 
 type R2BucketObject = {
@@ -24,10 +23,7 @@ type R2BucketBinding = {
 };
 
 function resolveR2Bucket(): R2BucketBinding | undefined {
-  const cfContext = (
-    globalThis as unknown as Record<symbol, { env?: { UPLOADS?: R2BucketBinding } } | undefined>
-  )[Symbol.for("__cloudflare-context__")];
-  return cfContext?.env?.UPLOADS;
+  return readWorkerEnv()?.UPLOADS as R2BucketBinding | undefined;
 }
 
 function createS3R2Client(): S3Client | null {

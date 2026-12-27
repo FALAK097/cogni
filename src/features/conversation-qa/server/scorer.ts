@@ -1,5 +1,3 @@
-import "server-only";
-
 import { generateText, Output } from "ai";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";

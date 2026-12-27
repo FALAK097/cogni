@@ -1,5 +1,3 @@
-import "server-only";
-
 import { Composio, type AuthSchemeType } from "@composio/core";
 import { z } from "zod";
 
@@ -130,26 +128,6 @@ export async function getOrCreateAuthConfig(composio: Composio, toolkit: string)
       credentials: {
         client_id: env.GOOGLE_CLIENT_ID,
         client_secret: env.GOOGLE_CLIENT_SECRET,
-      },
-    });
-    return created.id;
-  }
-
-  if (usesCustomDiscordBotAuth) {
-    if (!env.DISCORD_CLIENT_ID || !env.DISCORD_CLIENT_SECRET || !env.DISCORD_BOT_TOKEN) {
-      throw new Error(
-        "Discord Bot requires DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET, and DISCORD_BOT_TOKEN.",
-      );
-    }
-    const created = await composio.authConfigs.create(toolkit, {
-      type: "use_custom_auth",
-      authScheme: "OAUTH2",
-      name: "Cogni Discord Bot connection",
-      credentials: {
-        client_id: env.DISCORD_CLIENT_ID,
-        client_secret: env.DISCORD_CLIENT_SECRET,
-        bearer_token: env.DISCORD_BOT_TOKEN,
-        generic_id: env.DISCORD_BOT_PERMISSIONS,
       },
     });
     return created.id;

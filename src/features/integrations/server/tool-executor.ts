@@ -1,5 +1,3 @@
-import "server-only";
-
 import { Composio } from "@composio/core";
 import { and, eq } from "drizzle-orm";
 import { Resend } from "resend";

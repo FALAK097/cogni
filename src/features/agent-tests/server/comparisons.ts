@@ -1,5 +1,3 @@
-import "server-only";
-
 import { randomUUID } from "node:crypto";
 import { and, eq, inArray } from "drizzle-orm";
 
@@ -220,18 +218,15 @@ export async function replayAgentTestComparison(
       throw new Error("Preview evidence could not be verified.");
     }
 
-    if (widget.modelProvider !== "OPENAI" && widget.modelProvider !== "GOOGLE") {
+    if (widget.modelProvider !== "OPENAI" && widget.modelProvider !== "OPENROUTER") {
       throw new Error("The current model configuration is unavailable.");
     }
-    const currentIdentity = resolveAgentTestModelIdentity(
-      {
-        id: widget.id,
-        updatedAt: widget.updatedAt,
-        modelProvider: widget.modelProvider,
-        modelName: widget.modelName,
-      },
-      { provider: env.WIDGET_MODEL_PROVIDER, modelName: env.WIDGET_MODEL_NAME },
-    );
+    const currentIdentity = resolveAgentTestModelIdentity({
+      id: widget.id,
+      updatedAt: widget.updatedAt,
+      modelProvider: widget.modelProvider,
+      modelName: widget.modelName,
+    });
     if (
       evidence.configFingerprint !== currentIdentity.configFingerprint ||
       evidence.modelProvider !== currentIdentity.modelProvider ||

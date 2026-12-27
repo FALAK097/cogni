@@ -1,4 +1,3 @@
-import "server-only";
 import type { TextStreamPart, ToolSet } from "ai";
 
 import type { MessageJson } from "@/features/conversations/server/conversation-service";

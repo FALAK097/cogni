@@ -1,8 +1,14 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "react", "jsx-a11y", "nextjs", "oxc"],
+  "plugins": ["typescript", "react", "jsx-a11y", "oxc"],
   "categories": {
     "correctness": "error"
   },
-  "ignorePatterns": [".next/**", "src/generated/**"]
+  "ignorePatterns": [
+    "dist/**",
+    ".wrangler/**",
+    ".cloudflare/**",
+    "src/routeTree.gen.ts",
+    "cloudflare-env.d.ts"
+  ]
 }

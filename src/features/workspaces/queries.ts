@@ -1,5 +1,3 @@
-import "server-only";
-
 import { getDb } from "@/lib/db/client";
 
 export async function getWorkspaceMembers(workspaceId: string) {

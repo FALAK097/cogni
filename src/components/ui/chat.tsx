@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { format, isToday, isYesterday } from "date-fns";
 import { cva, type VariantProps } from "class-variance-authority";
 
@@ -361,13 +360,13 @@ export function ChatCitationChip({
       <div className="flex items-center justify-between border-t border-border/40 px-2.5 py-1.5 text-[11px] text-muted-foreground">
         <span>Source document</span>
         {href ? (
-          <Link
+          <a
             href={href}
             className="inline-flex items-center gap-1 font-medium text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             <span>Inspect in Knowledge</span>
             <ExternalLink className="size-3" aria-hidden="true" />
-          </Link>
+          </a>
         ) : null}
       </div>
     </details>

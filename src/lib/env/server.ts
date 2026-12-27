@@ -1,40 +1,38 @@
 import { z } from "zod";
 
+import { readWorkerEnv } from "@/lib/cloudflare/bindings";
+
 const serverEnvShape = {
-  ENV: z.enum(["development", "production"]),
+  ENV: z.enum(["development", "production"]).default("development"),
   DATABASE_URL: z.string().min(1).optional(),
   BETTER_AUTH_SECRET: z.string().min(32),
   BETTER_AUTH_URL: z.url(),
+  APP_ROOT_DOMAIN: z.string().min(1).default("cogni.falakgala.dev"),
+  ADMIN_ALLOWLIST_EMAILS: z.string().min(1).default("galafalak09@gmail.com"),
+  ALLOW_INVITED_CLIENT_LOGIN: z.enum(["true", "false"]).default("false"),
   GOOGLE_CLIENT_ID: z.string().min(1).optional(),
   GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
   LOCAL_DEV_EMAIL_PASSWORD_AUTH: z.string().optional(),
   UPLOAD_STORAGE: z.enum(["local", "r2"]).optional(),
   CLOUDFLARE_ACCOUNT_ID: z.string().min(1).optional(),
   CLOUDFLARE_API_TOKEN: z.string().min(1).optional(),
-  CLOUDFLARE_AI_SEARCH_TOKEN: z.string().min(1).optional(),
-  CLOUDFLARE_INGESTION_QUEUE_URL: z.url().optional(),
   INGESTION_SHARED_SECRET: z.string().min(32).optional(),
   INGESTION_RECLAIM_STALE: z.enum(["true", "false"]).default("true"),
   R2_BUCKET_NAME: z.string().min(1).optional(),
   R2_ACCESS_KEY_ID: z.string().min(1).optional(),
   R2_SECRET_ACCESS_KEY: z.string().min(1).optional(),
-  SEARCH_INDEX: z.string().min(1).optional(),
   OPENAI_API_KEY: z.string().min(1).optional(),
-  GEMINI_API_KEY: z.string().min(1).optional(),
+  OPENROUTER_API_KEY: z.string().min(1).optional(),
+  OPENROUTER_FREE_MODEL: z.string().min(1).default("openrouter/free"),
+  FIRECRAWL_API_KEY: z.string().min(1).optional(),
+  CONTEXT_DEV_API_KEY: z.string().min(1).optional(),
   COMPOSIO_API_KEY: z.string().min(1).optional(),
   COMPOSIO_WEBHOOK_SECRET: z.string().min(16).optional(),
   CRON_SECRET: z.string().min(16).optional(),
-  DISCORD_CLIENT_ID: z.string().min(1).optional(),
-  DISCORD_CLIENT_SECRET: z.string().min(1).optional(),
-  DISCORD_BOT_TOKEN: z.string().min(1).optional(),
-  DISCORD_PUBLIC_KEY: z.string().min(1).optional(),
-  DISCORD_BOT_PERMISSIONS: z.string().regex(/^\d+$/).default("274878221376"),
   RESEND_API_KEY: z.string().min(1).optional(),
   RESEND_FROM_EMAIL: z.string().min(3).optional(),
-  RESEND_REPLY_TO: z.email().default("hi@falakgala.dev"),
+  RESEND_REPLY_TO: z.email().default("galafalak09@gmail.com"),
   RESEND_WEBHOOK_SECRET: z.string().min(1).optional(),
-  WIDGET_MODEL_PROVIDER: z.enum(["OPENAI", "GOOGLE"]).optional(),
-  WIDGET_MODEL_NAME: z.string().optional(),
 };
 
 const serverEnvSchema = z.object(serverEnvShape);
@@ -42,28 +40,32 @@ const serverEnvSchema = z.object(serverEnvShape);
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
 
 const skipValidationDefaults: Partial<Record<keyof ServerEnv, string>> = {
+  ENV: "development",
+  APP_ROOT_DOMAIN: "cogni.falakgala.dev",
+  ADMIN_ALLOWLIST_EMAILS: "galafalak09@gmail.com",
+  ALLOW_INVITED_CLIENT_LOGIN: "false",
   INGESTION_RECLAIM_STALE: "true",
-  DISCORD_BOT_PERMISSIONS: "274878221376",
-  RESEND_REPLY_TO: "hi@falakgala.dev",
+  OPENROUTER_FREE_MODEL: "openrouter/free",
+  RESEND_REPLY_TO: "galafalak09@gmail.com",
 };
 
 function readRawRuntimeEnv(): Record<string, string | undefined> {
-  const cfContext = (
-    globalThis as unknown as Record<symbol, { env?: Record<string, unknown> } | undefined>
-  )[Symbol.for("__cloudflare-context__")];
+  const workerEnv = readWorkerEnv() as Record<string, unknown> | undefined;
   const merged: Record<string, string | undefined> = {};
 
-  if (cfContext?.env) {
-    for (const [key, value] of Object.entries(cfContext.env)) {
+  if (workerEnv) {
+    for (const [key, value] of Object.entries(workerEnv)) {
       if (typeof value === "string" && value !== "") {
         merged[key] = value;
       }
     }
   }
 
-  for (const [key, value] of Object.entries(process.env)) {
-    if (typeof value === "string" && value !== "" && merged[key] === undefined) {
-      merged[key] = value;
+  if (typeof process !== "undefined" && process.env) {
+    for (const [key, value] of Object.entries(process.env)) {
+      if (typeof value === "string" && value !== "" && merged[key] === undefined) {
+        merged[key] = value;
+      }
     }
   }
 
@@ -72,7 +74,10 @@ function readRawRuntimeEnv(): Record<string, string | undefined> {
 
 function resolveValidatedEnv(): ServerEnv {
   const raw = readRawRuntimeEnv();
-  if (raw.SKIP_ENV_VALIDATION ?? process.env.SKIP_ENV_VALIDATION) {
+  if (
+    raw.SKIP_ENV_VALIDATION ||
+    (typeof process !== "undefined" && process.env?.SKIP_ENV_VALIDATION)
+  ) {
     const partial: Record<string, string | undefined> = { ...skipValidationDefaults };
     for (const key of Object.keys(serverEnvShape)) {
       if (raw[key] !== undefined) {
@@ -84,7 +89,7 @@ function resolveValidatedEnv(): ServerEnv {
 
   const parsed = serverEnvSchema.safeParse(raw);
   if (!parsed.success) {
-    console.error("❌ Invalid environment variables:", parsed.error.issues);
+    console.error("Invalid environment variables:", parsed.error.issues);
     throw new Error("Invalid environment variables");
   }
   return parsed.data;

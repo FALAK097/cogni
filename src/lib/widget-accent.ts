@@ -1,2 +1,2 @@
-/** Single brand color used across the app UI, widget defaults, and database seeds. */
-export const BRAND_COLOR = "#7c3aed" as const;
+/** Default Cogni Deep Forest Pine accent used for new workspaces and unstyled widget fallbacks. */
+export const BRAND_COLOR = "#2d6a4f" as const;

@@ -99,10 +99,21 @@ export const workspace = sqliteTable(
     logo: text(),
     brandColor: text().default(BRAND_COLOR).notNull(),
     timezone: text().default("UTC").notNull(),
+    status: text().default("DEMO").notNull(),
+    tradeVertical: text().default("GENERAL_SERVICE").notNull(),
+    websiteUrl: text(),
+    phone: text(),
+    serviceAreas: text().default("[]").notNull(),
+    businessHours: text(),
+    demoSlug: text(),
+    avatarSeed: text(),
     createdAt: timestampString().default(isoNowDefault).notNull(),
     updatedAt: timestampString().notNull(),
   },
-  (table) => [uniqueIndex("workspace_slug_key").on(table.slug)],
+  (table) => [
+    uniqueIndex("workspace_slug_key").on(table.slug),
+    uniqueIndex("workspace_demoSlug_key").on(table.demoSlug),
+  ],
 );
 
 export const workspaceMember = sqliteTable(
@@ -132,6 +143,12 @@ export const contact = sqliteTable(
     name: text().notNull(),
     email: text(),
     phone: text(),
+    address: text(),
+    zipCode: text(),
+    urgency: text().default("NORMAL").notNull(),
+    leadStatus: text().default("NEW").notNull(),
+    serviceType: text(),
+    customFields: text().default("{}").notNull(),
     source: text().default("WIDGET").notNull(),
     capturedAt: numeric(),
     captureContext: text().default("{}").notNull(),
@@ -178,6 +195,8 @@ export const conversation = sqliteTable(
     id: text().primaryKey().notNull(),
     subject: text().notNull(),
     status: text().default("OPEN").notNull(),
+    priority: text().default("NORMAL").notNull(),
+    isDemo: integer({ mode: "boolean" }).default(false).notNull(),
     snoozedUntil: timestampString(),
     channel: text().default("WIDGET").notNull(),
     externalThreadId: text(),
@@ -338,7 +357,7 @@ export const conversationQaEvaluation = sqliteTable(
     ),
     check(
       "conversation_qa_evaluation_model_check",
-      sql`(${table.modelProvider} is null or ${table.modelProvider} in ('OPENAI', 'GOOGLE')) and (${table.modelName} is null or length(${table.modelName}) between 1 and 256)`,
+      sql`(${table.modelProvider} is null or ${table.modelProvider} in ('OPENAI', 'OPENROUTER')) and (${table.modelName} is null or length(${table.modelName}) between 1 and 256)`,
     ),
     check(
       "conversation_qa_evaluation_usage_check",
@@ -525,7 +544,7 @@ export const agentTestRun = sqliteTable(
       version: 1;
       configFingerprint: string;
       configBasis: "widget-draft-revision-v1";
-      modelProvider: "OPENAI" | "GOOGLE";
+      modelProvider: "OPENAI" | "OPENROUTER";
       modelName: string;
       cases: {
         id: string;
@@ -583,7 +602,7 @@ export const agentTestImprovement = sqliteTable(
       .$type<{
         configBasis: "widget-draft-revision-v1";
         configFingerprint: string;
-        modelProvider: "OPENAI" | "GOOGLE";
+        modelProvider: "OPENAI" | "OPENROUTER";
         modelName: string;
         sources: { documentId: string; revisionId: string | null; revisionNumber: number | null }[];
       }>()
@@ -652,13 +671,13 @@ export const agentTestComparison = sqliteTable(
     baselineReferences: text({ mode: "json" }).$type<{
       configBasis: "widget-draft-revision-v1";
       configFingerprint: string;
-      modelProvider: "OPENAI" | "GOOGLE";
+      modelProvider: "OPENAI" | "OPENROUTER";
       modelName: string;
       sources: { documentId: string; revisionId: string | null; revisionNumber: number | null }[];
     } | null>(),
     replayReferences: text({ mode: "json" }).$type<{
       configFingerprint: string;
-      modelProvider: "OPENAI" | "GOOGLE";
+      modelProvider: "OPENAI" | "OPENROUTER";
       modelName: string;
       sources: { documentId: string; revisionId: string | null; revisionNumber: number | null }[];
     } | null>(),
@@ -720,7 +739,7 @@ export const agentTestPublishCheck = sqliteTable(
     candidateRequestDigest: text(),
     baselineReferences: text({ mode: "json" }).$type<{
       configFingerprint: string;
-      modelProvider: "OPENAI" | "GOOGLE";
+      modelProvider: "OPENAI" | "OPENROUTER";
       modelName: string;
       results: {
         caseId: string;
@@ -730,7 +749,7 @@ export const agentTestPublishCheck = sqliteTable(
     } | null>(),
     candidateReferences: text({ mode: "json" }).$type<{
       configFingerprint: string;
-      modelProvider: "OPENAI" | "GOOGLE";
+      modelProvider: "OPENAI" | "OPENROUTER";
       modelName: string;
       results: {
         caseId: string;
@@ -869,6 +888,17 @@ export const widget = sqliteTable(
     leadCaptureMessageThreshold: integer().default(4).notNull(),
     enableBrochure: integer({ mode: "boolean" }).default(false).notNull(),
     brochureSuggestionText: text().default("Receive Brochure").notNull(),
+    openUiEnabled: integer({ mode: "boolean" }).default(true).notNull(),
+    avatarStyle: text().default("WINKFOLD").notNull(),
+    avatarVariant: text().default("bauhaus").notNull(),
+    defaultCountryCode: text().default("US").notNull(),
+    emergencyPhone: text(),
+    starterPrompts: text().default("[]").notNull(),
+    visitorCaptureConfig: text()
+      .default(
+        '{"triggerMode":"ON_FIRST_CONVO","messageThreshold":2,"intentKeywords":["quote","estimate","book","schedule","emergency","callback"],"fields":{"name":{"enabled":true,"required":true},"email":{"enabled":true,"required":true},"phone":{"enabled":true,"required":false},"address":{"enabled":false,"required":false},"zipCode":{"enabled":false,"required":false}},"customFields":[]}',
+      )
+      .notNull(),
     authorizedDomains: text().default("[]").notNull(),
     publishedVersion: integer().default(0).notNull(),
     createdAt: numeric().default(isoNowDefault).notNull(),
@@ -985,6 +1015,10 @@ export const document = sqliteTable(
     mimeType: text(),
     status: text().default("PROCESSING").notNull(),
     errorMessage: text(),
+    syncIntervalHours: integer(),
+    lastSyncedAt: timestampString(),
+    nextSyncAt: timestampString(),
+    pageCount: integer().default(1).notNull(),
     createdAt: numeric().default(isoNowDefault).notNull(),
     updatedAt: numeric().notNull(),
     workspaceId: text()
@@ -1457,5 +1491,67 @@ export const chatStateQueue = sqliteTable(
   (table) => [
     index("chat_state_queues_key_seq_idx").on(table.keyPrefix, table.threadId, table.seq),
     index("chat_state_queues_expires_idx").on(table.expiresAt),
+  ],
+);
+
+export const qaPair = sqliteTable(
+  "qa_pair",
+  {
+    id: text().primaryKey().notNull(),
+    workspaceId: text()
+      .notNull()
+      .references(() => workspace.id, { onDelete: "cascade", onUpdate: "cascade" }),
+    question: text().notNull(),
+    answer: text().notNull(),
+    category: text().default("GENERAL").notNull(),
+    enabled: integer({ mode: "boolean" }).default(true).notNull(),
+    createdAt: timestampString().default(isoNowDefault).notNull(),
+    updatedAt: timestampString().notNull(),
+  },
+  (table) => [index("qa_pair_workspaceId_enabled_idx").on(table.workspaceId, table.enabled)],
+);
+
+export const integrationToolPolicy = sqliteTable(
+  "integration_tool_policy",
+  {
+    id: text().primaryKey().notNull(),
+    workspaceId: text()
+      .notNull()
+      .references(() => workspace.id, { onDelete: "cascade", onUpdate: "cascade" }),
+    provider: text().notNull(),
+    toolName: text().notNull(),
+    enabled: integer({ mode: "boolean" }).default(true).notNull(),
+    executionMode: text().default("AUTO").notNull(),
+    config: text().default("{}").notNull(),
+    updatedAt: timestampString().notNull(),
+  },
+  (table) => [
+    uniqueIndex("integration_tool_policy_workspace_provider_tool_key").on(
+      table.workspaceId,
+      table.provider,
+      table.toolName,
+    ),
+    index("integration_tool_policy_workspaceId_idx").on(table.workspaceId),
+  ],
+);
+
+export const workspaceWebhook = sqliteTable(
+  "workspace_webhook",
+  {
+    id: text().primaryKey().notNull(),
+    workspaceId: text()
+      .notNull()
+      .references(() => workspace.id, { onDelete: "cascade", onUpdate: "cascade" }),
+    url: text().notNull(),
+    events: text().default("[]").notNull(),
+    secretHash: text().notNull(),
+    enabled: integer({ mode: "boolean" }).default(true).notNull(),
+    lastStatus: integer(),
+    lastError: text(),
+    createdAt: timestampString().default(isoNowDefault).notNull(),
+    updatedAt: timestampString().notNull(),
+  },
+  (table) => [
+    index("workspace_webhook_workspaceId_enabled_idx").on(table.workspaceId, table.enabled),
   ],
 );

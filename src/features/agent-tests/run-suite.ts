@@ -11,7 +11,7 @@ export type AgentTestSuiteCase = {
 export type AgentTestSuiteEvidence = {
   outcome: "answer" | "handoff" | "error";
   grounded: boolean;
-  modelProvider?: "OPENAI" | "GOOGLE";
+  modelProvider?: "OPENAI" | "OPENROUTER";
   modelName?: string;
   configFingerprint?: string;
   signedEvidence?: string;

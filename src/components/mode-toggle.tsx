@@ -1,22 +1,18 @@
-"use client";
-
-import * as React from "react";
 import { Sun, Moon } from "@/components/icons";
-import { useTheme } from "next-themes";
 
+import { useTheme } from "@/components/theme-provider";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 export function ModeToggle() {
-  const { setTheme, theme, resolvedTheme } = useTheme();
+  const { setTheme, resolvedTheme } = useTheme();
 
   function handleToggle() {
     const style = document.createElement("style");
     style.appendChild(document.createTextNode("*,*::before,*::after{transition:none!important}"));
     document.head.appendChild(style);
     void window.getComputedStyle(document.body).opacity;
-    const current = resolvedTheme ?? theme;
-    setTheme(current === "dark" ? "light" : "dark");
+    setTheme(resolvedTheme === "dark" ? "light" : "dark");
     window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => {
         style.remove();
@@ -26,7 +22,7 @@ export function ModeToggle() {
 
   const button = (
     <Button
-      className="relative size-11 shrink-0 hover:bg-transparent sm:size-9"
+      className="relative size-9 shrink-0 hover:bg-accent"
       variant="ghost"
       size="icon"
       onClick={handleToggle}

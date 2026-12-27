@@ -1,5 +1,3 @@
-import "server-only";
-
 import { and, asc, desc, eq, gt, inArray, isNotNull, isNull, lt, lte, or, sql } from "drizzle-orm";
 
 import type { Db } from "@/lib/db/client";

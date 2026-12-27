@@ -1,5 +1,3 @@
-import "../../../lib/cloudflare/server-only";
-
 import { createHash } from "node:crypto";
 import * as orm from "drizzle-orm";
 import type { Db } from "@/lib/db/client";
