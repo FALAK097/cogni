@@ -203,7 +203,9 @@ export async function runSourceSync({
         }
         throw insertError;
       }
-      await db.delete(documentChunkTable).where(eq(documentChunkTable.documentId, doc.id));
+      for (const idBatch of chunkArray(obsoleteChunkIds, 80)) {
+        await db.delete(documentChunkTable).where(inArray(documentChunkTable.id, idBatch));
+      }
 
       if (currentRev) {
         await db
