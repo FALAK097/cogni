@@ -403,6 +403,41 @@ export const resyncDocumentSource = createServerFn({ method: "POST" })
     }
   });
 
+export const setDocumentSourceEnabled = createServerFn({ method: "POST" })
+  .validator(z.object({ documentId: sourceId, enabled: z.boolean() }))
+  .handler(async ({ data }) => {
+    const { db, workspace } = await requireKnowledgeManager();
+    const scope = and(
+      eq(documentTable.workspaceId, workspace.id),
+      eq(documentTable.id, data.documentId),
+    );
+    const [source] = await db
+      .select({ id: documentTable.id, status: documentTable.status })
+      .from(documentTable)
+      .where(scope)
+      .limit(1);
+    if (!source) throw new Error("Source not found.");
+    if (source.status === "PROCESSING") throw new Error("Wait for indexing to finish first.");
+    const [chunk] = await db
+      .select({ id: documentChunkTable.id })
+      .from(documentChunkTable)
+      .where(eq(documentChunkTable.documentId, data.documentId))
+      .limit(1);
+    const nextStatus = data.enabled ? (chunk ? "READY" : "FAILED") : "DISABLED";
+    const [updated] = await db
+      .update(documentTable)
+      .set({
+        status: nextStatus,
+        errorMessage:
+          data.enabled && !chunk ? "No indexed content is available. Retry indexing." : null,
+        updatedAt: new Date().toISOString(),
+      })
+      .where(scope)
+      .returning({ id: documentTable.id, status: documentTable.status });
+    if (!updated) throw new Error("Source not found.");
+    return updated;
+  });
+
 export const deleteDocumentSource = createServerFn({ method: "POST" })
   .validator(z.object({ documentId: z.string().min(1) }))
   .handler(async ({ data }) => {

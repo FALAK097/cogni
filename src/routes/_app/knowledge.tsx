@@ -13,6 +13,8 @@ import {
   Globe,
   Loader2,
   Pencil,
+  Pause,
+  Play,
   Plus,
   RefreshCw,
   Trash2,
@@ -36,6 +38,7 @@ import {
   renameSource,
   type KnowledgeDocumentRow,
   resyncDocumentSource,
+  setDocumentSourceEnabled,
   uploadFileSource,
   upsertQaPair,
   type KnowledgeQaRow,
@@ -271,6 +274,18 @@ function KnowledgePage() {
       toast.success("Source removed.");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not remove source.");
+    }
+  }
+
+  async function handleToggleSource(doc: KnowledgeDocumentRow) {
+    try {
+      await setDocumentSourceEnabled({
+        data: { documentId: doc.id, enabled: doc.status === "DISABLED" },
+      });
+      await refresh();
+      toast.success(doc.status === "DISABLED" ? "Source enabled." : "Source disabled.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not update source.");
     }
   }
 
@@ -878,6 +893,21 @@ function KnowledgePage() {
                         <RefreshCw className={cn("size-4", syncing && "animate-spin")} />
                       </Button>
                     )}
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`${doc.status === "DISABLED" ? "Enable" : "Disable"} ${doc.title}`}
+                      disabled={syncingId !== null || doc.status === "PROCESSING"}
+                      onClick={() => void handleToggleSource(doc)}
+                      className="size-11 text-muted-foreground hover:bg-background hover:text-foreground sm:size-9"
+                    >
+                      {doc.status === "DISABLED" ? (
+                        <Play className="size-4" />
+                      ) : (
+                        <Pause className="size-4" />
+                      )}
+                    </Button>
                     <Button
                       type="button"
                       variant="ghost"
