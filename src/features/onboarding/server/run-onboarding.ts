@@ -535,10 +535,10 @@ export async function executeOnboardingPipeline({
 
     progress.qaPairsCreated = qaPairsCreated;
 
-    // Step 5: Finalize demo
+    // Step 5: Finalize workspace
     progress.currentStep = "finalize-demo";
     progress.stepIndex = 5;
-    progress.label = "Demo ready";
+    progress.label = "Finishing up";
 
     await runStep("finalize-demo", async () => {
       await persistProgress(db, workspaceId, workflowRunId, progress, "COMPLETED", null);

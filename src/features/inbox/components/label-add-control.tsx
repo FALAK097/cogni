@@ -89,7 +89,7 @@ export function LabelAddControl({
         aria-expanded={open}
         aria-label="Add label"
         onClick={() => setOpen((previous) => !previous)}
-        className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full bg-muted px-2.5 text-[11px] font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-7"
+        className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full bg-muted px-2.5 text-[11px] font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-accent hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-7"
       >
         <Plus className="size-3" aria-hidden="true" />
         Label
@@ -99,7 +99,7 @@ export function LabelAddControl({
         <div
           data-inbox-overlay="true"
           aria-label="Add label"
-          className="absolute top-full left-0 z-40 mt-1.5 w-64 max-w-[calc(100vw-2rem)] rounded-2xl bg-popover p-2 shadow-none"
+          className="absolute top-full left-0 z-40 mt-1.5 w-64 max-w-[calc(100vw-2rem)] rounded-xl bg-surface-subtle p-2 shadow-none"
         >
           <form onSubmit={submit} className="flex items-center gap-1.5">
             <Input
@@ -110,7 +110,7 @@ export function LabelAddControl({
               onChange={(event) => setValue(event.target.value)}
               placeholder="Add label"
               aria-label="New label"
-              className="h-11 min-h-11 min-w-0 flex-1 rounded-full border-0 bg-muted px-3 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring md:h-9 md:min-h-9 md:text-sm"
+              className="h-11 min-h-11 min-w-0 flex-1 rounded-xl border-0 bg-background px-3 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring md:h-9 md:min-h-9 md:text-sm"
             />
             <button
               type="submit"
@@ -129,7 +129,7 @@ export function LabelAddControl({
                   type="button"
                   disabled={addMutation.isPending}
                   onClick={() => addSuggestion(label)}
-                  className="flex min-h-11 w-full items-center rounded-full px-3 text-left text-xs font-medium text-foreground transition-[background-color] duration-150 ease-out hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50 md:min-h-8"
+                  className="flex min-h-11 w-full items-center rounded-lg px-2.5 text-left text-xs font-medium text-foreground transition-[background-color] duration-150 ease-out hover:bg-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50 md:min-h-8"
                 >
                   <span className="truncate">{label}</span>
                 </button>

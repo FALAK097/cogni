@@ -245,7 +245,7 @@ export function ImportLeadsDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="gap-4 rounded-2xl bg-popover p-5 shadow-none ring-0 sm:max-w-md"
+        className="gap-4 rounded-xl bg-popover p-5 shadow-none ring-0 sm:max-w-md"
       >
         <DialogHeader className="flex-row items-center justify-between gap-3 space-y-0">
           <div className="min-w-0">
@@ -303,7 +303,7 @@ export function ImportLeadsDialog({
           </div>
 
           {fileName && (
-            <div className="rounded-xl bg-muted px-3 py-2.5 text-sm text-foreground">
+            <div className="rounded-lg bg-surface-subtle px-3 py-2.5 text-sm text-foreground">
               <div className="truncate text-xs text-muted-foreground">{fileName}</div>
               <div className="mt-0.5 tabular-nums">
                 <span className="font-medium">{rows.length}</span>{" "}

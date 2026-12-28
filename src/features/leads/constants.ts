@@ -22,7 +22,7 @@ const LEAD_URGENCY_LABELS: Record<string, string> = {
 
 const LEAD_SOURCE_LABELS: Record<string, string> = {
   WIDGET: "Widget",
-  DEMO: "Demo",
+  DEMO: "Web chat",
   MANUAL: "Manual",
   API: "API",
   IMPORT: "Import",

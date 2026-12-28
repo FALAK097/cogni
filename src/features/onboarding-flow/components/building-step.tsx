@@ -43,9 +43,9 @@ export function BuildingStep({
   const failedIndex = isFailed ? activeIndex : -1;
   const percent = computePercent(progress, status);
 
-  const heading = isComplete ? "Demo ready" : isFailed ? "Build stopped" : "Building your agent";
+  const heading = isComplete ? "Agent ready" : isFailed ? "Build stopped" : "Building your agent";
   const liveLabel = isComplete
-    ? "Demo ready"
+    ? "Agent ready"
     : isFailed
       ? "Build stopped"
       : (progress?.label ?? (status === "QUEUED" ? "Queued" : "Starting"));
@@ -53,25 +53,21 @@ export function BuildingStep({
   const pagesCrawled = progress?.pagesCrawled ?? 0;
   const chunksIndexed = progress?.chunksIndexed ?? 0;
   const qaPairsCreated = progress?.qaPairsCreated ?? 0;
-
   const errorText = actionError ?? errorMessage ?? "The build stopped unexpectedly.";
 
   return (
-    <section
-      aria-labelledby="onboarding-building-heading"
-      className="rounded-3xl bg-background p-5 sm:p-7"
-    >
+    <section aria-labelledby="onboarding-building-heading">
       <div className="flex min-w-0 items-center gap-3.5">
-        <CogniMascot size={48} mood={isComplete ? "happy" : isFailed ? "idle" : "thinking"} />
+        <CogniMascot size={44} mood={isComplete ? "happy" : isFailed ? "idle" : "thinking"} />
         <h1
           id="onboarding-building-heading"
-          className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
+          className="text-2xl font-semibold tracking-[-0.03em] text-foreground sm:text-3xl"
         >
           {heading}
         </h1>
       </div>
 
-      <div className="mt-5 flex items-center justify-between gap-3">
+      <div className="mt-7 flex items-center justify-between gap-3">
         <output
           aria-live="polite"
           className="min-w-0 truncate text-sm font-medium text-muted-foreground"
@@ -79,20 +75,19 @@ export function BuildingStep({
           {liveLabel}
         </output>
         {percent !== undefined && (
-          <span className="shrink-0 font-display text-lg font-semibold text-foreground tabular-nums">
+          <span className="shrink-0 text-sm font-semibold text-foreground tabular-nums">
             {percent}%
           </span>
         )}
       </div>
-
       <progress
         aria-label="Agent build progress"
         value={percent}
         max={100}
-        className="mt-2 h-2 w-full appearance-none overflow-hidden rounded-full bg-muted [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-primary"
+        className="mt-2 h-1.5 w-full appearance-none overflow-hidden rounded-full bg-muted [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-primary"
       />
 
-      <ol className="mt-5 space-y-0.5 rounded-2xl bg-surface-subtle p-2">
+      <ol className="mt-6 space-y-0.5 rounded-2xl bg-surface-subtle p-2">
         {BUILD_STEPS.map((item, index) => {
           const state =
             isComplete || index < activeIndex
@@ -137,17 +132,15 @@ export function BuildingStep({
         })}
       </ol>
 
-      <div className="mt-4 grid grid-cols-3 gap-2">
+      <div className="mt-6 grid grid-cols-3 gap-3">
         {[
           { label: "Pages", value: pagesCrawled },
           { label: "Chunks", value: chunksIndexed },
           { label: "Q&As", value: qaPairsCreated },
         ].map((stat) => (
-          <div key={stat.label} className="rounded-2xl bg-surface-subtle px-3 py-3">
-            <div className="font-display text-xl font-semibold text-foreground tabular-nums">
-              {stat.value}
-            </div>
-            <div className="mt-0.5 text-xs text-muted-foreground">{stat.label}</div>
+          <div key={stat.label} className="rounded-2xl bg-surface-subtle px-3.5 py-3.5">
+            <div className="text-2xl font-semibold text-foreground tabular-nums">{stat.value}</div>
+            <div className="mt-0.5 text-xs font-medium text-muted-foreground">{stat.label}</div>
           </div>
         ))}
       </div>
@@ -155,7 +148,7 @@ export function BuildingStep({
       {!isFailed && actionError && (
         <p
           role="alert"
-          className="mt-5 rounded-2xl bg-destructive/10 px-3.5 py-3 text-sm text-destructive"
+          className="mt-5 rounded-xl bg-destructive/10 px-3.5 py-3 text-sm text-destructive"
         >
           {actionError}
         </p>
@@ -165,7 +158,7 @@ export function BuildingStep({
         <div className="mt-5 space-y-4">
           <p
             role="alert"
-            className="rounded-2xl bg-destructive/10 px-3.5 py-3 text-sm text-destructive"
+            className="rounded-xl bg-destructive/10 px-3.5 py-3 text-sm text-destructive"
           >
             {errorText}
           </p>
@@ -175,7 +168,7 @@ export function BuildingStep({
               variant="ghost"
               disabled={isRetrying}
               onClick={onBack}
-              className="min-h-11 w-full gap-1.5 rounded-xl px-4 text-sm text-muted-foreground hover:bg-muted hover:text-foreground sm:w-auto"
+              className="min-h-11 w-full gap-1.5 rounded-xl px-4 text-sm sm:w-auto"
             >
               <ArrowLeft className="size-4" />
               Back
@@ -184,7 +177,7 @@ export function BuildingStep({
               type="button"
               disabled={isRetrying}
               onClick={onRetry}
-              className="min-h-12 w-full gap-2 rounded-xl px-5 text-sm font-semibold sm:w-auto"
+              className="min-h-11 w-full gap-2 rounded-xl px-5 text-sm font-semibold sm:w-auto"
             >
               {isRetrying ? (
                 <Loader2 className="size-4 animate-spin" />

@@ -9,12 +9,11 @@ const COBALT = "#2F4BFF";
 const APRICOT = "#FF8A4C";
 const PORCELAIN = "#FFFFFF";
 
-const MAX_PUPIL_OFFSET = 1.8;
+const MAX_PUPIL_OFFSET = 2.2;
 
 /**
- * Cogni's original mascot — "Spark", a soft apricot four-point thought spark
- * with cobalt eyes and a tiny orbiting satellite. Built to stay crisp from
- * 20px favicons up to 80px hero marks, with flat solid brand colors only.
+ * Spark — the Cogni mark. Tracks the cursor with the pupils, keeps a calm blink
+ * and never animates when reduced motion is requested.
  */
 export function CogniMascot({
   size = 32,
@@ -28,6 +27,8 @@ export function CogniMascot({
   className?: string;
 }) {
   const ref = useRef<SVGSVGElement | null>(null);
+  const frameRef = useRef<number | null>(null);
+  const pointerRef = useRef({ x: 0, y: 0 });
   const [pupil, setPupil] = useState({ x: 0, y: 0 });
   const [blinking, setBlinking] = useState(false);
 
@@ -35,23 +36,35 @@ export function CogniMascot({
     if (!trackCursor || typeof window === "undefined") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const handleMove = (event: MouseEvent) => {
+    const apply = () => {
+      frameRef.current = null;
       const el = ref.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
       const cx = rect.left + rect.width / 2;
       const cy = rect.top + rect.height / 2;
-      const dx = event.clientX - cx;
-      const dy = event.clientY - cy;
+      const dx = pointerRef.current.x - cx;
+      const dy = pointerRef.current.y - cy;
       const dist = Math.hypot(dx, dy) || 1;
+      const strength = Math.min(dist / 70, 1);
       setPupil({
-        x: (dx / dist) * Math.min(dist / 70, 1) * MAX_PUPIL_OFFSET,
-        y: (dy / dist) * Math.min(dist / 70, 1) * MAX_PUPIL_OFFSET,
+        x: (dx / dist) * strength * MAX_PUPIL_OFFSET,
+        y: (dy / dist) * strength * MAX_PUPIL_OFFSET,
       });
     };
 
-    window.addEventListener("mousemove", handleMove, { passive: true });
-    return () => window.removeEventListener("mousemove", handleMove);
+    const handleMove = (event: PointerEvent) => {
+      pointerRef.current = { x: event.clientX, y: event.clientY };
+      if (frameRef.current === null) {
+        frameRef.current = window.requestAnimationFrame(apply);
+      }
+    };
+
+    window.addEventListener("pointermove", handleMove, { passive: true });
+    return () => {
+      window.removeEventListener("pointermove", handleMove);
+      if (frameRef.current !== null) window.cancelAnimationFrame(frameRef.current);
+    };
   }, [trackCursor]);
 
   useEffect(() => {
@@ -87,7 +100,6 @@ export function CogniMascot({
       focusable="false"
       className={cn("shrink-0 select-none overflow-visible", className)}
     >
-      {/* Tiny satellite with a soft orbit trail */}
       <g
         className={cn(
           "motion-reduce:animate-none",
@@ -105,7 +117,6 @@ export function CogniMascot({
         <circle cx="34.65" cy="7.75" r="0.65" fill={PORCELAIN} />
       </g>
 
-      {/* Rounded four-point thought spark body */}
       <path
         d="M19.5 2.8Q25 14.5 36.7 20Q25 25.5 19.5 37.2Q14 25.5 2.3 20Q14 14.5 19.5 2.8Z"
         fill={APRICOT}
@@ -114,7 +125,6 @@ export function CogniMascot({
         strokeLinejoin="round"
       />
 
-      {/* Warm cheeks */}
       <ellipse
         cx="10.4"
         cy="24.2"
@@ -132,7 +142,6 @@ export function CogniMascot({
         opacity={mood === "happy" ? 0.8 : 0.55}
       />
 
-      {/* Eyes */}
       {mood === "happy" && !blinking ? (
         <>
           <path
@@ -160,7 +169,10 @@ export function CogniMascot({
               transform={`scale(1 ${eyeScaleY})`}
             />
             {!blinking && (
-              <g transform={`translate(${pupilX} ${pupilY})`}>
+              <g
+                transform={`translate(${pupilX} ${pupilY})`}
+                style={{ transition: "transform 70ms linear" }}
+              >
                 <circle r="1.85" fill={COBALT} />
                 <circle cx="-0.55" cy="-0.65" r="0.55" fill={PORCELAIN} />
               </g>
@@ -176,7 +188,10 @@ export function CogniMascot({
               transform={`scale(1 ${eyeScaleY})`}
             />
             {!blinking && (
-              <g transform={`translate(${pupilX} ${pupilY})`}>
+              <g
+                transform={`translate(${pupilX} ${pupilY})`}
+                style={{ transition: "transform 70ms linear" }}
+              >
                 <circle r="1.85" fill={COBALT} />
                 <circle cx="-0.55" cy="-0.65" r="0.55" fill={PORCELAIN} />
               </g>
@@ -185,7 +200,6 @@ export function CogniMascot({
         </>
       ) : null}
 
-      {/* Mouth */}
       {mood === "happy" ? (
         <path
           d="M15.6 25.4Q19.5 29.9 23.4 25.4"

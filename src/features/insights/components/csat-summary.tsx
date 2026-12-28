@@ -34,15 +34,16 @@ export function CsatSummary({
   });
 
   return (
-    <section
-      aria-labelledby="csat-summary-heading"
-      className="rounded-2xl bg-surface-subtle p-4 sm:p-5"
-    >
+    <section aria-labelledby="csat-summary-heading" className="rounded-xl bg-surface-subtle p-5">
       <h2 id="csat-summary-heading" className="text-sm font-semibold text-foreground">
         Customer satisfaction
       </h2>
       {isError && (
-        <button type="button" className="min-h-11 text-sm underline" onClick={() => void refetch()}>
+        <button
+          type="button"
+          className="mt-2 min-h-11 text-sm text-destructive underline sm:min-h-0"
+          onClick={() => void refetch()}
+        >
           {data ? "Couldn’t refresh ratings. Retry" : "Couldn’t load ratings. Retry"}
         </button>
       )}
@@ -50,12 +51,12 @@ export function CsatSummary({
         <output className="mt-3 block space-y-2" aria-label="Loading satisfaction summary">
           <Skeleton className="h-8 w-24 rounded-lg" />
           <Skeleton className="h-3 w-32 rounded-md" />
-          <Skeleton className="h-16 w-full rounded-xl" />
+          <Skeleton className="h-16 w-full rounded-lg" />
         </output>
       ) : data.total === 0 || data.average === null ? (
         <p className="mt-3 text-sm text-muted-foreground">No CSAT responses.</p>
       ) : (
-        <div className="mt-3 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+        <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
           <div>
             <div className="flex items-baseline gap-1.5">
               <span className="text-2xl font-semibold tracking-tight text-foreground tabular-nums sm:text-[28px]">
@@ -69,7 +70,7 @@ export function CsatSummary({
               Average {data.average.toFixed(1)} / 5 · {formatCount(data.total)}{" "}
               {data.total === 1 ? "response" : "responses"}
             </div>
-            <div className="mt-4 space-y-2">
+            <div className="mt-4 space-y-2.5">
               {[5, 4, 3, 2, 1].map((rating) => {
                 const count = data.distribution[rating as 1 | 2 | 3 | 4 | 5];
                 const percent = data.total > 0 ? (count / data.total) * 100 : 0;
@@ -83,7 +84,7 @@ export function CsatSummary({
                       {rating}
                     </span>
                     <div
-                      className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-muted"
+                      className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-background"
                       aria-hidden="true"
                     >
                       <div
@@ -106,9 +107,9 @@ export function CsatSummary({
             {data.comments.length === 0 ? (
               <p className="mt-2 text-sm text-muted-foreground">No comments yet.</p>
             ) : (
-              <ul className="mt-2 space-y-1.5">
-                {data.comments.map((entry) => (
-                  <li key={entry.id} className="rounded-xl bg-background px-3 py-2.5">
+              <ul className="mt-2 space-y-2.5">
+                {data.comments.slice(0, 4).map((entry) => (
+                  <li key={entry.id} className="py-0.5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-medium text-foreground tabular-nums">
                         {entry.rating} / 5
@@ -117,7 +118,7 @@ export function CsatSummary({
                         {formatRelativeDate(entry.createdAt)}
                       </span>
                     </div>
-                    <p className="mt-1 text-sm break-words whitespace-pre-wrap text-foreground">
+                    <p className="mt-0.5 text-sm break-words whitespace-pre-wrap text-muted-foreground">
                       {entry.comment}
                     </p>
                   </li>

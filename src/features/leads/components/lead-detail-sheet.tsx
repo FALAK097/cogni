@@ -51,10 +51,11 @@ import {
 import { cn } from "@/lib/utils";
 
 const INPUT_CLASS =
-  "h-11 min-h-11 w-full rounded-xl bg-muted px-3 text-base text-foreground sm:h-10 sm:min-h-10 sm:text-sm";
+  "h-11 min-h-11 w-full rounded-xl bg-background px-3 text-base text-foreground shadow-none sm:h-10 sm:min-h-10 sm:text-sm";
 const SELECT_TRIGGER_CLASS =
-  "h-11 w-full min-w-0 rounded-xl border-0 bg-muted px-3 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=default]:h-11 sm:h-10 sm:text-sm";
-const TEXTAREA_CLASS = "min-h-16 w-full rounded-xl bg-muted px-3 py-2.5 text-base sm:text-sm";
+  "h-11 w-full min-w-0 rounded-xl border-0 bg-background px-3 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=default]:h-11 sm:h-10 sm:text-sm";
+const TEXTAREA_CLASS =
+  "min-h-16 w-full rounded-xl bg-background px-3 py-2.5 text-base shadow-none sm:text-sm";
 const LABEL_CLASS = "mb-1.5 block text-xs font-medium text-muted-foreground";
 const TAG_PATTERN = /^[\p{L}\p{N}][\p{L}\p{N} ._-]{0,49}$/u;
 
@@ -81,7 +82,7 @@ export function LeadDetailSheet({
       <SheetContent
         side="right"
         showCloseButton={false}
-        className="flex flex-col gap-0 border-0 bg-popover p-0 shadow-none data-[side=right]:w-full data-[side=right]:border-l-0 data-[side=right]:sm:w-[480px] data-[side=right]:sm:max-w-[480px]"
+        className="flex flex-col gap-0 border-0 bg-surface-subtle p-0 shadow-none data-[side=right]:w-full data-[side=right]:border-l-0 data-[side=right]:sm:w-[480px] data-[side=right]:sm:max-w-[480px]"
       >
         {contactId ? <LeadDetailBody contactId={contactId} onClose={onClose} /> : null}
       </SheetContent>
@@ -324,7 +325,7 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
       </SheetHeader>
 
       <div className="chat-scrollbar min-h-0 flex-1 space-y-7 overflow-y-auto px-5 pt-2 pb-8">
-        <form id="lead-detail-form" onSubmit={handleSave} className="space-y-5">
+        <form id="lead-detail-form" onSubmit={handleSave} className="space-y-6">
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <Label htmlFor="lead-name" className={LABEL_CLASS}>
@@ -460,7 +461,7 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
                 {tags.map((tag) => (
                   <span
                     key={tag}
-                    className="inline-flex min-h-9 items-center gap-1 rounded-lg bg-muted pr-1 pl-2.5 text-xs font-medium text-foreground"
+                    className="inline-flex min-h-9 items-center gap-1 rounded-full bg-accent pr-1 pl-2.5 text-xs font-medium text-foreground"
                   >
                     {tag}
                     <Button
@@ -469,7 +470,7 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
                       size="icon-xs"
                       aria-label={`Remove tag ${tag}`}
                       onClick={() => setTags((previous) => previous.filter((item) => item !== tag))}
-                      className="size-7 text-muted-foreground hover:bg-accent hover:text-foreground"
+                      className="size-7 text-muted-foreground hover:bg-background hover:text-foreground"
                     >
                       <X className="size-3.5" />
                     </Button>
@@ -546,7 +547,7 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
               variant="ghost"
               onClick={addCustomField}
               className={cn(
-                "gap-1.5 bg-muted px-3 text-xs font-medium text-foreground hover:bg-accent",
+                "gap-1.5 bg-background px-3 text-xs font-medium text-foreground hover:bg-accent",
                 customFields.length > 0 ? "mt-2 min-h-11 sm:min-h-9" : "min-h-11 sm:min-h-9",
               )}
             >
@@ -573,7 +574,7 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
                   to="/inbox"
                   search={{ c: entry.id }}
                   onClick={onClose}
-                  className="flex min-h-11 items-center gap-3 rounded-xl bg-background px-3 py-2.5 transition-[background-color] duration-150 ease-out hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  className="flex min-h-11 items-center gap-3 rounded-lg bg-background px-3 py-2.5 transition-[background-color] duration-150 ease-out hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
@@ -614,7 +615,7 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
               {detail.tickets.map((entry) => (
                 <div
                   key={entry.id}
-                  className="flex items-center justify-between gap-3 rounded-xl bg-background px-3 py-2.5"
+                  className="flex items-center justify-between gap-3 rounded-lg bg-background px-3 py-2.5"
                 >
                   <div className="min-w-0">
                     <div className="truncate text-sm font-medium text-foreground">
@@ -665,7 +666,7 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
           ) : (
             <div className="mt-2 space-y-1.5">
               {detail.notes.map((note) => (
-                <div key={note.id} className="rounded-xl bg-background px-3 py-2.5">
+                <div key={note.id} className="rounded-lg bg-background px-3 py-2.5">
                   <p className="text-sm break-words whitespace-pre-wrap text-foreground">
                     {note.body}
                   </p>
@@ -679,7 +680,7 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
         </section>
       </div>
 
-      <div className="flex shrink-0 items-center justify-between gap-2 bg-popover px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <div className="flex shrink-0 items-center justify-between gap-2 bg-surface-subtle px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <Button
           type="button"
           variant="ghost"

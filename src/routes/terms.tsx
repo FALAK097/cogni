@@ -16,8 +16,9 @@ function TermsPage() {
     >
       <LegalSection title="1. Authorized Access">
         <p>
-          {BRAND.name} is a private, invite-only agency platform. Access to client workspaces and
-          embedded assistant controls is restricted to explicitly authorized accounts.
+          {BRAND.name} is a private, invite-only platform for home-service teams. Access to
+          workspaces and embedded assistant controls is restricted to explicitly authorized
+          accounts.
         </p>
       </LegalSection>
 

@@ -7,7 +7,7 @@ export function OnboardingStepper({ currentStep }: { currentStep: WizardStep }) 
 
   return (
     <nav aria-label="Onboarding progress">
-      <ol className="grid grid-cols-4 gap-1.5 sm:gap-2">
+      <ol className="flex items-center gap-2">
         {WIZARD_STEPS.map((item, index) => {
           const state =
             index < currentIndex ? "complete" : index === currentIndex ? "current" : "upcoming";
@@ -15,19 +15,19 @@ export function OnboardingStepper({ currentStep }: { currentStep: WizardStep }) 
             <li
               key={item.id}
               aria-current={state === "current" ? "step" : undefined}
-              className="flex flex-col gap-1.5"
+              className="flex min-w-0 flex-1 flex-col gap-2"
             >
               <span
                 className={cn(
-                  "h-1 rounded-full",
+                  "h-1 rounded-full transition-colors duration-200 ease-out",
                   state === "complete" && "bg-primary",
-                  state === "current" && "bg-lime",
+                  state === "current" && "bg-primary",
                   state === "upcoming" && "bg-muted",
                 )}
               />
               <span
                 className={cn(
-                  "text-xs transition-colors duration-150 ease-out",
+                  "truncate text-xs transition-colors duration-150 ease-out",
                   state === "upcoming" ? "text-muted-foreground" : "text-foreground",
                   state === "current" ? "font-semibold" : "font-medium",
                 )}

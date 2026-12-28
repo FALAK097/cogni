@@ -20,7 +20,7 @@ export function SourcesBreakdown({
 }) {
   const id = useId();
   return (
-    <section aria-labelledby={id} className="rounded-2xl bg-surface-subtle p-4 sm:p-5">
+    <section aria-labelledby={id} className="rounded-xl bg-surface-subtle p-5">
       <h2 id={id} className="text-sm font-semibold text-foreground">
         {title}
       </h2>
@@ -42,7 +42,7 @@ export function SourcesBreakdown({
                 </span>
               </div>
               <div
-                className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-muted"
+                className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-background"
                 aria-hidden="true"
               >
                 <div

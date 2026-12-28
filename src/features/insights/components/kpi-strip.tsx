@@ -12,7 +12,7 @@ type KpiItem = {
   invert?: boolean;
 };
 
-function ChangePill({
+function ChangeValue({
   changePercent,
   invert = false,
 }: {
@@ -26,7 +26,7 @@ function ChangePill({
     return (
       <span
         aria-label="No change from previous period"
-        className="inline-flex min-h-5 items-center rounded-md bg-muted px-1.5 text-[11px] font-medium text-muted-foreground tabular-nums"
+        className="text-xs font-medium text-muted-foreground tabular-nums"
       >
         0%
       </span>
@@ -38,10 +38,7 @@ function ChangePill({
   return (
     <span
       aria-label={`${formatted} from previous period, ${favorable ? "favorable" : "unfavorable"}`}
-      className={cn(
-        "inline-flex min-h-5 items-center rounded-md px-1.5 text-[11px] font-medium tabular-nums",
-        favorable ? "bg-success-muted text-success" : "bg-tag-bg text-tag-fg",
-      )}
+      className={cn("text-xs font-medium tabular-nums", favorable ? "text-success" : "text-tag-fg")}
     >
       {formatted}
     </span>
@@ -82,11 +79,14 @@ export function KpiStrip({ kpis }: { kpis: DashboardAnalytics["kpis"] }) {
   ];
 
   return (
-    <section aria-label="Key metrics" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+    <section
+      aria-label="Key metrics"
+      className="grid grid-cols-2 gap-x-6 gap-y-5 rounded-xl bg-surface-subtle p-5 lg:grid-cols-4 lg:p-6"
+    >
       {items.map((item) => (
-        <div key={item.label} className="min-w-0 rounded-2xl bg-surface-subtle p-4 sm:p-5">
+        <div key={item.label} className="min-w-0">
           <div className="truncate text-xs font-medium text-muted-foreground">{item.label}</div>
-          <div className="mt-1.5 flex flex-wrap items-baseline gap-x-1.5">
+          <div className="mt-1 flex flex-wrap items-baseline gap-x-1.5">
             <span className="text-2xl font-semibold tracking-tight text-foreground tabular-nums sm:text-[28px]">
               {item.value}
             </span>
@@ -96,10 +96,12 @@ export function KpiStrip({ kpis }: { kpis: DashboardAnalytics["kpis"] }) {
               </span>
             )}
           </div>
-          <div className="mt-2 flex min-h-5 flex-wrap items-center gap-2">
-            <ChangePill changePercent={item.changePercent} invert={item.invert} />
+          <div className="mt-1.5 flex min-h-5 flex-wrap items-center gap-x-2 gap-y-0.5">
+            <ChangeValue changePercent={item.changePercent} invert={item.invert} />
             {item.meta && (
-              <span className="text-[11px] text-muted-foreground tabular-nums">{item.meta}</span>
+              <span className="truncate text-[11px] text-muted-foreground tabular-nums">
+                {item.meta}
+              </span>
             )}
           </div>
         </div>

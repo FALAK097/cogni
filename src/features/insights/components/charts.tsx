@@ -16,7 +16,7 @@ import { formatDayLabel } from "../utils";
 const TOOLTIP_CONTENT_STYLE = {
   background: "var(--popover)",
   border: "none",
-  borderRadius: 12,
+  borderRadius: 10,
   boxShadow: "none",
   padding: "8px 10px",
   fontSize: 12,
@@ -44,7 +44,7 @@ export function ConversationsChart({ data }: { data: TimeSeriesPoint[] }) {
   return (
     <section
       aria-labelledby="conversations-chart-heading"
-      className="rounded-2xl bg-surface-subtle p-4 sm:p-5"
+      className="rounded-xl bg-surface-subtle p-5"
     >
       <h2 id="conversations-chart-heading" className="text-sm font-semibold text-foreground">
         Conversations
@@ -86,7 +86,7 @@ export function ConversationsChart({ data }: { data: TimeSeriesPoint[] }) {
                   stroke="var(--chart-1)"
                   strokeWidth={2}
                   fill="var(--chart-1)"
-                  fillOpacity={0.12}
+                  fillOpacity={0.08}
                   dot={false}
                   activeDot={{ r: 4, fill: "var(--chart-1)", stroke: "none" }}
                   isAnimationActive={false}
@@ -108,7 +108,7 @@ export function SatisfactionChart({ data }: { data: SatisfactionPoint[] }) {
   return (
     <section
       aria-labelledby="satisfaction-chart-heading"
-      className="rounded-2xl bg-surface-subtle p-4 sm:p-5"
+      className="rounded-xl bg-surface-subtle p-5"
     >
       <h2 id="satisfaction-chart-heading" className="text-sm font-semibold text-foreground">
         AI answer feedback
@@ -149,10 +149,10 @@ export function SatisfactionChart({ data }: { data: SatisfactionPoint[] }) {
                 <Line
                   type="monotone"
                   dataKey="score"
-                  stroke="var(--chart-1)"
+                  stroke="var(--chart-4)"
                   strokeWidth={2}
                   dot={false}
-                  activeDot={{ r: 4, fill: "var(--chart-1)", stroke: "none" }}
+                  activeDot={{ r: 4, fill: "var(--chart-4)", stroke: "none" }}
                   connectNulls
                   isAnimationActive={false}
                 />

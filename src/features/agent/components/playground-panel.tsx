@@ -313,20 +313,29 @@ export function PlaygroundPanel({
           <span className="truncate text-xs text-muted-foreground">{widget.displayName}</span>
         </div>
         {hasUnpublishedChanges && (
-          <span className="shrink-0 rounded-md bg-background px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+          <span className="shrink-0 rounded-full bg-tag-bg px-2.5 py-0.5 text-[11px] font-medium text-tag-fg">
             Draft
           </span>
         )}
       </div>
 
-      <fieldset className="flex gap-1" aria-label="Preview mode">
+      <fieldset
+        className="inline-flex w-fit gap-0.5 rounded-full bg-background p-1"
+        aria-label="Preview mode"
+      >
         {[true, false].map((mode) => (
           <Button
             key={String(mode)}
             type="button"
-            variant={styled === mode ? "secondary" : "ghost"}
+            variant="ghost"
             aria-pressed={styled === mode}
             onClick={() => setStyled(mode)}
+            className={cn(
+              "min-h-11 rounded-full px-3.5 text-xs font-medium sm:min-h-8",
+              styled === mode
+                ? "bg-accent text-foreground hover:bg-accent"
+                : "text-muted-foreground hover:bg-transparent hover:text-foreground",
+            )}
           >
             {mode ? "Widget" : "Chat"}
           </Button>
@@ -371,7 +380,7 @@ export function PlaygroundPanel({
                       variant="ghost"
                       disabled={composerDisabled}
                       onClick={() => void sendMessage(prompt)}
-                      className="h-auto min-h-11 justify-start rounded-xl bg-background px-3 py-2 text-left text-xs font-medium whitespace-normal text-foreground hover:bg-muted sm:min-h-9"
+                      className="h-auto min-h-11 justify-start rounded-xl bg-background px-3 py-2 text-left text-xs font-medium whitespace-normal text-foreground hover:bg-accent hover:text-foreground sm:min-h-9"
                     >
                       {prompt}
                     </Button>

@@ -163,8 +163,8 @@ export function ConversationThread({
 
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col">
-      <header className="shrink-0 bg-background px-3 pt-2.5 pb-2 md:px-5">
-        <div className="flex items-center gap-2">
+      <header className="shrink-0 bg-background px-3 pt-2.5 pb-2.5 md:px-6 md:pt-3.5">
+        <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={onBack}
@@ -178,13 +178,13 @@ export function ConversationThread({
             seed={detail.contact.id || detail.contact.name}
             imageUrl={detail.contact.avatarUrl}
             alt={detail.contact.name}
-            size={32}
+            size={36}
             variant="profiles"
             shape="circle"
           />
 
           <div className="min-w-0 flex-1">
-            <h2 className="truncate font-display text-base font-bold tracking-tight text-foreground">
+            <h2 className="truncate font-display text-[15px] font-semibold tracking-tight text-foreground">
               {detail.contact.name}
             </h2>
             <p className="truncate text-xs text-muted-foreground">
@@ -203,7 +203,7 @@ export function ConversationThread({
                   className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full bg-primary px-3 text-xs font-medium text-primary-foreground transition-[background-color,transform,opacity] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50 md:min-h-8 md:min-w-0"
                 >
                   <Bot className="size-4" aria-hidden="true" />
-                  <span className="hidden lg:inline">Resume AI</span>
+                  <span className="hidden 2xl:inline">Resume AI</span>
                 </button>
               ) : (
                 <button
@@ -214,7 +214,7 @@ export function ConversationThread({
                   className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full bg-muted px-3 text-xs font-medium text-foreground transition-[background-color,transform,opacity] duration-150 ease-out hover:bg-accent active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50 md:min-h-8 md:min-w-0"
                 >
                   <UserCheck className="size-4" aria-hidden="true" />
-                  <span className="hidden lg:inline">Take over</span>
+                  <span className="hidden 2xl:inline">Take over</span>
                 </button>
               ))}
 
@@ -230,7 +230,7 @@ export function ConversationThread({
               ) : (
                 <CheckCircle className="size-4" aria-hidden="true" />
               )}
-              <span className="hidden lg:inline">{isClosed ? "Reopen" : "Close"}</span>
+              <span className="hidden 2xl:inline">{isClosed ? "Reopen" : "Close"}</span>
             </button>
 
             <DropdownMenu>
@@ -242,7 +242,7 @@ export function ConversationThread({
                     className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full bg-muted px-3 text-xs font-medium text-foreground transition-[background-color,transform,opacity] duration-150 ease-out hover:bg-accent active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50 md:min-h-8 md:min-w-0"
                   >
                     <User className="size-4" aria-hidden="true" />
-                    <span className="hidden max-w-24 truncate lg:inline">
+                    <span className="hidden max-w-24 truncate 2xl:inline">
                       {detail.assignee?.name ?? "Unassigned"}
                     </span>
                     <ChevronDown className="size-3.5" aria-hidden="true" />
@@ -375,15 +375,13 @@ export function ConversationThread({
           </div>
         </div>
 
-        <div className="mt-1.5 flex flex-wrap items-center gap-1.5 md:pl-11">
-          <Pill tone="muted">{getConversationChannelLabel(detail.channel)}</Pill>
-          <Pill tone="muted">
+        <div className="mt-2 flex flex-wrap items-center gap-1.5 md:pl-[46px]">
+          <span className="text-[11px] font-medium text-muted-foreground">
+            {getConversationChannelLabel(detail.channel)} ·{" "}
             {TRADE_LABELS[detail.workspace.tradeVertical] ??
               formatEnumLabel(detail.workspace.tradeVertical)}
-          </Pill>
-          <Pill tone={getUrgencyTone(detail.priority)}>
-            {formatEnumLabel(detail.priority)} priority
-          </Pill>
+          </span>
+          <Pill tone={getUrgencyTone(detail.priority)}>{formatEnumLabel(detail.priority)}</Pill>
           {detail.status === "ESCALATED" && <Pill tone="tag">Escalated</Pill>}
           {detail.aiPaused && !isClosed && <Pill tone="tag">AI paused</Pill>}
           {isClosed && <Pill tone="muted">Closed</Pill>}

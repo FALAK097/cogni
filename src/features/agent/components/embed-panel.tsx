@@ -10,14 +10,12 @@ import { cn } from "@/lib/utils";
 export function EmbedPanel({
   appHost,
   publicKey,
-  demoSlug,
   currentVersion,
   domains,
   enabled,
 }: {
   appHost: string;
   publicKey: string;
-  demoSlug: string | null;
   currentVersion: number | null;
   domains: string[];
   enabled: boolean;
@@ -60,14 +58,25 @@ export function EmbedPanel({
 
   const linkClass = cn(
     buttonVariants({ variant: "ghost", size: "sm" }),
-    "min-h-11 gap-1.5 rounded-xl bg-background px-3 text-xs font-medium text-foreground hover:bg-muted sm:min-h-9",
+    "min-h-11 gap-1.5 rounded-xl px-3 text-xs font-medium text-foreground hover:bg-muted sm:min-h-9",
   );
 
+  const statusText = !currentVersion
+    ? "Not published"
+    : !enabled
+      ? "Widget disabled"
+      : !domainsCount
+        ? "Add an authorized domain"
+        : status.isError
+          ? "Installation check failed"
+          : status.isPending
+            ? "Checking installation…"
+            : status.data
+              ? `${status.data.conversation ? "Conversation received" : "Script detected"} · ${status.data.hostname} · ${new Date(status.data.detectedAt).toLocaleString()}`
+              : "Waiting for installation";
+
   return (
-    <section
-      aria-labelledby="agent-embed-heading"
-      className="space-y-3 rounded-2xl bg-surface-subtle p-4"
-    >
+    <section aria-labelledby="agent-embed-heading" className="space-y-3">
       <div className="flex items-center justify-between gap-2">
         <h2 id="agent-embed-heading" className="font-display text-sm font-semibold text-foreground">
           Embed
@@ -77,44 +86,26 @@ export function EmbedPanel({
         </span>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-        <output>
-          {!currentVersion
-            ? "Not published"
-            : !enabled
-              ? "Widget disabled"
-              : !domainsCount
-                ? "Save an authorized domain"
-                : status.isError
-                  ? "Installation check failed"
-                  : status.isPending
-                    ? "Checking installation…"
-                    : status.data
-                      ? `${status.data.conversation ? "Conversation received" : "Script detected"} · ${status.data.hostname} · ${new Date(status.data.detectedAt).toLocaleString()}`
-                      : "Waiting for installation"}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <output
+          className={cn("text-xs", status.isError ? "text-destructive" : "text-muted-foreground")}
+        >
+          {statusText}
         </output>
         {!!currentVersion && enabled && !!domainsCount && (
           <Button
             type="button"
             variant="ghost"
+            size="sm"
             disabled={status.isFetching}
             onClick={() => void status.refetch()}
+            className="min-h-11 rounded-lg px-2.5 text-xs font-medium sm:min-h-8"
           >
             Recheck
           </Button>
         )}
       </div>
-      <details className="text-sm">
-        <summary className="cursor-pointer">Installation instructions</summary>
-        <p className="mt-2">
-          Paste the script before the closing body tag. For React, add it once in index.html. In
-          TanStack Start, add it to the root document body after Scripts.
-        </p>
-        <p className="mt-2">
-          Open the published site and recheck here. Send a message in a new chat to confirm an
-          exchange.
-        </p>
-      </details>
+
       <pre className="overflow-x-auto rounded-xl bg-muted p-3 font-mono text-[11px] leading-relaxed break-all whitespace-pre-wrap text-foreground sm:text-xs">
         <code>{snippet}</code>
       </pre>
@@ -122,9 +113,10 @@ export function EmbedPanel({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Button
           type="button"
-          variant="ghost"
+          variant="secondary"
+          size="sm"
           onClick={() => void handleCopy()}
-          className="min-h-11 gap-1.5 rounded-xl bg-background px-3 text-xs font-medium text-foreground hover:bg-muted sm:min-h-9"
+          className="min-h-11 gap-1.5 rounded-xl px-3 text-xs font-medium sm:min-h-9"
         >
           {copied ? <Check className="size-3.5 text-primary" /> : <Copy className="size-3.5" />}
           {copied ? "Copied" : "Copy snippet"}
@@ -136,7 +128,16 @@ export function EmbedPanel({
         </span>
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5">
+      <details className="text-xs text-muted-foreground">
+        <summary className="min-h-11 cursor-pointer content-center font-medium text-foreground sm:min-h-8">
+          Install steps
+        </summary>
+        <p className="pt-1">
+          Paste before the closing body tag, then recheck once your site loads.
+        </p>
+      </details>
+
+      <div className="flex flex-wrap items-center gap-1">
         {link && currentVersion && enabled && (
           <>
             <a href={link} className={linkClass} target="_blank" rel="noreferrer">
@@ -145,22 +146,18 @@ export function EmbedPanel({
             <Button
               type="button"
               variant="ghost"
+              size="sm"
               onClick={() =>
                 void navigator.clipboard.writeText(link).then(
                   () => toast.success("Chat link copied."),
                   () => toast.error("Could not copy chat link."),
                 )
               }
+              className="min-h-11 rounded-xl px-3 text-xs font-medium text-foreground hover:bg-muted sm:min-h-9"
             >
               Copy chat link
             </Button>
           </>
-        )}
-        {demoSlug && (
-          <a href={`/demo/${demoSlug}`} target="_blank" rel="noreferrer" className={linkClass}>
-            Open demo
-            <ExternalLink className="size-3.5" />
-          </a>
         )}
         <a
           href={`/embed/${publicKey}?preview=1`}

@@ -1,16 +1,22 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-import { AlertCircle } from "@/components/icons";
+import { Search } from "@/components/icons";
+import { Input } from "@/components/ui/input";
 import {
   listIntegrations,
   listToolPolicies,
   listWebhooks,
+  type IntegrationPackRow,
 } from "@/features/integrations/actions/server-fn";
-import { PackSection } from "@/features/integrations/components/pack-section";
+import {
+  IntegrationGrid,
+  integrationGroup,
+} from "@/features/integrations/components/integration-grid";
+import { IntegrationDrawer } from "@/features/integrations/components/integration-drawer";
 import { RecentActionsSection } from "@/features/integrations/components/recent-actions-section";
 import { ToolPoliciesSection } from "@/features/integrations/components/tool-policies-section";
 import { WebhooksSection } from "@/features/integrations/components/webhooks-section";
@@ -24,6 +30,15 @@ const CALLBACK_RESULTS: Record<string, { kind: "success" | "error"; message: str
   "owner-required": { kind: "error", message: "Only workspace owners can manage integrations." },
 };
 
+const GROUP_ORDER = [
+  "Communication",
+  "Scheduling",
+  "Forms & data",
+  "CRM & sales",
+  "Field service",
+  "Other",
+];
+
 export function IntegrationsPage({
   initialOverview,
   initialWebhooks,
@@ -34,6 +49,9 @@ export function IntegrationsPage({
   initialToolPolicies: Awaited<ReturnType<typeof listToolPolicies>>;
 }) {
   const queryClient = useQueryClient();
+  const [search, setSearch] = useState("");
+  const [selectedPack, setSelectedPack] = useState<IntegrationPackRow | null>(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
   const { data: overview } = useQuery({
     queryKey: ["integrations", "overview"],
@@ -60,31 +78,45 @@ export function IntegrationsPage({
     const params = new URLSearchParams(window.location.search);
     const result = params.get("result");
     if (!result) return;
-
     const feedback = CALLBACK_RESULTS[result];
     if (feedback) {
       if (feedback.kind === "success") toast.success(feedback.message);
       else toast.error(feedback.message);
     }
-    if (result === "connected") {
-      void queryClient.invalidateQueries({ queryKey: ["integrations"] });
-    }
-
+    if (result === "connected") void queryClient.invalidateQueries({ queryKey: ["integrations"] });
     params.delete("result");
     params.delete("slug");
     const query = params.toString();
     window.history.replaceState({}, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
   }, [queryClient]);
 
-  const universalPacks = overview.packs.filter((pack) => pack.category === "universal");
-  const fieldServicePacks = overview.packs.filter((pack) => pack.category === "field-service");
   const connectedCount = overview.packs.filter((pack) => pack.status === "CONNECTED").length;
+  const normalizedSearch = search.trim().toLowerCase();
+  const filteredPacks = useMemo(
+    () =>
+      overview.packs.filter((pack) => {
+        if (!normalizedSearch) return true;
+        return `${pack.name} ${pack.slug} ${integrationGroup(pack.slug)}`
+          .toLowerCase()
+          .includes(normalizedSearch);
+      }),
+    [normalizedSearch, overview.packs],
+  );
+  const grouped = GROUP_ORDER.map((group) => ({
+    group,
+    packs: filteredPacks.filter((pack) => integrationGroup(pack.slug) === group),
+  })).filter((entry) => entry.packs.length > 0);
+
+  function openPack(pack: IntegrationPackRow) {
+    setSelectedPack(pack);
+    setDrawerOpen(true);
+  }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-8 sm:py-8">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
+        <div className="flex items-baseline gap-3">
+          <h1 className="text-2xl font-semibold tracking-[-0.03em] text-foreground">
             Integrations
           </h1>
           <span className="text-xs font-medium text-muted-foreground tabular-nums">
@@ -93,40 +125,67 @@ export function IntegrationsPage({
         </div>
       </div>
 
+      <div className="relative mt-5 max-w-md">
+        <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          type="search"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder="Search integrations"
+          aria-label="Search integrations"
+          className="h-11 min-h-11 rounded-xl bg-surface-subtle pr-3 pl-10 text-base sm:text-sm"
+        />
+      </div>
+
       {!overview.configured && (
-        <output className="mt-5 flex items-center gap-2.5 rounded-2xl bg-surface-subtle px-4 py-3 text-sm font-medium text-foreground">
-          <AlertCircle className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-          Composio not configured
-        </output>
+        <p className="mt-4 text-sm font-medium text-muted-foreground">Composio not configured.</p>
       )}
 
-      <PackSection
-        title="Universal stack"
-        packs={universalPacks}
+      <div className="mt-6 space-y-8">
+        {grouped.length === 0 ? (
+          <p className="py-10 text-sm text-muted-foreground">No integrations found.</p>
+        ) : (
+          grouped.map((entry) => (
+            <section key={entry.group} aria-labelledby={`integrations-${entry.group}`}>
+              <h2
+                id={`integrations-${entry.group}`}
+                className="mb-3 text-xs font-semibold text-muted-foreground"
+              >
+                {entry.group}
+              </h2>
+              <IntegrationGrid
+                packs={entry.packs}
+                configured={overview.configured}
+                isOwner={overview.isOwner}
+                onSelect={openPack}
+              />
+            </section>
+          ))
+        )}
+      </div>
+
+      <div className="mt-12 space-y-10">
+        <WebhooksSection
+          webhooks={webhooksData.webhooks}
+          isOwner={overview.isOwner && webhooksData.isOwner}
+        />
+        <ToolPoliciesSection
+          tools={policiesData.tools}
+          isOwner={overview.isOwner && policiesData.isOwner}
+        />
+        <RecentActionsSection
+          actions={overview.recentActions}
+          pendingApprovals={overview.pendingApprovals}
+        />
+      </div>
+
+      <IntegrationDrawer
+        pack={selectedPack}
+        open={drawerOpen}
+        onOpenChange={setDrawerOpen}
         configured={overview.configured}
         isOwner={overview.isOwner}
-      />
-
-      <PackSection
-        title="Field service"
-        packs={fieldServicePacks}
-        configured={overview.configured}
-        isOwner={overview.isOwner}
-      />
-
-      <WebhooksSection
-        webhooks={webhooksData.webhooks}
-        isOwner={overview.isOwner && webhooksData.isOwner}
-      />
-
-      <ToolPoliciesSection
         tools={policiesData.tools}
-        isOwner={overview.isOwner && policiesData.isOwner}
-      />
-
-      <RecentActionsSection
-        actions={overview.recentActions}
-        pendingApprovals={overview.pendingApprovals}
       />
     </div>
   );

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -6,11 +6,11 @@ import { toast } from "sonner";
 import { CogniMascot } from "@/components/brand/cogni-mascot";
 import { ArrowLeft } from "@/components/icons";
 import {
-  createClientDemoWorkspace,
+  createWorkspaceFromWebsite,
   getOnboardingStatus,
   promoteWorkspaceStatus,
   rerunWorkspaceOnboarding,
-} from "@/features/agency/server-fn";
+} from "@/features/workspaces/server/workspace-lifecycle";
 import {
   getAgentStudioData,
   publishAgent,
@@ -93,8 +93,6 @@ function deriveInitialState(flowState: OnboardingFlowState, forceNew: boolean): 
   };
 }
 
-const subscribeToOrigin = () => () => {};
-
 export function OnboardingWizard({
   flowState,
   forceNew,
@@ -130,12 +128,6 @@ export function OnboardingWizard({
   const [domainDraft, setDomainDraft] = useState("");
   const [domainError, setDomainError] = useState<string | null>(null);
   const [isAddingDomain, setIsAddingDomain] = useState(false);
-
-  const origin = useSyncExternalStore(
-    subscribeToOrigin,
-    () => window.location.origin,
-    () => "",
-  );
 
   const activeJobId = job?.workflowRunId ?? null;
   const activeJobWorkspaceId = job?.workspaceId ?? null;
@@ -294,7 +286,7 @@ export function OnboardingWizard({
     setIsCreating(true);
     setStartError(null);
     try {
-      const result = await createClientDemoWorkspace({
+      const result = await createWorkspaceFromWebsite({
         data: {
           websiteUrl: trimmedUrl,
           businessName: businessName.trim() || undefined,
@@ -444,7 +436,6 @@ export function OnboardingWizard({
       data = await getAgentStudioData();
       setStudio(data);
       setPublishStage("done");
-      void queryClient.invalidateQueries({ queryKey: ["agency", "workspaces"] });
       queryClient.removeQueries({ queryKey: ["agent"] });
     } catch (error) {
       setPublishError(error instanceof Error ? error.message : "Could not publish your agent.");
@@ -511,7 +502,6 @@ export function OnboardingWizard({
 
   const activeWorkspaceRow =
     workspaceId !== null ? flowState.workspaces.find((ws) => ws.id === workspaceId) : undefined;
-  const demoSlug = job?.demoSlug ?? activeWorkspaceRow?.demoSlug ?? null;
   const stats = {
     sources:
       studio?.readySourceCount ??
@@ -539,8 +529,6 @@ export function OnboardingWizard({
     stepContent = (
       <ReadyStep
         stats={stats}
-        demoSlug={demoSlug}
-        origin={origin}
         displayName={displayName}
         displayNameLoading={studioLoading && !studio}
         onDisplayNameChange={handleDisplayNameChange}
@@ -554,7 +542,6 @@ export function OnboardingWizard({
         stage={publishStage}
         error={publishError}
         studio={studio}
-        demoSlug={demoSlug}
         domainDraft={domainDraft}
         domainError={domainError}
         isAddingDomain={isAddingDomain}
@@ -583,44 +570,63 @@ export function OnboardingWizard({
   }
 
   return (
-    <div className="min-h-dvh bg-paper text-foreground">
-      <header className="mx-auto flex h-16 w-full max-w-2xl items-center justify-between gap-3 px-4 sm:px-6">
-        <div className="flex items-center gap-2">
-          <CogniMascot size={28} mood="idle" trackCursor={false} />
-          <span className="font-display text-lg font-semibold tracking-tight text-foreground">
-            {BRAND.name}
-          </span>
-        </div>
+    <div className="min-h-dvh bg-background text-foreground">
+      <header className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
         <Link
-          to="/insights"
+          to="/"
+          className="inline-flex min-h-11 items-center gap-2.5 rounded-xl text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+        >
+          <CogniMascot size={30} mood="idle" />
+          <span className="text-lg font-semibold tracking-tight">{BRAND.name}</span>
+        </Link>
+        <Link
+          to="/inbox"
           reloadDocument
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-xl px-2.5 text-sm font-medium text-muted-foreground transition-[color,background-color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-xl px-2.5 text-sm font-medium text-muted-foreground transition-[color,background-color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
         >
           <ArrowLeft className="size-4" />
-          Back to dashboard
+          Workspace
         </Link>
       </header>
 
-      <main className="mx-auto w-full max-w-2xl px-4 pb-16 pt-2 sm:px-6 sm:pt-4">
-        <OnboardingStepper currentStep={step} />
-        <div className="mt-5 sm:mt-6">{stepContent}</div>
-        {step === "building" && job && (job.status === "RUNNING" || job.status === "QUEUED") && (
-          <button
-            type="button"
-            className="mt-3 min-h-11 text-sm font-medium text-primary"
-            onClick={async () => {
-              try {
-                await switchActiveWorkspace({ data: { workspaceId: job.workspaceId } });
-                queryClient.clear();
-                window.location.assign("/agent");
-              } catch {
-                setBuildActionError("Could not open this workspace. Try again.");
-              }
-            }}
-          >
-            Customize widget while indexing →
-          </button>
-        )}
+      <main className="mx-auto grid w-full max-w-5xl gap-8 px-4 pb-20 pt-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start">
+        <div className="min-w-0">
+          <div className="mb-8">
+            <OnboardingStepper currentStep={step} />
+          </div>
+          {stepContent}
+          {step === "building" && job && (job.status === "RUNNING" || job.status === "QUEUED") && (
+            <button
+              type="button"
+              className="mt-5 min-h-11 text-sm font-medium text-primary transition-opacity duration-150 ease-out hover:opacity-80"
+              onClick={async () => {
+                try {
+                  await switchActiveWorkspace({ data: { workspaceId: job.workspaceId } });
+                  queryClient.clear();
+                  window.location.assign("/agent");
+                } catch {
+                  setBuildActionError("Could not open this workspace. Try again.");
+                }
+              }}
+            >
+              Open widget while indexing
+            </button>
+          )}
+        </div>
+        <aside className="hidden lg:block">
+          <div className="sticky top-8 space-y-4 rounded-2xl bg-surface-subtle p-5">
+            <CogniMascot size={34} mood="happy" />
+            <p className="text-sm leading-relaxed text-foreground">
+              {step === "start"
+                ? "A workspace with an AI agent, shared inbox, knowledge base and dashboard."
+                : step === "building"
+                  ? "Your site is being turned into a working support agent."
+                  : step === "ready"
+                    ? "Review the name, then publish the embed."
+                    : "Publish once and paste the script on your site."}
+            </p>
+          </div>
+        </aside>
       </main>
     </div>
   );

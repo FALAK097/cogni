@@ -37,7 +37,7 @@ export function AccountSection({
       >
         Account
       </h2>
-      <div className="mt-3 rounded-2xl bg-surface-subtle p-4 sm:p-6">
+      <div className="mt-3 rounded-xl bg-surface-subtle p-4 sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-3">
             <ClientAvatar
@@ -60,7 +60,7 @@ export function AccountSection({
             variant="secondary"
             disabled={signingOut}
             onClick={() => void handleSignOut()}
-            className="min-h-11 gap-2 self-start bg-background px-4 text-sm text-foreground hover:bg-muted sm:min-h-10 sm:self-auto"
+            className="min-h-11 gap-2 self-start bg-background px-4 text-sm text-foreground hover:bg-background hover:text-destructive sm:min-h-10 sm:self-auto"
           >
             {signingOut ? (
               <Loader2 className="size-4 animate-spin" />

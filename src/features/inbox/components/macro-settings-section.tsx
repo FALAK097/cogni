@@ -58,20 +58,16 @@ const EMPTY_FORM: MacroFormState = {
 };
 
 const FIELD_CLASS =
-  "h-11 min-h-11 w-full rounded-xl border-0 bg-muted px-3 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-70 sm:text-sm";
+  "h-11 min-h-11 w-full rounded-lg border-0 bg-background px-3 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-70 sm:text-sm";
 const TEXTAREA_CLASS =
-  "chat-scrollbar min-h-20 w-full resize-y rounded-xl border-0 bg-muted px-3 py-2.5 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring sm:text-sm";
+  "chat-scrollbar min-h-20 w-full resize-y rounded-lg border-0 bg-background px-3 py-2.5 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring sm:text-sm";
 const SELECT_TRIGGER_CLASS =
-  "h-11 w-full min-w-0 rounded-xl border-0 bg-muted px-3 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=default]:h-11 sm:text-sm";
+  "h-11 w-full min-w-0 rounded-lg border-0 bg-background px-3 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=default]:h-11 sm:text-sm";
 const LABEL_CLASS = "mb-1.5 block text-xs font-medium text-muted-foreground";
 const TOGGLE_CLASS =
   "min-h-11 rounded-full px-3 text-xs font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8";
-const TONAL_BUTTON_CLASS =
-  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-muted px-3 text-xs font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50 md:min-h-8";
-const PRIMARY_BUTTON_CLASS =
-  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-4 text-xs font-medium transition-[background-color,transform,opacity] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-40 md:min-h-8";
 const ICON_BUTTON_CLASS =
-  "flex size-11 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50 md:size-8";
+  "flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-background hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50 sm:size-9";
 
 const PRIORITY_OPTIONS = [
   { value: "", label: "No change" },
@@ -224,17 +220,21 @@ export function MacroSettingsSection() {
           id="settings-macros-heading"
           className="font-display text-lg font-semibold tracking-tight text-foreground"
         >
-          Saved replies
+          Macros
         </h2>
-        <Button type="button" variant="ghost" onClick={startCreate} className={TONAL_BUTTON_CLASS}>
+        <Button
+          type="button"
+          onClick={startCreate}
+          className="min-h-11 px-3.5 text-xs font-medium sm:min-h-9"
+        >
           <Plus className="size-3.5" aria-hidden="true" />
           New macro
         </Button>
       </div>
 
-      <div className="mt-3 rounded-2xl bg-surface-subtle p-4 sm:p-6">
+      <div className="mt-3 rounded-xl bg-surface-subtle p-4 sm:p-5">
         {formOpen && (
-          <form onSubmit={handleSubmit} className="mb-4 rounded-2xl bg-background p-3 sm:p-4">
+          <form onSubmit={handleSubmit} className="mb-5">
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <Label htmlFor="macro-name" className={LABEL_CLASS}>
@@ -289,7 +289,7 @@ export function MacroSettingsSection() {
                   <SelectTrigger id="macro-priority" className={SELECT_TRIGGER_CLASS}>
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="rounded-xl bg-popover shadow-none ring-0">
+                  <SelectContent className="rounded-lg bg-popover shadow-none ring-0">
                     {PRIORITY_OPTIONS.map((option) => (
                       <SelectItem key={option.value} value={option.value}>
                         {option.label}
@@ -318,7 +318,7 @@ export function MacroSettingsSection() {
                   <SelectTrigger id="macro-snooze" className={SELECT_TRIGGER_CLASS}>
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="rounded-xl bg-popover shadow-none ring-0">
+                  <SelectContent className="rounded-lg bg-popover shadow-none ring-0">
                     {SNOOZE_OPTIONS.map((option) => (
                       <SelectItem key={option.value} value={option.value}>
                         {option.label}
@@ -370,8 +370,8 @@ export function MacroSettingsSection() {
                 className={cn(
                   TOGGLE_CLASS,
                   form.assignSelf
-                    ? "bg-accent text-foreground"
-                    : "bg-muted text-muted-foreground hover:text-foreground",
+                    ? "bg-accent text-foreground hover:bg-accent"
+                    : "bg-background text-muted-foreground hover:bg-background hover:text-foreground",
                 )}
               >
                 Assign to me
@@ -384,8 +384,8 @@ export function MacroSettingsSection() {
                 className={cn(
                   TOGGLE_CLASS,
                   form.close
-                    ? "bg-accent text-foreground"
-                    : "bg-muted text-muted-foreground hover:text-foreground",
+                    ? "bg-accent text-foreground hover:bg-accent"
+                    : "bg-background text-muted-foreground hover:bg-background hover:text-foreground",
                 )}
               >
                 Close conversation
@@ -398,8 +398,8 @@ export function MacroSettingsSection() {
                 className={cn(
                   TOGGLE_CLASS,
                   form.pauseAi
-                    ? "bg-accent text-foreground"
-                    : "bg-muted text-muted-foreground hover:text-foreground",
+                    ? "bg-accent text-foreground hover:bg-accent"
+                    : "bg-background text-muted-foreground hover:bg-background hover:text-foreground",
                 )}
               >
                 Pause AI
@@ -411,11 +411,15 @@ export function MacroSettingsSection() {
                 type="button"
                 variant="ghost"
                 onClick={cancelForm}
-                className={TONAL_BUTTON_CLASS}
+                className="min-h-11 px-4 text-xs font-medium sm:min-h-9"
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={!canSave} className={PRIMARY_BUTTON_CLASS}>
+              <Button
+                type="submit"
+                disabled={!canSave}
+                className="min-h-11 px-4 text-xs font-medium sm:min-h-9"
+              >
                 {saveMutation.isPending && (
                   <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
                 )}
@@ -437,7 +441,7 @@ export function MacroSettingsSection() {
               type="button"
               variant="ghost"
               onClick={() => void macrosQuery.refetch()}
-              className={cn(TONAL_BUTTON_CLASS, "mt-2")}
+              className="mt-2 min-h-11 px-4 text-xs font-medium sm:min-h-9"
             >
               Try again
             </Button>
@@ -447,7 +451,7 @@ export function MacroSettingsSection() {
             No macros yet.
           </p>
         ) : (
-          <div className="space-y-2">
+          <div className="-mx-2 space-y-0.5">
             {data?.macros.map((macro) => {
               const summary = summarizeMacroActions(macro.actions);
               const canEdit =
@@ -455,7 +459,10 @@ export function MacroSettingsSection() {
                 (macro.createdByMembershipId != null &&
                   macro.createdByMembershipId === currentMembershipId);
               return (
-                <div key={macro.id} className="rounded-xl bg-background px-3 py-2.5">
+                <div
+                  key={macro.id}
+                  className="rounded-lg px-2 py-2.5 transition-[background-color] duration-150 ease-out hover:bg-background"
+                >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold text-foreground">{macro.name}</p>

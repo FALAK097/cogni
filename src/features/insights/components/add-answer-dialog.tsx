@@ -18,7 +18,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { createAnswerFromGap } from "@/features/insights/server-fn";
 import { hashKnowledgeGapQuestionClient, INSIGHTS_QUERY_KEY } from "@/features/insights/utils";
 
-const FIELD_CLASS = "min-h-11 w-full rounded-xl px-3.5 text-base sm:text-sm";
+const FIELD_CLASS = "min-h-11 w-full rounded-lg px-3 text-base sm:text-sm";
 const LABEL_CLASS = "mb-1.5 text-xs font-medium text-muted-foreground";
 
 type AnswerInput = {

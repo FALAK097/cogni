@@ -3,7 +3,6 @@ import { createServerFn } from "@tanstack/react-start";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 
-import { deleteWorkspaceHybridIndex } from "@/features/knowledge/server/hybrid-index";
 import { assertPublicHttpUrl } from "@/features/knowledge/server/safe-fetch";
 import {
   executeOnboardingPipeline,
@@ -11,6 +10,7 @@ import {
 } from "@/features/onboarding/server/run-onboarding";
 import { DEFAULT_OPENAI_MODEL } from "@/lib/ai/providers";
 import { requireDashboardContext } from "@/lib/auth/dashboard-context";
+import { canManageWorkspace } from "@/lib/auth/permissions";
 import {
   TRADE_VERTICALS,
   WORKSPACE_STATUSES,
@@ -80,15 +80,29 @@ function safeParseProgress(raw: string | null | undefined): OnboardingProgressSt
   }
 }
 
-async function requireAgencyAdmin() {
-  const ctx = await requireDashboardContext();
-  if (!ctx.isAdmin) {
-    throw new Error("Agency admin access required.");
+function requireMembership(
+  ctx: Awaited<ReturnType<typeof requireDashboardContext>>,
+  workspaceId: string,
+) {
+  const membership = ctx.memberships.find((entry) => entry.workspaceId === workspaceId);
+  if (!membership) {
+    throw new Error("Workspace access denied.");
   }
-  return ctx;
+  return membership;
 }
 
-export type AgencyWorkspaceRow = {
+function requireWorkspaceOwner(
+  ctx: Awaited<ReturnType<typeof requireDashboardContext>>,
+  workspaceId: string,
+) {
+  const membership = requireMembership(ctx, workspaceId);
+  if (!canManageWorkspace(membership.role)) {
+    throw new Error("Only workspace owners can manage this workspace.");
+  }
+  return membership;
+}
+
+export type WorkspaceLifecycleRow = {
   id: string;
   name: string;
   slug: string;
@@ -113,14 +127,17 @@ export type AgencyWorkspaceRow = {
   createdAt: string;
 };
 
-export const listAgencyWorkspaces = createServerFn({ method: "GET" }).handler(
-  async (): Promise<AgencyWorkspaceRow[]> => {
-    const ctx = await requireAgencyAdmin();
+export const listAccessibleWorkspaces = createServerFn({ method: "GET" }).handler(
+  async (): Promise<WorkspaceLifecycleRow[]> => {
+    const ctx = await requireDashboardContext();
     const { db } = ctx;
+    const accessibleIds = ctx.memberships.map((entry) => entry.workspaceId);
+    if (accessibleIds.length === 0) return [];
 
     const workspaces = await db
       .select()
       .from(workspaceTable)
+      .where(inArray(workspaceTable.id, accessibleIds))
       .orderBy(desc(workspaceTable.createdAt));
 
     if (workspaces.length === 0) return [];
@@ -239,7 +256,7 @@ const uploadedFileInputSchema = z.object({
   base64: z.string().min(1).max(6_500_000),
 });
 
-export const createClientDemoWorkspace = createServerFn({ method: "POST" })
+export const createWorkspaceFromWebsite = createServerFn({ method: "POST" })
   .validator(
     z.object({
       websiteUrl: z.string().trim().min(4).max(500),
@@ -249,7 +266,7 @@ export const createClientDemoWorkspace = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ data }) => {
-    const ctx = await requireAgencyAdmin();
+    const ctx = await requireDashboardContext();
     const { db } = ctx;
 
     const normalizedInputUrl = /^https?:\/\//i.test(data.websiteUrl)
@@ -380,7 +397,8 @@ export const createClientDemoWorkspace = createServerFn({ method: "POST" })
 export const getOnboardingStatus = createServerFn({ method: "GET" })
   .validator(z.object({ workspaceId: z.string().min(1), workflowRunId: z.string().min(1) }))
   .handler(async ({ data }) => {
-    const ctx = await requireAgencyAdmin();
+    const ctx = await requireDashboardContext();
+    requireMembership(ctx, data.workspaceId);
     const { db } = ctx;
 
     const run = await db.query.workflowRun.findFirst({
@@ -413,7 +431,8 @@ export const promoteWorkspaceStatus = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ data }) => {
-    const ctx = await requireAgencyAdmin();
+    const ctx = await requireDashboardContext();
+    requireWorkspaceOwner(ctx, data.workspaceId);
     const { db } = ctx;
 
     const ws = await db.query.workspace.findFirst({
@@ -434,7 +453,8 @@ export const promoteWorkspaceStatus = createServerFn({ method: "POST" })
 export const rerunWorkspaceOnboarding = createServerFn({ method: "POST" })
   .validator(z.object({ workspaceId: z.string().min(1) }))
   .handler(async ({ data }) => {
-    const ctx = await requireAgencyAdmin();
+    const ctx = await requireDashboardContext();
+    requireWorkspaceOwner(ctx, data.workspaceId);
     const { db } = ctx;
 
     const ws = await db.query.workspace.findFirst({
@@ -483,21 +503,4 @@ export const rerunWorkspaceOnboarding = createServerFn({ method: "POST" })
       websiteUrl: safeUrl.href,
     });
     return { workflowRunId, mode: "inline" as const, progress };
-  });
-
-export const deleteClientWorkspace = createServerFn({ method: "POST" })
-  .validator(z.object({ workspaceId: z.string().min(1) }))
-  .handler(async ({ data }) => {
-    const ctx = await requireAgencyAdmin();
-    const { db } = ctx;
-
-    const allWorkspaces = await db.select({ id: workspaceTable.id }).from(workspaceTable);
-    if (allWorkspaces.length <= 1) {
-      throw new Error("Cannot delete your only workspace.");
-    }
-
-    await deleteWorkspaceHybridIndex(db, data.workspaceId).catch(() => {});
-    await db.delete(workspaceTable).where(eq(workspaceTable.id, data.workspaceId));
-
-    return { ok: true };
   });

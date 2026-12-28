@@ -16,6 +16,7 @@ import {
   Search,
   Sliders,
   User,
+  Users,
   X,
 } from "@/components/icons";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -51,8 +52,13 @@ const PRIMARY_FILTERS: Array<{ value: InboxFilter; label: string }> = [
   { value: "snoozed", label: "Snoozed" },
 ];
 
+const ICON_BUTTON_CLASS =
+  "flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-background hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:size-8";
+
 const BULK_BUTTON_CLASS =
-  "inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-background px-3 text-xs font-medium text-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-accent active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-45 md:min-h-8";
+  "inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-muted px-3 text-xs font-medium text-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-accent active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-45 md:min-h-8";
+
+const DROPDOWN_CONTENT_CLASS = "w-56 border-0 bg-popover p-1.5 shadow-none ring-0";
 
 export type InboxListProps = {
   conversations: InboxListItem[];
@@ -170,30 +176,27 @@ export function InboxList({
     <section
       aria-label="Conversations"
       className={cn(
-        "h-full min-h-0 min-w-0 flex-col bg-surface-subtle md:w-[280px] md:shrink-0 xl:w-[320px]",
+        "h-full min-h-0 min-w-0 flex-col bg-surface-subtle md:w-[300px] md:shrink-0 xl:w-[336px]",
         className,
       )}
     >
       <div className="shrink-0 px-3 pt-3 pb-1 md:px-4 md:pt-4">
-        <Link
-          to="/leads"
-          className="inline-flex min-h-11 items-center px-1 text-sm font-medium text-primary"
-        >
-          Contacts →
-        </Link>
-        <div className="flex flex-wrap items-center justify-between gap-1 px-1">
-          <h1 className="font-display text-lg font-bold tracking-tight text-foreground">
-            Conversations
-          </h1>
-          <div className="flex shrink-0 items-center gap-0.5">
-            <span className="px-1 text-xs font-medium text-muted-foreground tabular-nums">
+        <div className="flex items-center justify-between gap-2 px-1">
+          <div className="flex min-w-0 items-baseline gap-2">
+            <h1 className="font-display text-lg font-bold tracking-tight text-foreground">Inbox</h1>
+            <span className="text-xs font-medium text-muted-foreground tabular-nums">
               {counts?.total ?? conversations.length}
             </span>
+          </div>
+          <div className="flex shrink-0 items-center gap-0.5">
+            <Link to="/leads" aria-label="Contacts" title="Contacts" className={ICON_BUTTON_CLASS}>
+              <Users className="size-4" aria-hidden="true" />
+            </Link>
             <button
               type="button"
               aria-label="Keyboard shortcuts"
               onClick={onOpenShortcuts}
-              className="flex size-11 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:size-8"
+              className={ICON_BUTTON_CLASS}
             >
               <HelpCircle className="size-4" aria-hidden="true" />
             </button>
@@ -205,7 +208,7 @@ export function InboxList({
                 "inline-flex min-h-11 items-center justify-center rounded-full px-2.5 text-xs font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8",
                 selectionMode
                   ? "bg-accent text-foreground"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                  : "text-muted-foreground hover:bg-background hover:text-foreground",
               )}
             >
               {selectionMode ? "Done" : "Select"}
@@ -213,7 +216,7 @@ export function InboxList({
           </div>
         </div>
 
-        <div className="relative mt-2">
+        <div className="relative mt-2.5">
           <Search
             className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
             aria-hidden="true"
@@ -224,23 +227,23 @@ export function InboxList({
             inputMode="search"
             value={search}
             onChange={(event) => onSearchChange(event.target.value)}
-            placeholder="Search conversations"
+            placeholder="Search"
             aria-label="Search conversations"
-            className="h-11 min-h-11 w-full rounded-full border-0 bg-muted pr-12 pl-9 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring md:h-10 md:min-h-10 md:text-sm"
+            className="h-11 min-h-11 w-full rounded-xl border-0 bg-background pr-11 pl-9 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring md:h-9 md:min-h-9 md:text-sm"
           />
           {search.length > 0 && (
             <button
               type="button"
               aria-label="Clear search"
               onClick={() => onSearchChange("")}
-              className="absolute top-1/2 right-0 flex size-11 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-[color,background-color,transform] duration-150 ease-out hover:bg-background hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              className="absolute top-1/2 right-0 flex size-11 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:size-9"
             >
               <X className="size-4" aria-hidden="true" />
             </button>
           )}
         </div>
 
-        <div className="mt-2 flex items-center gap-1 overflow-x-auto px-0.5 pb-1">
+        <div className="mt-2.5 flex items-center gap-0.5 overflow-x-auto rounded-xl bg-muted p-0.5">
           {tabs.map((tab) => {
             const active = tab.value === filter;
             return (
@@ -250,10 +253,10 @@ export function InboxList({
                 aria-pressed={active}
                 onClick={() => onFilterChange(tab.value)}
                 className={cn(
-                  "min-h-11 shrink-0 rounded-full px-3 text-sm font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8 md:text-xs",
+                  "min-h-11 flex-1 shrink-0 rounded-lg px-2.5 text-xs font-medium whitespace-nowrap transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8",
                   active
-                    ? "bg-accent text-foreground"
-                    : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
+                    ? "bg-background font-semibold text-foreground"
+                    : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 {tab.label}
@@ -262,7 +265,7 @@ export function InboxList({
           })}
         </div>
 
-        <div className="mt-1 flex items-center gap-1.5 px-0.5">
+        <div className="mt-2 flex items-center gap-1.5 px-0.5">
           <DropdownMenu>
             <DropdownMenuTrigger
               render={
@@ -270,10 +273,10 @@ export function InboxList({
                   type="button"
                   aria-label="Filter by label"
                   className={cn(
-                    "inline-flex min-h-11 max-w-48 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8",
+                    "inline-flex min-h-11 max-w-48 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8",
                     label
                       ? "bg-accent text-foreground"
-                      : "bg-muted text-muted-foreground hover:text-foreground",
+                      : "text-muted-foreground hover:bg-background hover:text-foreground",
                   )}
                 >
                   <span className="truncate">{label ?? "All labels"}</span>
@@ -281,16 +284,13 @@ export function InboxList({
                 </button>
               }
             />
-            <DropdownMenuContent
-              align="start"
-              className="w-56 border-0 bg-popover p-1.5 shadow-none ring-0"
-            >
+            <DropdownMenuContent align="start" className={DROPDOWN_CONTENT_CLASS}>
               <DropdownMenuItem className="min-h-11 md:min-h-9" onClick={() => onLabelChange(null)}>
                 <span className={cn("min-w-0 flex-1 truncate", !label && "font-semibold")}>
                   All labels
                 </span>
               </DropdownMenuItem>
-              {labelOptions.length > 0 && <DropdownMenuSeparator className="bg-accent" />}
+              {labelOptions.length > 0 && <DropdownMenuSeparator className="bg-muted" />}
               {labelOptions.map((option) => (
                 <DropdownMenuItem
                   key={option}
@@ -312,53 +312,19 @@ export function InboxList({
               type="button"
               aria-label="Clear label filter"
               onClick={() => onLabelChange(null)}
-              className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:size-8"
+              className={cn(ICON_BUTTON_CLASS, "md:size-8")}
             >
               <X className="size-3.5" aria-hidden="true" />
             </button>
           )}
-        </div>
 
-        <div className="mt-1.5 flex items-center gap-1.5 overflow-x-auto px-0.5 pb-1">
-          {views.map((view) => {
-            const active = view.filter === filter && (view.labelFilter ?? null) === (label ?? null);
-            return (
-              <div
-                key={view.id}
-                className={cn(
-                  "inline-flex shrink-0 items-center rounded-full transition-[background-color] duration-150 ease-out",
-                  active ? "bg-accent" : "bg-muted",
-                )}
-              >
-                <button
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => onApplyView(view.filter, view.labelFilter ?? null)}
-                  className={cn(
-                    "min-h-11 rounded-full py-0 pr-1.5 pl-3 text-xs font-medium transition-[color] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8",
-                    active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  {view.name}
-                </button>
-                <button
-                  type="button"
-                  aria-label={`Delete view ${view.name}`}
-                  disabled={deletingViewId === view.id}
-                  onClick={() => onDeleteView(view.id)}
-                  className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-40 md:size-8"
-                >
-                  <X className="size-3" aria-hidden="true" />
-                </button>
-              </div>
-            );
-          })}
+          <span className="flex-1" />
 
           {saveOpen ? (
             <form
               ref={saveFormRef}
               onSubmit={handleSaveView}
-              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-muted p-1"
+              className="inline-flex shrink-0 items-center gap-1"
             >
               <Input
                 ref={viewInputRef}
@@ -375,7 +341,7 @@ export function InboxList({
                 }}
                 placeholder="View name"
                 aria-label="Saved view name"
-                className="min-h-11 w-32 min-w-0 rounded-full bg-background px-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8 md:w-36 md:text-xs"
+                className="min-h-11 w-28 min-w-0 rounded-xl bg-background px-2.5 text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8 md:w-36 md:text-xs"
               />
               <button
                 type="submit"
@@ -396,7 +362,7 @@ export function InboxList({
                   setSaveOpen(false);
                   setViewName("");
                 }}
-                className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:size-8"
+                className={cn(ICON_BUTTON_CLASS, "md:size-8")}
               >
                 <X className="size-3.5" aria-hidden="true" />
               </button>
@@ -405,13 +371,52 @@ export function InboxList({
             <button
               type="button"
               onClick={() => setSaveOpen(true)}
-              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-muted px-3 text-xs font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8"
+              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-background hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8"
             >
               <Save className="size-3.5" aria-hidden="true" />
               Save view
             </button>
           )}
         </div>
+
+        {views.length > 0 && (
+          <div className="mt-1 flex items-center gap-1 overflow-x-auto px-0.5 pb-1">
+            {views.map((view) => {
+              const active =
+                view.filter === filter && (view.labelFilter ?? null) === (label ?? null);
+              return (
+                <div
+                  key={view.id}
+                  className={cn(
+                    "inline-flex shrink-0 items-center rounded-full transition-[background-color] duration-150 ease-out",
+                    active ? "bg-accent" : "bg-muted",
+                  )}
+                >
+                  <button
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => onApplyView(view.filter, view.labelFilter ?? null)}
+                    className={cn(
+                      "min-h-11 rounded-full py-0 pr-1 pl-3 text-xs font-medium transition-[color] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8",
+                      active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    {view.name}
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Delete view ${view.name}`}
+                    disabled={deletingViewId === view.id}
+                    onClick={() => onDeleteView(view.id)}
+                    className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-40 md:size-8"
+                  >
+                    <X className="size-3" aria-hidden="true" />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {selectionMode && (
@@ -435,10 +440,10 @@ export function InboxList({
 
       <div className="chat-scrollbar min-h-0 flex-1 overflow-y-auto px-2 pb-3">
         {isLoading && conversations.length === 0 ? (
-          <div className="space-y-1.5 px-1 pt-1" aria-hidden="true">
-            {Array.from({ length: 6 }).map((_, index) => (
+          <div className="space-y-0.5 px-0.5 pt-1" aria-hidden="true">
+            {Array.from({ length: 7 }).map((_, index) => (
               <div key={index} className="flex gap-2.5 rounded-xl px-2 py-2.5">
-                <div className="size-8 shrink-0 rounded-full bg-muted motion-safe:animate-pulse" />
+                <div className="size-9 shrink-0 rounded-full bg-muted motion-safe:animate-pulse" />
                 <div className="min-w-0 flex-1 space-y-2 pt-0.5">
                   <div className="h-3 w-1/2 rounded-full bg-muted motion-safe:animate-pulse" />
                   <div className="h-3 w-5/6 rounded-full bg-muted/70 motion-safe:animate-pulse" />
@@ -448,11 +453,11 @@ export function InboxList({
           </div>
         ) : isError && conversations.length === 0 ? (
           <div className="flex flex-col items-center justify-center px-4 py-12 text-center">
-            <p className="text-sm font-medium text-foreground">Could not load conversations.</p>
+            <p className="text-sm font-medium text-foreground">Couldn't load conversations.</p>
             <button
               type="button"
               onClick={onRetry}
-              className="mt-3 min-h-11 rounded-full bg-muted px-4 text-sm font-medium text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-accent active:scale-[0.97] md:min-h-9 md:text-xs"
+              className="mt-3 min-h-11 rounded-full bg-background px-4 text-xs font-medium text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-accent active:scale-[0.97] md:min-h-9"
             >
               Try again
             </button>
@@ -482,7 +487,7 @@ export function InboxList({
                 type="button"
                 disabled={isLoadingMore}
                 onClick={onLoadMore}
-                className="mt-1 flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-muted px-4 text-sm font-medium text-foreground transition-[background-color,transform,opacity] duration-150 ease-out hover:bg-accent active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-60 md:min-h-9 md:text-xs"
+                className="mt-1 flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-4 text-xs font-medium text-muted-foreground transition-[background-color,color,opacity] duration-150 ease-out hover:bg-background hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-60 md:min-h-9"
               >
                 {isLoadingMore && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
                 Load more
@@ -548,8 +553,8 @@ function BulkActionBar({
   }
 
   return (
-    <section className="rounded-2xl bg-muted p-1.5" aria-label="Bulk actions" aria-busy={pending}>
-      <div className="flex min-h-11 items-center gap-1 px-0.5 md:min-h-8">
+    <section className="rounded-xl bg-background p-2" aria-label="Bulk actions" aria-busy={pending}>
+      <div className="flex min-h-11 items-center gap-1 md:min-h-8">
         <span className="flex min-w-0 flex-1 items-center gap-1.5 truncate px-1 text-xs font-semibold text-foreground tabular-nums">
           {pending && <Loader2 className="size-3.5 shrink-0 animate-spin" aria-hidden="true" />}
           {selectedCount} selected
@@ -561,20 +566,20 @@ function BulkActionBar({
               checked={allVisibleSelected}
               indeterminate={!allVisibleSelected && someVisibleSelected}
               onCheckedChange={() => onSelectAllVisible()}
-              className="border-0 bg-background shadow-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="border-0 bg-muted shadow-none focus-visible:ring-2 focus-visible:ring-ring"
             />
             <Label
               htmlFor="inbox-select-all"
-              className="min-h-11 cursor-pointer px-2 text-xs font-medium text-muted-foreground md:min-h-8"
+              className="min-h-11 cursor-pointer px-1.5 text-xs font-medium text-muted-foreground md:min-h-8"
             >
-              Select all
+              All
             </Label>
           </div>
           {hasSelection && (
             <button
               type="button"
               onClick={onClearSelection}
-              className="inline-flex min-h-11 items-center rounded-full px-2.5 text-xs font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-background hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8"
+              className="inline-flex min-h-11 items-center rounded-full px-2.5 text-xs font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8"
             >
               Clear
             </button>
@@ -597,10 +602,7 @@ function BulkActionBar({
               </button>
             }
           />
-          <DropdownMenuContent
-            align="start"
-            className="w-56 border-0 bg-popover p-1.5 shadow-none ring-0"
-          >
+          <DropdownMenuContent align="start" className={DROPDOWN_CONTENT_CLASS}>
             <DropdownMenuItem
               disabled={pending}
               className="min-h-11 md:min-h-9"
@@ -608,7 +610,7 @@ function BulkActionBar({
             >
               <span className="min-w-0 flex-1 truncate">Unassigned</span>
             </DropdownMenuItem>
-            {members.length > 0 && <DropdownMenuSeparator className="bg-accent" />}
+            {members.length > 0 && <DropdownMenuSeparator className="bg-muted" />}
             {members.map((member) => (
               <DropdownMenuItem
                 key={member.id}
@@ -654,10 +656,7 @@ function BulkActionBar({
               </button>
             }
           />
-          <DropdownMenuContent
-            align="start"
-            className="w-56 border-0 bg-popover p-1.5 shadow-none ring-0"
-          >
+          <DropdownMenuContent align="start" className={DROPDOWN_CONTENT_CLASS}>
             {removableLabels.map((label) => (
               <DropdownMenuItem
                 key={label}
@@ -756,7 +755,7 @@ function BulkActionBar({
       </div>
 
       {addingLabel && (
-        <div className="mt-1 px-0.5">
+        <div className="mt-1.5">
           <form onSubmit={submitLabel} className="flex items-center gap-1.5">
             <Input
               type="text"
@@ -773,12 +772,12 @@ function BulkActionBar({
               }}
               placeholder="Label name"
               aria-label="Label to add"
-              className="h-11 min-h-11 min-w-0 flex-1 rounded-full border-0 bg-background px-3 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring md:h-9 md:min-h-9 md:text-xs"
+              className="h-11 min-h-11 min-w-0 flex-1 rounded-xl border-0 bg-muted px-3 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring md:h-9 md:min-h-9 md:text-xs"
             />
             <button
               type="submit"
               disabled={!bulkLabel.trim() || pending}
-              className="min-h-11 shrink-0 rounded-full bg-primary px-3 text-xs font-medium text-primary-foreground transition-[background-color,transform,opacity] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-40 md:min-h-9"
+              className="min-h-11 shrink-0 rounded-full bg-primary px-3 text-xs font-medium text-primary-foreground transition-[background-color,transform,opacity] duration-150 ease-out hover:bg-primary-hover active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-40 md:min-h-9"
             >
               Add
             </button>
@@ -795,7 +794,7 @@ function BulkActionBar({
                     setBulkLabel("");
                     setAddingLabel(false);
                   }}
-                  className="min-h-11 shrink-0 rounded-full bg-background px-3 text-xs font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-45 md:min-h-8"
+                  className="min-h-11 shrink-0 rounded-full bg-muted px-3 text-xs font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-accent hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-45 md:min-h-8"
                 >
                   {label}
                 </button>
@@ -836,7 +835,7 @@ function ConversationRow({
         seed={item.contactId || item.contactName}
         imageUrl={item.contactAvatarUrl}
         alt={item.contactName}
-        size={32}
+        size={36}
         variant="profiles"
         shape="circle"
         className="mt-0.5"
@@ -851,7 +850,12 @@ function ConversationRow({
           >
             {item.contactName}
           </span>
-          <span className="shrink-0 text-[11px] font-medium text-muted-foreground tabular-nums">
+          <span
+            className={cn(
+              "shrink-0 text-[11px] tabular-nums",
+              unread ? "font-medium text-foreground" : "text-muted-foreground",
+            )}
+          >
             {formatRelativeTime(item.lastMessageAt)}
           </span>
         </div>
@@ -864,13 +868,15 @@ function ConversationRow({
           {item.preview || item.subject}
         </p>
         {(badge || unread) && (
-          <div className="mt-1 flex min-h-4 items-center gap-1.5">
+          <div className="mt-1.5 flex min-h-4 items-center gap-1.5">
             {badge && <Pill tone="tag">{badge}</Pill>}
             {unread && (
               <span
-                className="size-2 shrink-0 rounded-full bg-primary"
+                className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground tabular-nums"
                 aria-label={`${item.unreadCount} unread`}
-              />
+              >
+                {item.unreadCount}
+              </span>
             )}
           </div>
         )}
@@ -882,11 +888,11 @@ function ConversationRow({
     return (
       <div
         className={cn(
-          "flex min-h-[64px] w-full items-start gap-1 rounded-xl px-1.5 py-2 transition-[background-color] duration-150 ease-out",
-          selected ? "bg-accent" : "hover:bg-accent/60",
+          "flex min-h-[64px] w-full items-start gap-1 rounded-xl px-1 py-2 transition-[background-color] duration-150 ease-out",
+          selected ? "bg-accent" : "hover:bg-background/80",
         )}
       >
-        <span className="flex size-11 shrink-0 items-start justify-center pt-1.5 md:pt-2">
+        <span className="flex size-11 shrink-0 items-start justify-center pt-1.5 md:pt-1.5">
           <Checkbox
             checked={selected}
             onCheckedChange={() => onToggleSelect(item.id)}
@@ -913,7 +919,7 @@ function ConversationRow({
       aria-current={active ? "true" : undefined}
       className={cn(
         "flex min-h-[64px] w-full items-start gap-2.5 rounded-xl px-2.5 py-2 text-left transition-[background-color,transform] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:scale-[0.97]",
-        active ? "bg-accent" : "hover:bg-accent/60",
+        active ? "bg-accent" : "hover:bg-background/80",
       )}
     >
       {content}

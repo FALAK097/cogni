@@ -425,7 +425,7 @@ export function InboxPage({
 
         <aside
           aria-label="Conversation details"
-          className="hidden w-[280px] shrink-0 bg-surface-subtle xl:flex"
+          className="hidden w-[300px] shrink-0 bg-surface-subtle xl:flex"
         >
           {selectedId && detail ? (
             <Inspector key={detail.id} detail={detail} />

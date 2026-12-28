@@ -82,7 +82,7 @@ export function MergeLeadsDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="gap-4 rounded-2xl bg-popover p-5 shadow-none ring-0 sm:max-w-md"
+        className="gap-4 rounded-xl bg-popover p-5 shadow-none ring-0 sm:max-w-md"
       >
         <DialogHeader className="flex-row items-center justify-between gap-3 space-y-0">
           <div className="min-w-0">
@@ -120,7 +120,7 @@ export function MergeLeadsDialog({
               }}
               placeholder="Search leads"
               aria-label="Search leads to merge"
-              className="h-11 min-h-11 w-full rounded-xl pr-3 pl-9 text-base sm:h-10 sm:min-h-10 sm:text-sm"
+              className="h-11 min-h-11 w-full rounded-xl bg-surface-subtle pr-3 pl-9 text-base shadow-none sm:h-10 sm:min-h-10 sm:text-sm"
             />
           </div>
 
@@ -142,8 +142,10 @@ export function MergeLeadsDialog({
                     aria-pressed={active}
                     onClick={() => setSelectedId(lead.id)}
                     className={cn(
-                      "flex h-auto min-h-11 w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left font-normal whitespace-normal transition-[background-color,transform] duration-150 ease-out active:scale-[0.99]",
-                      active ? "bg-accent text-foreground hover:bg-accent" : "hover:bg-muted",
+                      "flex h-auto min-h-11 w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left font-normal whitespace-normal transition-[background-color,transform] duration-150 ease-out active:scale-[0.99]",
+                      active
+                        ? "bg-accent text-foreground hover:bg-accent"
+                        : "hover:bg-surface-subtle",
                     )}
                   >
                     <span className="min-w-0">
@@ -179,7 +181,7 @@ export function MergeLeadsDialog({
             />
           </div>
 
-          <div className="rounded-xl bg-muted px-3 py-2.5 text-xs">
+          <div className="rounded-lg bg-surface-subtle px-3 py-2.5 text-xs">
             <div className="flex justify-between gap-3">
               <span className="text-muted-foreground">Source</span>
               <span className="truncate font-medium text-foreground">{source?.name ?? "—"}</span>

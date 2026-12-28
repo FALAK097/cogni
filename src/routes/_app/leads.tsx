@@ -118,29 +118,32 @@ function LeadsPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <Link to="/inbox" className="inline-flex min-h-11 items-center text-sm text-primary">
-            ← Conversations
-          </Link>
+        <div className="flex min-w-0 items-center gap-3">
           <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
             Contacts
           </h1>
           <span className="text-xs font-medium text-muted-foreground tabular-nums">
-            {total} {total === 1 ? "lead" : "leads"}
+            {total} {total === 1 ? "contact" : "contacts"}
           </span>
           {isFetching && (
             <Loader2
               className="size-3.5 animate-spin text-muted-foreground"
-              aria-label="Refreshing leads"
+              aria-label="Refreshing contacts"
             />
           )}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
+          <Link
+            to="/inbox"
+            className="inline-flex min-h-11 items-center rounded-full px-3 text-xs font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-surface-subtle hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:min-h-9"
+          >
+            Inbox
+          </Link>
           <Button
             type="button"
             variant="secondary"
             onClick={() => setImportOpen(true)}
-            className="min-h-11 gap-2 px-4 text-sm sm:min-h-9"
+            className="min-h-11 gap-1.5 px-3.5 text-sm sm:min-h-9 sm:text-xs"
           >
             <Upload className="size-4" />
             Import
@@ -150,14 +153,14 @@ function LeadsPage() {
             variant="secondary"
             disabled={exporting}
             onClick={() => void handleExport()}
-            className="min-h-11 gap-2 px-4 text-sm sm:min-h-9"
+            className="min-h-11 gap-1.5 px-3.5 text-sm sm:min-h-9 sm:text-xs"
           >
             {exporting ? (
               <Loader2 className="size-4 animate-spin" />
             ) : (
               <Download className="size-4" />
             )}
-            Export CSV
+            Export
           </Button>
         </div>
       </div>
@@ -172,9 +175,9 @@ function LeadsPage() {
             type="search"
             value={searchInput}
             onChange={(event) => setSearchInput(event.target.value)}
-            placeholder="Search leads"
-            aria-label="Search leads"
-            className="h-11 min-h-11 w-full rounded-xl pr-3 pl-9 text-base sm:h-10 sm:min-h-10 sm:text-sm"
+            placeholder="Search contacts"
+            aria-label="Search contacts"
+            className="h-11 min-h-11 w-full rounded-xl bg-surface-subtle pr-3 pl-9 text-base shadow-none sm:h-10 sm:min-h-10 sm:text-sm"
           />
         </div>
         <Select
@@ -186,7 +189,7 @@ function LeadsPage() {
         >
           <SelectTrigger
             aria-label="Filter by urgency"
-            className="h-11 w-full min-w-0 rounded-xl border-0 bg-muted px-3 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=default]:h-11 sm:h-10 sm:w-44 sm:text-sm"
+            className="h-11 w-full min-w-0 rounded-xl border-0 bg-surface-subtle px-3 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=default]:h-11 sm:h-10 sm:w-40 sm:text-sm"
           >
             <SelectValue />
           </SelectTrigger>
@@ -200,7 +203,7 @@ function LeadsPage() {
         </Select>
       </div>
 
-      <div className="-mx-1 mt-3 flex items-center gap-1 overflow-x-auto px-1 pb-1">
+      <div className="-mx-1 mt-3 flex items-center gap-0.5 overflow-x-auto rounded-xl bg-surface-subtle p-0.5 sm:inline-flex">
         <Button
           type="button"
           variant="ghost"
@@ -209,8 +212,8 @@ function LeadsPage() {
           className={cn(
             FILTER_TAB_CLASS,
             statusFilter === "ALL"
-              ? "bg-accent text-foreground hover:bg-accent"
-              : "text-muted-foreground hover:bg-surface-subtle hover:text-foreground",
+              ? "bg-background font-semibold text-foreground hover:bg-background"
+              : "text-muted-foreground hover:bg-background/60 hover:text-foreground",
           )}
         >
           All ({total})
@@ -225,8 +228,8 @@ function LeadsPage() {
             className={cn(
               FILTER_TAB_CLASS,
               statusFilter === status
-                ? "bg-accent text-foreground hover:bg-accent"
-                : "text-muted-foreground hover:bg-surface-subtle hover:text-foreground",
+                ? "bg-background font-semibold text-foreground hover:bg-background"
+                : "text-muted-foreground hover:bg-background/60 hover:text-foreground",
             )}
           >
             {formatLeadStatus(status)} ({counts[status] ?? 0})
@@ -239,9 +242,9 @@ function LeadsPage() {
           mode="pane"
           isError
           icon={Users}
-          title="Could not load leads."
+          title="Could not load contacts."
           titleAs="h2"
-          className="mt-4 rounded-2xl bg-surface-subtle"
+          className="mt-4 rounded-xl bg-surface-subtle"
         >
           <Button
             type="button"
@@ -256,9 +259,9 @@ function LeadsPage() {
         <EmptyState
           mode="pane"
           icon={Users}
-          title={hasActiveSearch ? "No matching leads." : "No leads yet."}
+          title={hasActiveSearch ? "No matching contacts." : "No contacts yet."}
           titleAs="h2"
-          className="mt-4 rounded-2xl bg-surface-subtle"
+          className="mt-4 rounded-xl bg-surface-subtle"
         >
           {hasActiveSearch ? (
             <Button
@@ -286,23 +289,23 @@ function LeadsPage() {
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="text-xs font-medium text-muted-foreground">
-                  <th scope="col" className="px-3 py-2.5 font-medium">
+                  <th scope="col" className="px-3 py-2 font-medium">
                     Contact
                   </th>
-                  <th scope="col" className="w-36 px-3 py-2.5 font-medium">
+                  <th scope="col" className="w-32 px-3 py-2 font-medium">
                     Phone
                   </th>
-                  <th scope="col" className="w-44 px-3 py-2.5 font-medium">
+                  <th scope="col" className="w-40 px-3 py-2 font-medium">
                     Service
                   </th>
-                  <th scope="col" className="w-28 px-3 py-2.5 font-medium">
+                  <th scope="col" className="w-28 px-3 py-2 font-medium">
                     Status
                   </th>
-                  <th scope="col" className="w-24 px-3 py-2.5 font-medium">
+                  <th scope="col" className="w-20 px-3 py-2 font-medium">
                     Source
                   </th>
-                  <th scope="col" className="w-32 px-3 py-2.5 font-medium">
-                    Last activity
+                  <th scope="col" className="w-28 px-3 py-2 text-right font-medium">
+                    Activity
                   </th>
                 </tr>
               </thead>
@@ -311,16 +314,16 @@ function LeadsPage() {
                   <tr
                     key={lead.id}
                     onClick={() => setSelectedLeadId(lead.id)}
-                    className="cursor-pointer transition-[background-color] duration-150 ease-out hover:bg-accent/30 [&>td:first-child]:rounded-l-xl [&>td:last-child]:rounded-r-xl"
+                    className="cursor-pointer transition-[background-color] duration-150 ease-out hover:bg-surface-subtle [&>td:first-child]:rounded-l-lg [&>td:last-child]:rounded-r-lg"
                   >
-                    <td className="px-3 py-3">
+                    <td className="px-3 py-2.5">
                       <button
                         type="button"
                         onClick={(event) => {
                           event.stopPropagation();
                           setSelectedLeadId(lead.id);
                         }}
-                        className="flex min-h-11 min-w-0 items-center gap-3 rounded-lg text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                        className="flex min-h-10 min-w-0 items-center gap-3 rounded-lg text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                       >
                         <ClientAvatar
                           seed={lead.email || lead.id}
@@ -342,28 +345,28 @@ function LeadsPage() {
                         </span>
                       </button>
                     </td>
-                    <td className="px-3 py-3">
+                    <td className="px-3 py-2.5">
                       <span className="text-xs text-muted-foreground tabular-nums">
                         {lead.phone || "—"}
                       </span>
                     </td>
-                    <td className="px-3 py-3">
-                      <div className="flex flex-col items-start gap-1">
+                    <td className="px-3 py-2.5">
+                      <div className="flex items-center gap-1.5">
                         <span className="max-w-full truncate text-foreground">
                           {lead.serviceType || "—"}
                         </span>
                         <LeadUrgencyPill urgency={lead.urgency} />
                       </div>
                     </td>
-                    <td className="px-3 py-3">
+                    <td className="px-3 py-2.5">
                       <LeadStatusPill status={lead.leadStatus} />
                     </td>
-                    <td className="px-3 py-3">
+                    <td className="px-3 py-2.5">
                       <span className="text-xs text-muted-foreground">
                         {formatLeadSource(lead.source)}
                       </span>
                     </td>
-                    <td className="px-3 py-3">
+                    <td className="px-3 py-2.5 text-right">
                       <span className="text-xs text-muted-foreground tabular-nums">
                         {formatRelativeTime(lead.updatedAt)}
                       </span>
@@ -374,13 +377,13 @@ function LeadsPage() {
             </table>
           </div>
 
-          <div className="mt-4 space-y-1 md:hidden">
+          <div className="mt-3 space-y-0.5 md:hidden">
             {leads.map((lead) => (
               <button
                 key={lead.id}
                 type="button"
                 onClick={() => setSelectedLeadId(lead.id)}
-                className="flex min-h-11 w-full flex-col gap-2 rounded-2xl px-3 py-3 text-left transition-[background-color,transform] duration-150 ease-out hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:scale-[0.99]"
+                className="flex min-h-11 w-full flex-col gap-1.5 rounded-xl px-2.5 py-2.5 text-left transition-[background-color,transform] duration-150 ease-out hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:scale-[0.99]"
               >
                 <span className="flex items-center justify-between gap-3">
                   <span className="flex min-w-0 items-center gap-3">

@@ -4,7 +4,7 @@ import { ProfilesAvatar } from "@winkfold/avatars/profiles";
 
 import { cn } from "@/lib/utils";
 
-// Cool brand-harmonized fallback palette: cobalt, apricot, indigo, midnight, teal.
+// Cobalt, apricot, lavender, ink, teal — taken from the Winkfold avatar family.
 const COGNI_AVATAR_COLORS = [
   "#2F4BFF",
   "#FF8A4C",
@@ -15,9 +15,8 @@ const COGNI_AVATAR_COLORS = [
 ] as const;
 
 /**
- * Deterministic, animated Winkfold SVG avatar wrapper with optional uploaded image fallback.
- * Uses direct pack subpath imports so only bauhaus + profiles are bundled.
- * Pass `alt=""` when an adjacent label already identifies the avatar (decorative).
+ * Deterministic Winkfold SVG avatar with cursor tracking and photo fallback.
+ * Bauhaus and Profiles keep their pointer-native face/gaze behaviour from the pack.
  */
 export function ClientAvatar({
   seed,
@@ -26,6 +25,7 @@ export function ClientAvatar({
   size = 32,
   variant = "bauhaus",
   shape = "squircle",
+  interactive = true,
   className,
 }: {
   seed: string;
@@ -34,6 +34,7 @@ export function ClientAvatar({
   size?: number;
   variant?: "bauhaus" | "profiles";
   shape?: "circle" | "squircle" | "square";
+  interactive?: boolean;
   className?: string;
 }) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
@@ -67,6 +68,7 @@ export function ClientAvatar({
         shape={shape}
         colors={COGNI_AVATAR_COLORS}
         motion="hover"
+        interactive={interactive}
         className={cn("shrink-0", className)}
       />
     );
@@ -80,6 +82,7 @@ export function ClientAvatar({
       shape={shape}
       colors={COGNI_AVATAR_COLORS}
       motion="hover"
+      interactive={interactive}
       className={cn("shrink-0", className)}
     />
   );

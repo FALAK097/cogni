@@ -35,15 +35,15 @@ export function Inspector({
   return (
     <div className="flex h-full min-h-0 w-full flex-col bg-surface-subtle">
       <div className="flex shrink-0 items-center justify-between gap-2 px-4 pt-3 pb-2">
-        <div className="inline-flex items-center gap-0.5 rounded-full bg-muted p-1">
+        <div className="inline-flex min-w-0 flex-1 items-center gap-0.5 rounded-xl bg-muted p-0.5">
           <button
             type="button"
             aria-pressed={tab === "details"}
             onClick={() => setTab("details")}
             className={cn(
-              "min-h-11 rounded-full px-3.5 text-xs font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8",
+              "min-h-11 flex-1 rounded-lg px-3 text-xs font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8",
               tab === "details"
-                ? "bg-background text-foreground"
+                ? "bg-background font-semibold text-foreground"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
@@ -54,9 +54,9 @@ export function Inspector({
             aria-pressed={tab === "cogni"}
             onClick={() => setTab("cogni")}
             className={cn(
-              "min-h-11 rounded-full px-3.5 text-xs font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8",
+              "min-h-11 flex-1 rounded-lg px-3 text-xs font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8",
               tab === "cogni"
-                ? "bg-background text-foreground"
+                ? "bg-background font-semibold text-foreground"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
@@ -68,7 +68,7 @@ export function Inspector({
             type="button"
             aria-label="Close details"
             onClick={onClose}
-            className="flex size-11 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:size-8"
           >
             <X className="size-4" aria-hidden="true" />
           </button>
@@ -84,8 +84,8 @@ export function Inspector({
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="space-y-2 py-2.5">
-      <h3 className="text-xs font-semibold text-muted-foreground">{title}</h3>
+    <section className="space-y-2 py-3">
+      <h3 className="text-[11px] font-semibold tracking-wide text-muted-foreground">{title}</h3>
       {children}
     </section>
   );
@@ -255,7 +255,7 @@ function DetailsTab({ detail }: { detail: InboxConversationDetail }) {
                   className={cn(
                     "min-h-11 rounded-full px-2.5 text-[11px] font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-60 md:min-h-8",
                     active
-                      ? "bg-accent text-foreground"
+                      ? "bg-primary font-semibold text-primary-foreground"
                       : "bg-muted text-muted-foreground hover:text-foreground",
                   )}
                 >
@@ -345,7 +345,7 @@ function CogniTab({ detail }: { detail: InboxConversationDetail }) {
   return (
     <div className="space-y-1">
       <Section title="Summary">
-        <div className="space-y-1.5 rounded-2xl bg-background px-3 py-2.5">
+        <div className="space-y-2 rounded-lg bg-background px-3 py-2.5">
           <InfoRow label="Messages">{detail.messages.length}</InfoRow>
           <InfoRow label="AI replies">{aiMessages.length}</InfoRow>
           <InfoRow label="Visitor messages">{visitorMessages.length}</InfoRow>

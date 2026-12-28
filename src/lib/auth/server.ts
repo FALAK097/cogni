@@ -146,7 +146,7 @@ function createAuth() {
             const allowed = await isEmailAuthorizedForLogin(user.email);
             if (!allowed) {
               throw new APIError("FORBIDDEN", {
-                message: "Private agency access only.",
+                message: "Cogni access is invite-only.",
               });
             }
             return { data: user };
@@ -176,7 +176,7 @@ function createAuth() {
               : false;
             if (!allowed) {
               throw new APIError("FORBIDDEN", {
-                message: "Private agency access only.",
+                message: "Cogni access is invite-only.",
               });
             }
             return { data: session };

@@ -5,7 +5,6 @@ import {
   BarChart3,
   BookOpen,
   Bot,
-  Building2,
   Clock,
   Inbox,
   Mail,
@@ -37,8 +36,7 @@ type NavTarget =
   | "/agent"
   | "/integrations"
   | "/insights"
-  | "/settings"
-  | "/agency";
+  | "/settings";
 
 type CommandGroup = "Navigate" | "Inbox";
 
@@ -70,7 +68,7 @@ const NAV_ITEMS: Array<{
   },
   {
     id: "nav-leads",
-    label: "Conversations · Contacts",
+    label: "Contacts",
     keywords: "contacts customers pipeline",
     icon: Users,
     to: "/leads",
@@ -109,14 +107,6 @@ const NAV_ITEMS: Array<{
     keywords: "workspace preferences configuration",
     icon: Settings,
     to: "/settings",
-  },
-  {
-    id: "nav-agency",
-    label: "Agency",
-    keywords: "admin workspaces demos clients",
-    icon: Building2,
-    to: "/agency",
-    adminOnly: true,
   },
 ];
 
@@ -164,13 +154,7 @@ const INBOX_FILTER_COMMANDS: Array<{
   },
 ];
 
-export function CommandMenu({
-  isAdmin,
-  showIntegrations,
-}: {
-  isAdmin: boolean;
-  showIntegrations: boolean;
-}) {
+export function CommandMenu({ showIntegrations }: { showIntegrations: boolean }) {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -209,7 +193,7 @@ export function CommandMenu({
 
   const items = useMemo<CommandItem[]>(() => {
     const navigationItems = NAV_ITEMS.filter(
-      (item) => (!item.adminOnly || isAdmin) && (item.to !== "/integrations" || showIntegrations),
+      (item) => item.to !== "/integrations" || showIntegrations,
     ).map((item): CommandItem => ({
       id: item.id,
       label: item.label,
@@ -249,7 +233,7 @@ export function CommandMenu({
     };
 
     return [...navigationItems, ...filterItems, focusSearchItem];
-  }, [showIntegrations, isAdmin, navigate]);
+  }, [showIntegrations, navigate]);
 
   const normalizedQuery = query.trim().toLowerCase();
   const filtered = normalizedQuery

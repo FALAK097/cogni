@@ -15,7 +15,6 @@ import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as TermsRouteImport } from './routes/terms'
-import { Route as AppAgencyRouteImport } from './routes/_app/agency'
 import { Route as AppAgentRouteImport } from './routes/_app/agent'
 import { Route as AppInboxRouteImport } from './routes/_app/inbox'
 import { Route as AppInsightsRouteImport } from './routes/_app/insights'
@@ -23,14 +22,11 @@ import { Route as AppIntegrationsRouteImport } from './routes/_app/integrations'
 import { Route as AppKnowledgeRouteImport } from './routes/_app/knowledge'
 import { Route as AppLeadsRouteImport } from './routes/_app/leads'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
-import { Route as DemoSlugRouteImport } from './routes/demo.$slug'
 import { Route as EmbedPublicKeyRouteImport } from './routes/embed.$publicKey'
 import { Route as InviteTokenRouteImport } from './routes/invite.$token'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiFilesSplatRouteImport } from './routes/api/files/$'
 import { Route as ApiIntegrationsCallbackRouteImport } from './routes/api/integrations/callback'
-import { Route as ApiDemoSlugChatRouteImport } from './routes/api/demo.$slug.chat'
-import { Route as ApiDemoSlugFeedbackRouteImport } from './routes/api/demo.$slug.feedback'
 import { Route as ApiWidgetPublicKeyChatRouteImport } from './routes/api/widget.$publicKey.chat'
 import { Route as ApiWidgetPublicKeyConfigRouteImport } from './routes/api/widget.$publicKey.config'
 import { Route as ApiWidgetPublicKeyCsatRouteImport } from './routes/api/widget.$publicKey.csat'
@@ -68,11 +64,6 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppAgencyRoute = AppAgencyRouteImport.update({
-  id: '/agency',
-  path: '/agency',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppAgentRoute = AppAgentRouteImport.update({
   id: '/agent',
   path: '/agent',
@@ -108,11 +99,6 @@ const AppSettingsRoute = AppSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AppRoute,
 } as any)
-const DemoSlugRoute = DemoSlugRouteImport.update({
-  id: '/demo/$slug',
-  path: '/demo/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const EmbedPublicKeyRoute = EmbedPublicKeyRouteImport.update({
   id: '/embed/$publicKey',
   path: '/embed/$publicKey',
@@ -136,16 +122,6 @@ const ApiFilesSplatRoute = ApiFilesSplatRouteImport.update({
 const ApiIntegrationsCallbackRoute = ApiIntegrationsCallbackRouteImport.update({
   id: '/api/integrations/callback',
   path: '/api/integrations/callback',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiDemoSlugChatRoute = ApiDemoSlugChatRouteImport.update({
-  id: '/api/demo/$slug/chat',
-  path: '/api/demo/$slug/chat',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiDemoSlugFeedbackRoute = ApiDemoSlugFeedbackRouteImport.update({
-  id: '/api/demo/$slug/feedback',
-  path: '/api/demo/$slug/feedback',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiWidgetPublicKeyChatRoute = ApiWidgetPublicKeyChatRouteImport.update({
@@ -195,7 +171,6 @@ export interface FileRoutesByFullPath {
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/sign-in': typeof SignInRoute
   '/terms': typeof TermsRoute
-  '/agency': typeof AppAgencyRoute
   '/agent': typeof AppAgentRoute
   '/inbox': typeof AppInboxRoute
   '/insights': typeof AppInsightsRoute
@@ -203,14 +178,11 @@ export interface FileRoutesByFullPath {
   '/knowledge': typeof AppKnowledgeRoute
   '/leads': typeof AppLeadsRoute
   '/settings': typeof AppSettingsRoute
-  '/demo/$slug': typeof DemoSlugRoute
   '/embed/$publicKey': typeof EmbedPublicKeyRoute
   '/invite/$token': typeof InviteTokenRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/files/$': typeof ApiFilesSplatRoute
   '/api/integrations/callback': typeof ApiIntegrationsCallbackRoute
-  '/api/demo/$slug/chat': typeof ApiDemoSlugChatRoute
-  '/api/demo/$slug/feedback': typeof ApiDemoSlugFeedbackRoute
   '/api/widget/$publicKey/chat': typeof ApiWidgetPublicKeyChatRoute
   '/api/widget/$publicKey/config': typeof ApiWidgetPublicKeyConfigRoute
   '/api/widget/$publicKey/csat': typeof ApiWidgetPublicKeyCsatRoute
@@ -225,7 +197,6 @@ export interface FileRoutesByTo {
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/sign-in': typeof SignInRoute
   '/terms': typeof TermsRoute
-  '/agency': typeof AppAgencyRoute
   '/agent': typeof AppAgentRoute
   '/inbox': typeof AppInboxRoute
   '/insights': typeof AppInsightsRoute
@@ -233,14 +204,11 @@ export interface FileRoutesByTo {
   '/knowledge': typeof AppKnowledgeRoute
   '/leads': typeof AppLeadsRoute
   '/settings': typeof AppSettingsRoute
-  '/demo/$slug': typeof DemoSlugRoute
   '/embed/$publicKey': typeof EmbedPublicKeyRoute
   '/invite/$token': typeof InviteTokenRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/files/$': typeof ApiFilesSplatRoute
   '/api/integrations/callback': typeof ApiIntegrationsCallbackRoute
-  '/api/demo/$slug/chat': typeof ApiDemoSlugChatRoute
-  '/api/demo/$slug/feedback': typeof ApiDemoSlugFeedbackRoute
   '/api/widget/$publicKey/chat': typeof ApiWidgetPublicKeyChatRoute
   '/api/widget/$publicKey/config': typeof ApiWidgetPublicKeyConfigRoute
   '/api/widget/$publicKey/csat': typeof ApiWidgetPublicKeyCsatRoute
@@ -257,7 +225,6 @@ export interface FileRoutesById {
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/sign-in': typeof SignInRoute
   '/terms': typeof TermsRoute
-  '/_app/agency': typeof AppAgencyRoute
   '/_app/agent': typeof AppAgentRoute
   '/_app/inbox': typeof AppInboxRoute
   '/_app/insights': typeof AppInsightsRoute
@@ -265,14 +232,11 @@ export interface FileRoutesById {
   '/_app/knowledge': typeof AppKnowledgeRoute
   '/_app/leads': typeof AppLeadsRoute
   '/_app/settings': typeof AppSettingsRoute
-  '/demo/$slug': typeof DemoSlugRoute
   '/embed/$publicKey': typeof EmbedPublicKeyRoute
   '/invite/$token': typeof InviteTokenRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/files/$': typeof ApiFilesSplatRoute
   '/api/integrations/callback': typeof ApiIntegrationsCallbackRoute
-  '/api/demo/$slug/chat': typeof ApiDemoSlugChatRoute
-  '/api/demo/$slug/feedback': typeof ApiDemoSlugFeedbackRoute
   '/api/widget/$publicKey/chat': typeof ApiWidgetPublicKeyChatRoute
   '/api/widget/$publicKey/config': typeof ApiWidgetPublicKeyConfigRoute
   '/api/widget/$publicKey/csat': typeof ApiWidgetPublicKeyCsatRoute
@@ -289,7 +253,6 @@ export interface FileRouteTypes {
     | '/privacy-policy'
     | '/sign-in'
     | '/terms'
-    | '/agency'
     | '/agent'
     | '/inbox'
     | '/insights'
@@ -297,14 +260,11 @@ export interface FileRouteTypes {
     | '/knowledge'
     | '/leads'
     | '/settings'
-    | '/demo/$slug'
     | '/embed/$publicKey'
     | '/invite/$token'
     | '/api/auth/$'
     | '/api/files/$'
     | '/api/integrations/callback'
-    | '/api/demo/$slug/chat'
-    | '/api/demo/$slug/feedback'
     | '/api/widget/$publicKey/chat'
     | '/api/widget/$publicKey/config'
     | '/api/widget/$publicKey/csat'
@@ -319,7 +279,6 @@ export interface FileRouteTypes {
     | '/privacy-policy'
     | '/sign-in'
     | '/terms'
-    | '/agency'
     | '/agent'
     | '/inbox'
     | '/insights'
@@ -327,14 +286,11 @@ export interface FileRouteTypes {
     | '/knowledge'
     | '/leads'
     | '/settings'
-    | '/demo/$slug'
     | '/embed/$publicKey'
     | '/invite/$token'
     | '/api/auth/$'
     | '/api/files/$'
     | '/api/integrations/callback'
-    | '/api/demo/$slug/chat'
-    | '/api/demo/$slug/feedback'
     | '/api/widget/$publicKey/chat'
     | '/api/widget/$publicKey/config'
     | '/api/widget/$publicKey/csat'
@@ -350,7 +306,6 @@ export interface FileRouteTypes {
     | '/privacy-policy'
     | '/sign-in'
     | '/terms'
-    | '/_app/agency'
     | '/_app/agent'
     | '/_app/inbox'
     | '/_app/insights'
@@ -358,14 +313,11 @@ export interface FileRouteTypes {
     | '/_app/knowledge'
     | '/_app/leads'
     | '/_app/settings'
-    | '/demo/$slug'
     | '/embed/$publicKey'
     | '/invite/$token'
     | '/api/auth/$'
     | '/api/files/$'
     | '/api/integrations/callback'
-    | '/api/demo/$slug/chat'
-    | '/api/demo/$slug/feedback'
     | '/api/widget/$publicKey/chat'
     | '/api/widget/$publicKey/config'
     | '/api/widget/$publicKey/csat'
@@ -382,14 +334,11 @@ export interface RootRouteChildren {
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   SignInRoute: typeof SignInRoute
   TermsRoute: typeof TermsRoute
-  DemoSlugRoute: typeof DemoSlugRoute
   EmbedPublicKeyRoute: typeof EmbedPublicKeyRoute
   InviteTokenRoute: typeof InviteTokenRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiFilesSplatRoute: typeof ApiFilesSplatRoute
   ApiIntegrationsCallbackRoute: typeof ApiIntegrationsCallbackRoute
-  ApiDemoSlugChatRoute: typeof ApiDemoSlugChatRoute
-  ApiDemoSlugFeedbackRoute: typeof ApiDemoSlugFeedbackRoute
   ApiWidgetPublicKeyChatRoute: typeof ApiWidgetPublicKeyChatRoute
   ApiWidgetPublicKeyConfigRoute: typeof ApiWidgetPublicKeyConfigRoute
   ApiWidgetPublicKeyCsatRoute: typeof ApiWidgetPublicKeyCsatRoute
@@ -443,13 +392,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_app/agency': {
-      id: '/_app/agency'
-      path: '/agency'
-      fullPath: '/agency'
-      preLoaderRoute: typeof AppAgencyRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/agent': {
       id: '/_app/agent'
       path: '/agent'
@@ -499,13 +441,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsRouteImport
       parentRoute: typeof AppRoute
     }
-    '/demo/$slug': {
-      id: '/demo/$slug'
-      path: '/demo/$slug'
-      fullPath: '/demo/$slug'
-      preLoaderRoute: typeof DemoSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/embed/$publicKey': {
       id: '/embed/$publicKey'
       path: '/embed/$publicKey'
@@ -539,20 +474,6 @@ declare module '@tanstack/react-router' {
       path: '/api/integrations/callback'
       fullPath: '/api/integrations/callback'
       preLoaderRoute: typeof ApiIntegrationsCallbackRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/demo/$slug/chat': {
-      id: '/api/demo/$slug/chat'
-      path: '/api/demo/$slug/chat'
-      fullPath: '/api/demo/$slug/chat'
-      preLoaderRoute: typeof ApiDemoSlugChatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/demo/$slug/feedback': {
-      id: '/api/demo/$slug/feedback'
-      path: '/api/demo/$slug/feedback'
-      fullPath: '/api/demo/$slug/feedback'
-      preLoaderRoute: typeof ApiDemoSlugFeedbackRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/widget/$publicKey/chat': {
@@ -608,7 +529,6 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
-  AppAgencyRoute: typeof AppAgencyRoute
   AppAgentRoute: typeof AppAgentRoute
   AppInboxRoute: typeof AppInboxRoute
   AppInsightsRoute: typeof AppInsightsRoute
@@ -619,7 +539,6 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
-  AppAgencyRoute: AppAgencyRoute,
   AppAgentRoute: AppAgentRoute,
   AppInboxRoute: AppInboxRoute,
   AppInsightsRoute: AppInsightsRoute,
@@ -638,14 +557,11 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   SignInRoute: SignInRoute,
   TermsRoute: TermsRoute,
-  DemoSlugRoute: DemoSlugRoute,
   EmbedPublicKeyRoute: EmbedPublicKeyRoute,
   InviteTokenRoute: InviteTokenRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiFilesSplatRoute: ApiFilesSplatRoute,
   ApiIntegrationsCallbackRoute: ApiIntegrationsCallbackRoute,
-  ApiDemoSlugChatRoute: ApiDemoSlugChatRoute,
-  ApiDemoSlugFeedbackRoute: ApiDemoSlugFeedbackRoute,
   ApiWidgetPublicKeyChatRoute: ApiWidgetPublicKeyChatRoute,
   ApiWidgetPublicKeyConfigRoute: ApiWidgetPublicKeyConfigRoute,
   ApiWidgetPublicKeyCsatRoute: ApiWidgetPublicKeyCsatRoute,

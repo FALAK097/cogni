@@ -85,16 +85,13 @@ export function KnowledgeGaps({ gaps }: { gaps: KnowledgeGapSummary }) {
   const items = tabItems(gaps, tab);
 
   return (
-    <section
-      aria-labelledby="knowledge-gaps-heading"
-      className="rounded-2xl bg-surface-subtle p-4 sm:p-5"
-    >
+    <section aria-labelledby="knowledge-gaps-heading" className="rounded-xl bg-surface-subtle p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="knowledge-gaps-heading" className="text-sm font-semibold text-foreground">
           Knowledge gaps
         </h2>
         <div
-          className="-mx-1 flex items-center gap-1 overflow-x-auto px-1"
+          className="-mx-1 flex items-center gap-0.5 overflow-x-auto rounded-full bg-background p-0.5"
           role="tablist"
           aria-label="Knowledge gap status"
         >
@@ -109,13 +106,13 @@ export function KnowledgeGaps({ gaps }: { gaps: KnowledgeGapSummary }) {
                 aria-selected={active}
                 onClick={() => setTab(entry.value)}
                 className={cn(
-                  "min-h-11 shrink-0 rounded-lg px-3 text-xs font-medium sm:min-h-8",
+                  "min-h-11 shrink-0 rounded-full px-3 text-xs font-medium sm:min-h-8",
                   active
-                    ? "bg-accent text-foreground hover:bg-accent"
-                    : "text-muted-foreground hover:bg-background hover:text-foreground",
+                    ? "bg-secondary text-foreground hover:bg-secondary"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
                 )}
               >
-                {entry.label} ({tabCount(gaps, entry.value)})
+                {entry.label} {tabCount(gaps, entry.value)}
               </Button>
             );
           })}
@@ -136,29 +133,27 @@ export function KnowledgeGaps({ gaps }: { gaps: KnowledgeGapSummary }) {
           className="min-h-0 pt-6 pb-2"
         />
       ) : (
-        <ul className="mt-2 space-y-1">
+        <ul className="mt-2 -mx-2 space-y-0.5">
           {items.map((gap) => {
             const busy = busyQuestion === gap.question;
             const actionsDisabled = busy || busyQuestion !== null;
             return (
               <li
                 key={gap.question}
-                className="flex flex-col gap-2.5 rounded-xl px-2.5 py-3 transition-[background-color] duration-150 ease-out hover:bg-background sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+                className="flex flex-col gap-2.5 rounded-lg px-2 py-3 transition-[background-color] duration-150 ease-out hover:bg-background sm:flex-row sm:items-center sm:justify-between sm:gap-4"
               >
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium break-words text-foreground">{gap.question}</p>
-                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
-                    <span className="rounded-md bg-muted px-1.5 py-0.5 font-medium text-foreground tabular-nums">
+                  <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
+                    <span className="font-medium text-foreground tabular-nums">
                       {gap.count} {gap.count === 1 ? "ask" : "asks"}
                     </span>
                     {gap.signals.map((signal) => (
                       <span
                         key={signal}
                         className={cn(
-                          "rounded-md px-1.5 py-0.5 font-medium",
-                          signal === "UNANSWERED"
-                            ? "bg-tag-bg text-tag-fg"
-                            : "bg-muted text-muted-foreground",
+                          "font-medium",
+                          signal === "UNANSWERED" ? "text-tag-fg" : "text-muted-foreground",
                         )}
                       >
                         {SIGNAL_LABEL[signal]}
@@ -168,7 +163,7 @@ export function KnowledgeGaps({ gaps }: { gaps: KnowledgeGapSummary }) {
                   </div>
                 </div>
 
-                <div className="flex shrink-0 flex-wrap items-center gap-1.5 self-end sm:self-auto">
+                <div className="flex shrink-0 flex-wrap items-center gap-1 self-end sm:self-auto">
                   {tab === "OPEN" ? (
                     <>
                       <Button
@@ -183,7 +178,7 @@ export function KnowledgeGaps({ gaps }: { gaps: KnowledgeGapSummary }) {
                         variant="ghost"
                         disabled={actionsDisabled}
                         onClick={() => handleStatus(gap, "RESOLVED")}
-                        className="min-h-11 bg-background px-3 text-xs font-medium text-foreground hover:bg-accent sm:min-h-9"
+                        className="min-h-11 px-3 text-xs font-medium text-foreground hover:bg-background sm:min-h-9"
                       >
                         {busy && <Loader2 className="size-3.5 animate-spin" />}
                         Resolve
@@ -193,7 +188,7 @@ export function KnowledgeGaps({ gaps }: { gaps: KnowledgeGapSummary }) {
                         variant="ghost"
                         disabled={actionsDisabled}
                         onClick={() => handleStatus(gap, "IGNORED")}
-                        className="min-h-11 bg-background px-3 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-foreground sm:min-h-9"
+                        className="min-h-11 px-3 text-xs font-medium text-muted-foreground hover:bg-background hover:text-foreground sm:min-h-9"
                       >
                         Ignore
                       </Button>
@@ -204,7 +199,7 @@ export function KnowledgeGaps({ gaps }: { gaps: KnowledgeGapSummary }) {
                       variant="ghost"
                       disabled={actionsDisabled}
                       onClick={() => handleStatus(gap, "OPEN")}
-                      className="min-h-11 bg-background px-3 text-xs font-medium text-foreground hover:bg-accent sm:min-h-9"
+                      className="min-h-11 px-3 text-xs font-medium text-foreground hover:bg-background sm:min-h-9"
                     >
                       {busy && <Loader2 className="size-3.5 animate-spin" />}
                       Reopen

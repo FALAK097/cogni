@@ -5,13 +5,13 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
 export const tonalInputClass =
-  "h-11 w-full rounded-xl border-0 bg-background px-3.5 text-base text-foreground placeholder:text-muted-foreground focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:h-9 sm:text-sm md:text-sm";
-
-export const insetInputClass =
   "h-11 w-full rounded-xl border-0 bg-muted px-3.5 text-base text-foreground placeholder:text-muted-foreground focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:h-9 sm:text-sm md:text-sm";
 
+export const insetInputClass =
+  "h-11 w-full rounded-xl border-0 bg-background px-3.5 text-base text-foreground placeholder:text-muted-foreground focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:h-9 sm:text-sm md:text-sm";
+
 export const tonalTextareaClass =
-  "min-h-24 w-full rounded-xl border-0 bg-background px-3.5 py-2.5 text-base leading-relaxed text-foreground placeholder:text-muted-foreground focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:text-sm";
+  "min-h-24 w-full rounded-xl border-0 bg-muted px-3.5 py-2.5 text-base leading-relaxed text-foreground placeholder:text-muted-foreground focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:text-sm";
 
 export function Field({
   label,
@@ -70,7 +70,7 @@ export function Segmented<T extends string>({
     <fieldset
       aria-label={ariaLabel}
       className={cn(
-        "m-0 grid min-w-0 gap-1 rounded-xl border-0 bg-background p-1",
+        "m-0 grid min-w-0 gap-1 rounded-xl border-0 bg-muted p-1",
         columns === 3 ? "grid-cols-3" : "grid-cols-2",
       )}
     >
@@ -85,7 +85,9 @@ export function Segmented<T extends string>({
             onClick={() => onChange(option.value)}
             className={cn(
               "min-h-11 rounded-lg px-2 text-xs leading-tight font-medium transition-[background-color,color,transform] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 sm:min-h-8 sm:text-xs",
-              active ? "bg-accent text-foreground" : "text-muted-foreground hover:text-foreground",
+              active
+                ? "bg-background text-foreground"
+                : "text-muted-foreground hover:text-foreground",
             )}
           >
             {option.label}
@@ -120,7 +122,7 @@ export function ColorField({
           disabled={disabled}
           onChange={(event) => onChange(event.target.value)}
           aria-label={`${label} color picker`}
-          className="h-11 w-12 shrink-0 cursor-pointer appearance-none rounded-xl border-0 bg-background p-1 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 sm:h-9 sm:w-10 [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:rounded-lg [&::-webkit-color-swatch]:border-0"
+          className="h-11 w-12 shrink-0 cursor-pointer appearance-none rounded-xl border-0 bg-muted p-1 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 sm:h-9 sm:w-10 [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:rounded-lg [&::-webkit-color-swatch]:border-0"
         />
         <Input
           id={id}

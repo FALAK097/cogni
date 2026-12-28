@@ -33,7 +33,7 @@ function RangeControl({
   return (
     <fieldset
       aria-label="Date range"
-      className="m-0 inline-flex min-w-0 items-center gap-0.5 rounded-xl border-0 bg-muted p-0.5"
+      className="m-0 inline-flex min-w-0 items-center gap-0.5 rounded-full bg-surface-subtle p-0.5"
     >
       {INSIGHTS_RANGES.map((range) => {
         const active = value === range;
@@ -46,7 +46,7 @@ function RangeControl({
             aria-label={`Last ${range} days`}
             onClick={() => onChange(range)}
             className={cn(
-              "min-h-11 rounded-lg px-3 text-xs font-medium sm:min-h-8",
+              "min-h-11 rounded-full px-3 text-xs font-medium sm:min-h-8",
               active
                 ? "bg-background text-foreground hover:bg-background"
                 : "text-muted-foreground hover:bg-background/60 hover:text-foreground",
@@ -88,7 +88,7 @@ export function InsightsPage({
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
             Dashboard
           </h1>
@@ -99,12 +99,13 @@ export function InsightsPage({
             />
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           <RangeControl value={filter.range} onChange={handleRangeChange} />
           <Button
             type="button"
-            variant={filter.from ? "secondary" : "ghost"}
-            className="min-h-11 sm:min-h-8"
+            variant="ghost"
+            aria-pressed={filter.from ? true : undefined}
+            className="min-h-11 rounded-full px-3 text-xs font-medium sm:min-h-8"
             aria-expanded={editing}
             onClick={() => {
               setInvalid(false);
@@ -115,10 +116,18 @@ export function InsightsPage({
           </Button>
         </div>
       </div>
-      <div className="mt-2 text-sm text-muted-foreground">
-        <time>{data.dateRange.start}</time> – <time>{data.dateRange.end}</time> · Workspace time
+      <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+        <span>
+          <time>{data.dateRange.start}</time> – <time>{data.dateRange.end}</time>
+        </span>
+        <span aria-hidden="true">·</span>
+        <span>Workspace time</span>
         {isError && (
-          <button type="button" className="ml-3 min-h-11 underline" onClick={() => void refetch()}>
+          <button
+            type="button"
+            className="ml-1 min-h-11 text-xs font-medium text-destructive underline sm:min-h-0"
+            onClick={() => void refetch()}
+          >
             Refresh failed. Retry
           </button>
         )}
@@ -141,14 +150,14 @@ export function InsightsPage({
           }}
         >
           {(["from", "to"] as const).map((name) => (
-            <label key={name} className="grid gap-1 text-sm">
+            <label key={name} className="grid gap-1.5 text-xs font-medium text-muted-foreground">
               {name === "from" ? "From" : "To"}
               <input
                 required
                 type="date"
                 name={name}
                 defaultValue={name === "from" ? data.dateRange.start : data.dateRange.end}
-                className="min-h-11 rounded-lg bg-muted px-3 text-base focus-visible:ring-2"
+                className="min-h-11 rounded-lg bg-muted px-3 text-base text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:text-sm"
               />
             </label>
           ))}
@@ -156,14 +165,14 @@ export function InsightsPage({
             Apply
           </Button>
           {invalid && (
-            <p role="alert" className="w-full text-sm text-destructive">
+            <p role="alert" className="w-full text-xs text-destructive">
               Choose dates in order, up to 366 days inclusive.
             </p>
           )}
         </form>
       )}
 
-      <div className="mt-5 space-y-3 sm:space-y-4">
+      <div className="mt-6 space-y-3 sm:space-y-4">
         <KpiStrip kpis={data.kpis} />
 
         <CsatSummary
@@ -182,8 +191,10 @@ export function InsightsPage({
           <SourcesBreakdown items={data.conversationsBySource} />
         </div>
 
-        <TopQuestions items={data.topQuestions} />
-        <FeedbackList items={data.negativeFeedback} />
+        <div className="grid gap-3 sm:gap-4 lg:grid-cols-2">
+          <TopQuestions items={data.topQuestions} />
+          <FeedbackList items={data.negativeFeedback} />
+        </div>
       </div>
     </div>
   );

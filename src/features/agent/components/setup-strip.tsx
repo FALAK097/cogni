@@ -4,7 +4,8 @@ import { Check, Dot, Loader2 } from "@/components/icons";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-const stepClass = "min-h-11 h-auto gap-1.5 rounded-lg px-2.5 text-xs font-medium sm:min-h-9";
+const stepClass =
+  "min-h-11 h-auto gap-1.5 rounded-xl px-2.5 text-xs font-medium sm:min-h-9 sm:px-3";
 
 export function SetupStrip({
   readySourceCount,
@@ -41,7 +42,7 @@ export function SetupStrip({
   return (
     <section
       aria-label="Setup progress"
-      className="mt-4 flex flex-wrap items-center gap-1 rounded-2xl bg-surface-subtle p-1.5 sm:gap-1.5 sm:p-2"
+      className="mt-4 flex flex-wrap items-center gap-0.5 rounded-2xl bg-surface-subtle p-1.5"
     >
       <Link
         to="/knowledge"
@@ -76,7 +77,7 @@ export function SetupStrip({
             "text-muted-foreground hover:bg-background hover:text-foreground",
             knowledgeComplete &&
               hasEmbedDomain &&
-              "bg-primary text-primary-foreground hover:bg-primary hover:opacity-90",
+              "bg-primary text-primary-foreground hover:bg-primary-hover",
           )}
         >
           {publishing ? (
@@ -122,7 +123,7 @@ export function SetupStrip({
           className={cn(stepClass, "bg-background text-foreground hover:bg-muted")}
         >
           {goingLive ? <Loader2 className="size-3.5 animate-spin" /> : <Dot className="size-3.5" />}
-          Go live
+          Activate workspace
         </Button>
       ) : (
         <span className={cn("inline-flex items-center text-muted-foreground", stepClass)}>

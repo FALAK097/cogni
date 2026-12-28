@@ -28,12 +28,8 @@ function OnboardingRoute() {
   const resume = flowState.workspaces.find(
     (entry) => entry.id === search.resume && entry.latestOnboarding,
   );
-  if (
-    !flowState.isAdmin ||
-    (search.resume && !resume) ||
-    (flowState.onboardingComplete && !forceNew && !resume)
-  )
-    return <Navigate to="/insights" replace />;
+  if ((search.resume && !resume) || (flowState.onboardingComplete && !forceNew && !resume))
+    return <Navigate to="/inbox" replace />;
   return (
     <OnboardingWizard
       flowState={resume ? { ...flowState, workspaces: [resume] } : flowState}

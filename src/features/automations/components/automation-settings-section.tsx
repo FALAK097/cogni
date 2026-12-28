@@ -171,52 +171,23 @@ const CONDITION_PLACEHOLDERS: Partial<Record<AutomationConditionField, string>> 
 
 const FIELD_LABEL_CLASS = "mb-1.5 block text-xs font-medium text-muted-foreground";
 const CONTROL_BASE_CLASS =
-  "min-h-11 w-full min-w-0 rounded-xl px-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10 sm:text-sm";
+  "min-h-11 w-full min-w-0 rounded-lg px-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10 sm:text-sm";
 const TEXTAREA_BASE_CLASS =
-  "min-h-16 w-full min-w-0 rounded-xl px-3 py-2 text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm";
+  "min-h-16 w-full min-w-0 rounded-lg px-3 py-2 text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm";
 const ICON_BUTTON_CLASS =
-  "flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 sm:min-h-10 sm:min-w-10";
+  "flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 sm:min-h-9 sm:min-w-9";
 
-type ControlSurface = "panel" | "row";
-
-function TextControl({
-  surface = "row",
-  className,
-  ...props
-}: ComponentProps<"input"> & { surface?: ControlSurface }) {
-  return (
-    <input
-      {...props}
-      className={cn(
-        CONTROL_BASE_CLASS,
-        surface === "panel" ? "bg-background" : "bg-muted",
-        className,
-      )}
-    />
-  );
+function TextControl({ className, ...props }: ComponentProps<"input">) {
+  return <input {...props} className={cn(CONTROL_BASE_CLASS, "bg-background", className)} />;
 }
 
-function TextAreaControl({
-  surface = "row",
-  className,
-  ...props
-}: ComponentProps<"textarea"> & { surface?: ControlSurface }) {
-  return (
-    <textarea
-      {...props}
-      className={cn(
-        TEXTAREA_BASE_CLASS,
-        surface === "panel" ? "bg-background" : "bg-muted",
-        className,
-      )}
-    />
-  );
+function TextAreaControl({ className, ...props }: ComponentProps<"textarea">) {
+  return <textarea {...props} className={cn(TEXTAREA_BASE_CLASS, "bg-background", className)} />;
 }
 
 type SelectOption = { value: string; label: string };
 
 function SelectControl({
-  surface = "row",
   className,
   options,
   value,
@@ -226,7 +197,6 @@ function SelectControl({
   "aria-label": ariaLabel,
   disabled,
 }: {
-  surface?: ControlSurface;
   className?: string;
   options: readonly SelectOption[];
   value: string;
@@ -249,14 +219,13 @@ function SelectControl({
         aria-label={ariaLabel}
         disabled={disabled}
         className={cn(
-          "h-11 w-full min-w-0 rounded-xl border-0 px-3 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=default]:h-11 sm:text-sm",
-          surface === "panel" ? "bg-background" : "bg-muted",
+          "h-11 w-full min-w-0 rounded-lg border-0 bg-background px-3 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=default]:h-11 sm:text-sm",
           className,
         )}
       >
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
-      <SelectContent className="max-h-72 rounded-xl bg-popover shadow-none ring-0">
+      <SelectContent className="max-h-72 rounded-lg bg-popover shadow-none ring-0">
         {options.map((option) => (
           <SelectItem key={option.value} value={option.value}>
             {option.label}
@@ -839,7 +808,7 @@ export function AutomationSettingsSection() {
           >
             Automations
           </h2>
-          <span className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+          <span className="text-xs font-medium text-muted-foreground tabular-nums">
             {rules.length}
           </span>
         </div>
@@ -848,7 +817,7 @@ export function AutomationSettingsSection() {
             type="button"
             size="sm"
             onClick={openNewEditor}
-            className="min-h-11 px-3 sm:min-h-9"
+            className="min-h-11 px-3.5 sm:min-h-9"
           >
             <Plus className="size-4" aria-hidden="true" />
             New rule
@@ -857,7 +826,7 @@ export function AutomationSettingsSection() {
       </div>
 
       {editor && canManage ? (
-        <form onSubmit={handleSubmit} className="mt-3 rounded-2xl bg-surface-subtle p-4 sm:p-6">
+        <form onSubmit={handleSubmit} className="mt-3 rounded-xl bg-surface-subtle p-4 sm:p-5">
           <h3 className="font-display text-base font-semibold tracking-tight text-foreground">
             {editor.id ? "Edit rule" : "New rule"}
           </h3>
@@ -868,7 +837,6 @@ export function AutomationSettingsSection() {
                 Name
               </label>
               <TextControl
-                surface="panel"
                 id="automation-rule-name"
                 value={editor.name}
                 maxLength={AUTOMATION_LIMITS.nameMax}
@@ -883,7 +851,6 @@ export function AutomationSettingsSection() {
                 Trigger
               </label>
               <SelectControl
-                surface="panel"
                 id="automation-rule-trigger"
                 value={editor.trigger}
                 options={toOptions(AUTOMATION_TRIGGERS, TRIGGER_LABELS)}
@@ -897,7 +864,7 @@ export function AutomationSettingsSection() {
             </div>
           </div>
 
-          <div className="mt-4 flex min-h-11 items-center justify-between gap-3 rounded-2xl bg-background px-3 py-2">
+          <div className="mt-4 flex min-h-11 items-center justify-between gap-3">
             <label htmlFor="automation-rule-active" className="text-sm text-foreground">
               Active
             </label>
@@ -914,7 +881,7 @@ export function AutomationSettingsSection() {
               {editor.conditions.map((condition, index) => (
                 <div
                   key={index}
-                  className="grid gap-2 rounded-2xl bg-background p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.2fr)_auto] sm:items-center"
+                  className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.2fr)_auto] sm:items-center"
                 >
                   <SelectControl
                     aria-label={`Condition ${index + 1} field`}
@@ -968,10 +935,7 @@ export function AutomationSettingsSection() {
             <legend className={FIELD_LABEL_CLASS}>Actions</legend>
             <div className="space-y-2">
               {editor.actions.map((action, index) => (
-                <div
-                  key={index}
-                  className="flex flex-col gap-2 rounded-2xl bg-background p-3 sm:flex-row sm:items-start"
-                >
+                <div key={index} className="flex flex-col gap-2 sm:flex-row sm:items-start">
                   <div className="sm:w-48 sm:shrink-0">
                     <SelectControl
                       aria-label={`Action ${index + 1} type`}
@@ -1043,72 +1007,69 @@ export function AutomationSettingsSection() {
         </form>
       ) : null}
 
-      <div className="mt-3 space-y-2">
+      <div className="mt-3 rounded-xl bg-surface-subtle p-4 sm:p-5">
         {query.isLoading ? (
-          <div className="flex items-center justify-center rounded-2xl bg-surface-subtle p-6 text-muted-foreground">
+          <div className="flex items-center justify-center py-6 text-muted-foreground">
             <Loader2 className="size-4 animate-spin" aria-hidden="true" />
           </div>
         ) : query.isError ? (
-          <div className="rounded-2xl bg-surface-subtle p-4 text-sm text-destructive">
-            Could not load automations.
-          </div>
+          <div className="py-2 text-sm text-destructive">Could not load automations.</div>
         ) : rules.length === 0 ? (
-          <div className="rounded-2xl bg-surface-subtle p-4 text-sm text-muted-foreground">
-            No automations yet.
-          </div>
+          <div className="py-2 text-sm text-muted-foreground">No automations yet.</div>
         ) : (
-          rules.map((rule) => (
-            <div key={rule.id} className="rounded-2xl bg-surface-subtle p-4">
-              <div className="flex items-start justify-between gap-3">
+          <div className="-mx-2 space-y-0.5">
+            {rules.map((rule) => (
+              <div
+                key={rule.id}
+                className="flex items-center justify-between gap-3 rounded-lg px-2 py-2.5 transition-[background-color] duration-150 ease-out hover:bg-background"
+              >
                 <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                     <span className="truncate text-sm font-medium text-foreground">
                       {rule.name}
                     </span>
-                    <span className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                    <span className="text-[11px] font-medium text-muted-foreground">
                       {TRIGGER_LABELS[rule.trigger]}
                     </span>
                   </div>
-                  <div className="mt-1 text-xs text-muted-foreground">
+                  <div className="mt-0.5 text-xs text-muted-foreground">
                     {rule.conditions.length}{" "}
                     {rule.conditions.length === 1 ? "condition" : "conditions"} ·{" "}
                     {rule.actions.length} {rule.actions.length === 1 ? "action" : "actions"}
                   </div>
                 </div>
-                <Switch
-                  aria-label={`Enable ${rule.name}`}
-                  checked={rule.active}
-                  disabled={!canManage || toggleMutation.isPending}
-                  onCheckedChange={(checked) => toggleMutation.mutate({ rule, active: checked })}
-                />
-              </div>
-              {canManage ? (
-                <div className="mt-3 flex items-center gap-1">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => openEditEditor(rule)}
-                    className="min-h-11 px-3 sm:min-h-9"
-                  >
-                    <Pencil className="size-4" aria-hidden="true" />
-                    Edit
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => handleDelete(rule)}
-                    disabled={deleteMutation.isPending}
-                    className="min-h-11 px-3 text-destructive hover:bg-destructive/10 sm:min-h-9"
-                  >
-                    <Trash2 className="size-4" aria-hidden="true" />
-                    Delete
-                  </Button>
+                <div className="flex shrink-0 items-center gap-0.5">
+                  {canManage ? (
+                    <>
+                      <button
+                        type="button"
+                        aria-label={`Edit ${rule.name}`}
+                        onClick={() => openEditEditor(rule)}
+                        className={ICON_BUTTON_CLASS}
+                      >
+                        <Pencil className="size-4" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Delete ${rule.name}`}
+                        onClick={() => handleDelete(rule)}
+                        disabled={deleteMutation.isPending}
+                        className={cn(ICON_BUTTON_CLASS, "hover:text-destructive")}
+                      >
+                        <Trash2 className="size-4" aria-hidden="true" />
+                      </button>
+                    </>
+                  ) : null}
+                  <Switch
+                    aria-label={`Enable ${rule.name}`}
+                    checked={rule.active}
+                    disabled={!canManage || toggleMutation.isPending}
+                    onCheckedChange={(checked) => toggleMutation.mutate({ rule, active: checked })}
+                  />
                 </div>
-              ) : null}
-            </div>
-          ))
+              </div>
+            ))}
+          </div>
         )}
       </div>
       <ConfirmDialog

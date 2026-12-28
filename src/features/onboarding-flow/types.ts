@@ -35,7 +35,6 @@ export type OnboardingFlowWorkspace = {
 };
 
 export type OnboardingFlowState = {
-  isAdmin: boolean;
   onboardingComplete: boolean;
   activeWorkspaceId: string;
   workspaces: OnboardingFlowWorkspace[];

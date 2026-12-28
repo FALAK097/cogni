@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
-import { promoteWorkspaceStatus } from "@/features/agency/server-fn";
+import { promoteWorkspaceStatus } from "@/features/workspaces/server/workspace-lifecycle";
 import {
   getAgentStudioData,
   publishAgent,
@@ -188,7 +188,7 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
   }
 
   async function handleGoLive() {
-    if (!data.isAdmin || !canManage || isGoingLive) return;
+    if (!canManage || isGoingLive) return;
     setIsGoingLive(true);
     try {
       await promoteWorkspaceStatus({ data: { workspaceId: workspace.id, status: "LIVE" } });
@@ -197,9 +197,9 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
       );
       await queryClient.invalidateQueries({ queryKey });
       await router.invalidate();
-      toast.success("Workspace is live.");
+      toast.success("Workspace activated.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not set workspace live.");
+      toast.error(error instanceof Error ? error.message : "Could not activate workspace.");
     } finally {
       setIsGoingLive(false);
     }
@@ -227,12 +227,12 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
   }
 
   const statusLabel =
-    workspace.status === "LIVE" ? "Live" : workspace.status === "PAUSED" ? "Paused" : "Demo";
+    workspace.status === "LIVE" ? "Live" : workspace.status === "PAUSED" ? "Paused" : "Setup";
 
   return (
     <div className="mx-auto max-w-[1180px] px-4 py-6 sm:px-8 sm:py-8">
       <header className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-3">
             <ClientAvatar
               seed={workspace.slug}
@@ -248,9 +248,9 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
                 </h1>
                 <span
                   className={cn(
-                    "rounded-md px-2 py-0.5 text-[11px] font-medium",
+                    "rounded-full px-2.5 py-0.5 text-[11px] font-medium",
                     workspace.status === "LIVE"
-                      ? "bg-primary/12 text-primary"
+                      ? "bg-success-muted text-success"
                       : workspace.status === "PAUSED"
                         ? "bg-muted text-muted-foreground"
                         : "bg-accent text-foreground",
@@ -265,17 +265,17 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
 
           <div className="flex flex-wrap items-center gap-2">
             {publication.current && (
-              <span className="inline-flex min-h-7 items-center rounded-md bg-primary/12 px-2 py-0.5 text-[11px] font-medium text-primary tabular-nums">
+              <span className="inline-flex min-h-7 items-center rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-medium text-primary tabular-nums">
                 Published v{publication.current.version}
               </span>
             )}
             {publication.hasUnpublishedChanges && (
-              <span className="inline-flex min-h-7 items-center rounded-md bg-tag-bg px-2 py-0.5 text-[11px] font-medium text-tag-fg">
+              <span className="inline-flex min-h-7 items-center rounded-full bg-tag-bg px-2.5 py-0.5 text-[11px] font-medium text-tag-fg">
                 Unpublished changes
               </span>
             )}
             {!canManage && (
-              <span className="inline-flex min-h-7 items-center rounded-md bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+              <span className="inline-flex min-h-7 items-center rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
                 Read only
               </span>
             )}
@@ -285,7 +285,7 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             {canManage && (
-              <div className="flex min-h-11 items-center gap-2 rounded-xl bg-surface-subtle px-3 sm:min-h-9">
+              <div className="flex min-h-11 items-center gap-2 rounded-full bg-surface-subtle px-3.5 sm:min-h-9">
                 <span className="text-xs font-medium text-muted-foreground">Enabled</span>
                 <Switch
                   checked={data.widget.isEnabled}
@@ -303,7 +303,7 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
               variant="secondary"
               disabled={!canManage || !dirty || saveMutation.isPending || isPublishing}
               onClick={handleSave}
-              className="min-h-11 gap-2 rounded-xl px-4 transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] sm:min-h-9"
+              className="min-h-11 gap-2 rounded-full px-4 transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] sm:min-h-9"
             >
               {saveMutation.isPending ? (
                 <Loader2 className="size-4 animate-spin" />
@@ -316,7 +316,7 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
               type="button"
               disabled={!canManage || isPublishing || saveMutation.isPending}
               onClick={() => setPublishOpen(true)}
-              className="min-h-11 gap-2 rounded-xl px-4 transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] sm:min-h-9"
+              className="min-h-11 gap-2 rounded-full px-4 transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] sm:min-h-9"
             >
               {isPublishing && <Loader2 className="size-4 animate-spin" />}
               Publish
@@ -335,7 +335,7 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
         canPublish={canManage}
         publishing={isPublishing || saveMutation.isPending}
         onPublish={() => setPublishOpen(true)}
-        canGoLive={data.isAdmin && canManage}
+        canGoLive={canManage}
         goingLive={isGoingLive}
         onGoLive={() => void handleGoLive()}
         onOpenDomains={() => setPublishOpen(true)}
@@ -348,11 +348,23 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
           }}
           className="min-w-0"
         >
-          <Tabs defaultValue="appearance">
-            <TabsList className="max-w-full">
-              <TabsTrigger value="appearance">Appearance</TabsTrigger>
-              <TabsTrigger value="agent">Agent</TabsTrigger>
-              <TabsTrigger value="behavior">Behavior</TabsTrigger>
+          <Tabs defaultValue="appearance" className="gap-4">
+            <TabsList className="group-data-[orientation=horizontal]/tabs:h-auto w-fit max-w-full gap-0.5 overflow-x-auto rounded-full bg-surface-subtle p-1">
+              {(
+                [
+                  ["appearance", "Appearance"],
+                  ["agent", "Agent"],
+                  ["behavior", "Behavior"],
+                ] as const
+              ).map(([value, label]) => (
+                <TabsTrigger
+                  key={value}
+                  value={value}
+                  className="h-auto min-h-11 flex-none rounded-full px-3.5 py-0 text-sm font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] data-active:bg-background data-active:text-foreground sm:min-h-8 sm:text-xs group-data-[variant=default]/tabs-list:data-active:shadow-none"
+                >
+                  {label}
+                </TabsTrigger>
+              ))}
             </TabsList>
             <TabsContent value="appearance">
               <AppearanceSection form={form} setForm={setForm} canManage={canManage} />
@@ -381,11 +393,9 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
           setPublishOpen(open);
         }}
       >
-        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
+        <DialogContent className="max-h-[90dvh] gap-5 overflow-y-auto sm:max-w-xl">
           <DialogTitle>Publish widget</DialogTitle>
-          <DialogDescription>
-            Domain access changes when you save. Publish to update the live widget.
-          </DialogDescription>
+          <DialogDescription>Publish to update the live widget.</DialogDescription>
           <DomainsSection
             form={form}
             canManage={canManage && !isPublishing}
@@ -397,36 +407,38 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
           <EmbedPanel
             appHost={data.appHost}
             publicKey={data.publicKey}
-            demoSlug={workspace.demoSlug}
             currentVersion={publication.current?.version ?? null}
             domains={data.widget.authorizedDomains}
             enabled={data.widget.isEnabled}
           />
           {canManage && (
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={handleSave}
-              disabled={isPublishing || saveMutation.isPending || (!dirty && !domainDraft.trim())}
-            >
-              Save without publishing
-            </Button>
-          )}
-          {canManage && (
-            <Button
-              type="button"
-              disabled={
-                isPublishing ||
-                saveMutation.isPending ||
-                (!!publication.current &&
-                  !dirty &&
-                  !publication.hasUnpublishedChanges &&
-                  !domainDraft.trim())
-              }
-              onClick={() => void handlePublish()}
-            >
-              {isPublishing ? "Publishing…" : "Publish changes"}
-            </Button>
+            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={handleSave}
+                disabled={isPublishing || saveMutation.isPending || (!dirty && !domainDraft.trim())}
+                className="min-h-11 rounded-full px-4 text-sm sm:min-h-9"
+              >
+                Save without publishing
+              </Button>
+              <Button
+                type="button"
+                disabled={
+                  isPublishing ||
+                  saveMutation.isPending ||
+                  (!!publication.current &&
+                    !dirty &&
+                    !publication.hasUnpublishedChanges &&
+                    !domainDraft.trim())
+                }
+                onClick={() => void handlePublish()}
+                className="min-h-11 rounded-full px-5 text-sm sm:min-h-9"
+              >
+                {isPublishing && <Loader2 className="size-4 animate-spin" />}
+                {isPublishing ? "Publishing…" : "Publish changes"}
+              </Button>
+            </div>
           )}
         </DialogContent>
       </Dialog>

@@ -1,16 +1,7 @@
 import { Link } from "@tanstack/react-router";
 
 import { CogniMascot } from "@/components/brand/cogni-mascot";
-import {
-  Check,
-  Dot,
-  ExternalLink,
-  Inbox,
-  Loader2,
-  Plus,
-  RefreshCw,
-  Sliders,
-} from "@/components/icons";
+import { Check, Dot, Inbox, Loader2, Plus, RefreshCw, Sliders } from "@/components/icons";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -24,7 +15,6 @@ export function PublishStep({
   stage,
   error,
   studio,
-  demoSlug,
   domainDraft,
   domainError,
   isAddingDomain,
@@ -35,7 +25,6 @@ export function PublishStep({
   stage: PublishStage;
   error: string | null;
   studio: AgentStudioData | null;
-  demoSlug: string | null;
   domainDraft: string;
   domainError: string | null;
   isAddingDomain: boolean;
@@ -45,15 +34,12 @@ export function PublishStep({
 }) {
   if (error) {
     return (
-      <section
-        aria-labelledby="onboarding-publish-heading"
-        className="rounded-3xl bg-background p-5 sm:p-7"
-      >
+      <section aria-labelledby="onboarding-publish-heading">
         <div className="flex min-w-0 items-center gap-3.5">
-          <CogniMascot size={48} mood="idle" />
+          <CogniMascot size={44} mood="idle" />
           <h1
             id="onboarding-publish-heading"
-            className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
+            className="text-2xl font-semibold tracking-[-0.03em] text-foreground sm:text-3xl"
           >
             Publish paused
           </h1>
@@ -61,28 +47,28 @@ export function PublishStep({
 
         <p
           role="alert"
-          className="mt-5 rounded-2xl bg-destructive/10 px-3.5 py-3 text-sm text-destructive"
+          className="mt-6 rounded-xl bg-destructive/10 px-3.5 py-3 text-sm text-destructive"
         >
           {error}
         </p>
 
-        <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
           <Link
             to="/agent"
             className={cn(
               buttonVariants({ variant: "ghost", size: "lg" }),
-              "min-h-11 w-full justify-center rounded-xl px-4 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground sm:w-auto",
+              "min-h-11 w-full justify-center rounded-xl px-4 text-sm sm:w-auto",
             )}
           >
-            Open Agent Studio
+            Open Widget
           </Link>
           <Button
             type="button"
             onClick={onRetry}
-            className="min-h-12 w-full gap-2 rounded-xl px-5 text-sm font-semibold sm:w-auto"
+            className="min-h-11 w-full gap-2 rounded-xl px-5 text-sm font-semibold sm:w-auto"
           >
             <RefreshCw className="size-4" />
-            Retry publish
+            Retry
           </Button>
         </div>
       </section>
@@ -95,32 +81,28 @@ export function PublishStep({
     const snippet = `<script src="https://${studio.appHost}/loader.js" data-key="${studio.publicKey}" async></script>`;
 
     return (
-      <section
-        aria-labelledby="onboarding-publish-heading"
-        className="rounded-3xl bg-background p-5 sm:p-7"
-      >
+      <section aria-labelledby="onboarding-publish-heading">
         <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2">
           <div className="flex min-w-0 items-center gap-3.5">
-            <CogniMascot size={48} mood="happy" />
+            <CogniMascot size={44} mood="happy" />
             <h1
               id="onboarding-publish-heading"
-              className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
+              className="text-2xl font-semibold tracking-[-0.03em] text-foreground sm:text-3xl"
             >
               Your agent is live
             </h1>
           </div>
           {version !== null && (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-success-muted px-2.5 py-1 text-xs font-medium text-success tabular-nums">
-              <Check className="size-3.5" />
-              Published v{version}
+              <Check className="size-3.5" />v{version}
             </span>
           )}
         </div>
 
-        <div className="mt-6 space-y-6">
+        <div className="mt-8 space-y-7">
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="font-display text-sm font-semibold text-foreground">Embed snippet</h2>
+              <h2 className="text-sm font-semibold text-foreground">Embed snippet</h2>
               <CopyButton
                 text={snippet}
                 idleLabel="Copy"
@@ -134,15 +116,11 @@ export function PublishStep({
             </pre>
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-3">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="font-display text-sm font-semibold text-foreground">
-                Authorized domains
-              </h2>
+              <h2 className="text-sm font-semibold text-foreground">Authorized domains</h2>
               <span className="text-xs font-medium text-muted-foreground tabular-nums">
-                {domains.length === 0
-                  ? "None"
-                  : `${domains.length} ${domains.length === 1 ? "domain" : "domains"}`}
+                {domains.length === 0 ? "None" : domains.length}
               </span>
             </div>
 
@@ -161,7 +139,7 @@ export function PublishStep({
                 ))}
               </ul>
             ) : (
-              <p className="rounded-2xl bg-tag-bg px-3.5 py-3 text-sm font-medium text-tag-fg">
+              <p className="rounded-xl bg-tag-bg px-3.5 py-3 text-sm font-medium text-tag-fg">
                 No domain authorized
               </p>
             )}
@@ -186,7 +164,7 @@ export function PublishStep({
                 spellCheck={false}
                 autoCapitalize="none"
                 autoComplete="off"
-                className="h-11 min-h-11 min-w-0 flex-1 rounded-xl bg-muted px-3.5 text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/30 sm:text-sm"
+                className="h-12 min-h-12 min-w-0 flex-1 rounded-xl bg-muted px-3.5 text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/40 sm:h-11 sm:text-sm"
               />
               <Button
                 type="submit"
@@ -215,11 +193,11 @@ export function PublishStep({
               to="/inbox"
               className={cn(
                 buttonVariants({ variant: "default", size: "lg" }),
-                "min-h-12 w-full justify-center gap-2 rounded-xl px-5 text-base font-semibold sm:w-auto sm:text-sm",
+                "min-h-12 w-full justify-center gap-2 rounded-xl px-5 text-sm font-semibold sm:w-auto",
               )}
             >
               <Inbox className="size-4" />
-              Open Inbox
+              Open inbox
             </Link>
             <Link
               to="/agent"
@@ -229,22 +207,8 @@ export function PublishStep({
               )}
             >
               <Sliders className="size-4" />
-              Open Agent Studio
+              Open Widget
             </Link>
-            {demoSlug && (
-              <a
-                href={`/demo/${demoSlug}`}
-                target="_blank"
-                rel="noreferrer"
-                className={cn(
-                  buttonVariants({ variant: "ghost", size: "lg" }),
-                  "min-h-11 w-full justify-center gap-2 rounded-xl px-4 text-sm font-medium text-foreground hover:bg-muted sm:w-auto",
-                )}
-              >
-                <ExternalLink className="size-4" />
-                View demo
-              </a>
-            )}
           </div>
         </div>
       </section>
@@ -259,15 +223,12 @@ export function PublishStep({
   const activeLabel = PUBLISH_STEPS[activeIndex]?.activeLabel ?? "Publishing agent";
 
   return (
-    <section
-      aria-labelledby="onboarding-publish-heading"
-      className="rounded-3xl bg-background p-5 sm:p-7"
-    >
+    <section aria-labelledby="onboarding-publish-heading">
       <div className="flex min-w-0 items-center gap-3.5">
-        <CogniMascot size={48} mood="thinking" />
+        <CogniMascot size={44} mood="thinking" />
         <h1
           id="onboarding-publish-heading"
-          className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
+          className="text-2xl font-semibold tracking-[-0.03em] text-foreground sm:text-3xl"
         >
           Publishing your agent
         </h1>
@@ -277,7 +238,7 @@ export function PublishStep({
         {activeLabel}
       </output>
 
-      <ol className="mt-4 space-y-0.5 rounded-2xl bg-surface-subtle p-2">
+      <ol className="mt-6 space-y-0.5 rounded-2xl bg-surface-subtle p-2">
         {PUBLISH_STEPS.map((item, index) => {
           const state = index < activeIndex ? "done" : index === activeIndex ? "active" : "pending";
           return (

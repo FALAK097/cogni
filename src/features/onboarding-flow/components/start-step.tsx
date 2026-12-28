@@ -1,9 +1,8 @@
 import { useRef, type ChangeEvent, type FormEvent } from "react";
-import { Link } from "@tanstack/react-router";
 
 import { CogniMascot } from "@/components/brand/cogni-mascot";
 import { FileText, FileUp, Loader2, Sparkles, X } from "@/components/icons";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -27,7 +26,7 @@ export type StartFormValues = {
 };
 
 const fieldControlClass =
-  "h-11 min-h-11 w-full rounded-xl bg-muted px-3.5 text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/30 sm:text-sm";
+  "h-12 min-h-12 w-full rounded-xl bg-muted px-3.5 text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/40 sm:h-11 sm:min-h-11 sm:text-sm";
 
 export function StartStep({
   form,
@@ -55,9 +54,7 @@ export function StartStep({
   function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.target.files ?? []);
     event.target.value = "";
-    if (files.length > 0) {
-      onFilesSelected(files);
-    }
+    if (files.length > 0) onFilesSelected(files);
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -68,21 +65,18 @@ export function StartStep({
   const documentsFull = form.uploads.length >= MAX_DOCUMENTS;
 
   return (
-    <section
-      aria-labelledby="onboarding-start-heading"
-      className="rounded-3xl bg-background p-5 sm:p-7"
-    >
+    <section aria-labelledby="onboarding-start-heading">
       <div className="flex items-center gap-3.5">
-        <CogniMascot size={52} mood="happy" />
+        <CogniMascot size={44} mood="happy" />
         <h1
           id="onboarding-start-heading"
-          className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
+          className="text-2xl font-semibold tracking-[-0.03em] text-foreground sm:text-3xl"
         >
-          Build your agent
+          Set up your workspace
         </h1>
       </div>
 
-      <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+      <form onSubmit={handleSubmit} className="mt-8 space-y-5">
         <div className="space-y-1.5">
           <Label htmlFor="onboarding-website" className="text-sm font-medium text-foreground">
             Business website
@@ -109,8 +103,7 @@ export function StartStep({
               htmlFor="onboarding-business-name"
               className="text-sm font-medium text-foreground"
             >
-              Business name{" "}
-              <span className="text-xs font-normal text-muted-foreground">Optional</span>
+              Business name
             </Label>
             <Input
               id="onboarding-business-name"
@@ -132,18 +125,16 @@ export function StartStep({
               value={form.tradeVertical}
               items={TRADE_OPTIONS}
               onValueChange={(value) => {
-                if (typeof value === "string") {
-                  onTradeChange(value as TradeVertical);
-                }
+                if (typeof value === "string") onTradeChange(value as TradeVertical);
               }}
             >
               <SelectTrigger
                 id="onboarding-trade"
-                className="h-11 min-h-11 w-full min-w-0 rounded-xl bg-muted px-3.5 text-base text-foreground focus-visible:ring-2 focus-visible:ring-ring/30 data-[size=default]:h-11 sm:text-sm"
+                className="h-12 min-h-12 w-full min-w-0 rounded-xl bg-muted px-3.5 text-base text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 data-[size=default]:h-12 sm:h-11 sm:text-sm"
               >
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="rounded-xl bg-popover shadow-none ring-0">
+              <SelectContent className="rounded-2xl bg-popover shadow-none ring-0">
                 {TRADE_OPTIONS.map((option) => (
                   <SelectItem
                     key={option.value}
@@ -158,14 +149,8 @@ export function StartStep({
           </div>
         </div>
 
-        <fieldset className="m-0 min-w-0 space-y-2 border-0 p-0">
-          <legend className="mb-2 flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-1 p-0">
-            <span className="text-sm leading-none font-medium text-foreground">Documents</span>
-            <span className="text-xs font-normal text-muted-foreground">
-              Up to 3 · PDF, DOCX, TXT · 4 MB
-            </span>
-          </legend>
-
+        <fieldset className="m-0 min-w-0 space-y-3 border-0 p-0">
+          <legend className="mb-1 text-sm font-medium text-foreground">Documents</legend>
           <input
             ref={fileInputRef}
             type="file"
@@ -174,7 +159,6 @@ export function StartStep({
             className="hidden"
             onChange={handleFileChange}
           />
-
           <Button
             type="button"
             variant="secondary"
@@ -191,7 +175,7 @@ export function StartStep({
               {form.uploads.map((file) => (
                 <li
                   key={file.id}
-                  className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-muted pr-0.5 pl-3.5 sm:min-h-10"
+                  className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-surface-subtle pr-0.5 pl-3.5 sm:min-h-10"
                 >
                   <span className="flex min-w-0 items-center gap-2">
                     <FileText className="size-4 shrink-0 text-muted-foreground" />
@@ -219,26 +203,17 @@ export function StartStep({
         {error && (
           <p
             role="alert"
-            className="rounded-2xl bg-destructive/10 px-3.5 py-3 text-sm text-destructive"
+            className="rounded-xl bg-destructive/10 px-3.5 py-3 text-sm text-destructive"
           >
             {error}
           </p>
         )}
 
-        <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:items-center sm:justify-between">
-          <Link
-            to="/inbox"
-            className={cn(
-              buttonVariants({ variant: "ghost", size: "lg" }),
-              "min-h-11 w-full justify-center rounded-xl px-4 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground sm:w-auto sm:justify-start",
-            )}
-          >
-            Go to dashboard
-          </Link>
+        <div className="flex justify-end pt-2">
           <Button
             type="submit"
             disabled={isSubmitting}
-            className="min-h-12 w-full gap-2 rounded-xl px-6 text-base font-semibold sm:w-auto sm:text-sm"
+            className={cn("min-h-12 w-full gap-2 rounded-xl px-6 text-sm font-semibold sm:w-auto")}
           >
             {isSubmitting ? (
               <>
@@ -248,7 +223,7 @@ export function StartStep({
             ) : (
               <>
                 <Sparkles className="size-4" />
-                Build my agent
+                Build workspace
               </>
             )}
           </Button>

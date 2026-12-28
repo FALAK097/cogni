@@ -45,8 +45,7 @@ export function LegalPage({
           </article>
         </main>
 
-        <footer className="mt-14 flex flex-col gap-2 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <span>© 2026 {BRAND.name}</span>
+        <footer className="mt-14 flex flex-col gap-2 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-end">
           <nav aria-label="Legal" className="flex items-center gap-5">
             <Link
               to="/"

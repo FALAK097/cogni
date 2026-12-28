@@ -27,7 +27,7 @@ export const BUILD_STEPS: { id: OnboardingStepKey; label: string }[] = [
   { id: "crawl-site", label: "Crawling site pages" },
   { id: "index-knowledge", label: "Indexing knowledge" },
   { id: "synthesize-agent", label: "Configuring agent" },
-  { id: "finalize-demo", label: "Demo ready" },
+  { id: "finalize-demo", label: "Finalizing workspace" },
 ];
 
 export const PUBLISH_STEPS: {
@@ -36,6 +36,6 @@ export const PUBLISH_STEPS: {
   activeLabel: string;
 }[] = [
   { id: "prepare", label: "Prepare workspace", activeLabel: "Preparing workspace" },
-  { id: "live", label: "Set workspace live", activeLabel: "Setting workspace live" },
+  { id: "live", label: "Activate workspace", activeLabel: "Activating workspace" },
   { id: "publish", label: "Publish agent", activeLabel: "Publishing agent" },
 ];

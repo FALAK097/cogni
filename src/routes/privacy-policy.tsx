@@ -24,10 +24,10 @@ function PrivacyPolicyPage() {
 
       <LegalSection title="2. How Data Is Isolated & Used">
         <p>
-          Every client workspace is logically isolated across database records, file storage
-          prefixes, vector search namespaces, and integration connections. Data is used solely to
-          deliver grounded answers, lead capture, appointment booking, and support handoff for the
-          business you interact with.
+          Every workspace is logically isolated across database records, file storage prefixes,
+          vector search namespaces, and integration connections. Data is used solely to deliver
+          grounded answers, lead capture, appointment booking, and support handoff for the business
+          you interact with.
         </p>
       </LegalSection>
 

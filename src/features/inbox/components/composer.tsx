@@ -228,7 +228,7 @@ export function Composer({
         {savedRepliesOpen && (
           <div
             data-inbox-overlay="true"
-            className="absolute right-0 bottom-full z-30 mb-2 w-full max-w-sm rounded-2xl bg-popover p-1.5 shadow-none"
+            className="absolute right-0 bottom-full z-30 mb-2 w-full max-w-sm rounded-xl bg-surface-subtle p-1.5 shadow-none"
           >
             {filteredReplies.length === 0 ? (
               <p className="px-3 py-2 text-xs text-muted-foreground">No saved replies</p>
@@ -252,8 +252,8 @@ export function Composer({
                         className={cn(
                           "flex min-h-11 w-full flex-col items-start justify-center rounded-xl px-3 py-2 text-left transition-[background-color,color] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-9",
                           active
-                            ? "bg-accent text-foreground"
-                            : "text-foreground hover:bg-accent/60",
+                            ? "bg-background text-foreground"
+                            : "text-foreground hover:bg-background/60",
                         )}
                       >
                         <span className="w-full truncate text-xs font-medium">{macro.name}</span>
@@ -270,7 +270,7 @@ export function Composer({
         )}
 
         <div className="flex items-center justify-between gap-2">
-          <div className="inline-flex items-center gap-0.5 rounded-full bg-muted p-1">
+          <div className="inline-flex items-center gap-0.5 rounded-full bg-muted p-0.5">
             <button
               type="button"
               aria-pressed={mode === "reply"}
@@ -306,7 +306,7 @@ export function Composer({
               aria-haspopup="listbox"
               aria-expanded={savedRepliesOpen}
               onClick={toggleSavedReplies}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-muted px-3 text-xs font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8"
             >
               <BookOpen className="size-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">Saved replies</span>
@@ -316,7 +316,7 @@ export function Composer({
               type="button"
               disabled={draftMutation.isPending}
               onClick={() => draftMutation.mutate()}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-muted px-3 text-xs font-medium text-muted-foreground transition-[background-color,color,transform,opacity] duration-150 ease-out hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-60 md:min-h-8"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-muted-foreground transition-[background-color,color,transform,opacity] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-60 md:min-h-8"
             >
               {draftMutation.isPending ? (
                 <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
@@ -333,7 +333,7 @@ export function Composer({
         )}
 
         {draft && (
-          <div className="rounded-2xl bg-surface-subtle p-3">
+          <div className="rounded-xl bg-surface-subtle p-3">
             <p className="text-sm leading-relaxed break-words whitespace-pre-wrap text-foreground [overflow-wrap:anywhere]">
               {draft}
             </p>
@@ -374,7 +374,9 @@ export function Composer({
             aria-label={mode === "reply" ? "Send reply" : "Add internal note"}
             className={cn(
               "flex size-11 shrink-0 items-center justify-center rounded-full transition-[background-color,transform,opacity] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-40",
-              mode === "reply" ? "bg-primary text-primary-foreground" : "bg-tag-bg text-tag-fg",
+              mode === "reply"
+                ? "bg-primary text-primary-foreground hover:bg-primary-hover"
+                : "bg-tag-bg text-tag-fg",
             )}
           >
             {sendMutation.isPending ? (

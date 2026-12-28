@@ -21,9 +21,9 @@ export function MessageTimeline({ messages, aiName }: { messages: MessageJson[];
   return (
     <div
       ref={scrollRef}
-      className="chat-scrollbar min-h-0 flex-1 overflow-y-auto px-4 py-4 md:px-6"
+      className="chat-scrollbar min-h-0 flex-1 overflow-y-auto px-4 py-5 md:px-6"
     >
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-3">
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-3.5">
         {messages.length === 0 ? (
           <p className="py-8 text-center text-sm text-muted-foreground">No messages yet.</p>
         ) : (
@@ -76,7 +76,7 @@ function MessageItem({ message, aiName }: { message: MessageJson; aiName: string
     return (
       <div className="flex justify-end">
         <div className="flex max-w-[85%] flex-col items-end gap-1">
-          <div className="rounded-2xl rounded-br-md bg-muted px-3.5 py-2.5 text-sm leading-relaxed text-foreground">
+          <div className="rounded-2xl rounded-br-md bg-accent px-3.5 py-2.5 text-sm leading-relaxed text-foreground">
             <p className="break-words whitespace-pre-wrap [overflow-wrap:anywhere]">
               {message.body}
             </p>
