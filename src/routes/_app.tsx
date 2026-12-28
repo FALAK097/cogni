@@ -22,6 +22,7 @@ import {
 } from "@/components/icons";
 import { ModeToggle } from "@/components/mode-toggle";
 import { CommandMenu } from "@/features/command-menu/command-menu";
+import { listIntegrations } from "@/features/integrations/actions/server-fn";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -61,6 +62,13 @@ function AppShellLayout() {
   });
   const notifications = notificationsQuery.data?.items ?? [];
   const unreadCount = notificationsQuery.data?.unreadCount ?? 0;
+  const integrationsQuery = useQuery({
+    queryKey: ["integrations", "availability", appSession.activeWorkspace.id],
+    queryFn: () => listIntegrations(),
+    staleTime: 60_000,
+    retry: false,
+  });
+  const integrationsEnabled = integrationsQuery.data?.configured === true;
 
   async function handleNotificationClick(id: string, type: string) {
     void markNotificationRead({ data: { id } }).then(() =>
@@ -221,14 +229,16 @@ function AppShellLayout() {
             onClick={onNavigate}
             compact={collapsed && !onNavigate}
           />
-          <NavRow
-            to="/integrations"
-            active={pathname.startsWith("/integrations")}
-            label="Integrations"
-            icon={<Plug className="size-4" />}
-            onClick={onNavigate}
-            compact={collapsed && !onNavigate}
-          />
+          {integrationsEnabled && (
+            <NavRow
+              to="/integrations"
+              active={pathname.startsWith("/integrations")}
+              label="Integrations"
+              icon={<Plug className="size-4" />}
+              onClick={onNavigate}
+              compact={collapsed && !onNavigate}
+            />
+          )}
         </div>
       </nav>
 
@@ -416,7 +426,7 @@ function AppShellLayout() {
         </Sheet>
       </nav>
 
-      <CommandMenu isAdmin={appSession.isAdmin} />
+      <CommandMenu isAdmin={appSession.isAdmin} integrationsEnabled={integrationsEnabled} />
     </div>
   );
 }

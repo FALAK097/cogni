@@ -126,6 +126,8 @@ function normalizeQuestion(text: string): string {
 function aggregatePeriod(conversations: ConversationRow[], timezone: string) {
   const uniqueUsers = new Set<string>();
   let closedConversations = 0;
+  let aiHandledConversations = 0;
+  let aiResolvedConversations = 0;
   let messagesSent = 0;
   let messagesReceived = 0;
   let engagedConversations = 0;
@@ -147,6 +149,10 @@ function aggregatePeriod(conversations: ConversationRow[], timezone: string) {
     const aiMessages = messages.filter((message) => message.authorType === "AI");
 
     const human = messages.some((message) => message.authorType === "TEAM");
+    if (aiMessages.length > 0) {
+      aiHandledConversations += 1;
+      if (conversation.status === "CLOSED" && !human) aiResolvedConversations += 1;
+    }
     const handling = aiMessages.length
       ? human
         ? "AI and team"
@@ -236,6 +242,8 @@ function aggregatePeriod(conversations: ConversationRow[], timezone: string) {
     totalConversations,
     uniqueUserCount,
     closedConversations,
+    aiHandledConversations,
+    aiResolvedConversations,
     avgAiResponseTimeMs,
     aiResponseSamples,
     satisfactionScore,
@@ -381,6 +389,22 @@ export async function getDashboardAnalytics(
       totalConversations: toMetric(current.totalConversations, previous.totalConversations),
       uniqueUsers: toMetric(current.uniqueUserCount, previous.uniqueUserCount),
       closedConversations: toMetric(current.closedConversations, previous.closedConversations),
+      aiResolutionRate: {
+        ...toMetric(
+          current.aiHandledConversations > 0
+            ? (current.aiResolvedConversations / current.aiHandledConversations) * 100
+            : 0,
+          previous.aiHandledConversations > 0
+            ? (previous.aiResolvedConversations / previous.aiHandledConversations) * 100
+            : 0,
+        ),
+        eligible: current.aiHandledConversations,
+        resolved: current.aiResolvedConversations,
+        formatted:
+          current.aiHandledConversations > 0
+            ? `${Math.round((current.aiResolvedConversations / current.aiHandledConversations) * 100)}%`
+            : "—",
+      },
       avgAiResponseTime: {
         ...toMetric(current.avgAiResponseTimeMs, previous.avgAiResponseTimeMs),
         samples: current.aiResponseSamples,

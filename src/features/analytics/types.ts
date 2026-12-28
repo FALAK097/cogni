@@ -75,6 +75,7 @@ export type DashboardAnalytics = {
     totalConversations: MetricComparison;
     uniqueUsers: MetricComparison;
     closedConversations: MetricComparison;
+    aiResolutionRate: FormattedMetricComparison & { eligible: number; resolved: number };
     avgAiResponseTime: FormattedMetricComparison & { samples: number };
     satisfactionScore: FormattedMetricComparison & { max: number; responses: number };
   };

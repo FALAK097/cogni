@@ -164,7 +164,13 @@ const INBOX_FILTER_COMMANDS: Array<{
   },
 ];
 
-export function CommandMenu({ isAdmin }: { isAdmin: boolean }) {
+export function CommandMenu({
+  isAdmin,
+  integrationsEnabled,
+}: {
+  isAdmin: boolean;
+  integrationsEnabled: boolean;
+}) {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -202,22 +208,23 @@ export function CommandMenu({ isAdmin }: { isAdmin: boolean }) {
   }
 
   const items = useMemo<CommandItem[]>(() => {
-    const navigationItems = NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin).map(
-      (item): CommandItem => ({
-        id: item.id,
-        label: item.label,
-        keywords: item.keywords,
-        group: "Navigate",
-        icon: item.icon,
-        run: () => {
-          if (item.to === "/inbox") {
-            void navigate({ to: "/inbox", search: {} });
-            return;
-          }
-          void navigate({ to: item.to });
-        },
-      }),
-    );
+    const navigationItems = NAV_ITEMS.filter(
+      (item) =>
+        (!item.adminOnly || isAdmin) && (item.to !== "/integrations" || integrationsEnabled),
+    ).map((item): CommandItem => ({
+      id: item.id,
+      label: item.label,
+      keywords: item.keywords,
+      group: "Navigate",
+      icon: item.icon,
+      run: () => {
+        if (item.to === "/inbox") {
+          void navigate({ to: "/inbox", search: {} });
+          return;
+        }
+        void navigate({ to: item.to });
+      },
+    }));
 
     const filterItems = INBOX_FILTER_COMMANDS.map((item): CommandItem => ({
       id: item.id,
@@ -243,7 +250,7 @@ export function CommandMenu({ isAdmin }: { isAdmin: boolean }) {
     };
 
     return [...navigationItems, ...filterItems, focusSearchItem];
-  }, [isAdmin, navigate]);
+  }, [integrationsEnabled, isAdmin, navigate]);
 
   const normalizedQuery = query.trim().toLowerCase();
   const filtered = normalizedQuery
