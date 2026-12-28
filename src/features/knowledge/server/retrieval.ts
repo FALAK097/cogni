@@ -189,7 +189,7 @@ async function hydrateDocumentChunksByIds(
       .where(
         and(
           eq(documentTable.workspaceId, workspaceId),
-          inArray(documentTable.status, ["READY", "PROCESSING"]),
+          eq(documentTable.status, "READY"),
           inArray(documentChunkTable.id, idBatch),
         ),
       );
@@ -531,7 +531,7 @@ export async function retrieveKnowledgeContextWith({
       .where(
         and(
           eq(documentTable.workspaceId, workspaceId),
-          inArray(documentTable.status, ["READY", "PROCESSING"]),
+          eq(documentTable.status, "READY"),
           sql`${lexicalScore} >= ${minimumMatches}`,
           ...(documentIdBatch ? [inArray(documentTable.id, documentIdBatch)] : []),
         ),

@@ -9,3 +9,12 @@ export function nextProcessingToken(previousUpdatedAt: string, now = Date.now())
   const previous = Date.parse(previousUpdatedAt);
   return Math.max(now, Number.isFinite(previous) ? previous + 1 : now);
 }
+
+export function refreshLeaseUntil(now = Date.now()): string {
+  return new Date(now + SOURCE_PROCESSING_TIMEOUT_MS).toISOString();
+}
+
+export function isActiveRefreshLease(updatedAt: string, now = Date.now()): boolean {
+  const timestamp = Date.parse(updatedAt);
+  return Number.isFinite(timestamp) && timestamp > now;
+}

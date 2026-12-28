@@ -406,7 +406,10 @@ export function OnboardingWizard({
       if (trimmedName && trimmedName !== data.widget.displayName) {
         const form = formFromWidget(data.widget);
         const saved = await saveAgentSettings({
-          data: buildAgentSettingsPayload({ ...form, displayName: trimmedName }),
+          data: {
+            ...buildAgentSettingsPayload({ ...form, displayName: trimmedName }),
+            changedFields: ["displayName"],
+          },
         });
         data = {
           ...data,
@@ -479,9 +482,12 @@ export function OnboardingWizard({
       await switchActiveWorkspace({ data: { workspaceId } });
       const form = formFromWidget(studio.widget);
       const saved = await saveAgentSettings({
-        data: buildAgentSettingsPayload(form, {
-          authorizedDomains: [...studio.widget.authorizedDomains, normalized],
-        }),
+        data: {
+          ...buildAgentSettingsPayload(form, {
+            authorizedDomains: [...studio.widget.authorizedDomains, normalized],
+          }),
+          changedFields: ["authorizedDomains"],
+        },
       });
       setStudio((prev) =>
         prev

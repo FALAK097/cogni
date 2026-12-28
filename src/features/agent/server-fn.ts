@@ -3,6 +3,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { agentSettingsInputSchema } from "@/features/agent/schema";
+import type { AgentSettingsFieldKey } from "@/features/agent/settings-fields";
 import { canManageWorkspace } from "@/lib/auth/permissions";
 import { requireDashboardContext } from "@/lib/auth/dashboard-context";
 import { readWorkerEnv } from "@/lib/cloudflare/bindings";
@@ -154,66 +155,120 @@ export const saveAgentSettings = createServerFn({ method: "POST" })
     const starterPrompts = input.starterPrompts;
     const suggestions = input.suggestions ?? starterPrompts;
     const previous = toWidgetWidgetConfig(saved);
+    const selectedFields = input.changedFields ? new Set(input.changedFields) : null;
+    const shouldUpdate = (field: AgentSettingsFieldKey) =>
+      selectedFields === null || selectedFields.has(field);
+    const applyStarterPrompts = shouldUpdate("starterPrompts");
+    const applySuggestions = shouldUpdate("suggestions") || applyStarterPrompts;
     const changedFields: string[] = [];
-    const markChanged = (field: string, changed: boolean) => {
-      if (changed) changedFields.push(field);
+    const markChanged = (field: string, changed: boolean, applied = true) => {
+      if (applied && changed) changedFields.push(field);
     };
-    markChanged("displayName", input.displayName !== previous.displayName);
-    markChanged("welcomeMessage", input.welcomeMessage !== previous.welcomeMessage);
-    markChanged("instructions", input.instructions !== previous.instructions);
-    markChanged("escalationKeywords", input.escalationKeywords !== previous.escalationKeywords);
+    markChanged(
+      "displayName",
+      input.displayName !== previous.displayName,
+      shouldUpdate("displayName"),
+    );
+    markChanged(
+      "welcomeMessage",
+      input.welcomeMessage !== previous.welcomeMessage,
+      shouldUpdate("welcomeMessage"),
+    );
+    markChanged(
+      "instructions",
+      input.instructions !== previous.instructions,
+      shouldUpdate("instructions"),
+    );
+    markChanged(
+      "escalationKeywords",
+      input.escalationKeywords !== previous.escalationKeywords,
+      shouldUpdate("escalationKeywords"),
+    );
     markChanged(
       "emergencyPhone",
       (input.emergencyPhone ?? null) !== (previous.emergencyPhone ?? null),
+      shouldUpdate("emergencyPhone"),
     );
-    markChanged("primaryColor", input.primaryColor !== previous.primaryColor);
-    markChanged("userBubbleColor", input.userBubbleColor !== previous.userBubbleColor);
-    markChanged("logoUrl", (input.logoUrl ?? null) !== (previous.logoUrl ?? null));
+    markChanged(
+      "primaryColor",
+      input.primaryColor !== previous.primaryColor,
+      shouldUpdate("primaryColor"),
+    );
+    markChanged(
+      "userBubbleColor",
+      input.userBubbleColor !== previous.userBubbleColor,
+      shouldUpdate("userBubbleColor"),
+    );
+    markChanged(
+      "logoUrl",
+      (input.logoUrl ?? null) !== (previous.logoUrl ?? null),
+      shouldUpdate("logoUrl"),
+    );
     if (input.modelProvider) {
-      markChanged("modelProvider", input.modelProvider !== previous.modelProvider);
+      markChanged(
+        "modelProvider",
+        input.modelProvider !== previous.modelProvider,
+        shouldUpdate("modelProvider"),
+      );
     }
     if (input.modelName) {
-      markChanged("modelName", input.modelName !== previous.modelName);
+      markChanged("modelName", input.modelName !== previous.modelName, shouldUpdate("modelName"));
     }
     const previousPrompts =
       previous.starterPrompts.length > 0 ? previous.starterPrompts : previous.suggestions;
     const promptsChanged = JSON.stringify(input.starterPrompts) !== JSON.stringify(previousPrompts);
-    if (promptsChanged) {
+    if (promptsChanged && (applyStarterPrompts || applySuggestions)) {
       changedFields.push("starterPrompts", "suggestions");
     }
     const nowIso = new Date().toISOString();
+    const widgetUpdate: Partial<typeof widgetTable.$inferInsert> = { updatedAt: nowIso };
+    if (shouldUpdate("displayName")) widgetUpdate.displayName = input.displayName;
+    if (shouldUpdate("welcomeMessage")) widgetUpdate.welcomeMessage = input.welcomeMessage;
+    if (shouldUpdate("inputPlaceholder")) widgetUpdate.inputPlaceholder = input.inputPlaceholder;
+    if (shouldUpdate("primaryColor")) widgetUpdate.primaryColor = input.primaryColor;
+    if (shouldUpdate("backgroundColor")) widgetUpdate.backgroundColor = input.backgroundColor;
+    if (shouldUpdate("textColor")) widgetUpdate.textColor = input.textColor;
+    if (shouldUpdate("userBubbleColor")) widgetUpdate.userBubbleColor = input.userBubbleColor;
+    if (shouldUpdate("userBubbleTextColor")) {
+      widgetUpdate.userBubbleTextColor = input.userBubbleTextColor;
+    }
+    if (shouldUpdate("botBubbleColor")) widgetUpdate.botBubbleColor = input.botBubbleColor;
+    if (shouldUpdate("botBubbleTextColor"))
+      widgetUpdate.botBubbleTextColor = input.botBubbleTextColor;
+    if (shouldUpdate("logoUrl")) widgetUpdate.logoUrl = input.logoUrl;
+    if (shouldUpdate("instructions")) widgetUpdate.instructions = input.instructions;
+    if (shouldUpdate("escalationKeywords")) {
+      widgetUpdate.escalationKeywords = input.escalationKeywords;
+    }
+    if (shouldUpdate("openUiEnabled")) widgetUpdate.openUiEnabled = input.openUiEnabled;
+    if (shouldUpdate("avatarStyle")) widgetUpdate.avatarStyle = input.avatarStyle;
+    if (shouldUpdate("avatarVariant")) widgetUpdate.avatarVariant = input.avatarVariant;
+    if (shouldUpdate("position")) widgetUpdate.position = input.position;
+    if (shouldUpdate("defaultCountryCode")) {
+      widgetUpdate.defaultCountryCode = input.defaultCountryCode;
+    }
+    if (shouldUpdate("emergencyPhone")) widgetUpdate.emergencyPhone = input.emergencyPhone;
+    if (shouldUpdate("enableLeadCapture")) {
+      widgetUpdate.enableLeadCapture = input.enableLeadCapture;
+    }
+    if (applyStarterPrompts) widgetUpdate.starterPrompts = JSON.stringify(starterPrompts);
+    if (applySuggestions) widgetUpdate.suggestions = JSON.stringify(suggestions);
+    if (shouldUpdate("visitorCaptureConfig")) {
+      widgetUpdate.visitorCaptureConfig = JSON.stringify(input.visitorCaptureConfig);
+    }
+    if (shouldUpdate("authorizedDomains")) {
+      widgetUpdate.authorizedDomains = JSON.stringify(authorizedDomains);
+    }
+    if (shouldUpdate("modelProvider") && input.modelProvider) {
+      widgetUpdate.modelProvider = input.modelProvider;
+    }
+    if (shouldUpdate("modelName") && input.modelName) {
+      widgetUpdate.modelName = input.modelName;
+    }
 
     await db
       .update(widgetTable)
-      .set({
-        displayName: input.displayName,
-        welcomeMessage: input.welcomeMessage,
-        inputPlaceholder: input.inputPlaceholder,
-        primaryColor: input.primaryColor,
-        backgroundColor: input.backgroundColor,
-        textColor: input.textColor,
-        userBubbleColor: input.userBubbleColor,
-        userBubbleTextColor: input.userBubbleTextColor,
-        botBubbleColor: input.botBubbleColor,
-        botBubbleTextColor: input.botBubbleTextColor,
-        logoUrl: input.logoUrl,
-        instructions: input.instructions,
-        escalationKeywords: input.escalationKeywords,
-        openUiEnabled: input.openUiEnabled,
-        avatarStyle: input.avatarStyle,
-        avatarVariant: input.avatarVariant,
-        position: input.position,
-        defaultCountryCode: input.defaultCountryCode,
-        emergencyPhone: input.emergencyPhone,
-        enableLeadCapture: input.enableLeadCapture,
-        starterPrompts: JSON.stringify(starterPrompts),
-        suggestions: JSON.stringify(suggestions),
-        visitorCaptureConfig: JSON.stringify(input.visitorCaptureConfig),
-        authorizedDomains: JSON.stringify(authorizedDomains),
-        ...(input.modelProvider ? { modelProvider: input.modelProvider } : {}),
-        ...(input.modelName ? { modelName: input.modelName } : {}),
-        updatedAt: nowIso,
-      })
+      .set(widgetUpdate)
       .where(and(eq(widgetTable.id, saved.id), eq(widgetTable.workspaceId, workspace.id)));
 
     await emitDomainEvent({

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { and, eq, inArray, isNotNull, lte } from "drizzle-orm";
 
-import { nextProcessingToken } from "@/features/knowledge/processing";
+import { refreshLeaseUntil } from "@/features/knowledge/processing";
 import { chunkMarkdownDocument, htmlToMarkdown } from "@/features/knowledge/server/chunk";
 import { syncDocumentHybridIndex } from "@/features/knowledge/server/hybrid-index";
 import { fetchPublicText } from "@/features/knowledge/server/safe-fetch";
@@ -67,11 +67,17 @@ export async function runSourceSync({
 
     const intervalHours = doc.syncIntervalHours ?? DEFAULT_SYNC_INTERVAL_HOURS;
     const nextSyncIso = new Date(now.getTime() + intervalHours * 60 * 60 * 1_000).toISOString();
-    const claimToken = nextProcessingToken(doc.updatedAt);
-    const claimUpdatedAt = new Date(claimToken).toISOString();
+    const claimUpdatedAt = refreshLeaseUntil(now.getTime());
+    const ownedLeaseWhere = and(
+      eq(documentTable.id, doc.id),
+      eq(documentTable.workspaceId, workspaceId),
+      eq(documentTable.status, doc.status),
+      eq(documentTable.updatedAt, claimUpdatedAt),
+    );
+    // Keep READY sources visible during the fetch by using a short future-dated lease.
     const [claimed] = await db
       .update(documentTable)
-      .set({ status: "PROCESSING", errorMessage: null, updatedAt: claimUpdatedAt })
+      .set({ updatedAt: claimUpdatedAt })
       .where(
         and(
           eq(documentTable.id, doc.id),
@@ -83,13 +89,8 @@ export async function runSourceSync({
       .returning({ id: documentTable.id });
     if (!claimed) continue;
 
-    const ownedWhere = and(
-      eq(documentTable.id, doc.id),
-      eq(documentTable.workspaceId, workspaceId),
-      eq(documentTable.status, "PROCESSING"),
-      eq(documentTable.updatedAt, claimUpdatedAt),
-    );
-    const finishUpdatedAt = new Date(nextProcessingToken(claimUpdatedAt)).toISOString();
+    let processingUpdatedAt: string | null = null;
+    let ownedProcessingWhere: ReturnType<typeof and> | null = null;
 
     try {
       const html = await fetchPublicText(
@@ -132,9 +133,9 @@ export async function runSourceSync({
             lastSyncedAt: nowIso,
             nextSyncAt: nextSyncIso,
             errorMessage: null,
-            updatedAt: finishUpdatedAt,
+            updatedAt: new Date().toISOString(),
           })
-          .where(ownedWhere)
+          .where(ownedLeaseWhere)
           .returning({ id: documentTable.id });
         if (completed) unchanged += 1;
         continue;
@@ -155,11 +156,25 @@ export async function runSourceSync({
         .limit(1);
       if (
         !stillOwned ||
-        stillOwned.status !== "PROCESSING" ||
+        stillOwned.status !== doc.status ||
         stillOwned.updatedAt !== claimUpdatedAt
       ) {
         continue;
       }
+
+      processingUpdatedAt = new Date().toISOString();
+      const [processingClaim] = await db
+        .update(documentTable)
+        .set({ status: "PROCESSING", errorMessage: null, updatedAt: processingUpdatedAt })
+        .where(ownedLeaseWhere)
+        .returning({ id: documentTable.id });
+      if (!processingClaim) continue;
+      ownedProcessingWhere = and(
+        eq(documentTable.id, doc.id),
+        eq(documentTable.workspaceId, workspaceId),
+        eq(documentTable.status, "PROCESSING"),
+        eq(documentTable.updatedAt, processingUpdatedAt),
+      );
 
       const oldChunks = await db
         .select({ id: documentChunkTable.id })
@@ -167,16 +182,28 @@ export async function runSourceSync({
         .where(eq(documentChunkTable.documentId, doc.id));
       const obsoleteChunkIds = oldChunks.map((row) => row.id);
 
-      await db.delete(documentChunkTable).where(eq(documentChunkTable.documentId, doc.id));
       const newChunks = chunks.map((content, position) => ({
         id: randomUUID(),
         documentId: doc.id,
         content,
         position,
       }));
-      for (const batch of chunkArray(newChunks, 20)) {
-        await db.insert(documentChunkTable).values(batch);
+      const insertedChunkIds: string[] = [];
+      try {
+        for (const batch of chunkArray(newChunks, 20)) {
+          await db.insert(documentChunkTable).values(batch);
+          for (const row of batch) insertedChunkIds.push(row.id);
+        }
+      } catch (insertError) {
+        for (const idBatch of chunkArray(insertedChunkIds, 80)) {
+          await db
+            .delete(documentChunkTable)
+            .where(inArray(documentChunkTable.id, idBatch))
+            .catch(() => {});
+        }
+        throw insertError;
       }
+      await db.delete(documentChunkTable).where(eq(documentChunkTable.documentId, doc.id));
 
       if (currentRev) {
         await db
@@ -213,12 +240,13 @@ export async function runSourceSync({
           errorMessage: null,
           lastSyncedAt: nowIso,
           nextSyncAt: nextSyncIso,
-          updatedAt: finishUpdatedAt,
+          updatedAt: new Date().toISOString(),
         })
-        .where(ownedWhere)
+        .where(ownedProcessingWhere!)
         .returning({ id: documentTable.id });
       if (completed) updated += 1;
     } catch (error) {
+      const finishUpdatedAt = new Date().toISOString();
       const [failedUpdate] = await db
         .update(documentTable)
         .set({
@@ -228,7 +256,7 @@ export async function runSourceSync({
           nextSyncAt: nextSyncIso,
           updatedAt: finishUpdatedAt,
         })
-        .where(ownedWhere)
+        .where(ownedProcessingWhere ?? ownedLeaseWhere)
         .returning({ id: documentTable.id });
       if (failedUpdate) failed += 1;
     }

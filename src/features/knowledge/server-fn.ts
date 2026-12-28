@@ -4,7 +4,11 @@ import { createServerFn } from "@tanstack/react-start";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 
-import { isProcessingClaimStale, nextProcessingToken } from "@/features/knowledge/processing";
+import {
+  isActiveRefreshLease,
+  isProcessingClaimStale,
+  nextProcessingToken,
+} from "@/features/knowledge/processing";
 import { extractDocumentContent, indexDocumentContent } from "@/features/knowledge/server/extract";
 import {
   deleteDocumentFromHybridIndex,
@@ -361,6 +365,11 @@ export const resyncDocumentSource = createServerFn({ method: "POST" })
     const [doc] = await db.select().from(documentTable).where(scope).limit(1);
     if (!doc) throw new Error("Source not found.");
     const nowMs = Date.now();
+    if (
+      (doc.status === "READY" || doc.status === "FAILED") &&
+      isActiveRefreshLease(doc.updatedAt, nowMs)
+    )
+      throw new Error("Source is already syncing. Try again shortly.");
     const staleProcessing =
       doc.status === "PROCESSING" && isProcessingClaimStale(doc.updatedAt, nowMs);
     if (doc.status !== "READY" && doc.status !== "FAILED" && !staleProcessing)

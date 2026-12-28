@@ -24,6 +24,8 @@ import {
   validateAgentForm,
   type AgentFormState,
 } from "@/features/agent/form-types";
+import { AGENT_SETTINGS_FIELD_KEYS } from "@/features/agent/settings-fields";
+import type { AgentSettingsInput } from "@/features/agent/schema";
 import {
   AppearanceSection,
   DomainsSection,
@@ -84,9 +86,16 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
     }
   }
 
+  function changedFieldList(nextForm: AgentFormState, currentBaseline: AgentFormState) {
+    const next = buildAgentSettingsPayload(nextForm);
+    const previous = buildAgentSettingsPayload(currentBaseline);
+    return AGENT_SETTINGS_FIELD_KEYS.filter(
+      (key) => JSON.stringify(next[key]) !== JSON.stringify(previous[key]),
+    );
+  }
+
   const saveMutation = useMutation({
-    mutationFn: (payload: ReturnType<typeof buildAgentSettingsPayload>) =>
-      saveAgentSettings({ data: payload }),
+    mutationFn: (payload: AgentSettingsInput) => saveAgentSettings({ data: payload }),
     onSuccess: (result) => {
       applyStudioResult(result, true);
       toast.success("Agent saved.");
@@ -145,7 +154,10 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
     if (!canManage || saveMutation.isPending || isPublishing) return;
     const nextForm = resolveFormForSubmit();
     if (!nextForm) return;
-    saveMutation.mutate(buildAgentSettingsPayload(nextForm));
+    saveMutation.mutate({
+      ...buildAgentSettingsPayload(nextForm),
+      changedFields: changedFieldList(nextForm, baseline),
+    });
   }
 
   async function handlePublish() {
@@ -158,7 +170,10 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
     try {
       if (needsSave) {
         const saved = await saveAgentSettings({
-          data: buildAgentSettingsPayload(nextForm),
+          data: {
+            ...buildAgentSettingsPayload(nextForm),
+            changedFields: changedFieldList(nextForm, baseline),
+          },
         });
         applyStudioResult(saved, true);
       }
