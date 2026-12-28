@@ -72,16 +72,18 @@ export const Route = createFileRoute("/api/widget/$publicKey/config")({
         if ("error" in access) return access.error;
         const { widget } = access;
         if (!hostname) return new Response(null, { status: 403 });
-        const requestedVersion = Number(url.searchParams.get("version"));
-        const version =
-          Number.isInteger(requestedVersion) && requestedVersion > 0
-            ? requestedVersion
-            : widget.publishedVersion;
+        const versionParam = url.searchParams.get("version");
+        if (versionParam !== null) {
+          const requestedVersion = Number(versionParam);
+          if (!Number.isInteger(requestedVersion) || requestedVersion !== widget.publishedVersion) {
+            return new Response(null, { status: 204 });
+          }
+        }
         await recordInstallationSignal({
           db,
           widget,
           hostname,
-          version,
+          version: widget.publishedVersion,
           clientIp: getTrustedClientIp(request.headers),
         });
         return new Response(null, { status: 204 });
