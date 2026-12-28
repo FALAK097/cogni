@@ -2,29 +2,33 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { InsightsPage } from "@/features/insights/components/insights-page";
 import { getInsightsData } from "@/features/insights/server-fn";
-import { parseInsightsRange, type InsightsRange } from "@/features/insights/utils";
-
-type InsightsSearch = {
-  range?: InsightsRange;
-};
+import {
+  parseInsightsRange,
+  validCustomDates,
+  type InsightsFilter,
+} from "@/features/insights/utils";
 
 export const Route = createFileRoute("/_app/insights")({
-  validateSearch: (search: Record<string, unknown>): InsightsSearch => {
-    const raw = Number(search.range);
-    if (raw === 7 || raw === 30 || raw === 90) {
-      return { range: raw };
-    }
-    return {};
+  validateSearch: (search: Record<string, unknown>): InsightsFilter => {
+    const { from, to } = search;
+    if (typeof from === "string" && typeof to === "string" && validCustomDates(from, to))
+      return { from, to };
+    return { range: parseInsightsRange(search.range) };
   },
-  loaderDeps: ({ search }) => ({ range: search.range ?? parseInsightsRange(undefined) }),
-  loader: ({ deps }) => getInsightsData({ data: { range: deps.range } }),
+  loaderDeps: ({ search }) => search,
+  loader: ({ deps }) => getInsightsData({ data: deps }),
   component: InsightsRoute,
 });
 
 function InsightsRoute() {
   const initialData = Route.useLoaderData();
-  const search = Route.useSearch();
-  const range = parseInsightsRange(search.range);
-
-  return <InsightsPage initialData={initialData} range={range} />;
+  const filter = Route.useSearch();
+  const { appSession } = Route.useRouteContext();
+  return (
+    <InsightsPage
+      initialData={initialData}
+      filter={filter}
+      workspaceId={appSession.activeWorkspace.id}
+    />
+  );
 }

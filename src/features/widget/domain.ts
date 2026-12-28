@@ -350,7 +350,16 @@ export function normalizeHostname(value: string) {
     const url = new URL(candidate.includes("://") ? candidate : `https://${candidate}`);
     const hostname = url.hostname.replace(/\.$/, "");
 
-    if (!hostname || hostname.includes("*")) {
+    if (
+      !["http:", "https:"].includes(url.protocol) ||
+      url.username ||
+      url.password ||
+      hostname.length > 253 ||
+      hostname
+        .split(".")
+        .some((label) => !/^([a-z0-9]|[a-z0-9][a-z0-9-]{0,61}[a-z0-9])$/.test(label)) ||
+      (wildcard && (!hostname.includes(".") || /^[0-9.]+$/.test(hostname)))
+    ) {
       return null;
     }
 
@@ -358,6 +367,12 @@ export function normalizeHostname(value: string) {
   } catch {
     return null;
   }
+}
+
+export function normalizeHostnameForMatch(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const normalized = value.trim().toLowerCase().replace(/\.$/, "");
+  return normalized || null;
 }
 
 export function hostnameMatches(hostname: string, allowedHostname: string) {

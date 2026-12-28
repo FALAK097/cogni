@@ -2,16 +2,20 @@ import { randomUUID } from "node:crypto";
 
 import { createServerFn } from "@tanstack/react-start";
 import { addDays, format, parseISO } from "date-fns";
-import { formatInTimeZone, fromZonedTime } from "date-fns-tz";
-import { and, desc, eq, gte, lte } from "drizzle-orm";
+import { formatInTimeZone } from "date-fns-tz";
+import { and, desc, eq, gte, lt } from "drizzle-orm";
 import { z } from "zod";
 
+import { resolveAnalyticsDateRange } from "@/features/analytics/date-range";
+import { getWidgetConversationCond } from "@/features/widget/server/widget-data-filters";
 import { getDashboardAnalytics } from "@/features/analytics/server/dashboard-analytics";
 import type { DashboardAnalytics } from "@/features/analytics/types";
 import { normalizeTimezone } from "@/features/conversations/snooze-schedule";
 import { upsertQaPairHybridIndex } from "@/features/knowledge/server/hybrid-index";
+import { requireKnowledgeManager } from "@/features/knowledge/server/permissions.server";
 import { requireDashboardContext } from "@/lib/auth/dashboard-context";
 import {
+  conversation,
   csatResponse as csatResponseTable,
   knowledgeGapReview as knowledgeGapReviewTable,
   qaPair as qaPairTable,
@@ -24,28 +28,27 @@ const insightsRangeSchema = z.union([z.literal(7), z.literal(30), z.literal(90)]
 
 export type InsightsRange = z.infer<typeof insightsRangeSchema>;
 
+const insightsFilterSchema = z.object({
+  range: insightsRangeSchema.optional(),
+  from: z.string().regex(DATE_ONLY).optional(),
+  to: z.string().regex(DATE_ONLY).optional(),
+});
+
+function resolveFilter(data: z.infer<typeof insightsFilterSchema>, timezone: string) {
+  if (data.from !== undefined || data.to !== undefined)
+    return resolveAnalyticsDateRange(data.from, data.to, timezone);
+  const today = formatInTimeZone(new Date(), timezone, "yyyy-MM-dd");
+  const start = format(addDays(parseISO(today), 1 - (data.range ?? 30)), "yyyy-MM-dd");
+  return resolveAnalyticsDateRange(start, today, timezone);
+}
+
 export const getInsightsData = createServerFn({ method: "GET" })
-  .validator(
-    z.object({
-      range: insightsRangeSchema.optional(),
-      from: z.string().regex(DATE_ONLY).optional(),
-      to: z.string().regex(DATE_ONLY).optional(),
-    }),
-  )
+  .validator(insightsFilterSchema)
   .handler(async ({ data }): Promise<DashboardAnalytics> => {
     const { db, workspace } = await requireDashboardContext();
     const timezone = normalizeTimezone(workspace.timezone);
 
-    let from = data.from;
-    let to = data.to;
-
-    if (!from || !to) {
-      const days = data.range ?? 30;
-      const today = formatInTimeZone(new Date(), timezone, "yyyy-MM-dd");
-      from = format(addDays(parseISO(today), -(days - 1)), "yyyy-MM-dd");
-      to = today;
-    }
-
+    const { startDate: from, endDate: to } = resolveFilter(data, timezone);
     return getDashboardAnalytics(db, workspace.id, from, to, workspace.timezone);
   });
 
@@ -63,30 +66,12 @@ export type CsatSummary = {
 };
 
 export const getCsatSummary = createServerFn({ method: "GET" })
-  .validator(
-    z.object({
-      range: insightsRangeSchema.optional(),
-      from: z.string().regex(DATE_ONLY).optional(),
-      to: z.string().regex(DATE_ONLY).optional(),
-    }),
-  )
+  .validator(insightsFilterSchema)
   .handler(async ({ data }): Promise<CsatSummary> => {
     const { db, workspace } = await requireDashboardContext();
     const timezone = normalizeTimezone(workspace.timezone);
 
-    let from = data.from;
-    let to = data.to;
-    if (!from || !to) {
-      const days = data.range ?? 30;
-      const today = formatInTimeZone(new Date(), timezone, "yyyy-MM-dd");
-      from = format(addDays(parseISO(today), -(days - 1)), "yyyy-MM-dd");
-      to = today;
-    }
-
-    const startAt = fromZonedTime(`${from}T00:00:00.000`, timezone);
-    const dayAfterTo = format(addDays(parseISO(to), 1), "yyyy-MM-dd");
-    const endBefore = fromZonedTime(`${dayAfterTo}T00:00:00.000`, timezone);
-
+    const { startDate: from, endDate: to, startAt, endBefore } = resolveFilter(data, timezone);
     const rows = await db
       .select({
         id: csatResponseTable.id,
@@ -95,11 +80,13 @@ export const getCsatSummary = createServerFn({ method: "GET" })
         createdAt: csatResponseTable.createdAt,
       })
       .from(csatResponseTable)
+      .innerJoin(conversation, eq(conversation.id, csatResponseTable.conversationId))
       .where(
         and(
           eq(csatResponseTable.workspaceId, workspace.id),
           gte(csatResponseTable.createdAt, startAt.toISOString()),
-          lte(csatResponseTable.createdAt, endBefore.toISOString()),
+          getWidgetConversationCond(conversation, workspace.id),
+          lt(csatResponseTable.createdAt, endBefore.toISOString()),
         ),
       )
       .orderBy(desc(csatResponseTable.createdAt));
@@ -108,7 +95,7 @@ export const getCsatSummary = createServerFn({ method: "GET" })
     let total = 0;
     let sum = 0;
     for (const row of rows) {
-      if (row.rating < 1 || row.rating > 5) continue;
+      if (!Number.isInteger(row.rating) || row.rating < 1 || row.rating > 5) continue;
       const rating = row.rating as 1 | 2 | 3 | 4 | 5;
       distribution[rating] += 1;
       total += 1;
@@ -143,7 +130,7 @@ export const resolveKnowledgeGap = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ data }) => {
-    const { db, session, workspace } = await requireDashboardContext();
+    const { db, session, workspace } = await requireKnowledgeManager();
     const now = new Date().toISOString();
 
     await db
@@ -178,7 +165,7 @@ export const createAnswerFromGap = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ data }) => {
-    const { db, session, workspace } = await requireDashboardContext();
+    const { db, session, workspace } = await requireKnowledgeManager();
     const now = new Date().toISOString();
     const qaPairId = randomUUID();
     const category = data.category.trim().toUpperCase().slice(0, 40) || "INSIGHTS";

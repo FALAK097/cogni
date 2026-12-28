@@ -22,10 +22,12 @@ import {
   assertPublicWidgetAccess,
   bearerToken,
   getAuthorizedVisitorSession,
+  resolveRequestHostname,
 } from "@/features/widget/server/widget-public";
 import { streamWidgetAgent } from "@/features/widget/server/widget-agent";
 import { readWidgetModelText } from "@/features/widget/server/widget-utils";
 import { validateEmbedOrigin } from "@/features/widget/server/widget-service";
+import { normalizeHostnameForMatch } from "@/features/widget/domain";
 import { getRequestGeo } from "@/lib/cloudflare/request-geo";
 import {
   buildWidgetAgentRuntimeContext,
@@ -53,6 +55,13 @@ const nullableText = (max: number) => z.string().trim().max(max).nullable().opti
 
 const chatBodySchema = z.object({
   preview: z.boolean().default(false),
+  draft: z
+    .object({
+      displayName: z.string().trim().max(60),
+      instructions: z.string().trim().max(4000),
+      emergencyPhone: z.string().trim().max(64),
+    })
+    .optional(),
   sessionId: z.string().uuid().optional(),
   interactionId: z.string().uuid().optional(),
   visitorId: z.string().uuid().nullable().optional(),
@@ -235,14 +244,9 @@ export const Route = createFileRoute("/api/widget/$publicKey/chat")({
         const body = parsed.data;
         const { publicKey } = params;
         const clientIp = getTrustedClientIp(request.headers);
-        const requestedHostname =
-          body.hostname ??
-          body.metadata.hostname ??
-          request.headers.get("x-widget-hostname") ??
-          null;
-        const normalizedHostname = requestedHostname
-          ? requestedHostname.toLowerCase().replace(/\.$/, "")
-          : null;
+        const normalizedHostname = normalizeHostnameForMatch(
+          body.hostname ?? body.metadata.hostname ?? resolveRequestHostname(request),
+        );
 
         // ---- Dashboard preview (non-persistent, draft settings) ----
         if (body.preview) {
@@ -274,7 +278,7 @@ export const Route = createFileRoute("/api/widget/$publicKey/chat")({
             );
           }
 
-          const settings = access.settings;
+          const settings = { ...access.settings, ...body.draft };
           const history = normalizeHistory(body.history, body.message);
           const sources = await retrievePreviewSources(access.widget.workspaceId, history);
           const citations = buildPublicCitations(sources);
@@ -445,7 +449,10 @@ export const Route = createFileRoute("/api/widget/$publicKey/chat")({
         const bootstrapClaims = !authorizedSession ? verifyWidgetBootstrapToken(token) : null;
 
         if (authorizedSession) {
-          if (body.sessionId !== authorizedSession.browserSessionId) {
+          if (
+            body.sessionId !== authorizedSession.browserSessionId ||
+            authorizedSession.hostname !== normalizedHostname
+          ) {
             return Response.json(
               { error: "Widget session is invalid or expired." },
               { status: 401 },
@@ -456,7 +463,7 @@ export const Route = createFileRoute("/api/widget/$publicKey/chat")({
           bootstrapClaims.widgetId !== widget.id ||
           bootstrapClaims.publicKey !== publicKey ||
           bootstrapClaims.browserSessionId !== body.sessionId ||
-          (normalizedHostname && bootstrapClaims.hostname !== normalizedHostname)
+          bootstrapClaims.hostname !== normalizedHostname
         ) {
           return Response.json({ error: "Widget session is invalid or expired." }, { status: 401 });
         }

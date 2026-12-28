@@ -858,14 +858,21 @@ export async function startVisitorConversation({
 
 export async function getVisitorConversationMessages({
   db,
+  workspaceId,
   visitorSessionId,
 }: {
   db: Db;
+  workspaceId: string;
   visitorSessionId: string;
 }) {
   const conversationData = await db.query.conversation.findFirst({
     where: (convo, { eq, and, ne }) =>
-      and(eq(convo.visitorSessionId, visitorSessionId), ne(convo.status, "CLOSED")),
+      and(
+        eq(convo.workspaceId, workspaceId),
+        eq(convo.channel, "WIDGET"),
+        eq(convo.visitorSessionId, visitorSessionId),
+        ne(convo.status, "CLOSED"),
+      ),
     orderBy: (convo, { desc }) => [desc(convo.updatedAt)],
   });
 

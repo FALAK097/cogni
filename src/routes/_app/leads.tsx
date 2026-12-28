@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
 
 import { ClientAvatar } from "@/components/brand/client-avatar";
@@ -119,7 +119,12 @@ function LeadsPage() {
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">Leads</h1>
+          <Link to="/inbox" className="inline-flex min-h-11 items-center text-sm text-primary">
+            ← Conversations
+          </Link>
+          <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
+            Contacts
+          </h1>
           <span className="text-xs font-medium text-muted-foreground tabular-nums">
             {total} {total === 1 ? "lead" : "leads"}
           </span>

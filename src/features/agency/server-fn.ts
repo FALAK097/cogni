@@ -46,6 +46,9 @@ function expandAuthorizedDomains(hostname: string): string[] {
     const root = normalized.slice(4);
     return root ? [normalized, root] : [normalized];
   }
+  if (!normalized.includes(".") || /^\d{1,3}(\.\d{1,3}){3}$/.test(normalized)) {
+    return [normalized];
+  }
   return [normalized, `www.${normalized}`];
 }
 
@@ -424,35 +427,7 @@ export const promoteWorkspaceStatus = createServerFn({ method: "POST" })
       .set({ status: data.status, updatedAt: nowIso })
       .where(eq(workspaceTable.id, ws.id));
 
-    if (data.status === "LIVE" && ws.websiteUrl) {
-      const existingWidget = await db.query.widget.findFirst({
-        where: (fields, { eq: eqOp }) => eqOp(fields.workspaceId, ws.id),
-      });
-      if (existingWidget) {
-        let domains: string[] = [];
-        try {
-          domains = JSON.parse(existingWidget.authorizedDomains || "[]") as string[];
-        } catch {
-          domains = [];
-        }
-        try {
-          const hostname = new URL(ws.websiteUrl).hostname.toLowerCase();
-          const additions = expandAuthorizedDomains(hostname).filter(
-            (domain) => !domains.includes(domain),
-          );
-          if (additions.length > 0) {
-            domains.push(...additions);
-            await db
-              .update(widgetTable)
-              .set({ authorizedDomains: JSON.stringify(domains), updatedAt: nowIso })
-              .where(eq(widgetTable.id, existingWidget.id));
-          }
-        } catch {
-          // Ignore malformed websiteUrl.
-        }
-      }
-    }
-
+    // Changing workspace status must preserve explicit domain revocations.
     return { ok: true, workspaceId: ws.id, status: data.status };
   });
 

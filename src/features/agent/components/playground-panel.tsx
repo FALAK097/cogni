@@ -5,13 +5,15 @@ import { ClientAvatar } from "@/components/brand/client-avatar";
 import { RotateCcw, Send } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import type { WidgetWidgetConfig } from "@/features/widget/domain";
+import type { AgentFormState } from "@/features/agent/form-types";
+import { normalizeLogoUrl } from "@/features/widget/domain";
 import { cn } from "@/lib/utils";
 
 type PreviewMessage = {
   id: string;
   role: "user" | "assistant";
   body: string;
+  sources?: string[];
 };
 
 type SessionPayload = {
@@ -69,10 +71,11 @@ export function PlaygroundPanel({
   hasUnpublishedChanges,
 }: {
   publicKey: string;
-  widget: WidgetWidgetConfig;
+  widget: AgentFormState;
   workspace: { name: string; slug: string; logo: string | null };
   hasUnpublishedChanges: boolean;
 }) {
+  const [styled, setStyled] = useState(true);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [messages, setMessages] = useState<PreviewMessage[]>([]);
   const [input, setInput] = useState("");
@@ -178,6 +181,11 @@ export function PlaygroundPanel({
         body: JSON.stringify({
           preview: true,
           sessionId,
+          draft: {
+            displayName: widget.displayName,
+            instructions: widget.instructions,
+            emergencyPhone: widget.emergencyPhone,
+          },
           interactionId: crypto.randomUUID(),
           message: text,
           history,
@@ -196,6 +204,7 @@ export function PlaygroundPanel({
       const decoder = new TextDecoder();
       let buffer = "";
 
+      let completed = false;
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
@@ -228,6 +237,26 @@ export function PlaygroundPanel({
                   message.id === assistantId ? { ...message, body: message.body + delta } : message,
                 ),
               );
+            } else if (event.type === "done") {
+              completed = true;
+              const sources: string[] = [];
+              if (Array.isArray(event.citations)) {
+                for (const entry of event.citations) {
+                  if (
+                    entry &&
+                    typeof entry === "object" &&
+                    "title" in entry &&
+                    typeof entry.title === "string" &&
+                    entry.title.trim()
+                  )
+                    sources.push(entry.title);
+                }
+              }
+              setMessages((previous) =>
+                previous.map((message) =>
+                  message.id === assistantId ? { ...message, sources } : message,
+                ),
+              );
             } else if (event.type === "error") {
               throw new Error(
                 typeof event.message === "string" && event.message
@@ -238,6 +267,7 @@ export function PlaygroundPanel({
           }
         }
       }
+      if (!completed) throw new Error("The response was interrupted. Send your question again.");
     } catch (caught) {
       const message = caught instanceof Error ? caught.message : "Could not reach agent.";
       setError(message);
@@ -254,10 +284,17 @@ export function PlaygroundPanel({
     void startSession(crypto.randomUUID());
   }
 
-  const starterPrompts = (
-    widget.starterPrompts.length > 0 ? widget.starterPrompts : widget.suggestions
-  ).slice(0, 4);
-
+  const starterPrompts = [
+    ...new Set(widget.starterPrompts.map((prompt) => prompt.trim()).filter(Boolean)),
+  ].slice(0, 6);
+  const botStyle = styled
+    ? { backgroundColor: widget.botBubbleColor, color: widget.botBubbleTextColor }
+    : undefined;
+  const avatar = styled
+    ? widget.avatarStyle === "LOGO"
+      ? normalizeLogoUrl(widget.logoUrl)
+      : null
+    : workspace.logo;
   const composerDisabled = isStarting || isStreaming || !sessionId;
 
   return (
@@ -282,23 +319,42 @@ export function PlaygroundPanel({
         )}
       </div>
 
+      <fieldset className="flex gap-1" aria-label="Preview mode">
+        {[true, false].map((mode) => (
+          <Button
+            key={String(mode)}
+            type="button"
+            variant={styled === mode ? "secondary" : "ghost"}
+            aria-pressed={styled === mode}
+            onClick={() => setStyled(mode)}
+          >
+            {mode ? "Widget" : "Chat"}
+          </Button>
+        ))}
+      </fieldset>
       <div
+        style={
+          styled ? { backgroundColor: widget.backgroundColor, color: widget.textColor } : undefined
+        }
         ref={scrollRef}
         aria-busy={isStreaming || isStarting}
-        className="chat-scrollbar flex max-h-80 min-h-48 flex-col gap-3 overflow-y-auto pr-1"
+        className="chat-scrollbar flex max-h-80 min-h-48 flex-col gap-3 overflow-y-auto rounded-xl p-2"
       >
         {messages.length === 0 ? (
           <>
             <div className="flex items-start gap-2.5">
               <ClientAvatar
                 seed={workspace.slug}
-                imageUrl={workspace.logo}
+                imageUrl={avatar}
                 alt={workspace.name}
                 size={24}
                 variant="bauhaus"
                 className="mt-0.5"
               />
-              <p className="min-w-0 flex-1 text-sm leading-relaxed whitespace-pre-wrap text-foreground">
+              <p
+                style={botStyle}
+                className="min-w-0 flex-1 rounded-xl p-2 text-sm leading-relaxed whitespace-pre-wrap text-foreground"
+              >
                 {widget.welcomeMessage}
               </p>
             </div>
@@ -332,7 +388,17 @@ export function PlaygroundPanel({
             if (message.role === "user") {
               return (
                 <div key={message.id} className="flex justify-end">
-                  <div className="max-w-[85%] rounded-2xl rounded-br-md bg-muted px-3.5 py-2.5 text-sm leading-relaxed break-words whitespace-pre-wrap text-foreground">
+                  <div
+                    style={
+                      styled
+                        ? {
+                            backgroundColor: widget.userBubbleColor,
+                            color: widget.userBubbleTextColor,
+                          }
+                        : undefined
+                    }
+                    className="max-w-[85%] rounded-2xl rounded-br-md bg-muted px-3.5 py-2.5 text-sm leading-relaxed break-words whitespace-pre-wrap text-foreground"
+                  >
                     {message.body}
                   </div>
                 </div>
@@ -343,20 +409,37 @@ export function PlaygroundPanel({
               <div key={message.id} className="flex items-start gap-2.5">
                 <ClientAvatar
                   seed={workspace.slug}
-                  imageUrl={workspace.logo}
+                  imageUrl={avatar}
                   alt={workspace.name}
                   size={24}
                   variant="bauhaus"
                   className="mt-0.5"
                 />
-                <div className="min-w-0 flex-1 text-sm leading-relaxed text-foreground">
+                <div
+                  style={botStyle}
+                  className="min-w-0 flex-1 rounded-xl p-2 text-sm leading-relaxed text-foreground"
+                >
                   {message.body ? (
-                    <Streamdown
-                      mode={activeStream ? "streaming" : "static"}
-                      isAnimating={activeStream}
-                    >
-                      {message.body}
-                    </Streamdown>
+                    <>
+                      <Streamdown
+                        mode={activeStream ? "streaming" : "static"}
+                        isAnimating={activeStream}
+                      >
+                        {message.body}
+                      </Streamdown>
+                      {!!message.sources?.length && (
+                        <details className="mt-2 text-xs">
+                          <summary className="cursor-pointer">
+                            Sources ({message.sources.length})
+                          </summary>
+                          <ul>
+                            {[...new Set(message.sources)].map((source) => (
+                              <li key={source}>{source}</li>
+                            ))}
+                          </ul>
+                        </details>
+                      )}
+                    </>
                   ) : (
                     <ThinkingDots />
                   )}
@@ -412,6 +495,7 @@ export function PlaygroundPanel({
         <Button
           type="submit"
           size="icon"
+          style={styled ? { backgroundColor: widget.primaryColor } : undefined}
           aria-label="Send message"
           disabled={composerDisabled || !input.trim()}
           className="size-11 min-h-11 min-w-11 shrink-0 rounded-xl"

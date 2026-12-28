@@ -10,17 +10,17 @@ import {
   validateEmbedHostname,
   validateEmbedOrigin,
 } from "@/features/widget/server/widget-service";
-import { parseJsonArray } from "@/features/widget/domain";
+import { normalizeHostnameForMatch, parseJsonArray } from "@/features/widget/domain";
 import { getRequestOrigin } from "@/features/widget/server/widget-utils";
 import { requireDashboardContext } from "@/lib/auth/dashboard-context";
 
-function resolveRequestHostname(request: Request) {
+export function resolveRequestHostname(request: Request) {
   const headerHostname = request.headers.get("x-widget-hostname");
-  if (headerHostname) return headerHostname;
+  if (headerHostname) return normalizeHostnameForMatch(headerHostname);
   const origin = getRequestOrigin(request);
   if (!origin) return null;
   try {
-    return new URL(origin).hostname;
+    return normalizeHostnameForMatch(new URL(origin).hostname);
   } catch {
     return null;
   }
@@ -55,7 +55,23 @@ export async function assertPublicWidgetAccess(
       ? validateEmbedHostname(requestedHostname, allowedDomains)
       : false;
     const originAllowed = validateEmbedOrigin(origin, allowedDomains);
-    if (!hostnameAllowed && !originAllowed) {
+    // The iframe calls its own origin. Direct cross-origin calls must match the embedding site.
+    const sameOrigin = origin === new URL(request.url).origin;
+    const originHostname = origin
+      ? (() => {
+          try {
+            return normalizeHostnameForMatch(new URL(origin).hostname);
+          } catch {
+            return null;
+          }
+        })()
+      : null;
+    const matchesCaller =
+      !!origin &&
+      originAllowed &&
+      !!originHostname &&
+      originHostname === normalizeHostnameForMatch(requestedHostname);
+    if (!hostnameAllowed || (!sameOrigin && !matchesCaller)) {
       return { error: Response.json({ error: "This domain is not authorized." }, { status: 403 }) };
     }
   }
@@ -98,7 +114,7 @@ export async function requireAuthorizedVisitorSession(db: Db, publicKey: string,
   }
 
   const session = await getAuthorizedVisitorSession(db, publicKey, token);
-  if (!session) {
+  if (!session || normalizeHostnameForMatch(session.hostname) !== resolveRequestHostname(request)) {
     return {
       error: Response.json({ error: "Widget session is invalid or expired." }, { status: 401 }),
     };

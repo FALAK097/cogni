@@ -597,6 +597,9 @@ export function DomainsSection({
               className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-background px-3.5 py-1.5 sm:min-h-10"
             >
               <span className="min-w-0 truncate font-mono text-sm text-foreground">{domain}</span>
+              <span className="shrink-0 text-xs text-muted-foreground">
+                {domain.startsWith("*.") ? "Subdomains only" : "Exact host"}
+              </span>
               <Button
                 type="button"
                 variant="ghost"
@@ -626,7 +629,7 @@ export function DomainsSection({
               onAddDomain();
             }
           }}
-          placeholder="rooftopco.com"
+          placeholder="example.com or *.example.com"
           spellCheck={false}
           autoCapitalize="none"
           className={cn(tonalInputClass, "min-w-0 flex-1")}

@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent, type RefObject } from "react";
 
 import { ClientAvatar } from "@/components/brand/client-avatar";
@@ -174,8 +175,16 @@ export function InboxList({
       )}
     >
       <div className="shrink-0 px-3 pt-3 pb-1 md:px-4 md:pt-4">
-        <div className="flex items-center justify-between gap-1 px-1">
-          <h1 className="font-display text-lg font-bold tracking-tight text-foreground">Inbox</h1>
+        <Link
+          to="/leads"
+          className="inline-flex min-h-11 items-center px-1 text-sm font-medium text-primary"
+        >
+          Contacts →
+        </Link>
+        <div className="flex flex-wrap items-center justify-between gap-1 px-1">
+          <h1 className="font-display text-lg font-bold tracking-tight text-foreground">
+            Conversations
+          </h1>
           <div className="flex shrink-0 items-center gap-0.5">
             <span className="px-1 text-xs font-medium text-muted-foreground tabular-nums">
               {counts?.total ?? conversations.length}

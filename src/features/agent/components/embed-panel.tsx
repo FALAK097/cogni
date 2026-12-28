@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { checkInstallation } from "@/features/agent/server-fn";
 import { toast } from "sonner";
 
 import { Check, Copy, ExternalLink } from "@/components/icons";
@@ -10,14 +12,27 @@ export function EmbedPanel({
   publicKey,
   demoSlug,
   currentVersion,
-  domainsCount,
+  domains,
+  enabled,
 }: {
   appHost: string;
   publicKey: string;
   demoSlug: string | null;
   currentVersion: number | null;
-  domainsCount: number;
+  domains: string[];
+  enabled: boolean;
 }) {
+  const domainsCount = domains.length;
+  const site = domains.find((domain) => !domain.startsWith("*."));
+  const link = site
+    ? `https://${appHost}/embed/${encodeURIComponent(publicKey)}?hostname=${encodeURIComponent(site)}`
+    : null;
+  const status = useQuery({
+    queryKey: ["installation", publicKey, currentVersion, domains, enabled],
+    queryFn: () => checkInstallation(),
+    enabled: !!currentVersion && enabled && domainsCount > 0,
+    staleTime: 0,
+  });
   const [copied, setCopied] = useState(false);
   const resetTimerRef = useRef<number | null>(null);
 
@@ -62,6 +77,44 @@ export function EmbedPanel({
         </span>
       </div>
 
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+        <output>
+          {!currentVersion
+            ? "Not published"
+            : !enabled
+              ? "Widget disabled"
+              : !domainsCount
+                ? "Save an authorized domain"
+                : status.isError
+                  ? "Installation check failed"
+                  : status.isPending
+                    ? "Checking installation…"
+                    : status.data
+                      ? `${status.data.conversation ? "Conversation received" : "Script detected"} · ${status.data.hostname} · ${new Date(status.data.detectedAt).toLocaleString()}`
+                      : "Waiting for installation"}
+        </output>
+        {!!currentVersion && enabled && !!domainsCount && (
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={status.isFetching}
+            onClick={() => void status.refetch()}
+          >
+            Recheck
+          </Button>
+        )}
+      </div>
+      <details className="text-sm">
+        <summary className="cursor-pointer">Installation instructions</summary>
+        <p className="mt-2">
+          Paste the script before the closing body tag. For React, add it once in index.html. In
+          TanStack Start, add it to the root document body after Scripts.
+        </p>
+        <p className="mt-2">
+          Open the published site and recheck here. Send a message in a new chat to confirm an
+          exchange.
+        </p>
+      </details>
       <pre className="overflow-x-auto rounded-xl bg-muted p-3 font-mono text-[11px] leading-relaxed break-all whitespace-pre-wrap text-foreground sm:text-xs">
         <code>{snippet}</code>
       </pre>
@@ -84,6 +137,25 @@ export function EmbedPanel({
       </div>
 
       <div className="flex flex-wrap items-center gap-1.5">
+        {link && currentVersion && enabled && (
+          <>
+            <a href={link} className={linkClass} target="_blank" rel="noreferrer">
+              Open chat
+            </a>
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() =>
+                void navigator.clipboard.writeText(link).then(
+                  () => toast.success("Chat link copied."),
+                  () => toast.error("Could not copy chat link."),
+                )
+              }
+            >
+              Copy chat link
+            </Button>
+          </>
+        )}
         {demoSlug && (
           <a href={`/demo/${demoSlug}`} target="_blank" rel="noreferrer" className={linkClass}>
             Open demo

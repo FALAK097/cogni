@@ -11,7 +11,13 @@ import { getPublicAuthFlags } from "@/features/auth/server-fn";
 import { authClient } from "@/lib/auth/client";
 import { BRAND } from "@/lib/brand";
 
+type SignInSearch = { invite?: string };
+
 export const Route = createFileRoute("/sign-in")({
+  validateSearch: (search: Record<string, unknown>): SignInSearch => {
+    const invite = typeof search.invite === "string" ? search.invite.trim() : "";
+    return invite.length > 0 && invite.length <= 128 ? { invite } : {};
+  },
   loader: () => getPublicAuthFlags(),
   component: SignInPage,
 });
@@ -22,6 +28,7 @@ const FOOTER_LINK_CLASS =
 function SignInPage() {
   const flags = Route.useLoaderData();
   const navigate = useNavigate();
+  const search = Route.useSearch();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -31,7 +38,7 @@ function SignInPage() {
     try {
       const result = await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/onboarding",
+        callbackURL: search.invite ? `/invite/${encodeURIComponent(search.invite)}` : "/onboarding",
       });
       if (result.error) {
         toast.error(result.error.message || "Sign-in denied.");
@@ -53,7 +60,9 @@ function SignInPage() {
         return;
       }
       // Onboarding is its own route module; keep the destination stable while route types regenerate.
-      await navigate({ to: "/onboarding" as never });
+      await navigate({
+        to: search.invite ? `/invite/${encodeURIComponent(search.invite)}` : "/onboarding",
+      } as never);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Sign-in failed.");
     } finally {

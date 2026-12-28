@@ -1,10 +1,7 @@
 import { z } from "zod";
 
-import {
-  normalizeHostname,
-  normalizeLogoUrl,
-  type VisitorCustomField,
-} from "@/features/widget/domain";
+import { AGENT_SETTINGS_FIELD_KEYS } from "@/features/agent/settings-fields";
+import { normalizeLogoUrl, type VisitorCustomField } from "@/features/widget/domain";
 
 export const AGENT_HEX_COLOR_REGEX = /^#[0-9a-f]{6}$/i;
 
@@ -167,17 +164,13 @@ export const agentSettingsInputSchema = z.object({
   authorizedDomains: z
     .array(z.string().trim().max(255))
     .max(50)
-    .transform((values) => {
-      const unique = new Set<string>();
-      for (const value of values) {
-        if (!value) continue;
-        const normalized = normalizeHostname(value);
-        if (normalized) unique.add(normalized);
-      }
-      return [...unique];
-    }),
+    .transform((values) => values.map((value) => value.trim()).filter(Boolean)),
   modelProvider: z.enum(["OPENAI", "OPENROUTER"]).optional(),
   modelName: z.string().trim().min(1).max(80).optional(),
+  changedFields: z
+    .array(z.enum(AGENT_SETTINGS_FIELD_KEYS))
+    .max(AGENT_SETTINGS_FIELD_KEYS.length)
+    .optional(),
 });
 
 export type AgentSettingsInput = z.infer<typeof agentSettingsInputSchema>;

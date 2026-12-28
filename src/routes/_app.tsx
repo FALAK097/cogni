@@ -1,13 +1,6 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  Link,
-  Outlet,
-  createFileRoute,
-  useNavigate,
-  useRouter,
-  useRouterState,
-} from "@tanstack/react-router";
+import { Link, Outlet, createFileRoute, useNavigate, useRouterState } from "@tanstack/react-router";
 import { formatDistanceToNow } from "date-fns";
 import { toast } from "sonner";
 
@@ -26,10 +19,10 @@ import {
   Plug,
   Plus,
   Settings,
-  Users,
 } from "@/components/icons";
 import { ModeToggle } from "@/components/mode-toggle";
 import { CommandMenu } from "@/features/command-menu/command-menu";
+import { listIntegrations } from "@/features/integrations/actions/server-fn";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -58,7 +51,7 @@ export const Route = createFileRoute("/_app")({
 function AppShellLayout() {
   const { appSession } = Route.useRouteContext();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const router = useRouter();
+  const [collapsed, setCollapsed] = useState(false);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
@@ -69,6 +62,17 @@ function AppShellLayout() {
   });
   const notifications = notificationsQuery.data?.items ?? [];
   const unreadCount = notificationsQuery.data?.unreadCount ?? 0;
+  const integrationsQuery = useQuery({
+    queryKey: ["integrations", "availability", appSession.activeWorkspace.id],
+    queryFn: () => listIntegrations(),
+    staleTime: 60_000,
+    retry: false,
+  });
+  const integrationsEnabled = integrationsQuery.data?.configured === true;
+  const activeWorkspaceRole = appSession.workspaces.find(
+    (workspace) => workspace.id === appSession.activeWorkspace.id,
+  )?.role;
+  const showIntegrations = integrationsEnabled || activeWorkspaceRole === "OWNER";
 
   async function handleNotificationClick(id: string, type: string) {
     void markNotificationRead({ data: { id } }).then(() =>
@@ -89,8 +93,8 @@ function AppShellLayout() {
     if (workspaceId === appSession.activeWorkspace.id) return;
     try {
       await switchActiveWorkspace({ data: { workspaceId } });
-      await router.invalidate();
-      toast.success("Switched workspace.");
+      queryClient.clear();
+      window.location.replace("/insights");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not switch workspace.");
     }
@@ -98,11 +102,19 @@ function AppShellLayout() {
 
   async function handleSignOut() {
     await authClient.signOut();
-    await navigate({ to: "/" });
+    queryClient.clear();
+    window.location.replace("/");
   }
 
   const sidebarContent = (onNavigate?: () => void) => (
-    <div className="flex h-full flex-col bg-surface-rail text-sidebar-foreground">
+    <div
+      className={cn(
+        "flex h-full flex-col bg-surface-rail text-sidebar-foreground",
+        collapsed &&
+          !onNavigate &&
+          "[&>div:first-child]:flex-col [&>div:first-child]:h-auto [&>div:last-child]:flex-col [&_.truncate]:sr-only",
+      )}
+    >
       {/* Workspace switcher + flat icon-only New action */}
       <div className="flex h-14 items-center justify-between gap-1 px-3">
         <DropdownMenu>
@@ -122,7 +134,9 @@ function AppShellLayout() {
                 <span className="truncate text-sm font-semibold">
                   {appSession.activeWorkspace.name}
                 </span>
-                <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" />
+                {(!collapsed || onNavigate) && (
+                  <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" />
+                )}
               </button>
             }
           />
@@ -182,76 +196,66 @@ function AppShellLayout() {
               to="/agency"
               active={pathname.startsWith("/agency")}
               label="Agency"
+              compact={collapsed && !onNavigate}
               icon={<Building2 className="size-4" />}
               onClick={onNavigate}
             />
           )}
           <NavRow
-            to="/agent"
-            active={pathname === "/agent"}
-            label="Cogni"
-            icon={<CogniMascot size={18} mood="idle" trackCursor={false} />}
+            to="/insights"
+            active={pathname.startsWith("/insights")}
+            label="Dashboard"
+            icon={<BarChart3 className="size-4" />}
             onClick={onNavigate}
+            compact={collapsed && !onNavigate}
           />
-        </div>
-
-        <div className="space-y-0.5">
-          <div className="px-2.5 pb-1 text-[11px] font-medium text-muted-foreground">Helpdesk</div>
           <NavRow
             to="/inbox"
-            active={pathname.startsWith("/inbox")}
-            label="Inbox"
+            active={pathname.startsWith("/inbox") || pathname.startsWith("/leads")}
+            label="Conversations"
             icon={<Inbox className="size-4" />}
             onClick={onNavigate}
+            compact={collapsed && !onNavigate}
           />
-          <NavRow
-            to="/leads"
-            active={pathname.startsWith("/leads")}
-            label="Leads"
-            icon={<Users className="size-4" />}
-            onClick={onNavigate}
-          />
-        </div>
-
-        <div className="space-y-0.5">
-          <div className="px-2.5 pb-1 text-[11px] font-medium text-muted-foreground">Knowledge</div>
           <NavRow
             to="/knowledge"
             active={pathname.startsWith("/knowledge")}
-            label="Sources"
+            label="Knowledge Base"
             icon={<BookOpen className="size-4" />}
             onClick={onNavigate}
-          />
-        </div>
-
-        <div className="space-y-0.5">
-          <div className="px-2.5 pb-1 text-[11px] font-medium text-muted-foreground">
-            Operations
-          </div>
-          <NavRow
-            to="/integrations"
-            active={pathname.startsWith("/integrations")}
-            label="Integrations"
-            icon={<Plug className="size-4" />}
-            onClick={onNavigate}
+            compact={collapsed && !onNavigate}
           />
           <NavRow
-            to="/insights"
-            active={pathname.startsWith("/insights")}
-            label="Insights"
-            icon={<BarChart3 className="size-4" />}
+            to="/agent"
+            active={pathname.startsWith("/agent")}
+            label="Widget"
+            icon={<CogniMascot size={18} mood="idle" trackCursor={false} />}
             onClick={onNavigate}
+            compact={collapsed && !onNavigate}
           />
-          <NavRow
-            to="/settings"
-            active={pathname.startsWith("/settings")}
-            label="Settings"
-            icon={<Settings className="size-4" />}
-            onClick={onNavigate}
-          />
+          {showIntegrations && (
+            <NavRow
+              to="/integrations"
+              active={pathname.startsWith("/integrations")}
+              label="Integrations"
+              icon={<Plug className="size-4" />}
+              onClick={onNavigate}
+              compact={collapsed && !onNavigate}
+            />
+          )}
         </div>
       </nav>
 
+      {!onNavigate && (
+        <button
+          type="button"
+          className="mx-2 min-h-11 rounded-lg text-xs hover:bg-muted"
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          onClick={() => setCollapsed(!collapsed)}
+        >
+          {collapsed ? "→" : "← Collapse"}
+        </button>
+      )}
       {/* Bottom account + flat theme & notification buttons */}
       <div className="flex items-center justify-between gap-1 px-2.5 py-2.5">
         <DropdownMenu>
@@ -298,7 +302,7 @@ function AppShellLayout() {
           </DropdownMenuContent>
         </DropdownMenu>
 
-        <div className="flex shrink-0 items-center">
+        <div className={cn("flex shrink-0 items-center", collapsed && !onNavigate && "flex-col")}>
           <ModeToggle />
           <DropdownMenu>
             <DropdownMenuTrigger
@@ -373,7 +377,9 @@ function AppShellLayout() {
 
   return (
     <div className="flex h-dvh w-full overflow-hidden bg-background">
-      <aside className="hidden w-[228px] shrink-0 md:block">{sidebarContent()}</aside>
+      <aside className={cn("hidden shrink-0 md:block", collapsed ? "w-16" : "w-[228px]")}>
+        {sidebarContent()}
+      </aside>
 
       <main className="flex min-w-0 flex-1 flex-col overflow-hidden pb-16 md:pb-0">
         <div className="min-h-0 flex-1 overflow-y-auto">
@@ -387,20 +393,20 @@ function AppShellLayout() {
       >
         <MobileTab
           to="/inbox"
-          active={pathname.startsWith("/inbox")}
-          label="Inbox"
+          active={pathname.startsWith("/inbox") || pathname.startsWith("/leads")}
+          label="Conversations"
           icon={<Inbox className="size-5" />}
         />
         <MobileTab
-          to="/leads"
-          active={pathname.startsWith("/leads")}
-          label="Leads"
-          icon={<Users className="size-5" />}
+          to="/knowledge"
+          active={pathname.startsWith("/knowledge")}
+          label="Knowledge"
+          icon={<BookOpen className="size-5" />}
         />
         <MobileTab
           to="/agent"
           active={pathname.startsWith("/agent")}
-          label="Agent"
+          label="Widget"
           icon={<Bot className="size-5" />}
         />
         <Sheet open={mobileMoreOpen} onOpenChange={setMobileMoreOpen}>
@@ -424,7 +430,7 @@ function AppShellLayout() {
         </Sheet>
       </nav>
 
-      <CommandMenu isAdmin={appSession.isAdmin} />
+      <CommandMenu isAdmin={appSession.isAdmin} showIntegrations={showIntegrations} />
     </div>
   );
 }
@@ -435,7 +441,9 @@ function NavRow({
   label,
   icon,
   onClick,
+  compact,
 }: {
+  compact?: boolean;
   to:
     | "/agency"
     | "/agent"
@@ -454,6 +462,8 @@ function NavRow({
     <Link
       to={to}
       onClick={onClick}
+      aria-label={label}
+      title={compact ? label : undefined}
       className={cn(
         "flex min-h-9 items-center gap-2.5 rounded-lg px-2.5 font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.98]",
         active
@@ -462,7 +472,7 @@ function NavRow({
       )}
     >
       <span className="flex size-4 shrink-0 items-center justify-center">{icon}</span>
-      <span className="truncate">{label}</span>
+      {!compact && <span className="truncate">{label}</span>}
     </Link>
   );
 }
@@ -473,7 +483,7 @@ function MobileTab({
   label,
   icon,
 }: {
-  to: "/inbox" | "/leads" | "/agent";
+  to: "/inbox" | "/knowledge" | "/agent";
   active: boolean;
   label: string;
   icon: React.ReactNode;

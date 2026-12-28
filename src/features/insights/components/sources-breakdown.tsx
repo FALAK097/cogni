@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { BarChart } from "@/components/icons";
 import { EmptyState } from "@/components/ui/empty-state";
 import type { BreakdownItem } from "@/features/analytics/types";
@@ -10,20 +11,24 @@ const BAR_COLORS = [
   "var(--chart-5)",
 ];
 
-export function SourcesBreakdown({ items }: { items: BreakdownItem[] }) {
+export function SourcesBreakdown({
+  items,
+  title = "Conversation sources",
+}: {
+  items: BreakdownItem[];
+  title?: string;
+}) {
+  const id = useId();
   return (
-    <section
-      aria-labelledby="sources-breakdown-heading"
-      className="rounded-2xl bg-surface-subtle p-4 sm:p-5"
-    >
-      <h2 id="sources-breakdown-heading" className="text-sm font-semibold text-foreground">
-        Conversation sources
+    <section aria-labelledby={id} className="rounded-2xl bg-surface-subtle p-4 sm:p-5">
+      <h2 id={id} className="text-sm font-semibold text-foreground">
+        {title}
       </h2>
       {items.length === 0 ? (
         <EmptyState
           mode="inline"
           icon={BarChart}
-          title="No sources yet."
+          title="No conversations in this period."
           className="min-h-0 pt-4 pb-1"
         />
       ) : (

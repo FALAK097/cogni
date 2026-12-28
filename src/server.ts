@@ -6,7 +6,7 @@ import {
   type WorkflowStep,
 } from "cloudflare:workers";
 
-import { and, eq, isNotNull, lte } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, lte } from "drizzle-orm";
 
 import { drainConversationQaQueue } from "@/features/conversation-qa/server/queue";
 import { drainSearchItemCleanup } from "@/features/knowledge/server/source-revisions";
@@ -88,11 +88,20 @@ function getCanonicalHost(env: CloudflareEnv): string {
   return String(env.APP_ROOT_DOMAIN || "cogni.falakgala.dev").toLowerCase();
 }
 
-function applySecurityHeaders(response: Response, pathname: string): Response {
+function applySecurityHeaders(response: Response, url: URL): Response {
   const headers = new Headers(response.headers);
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
-  if (!pathname.startsWith("/embed/")) {
+  if (url.pathname.startsWith("/embed/")) {
+    const host = url.searchParams.get("hostname")?.toLowerCase();
+    const allowed =
+      host &&
+      /^[a-z0-9._-]+$/.test(host) &&
+      !url.searchParams.has("preview") &&
+      url.searchParams.getAll("hostname").length === 1;
+    const ancestor = allowed ? `http://${host}:* https://${host}:*` : "'none'";
+    headers.append("Content-Security-Policy", `frame-ancestors ${ancestor}`);
+  } else {
     headers.set("X-Frame-Options", "DENY");
   }
   return new Response(response.body, {
@@ -116,7 +125,7 @@ export default {
     }
 
     const response = await handler.fetch(request);
-    return applySecurityHeaders(response, url.pathname);
+    return applySecurityHeaders(response, url);
   },
 
   async queue(batch: MessageBatch<unknown>, env: CloudflareEnv): Promise<void> {
@@ -192,6 +201,7 @@ export default {
           .where(
             and(
               eq(documentTable.sourceType, "URL"),
+              inArray(documentTable.status, ["READY", "FAILED"]),
               isNotNull(documentTable.syncIntervalHours),
               lte(documentTable.nextSyncAt, nowIso),
             ),

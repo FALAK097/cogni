@@ -57,13 +57,18 @@ export function KpiStrip({ kpis }: { kpis: DashboardAnalytics["kpis"] }) {
       changePercent: kpis.totalConversations.changePercent,
     },
     {
-      label: "Closed",
-      value: formatCount(kpis.closedConversations.value),
-      changePercent: kpis.closedConversations.changePercent,
+      label: "AI resolution",
+      value: kpis.aiResolutionRate.formatted,
+      meta:
+        kpis.aiResolutionRate.eligible > 0
+          ? `${formatCount(kpis.aiResolutionRate.resolved)} of ${formatCount(kpis.aiResolutionRate.eligible)} eligible`
+          : "No eligible AI conversations",
+      changePercent: kpis.aiResolutionRate.changePercent,
     },
     {
-      label: "Avg AI response",
+      label: "Avg AI reply time",
       value: kpis.avgAiResponseTime.formatted,
+      meta: "To completed reply",
       changePercent: kpis.avgAiResponseTime.changePercent,
       invert: true,
     },

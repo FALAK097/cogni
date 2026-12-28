@@ -48,6 +48,7 @@
     .then(function (payload) {
       if (!payload || !payload.config) return;
       var cfg = payload.config;
+      var mountedVersion = payload.version;
       var primary = cfg.primaryColor || "#2d6a4f";
       var fg = ink(primary);
       var left = cfg.position === "bottom-left";
@@ -127,9 +128,9 @@
               "?hostname=" +
               encodeURIComponent(location.hostname) +
               "&pageUrl=" +
-              encodeURIComponent(location.href) +
+              encodeURIComponent(location.origin + location.pathname) +
               "&referrer=" +
-              encodeURIComponent(document.referrer || "") +
+              encodeURIComponent(document.referrer ? new URL(document.referrer).origin : "") +
               "&embedded=1";
           }
           iframe.classList.toggle("open", open);
@@ -145,12 +146,25 @@
           setOpen(!iframe.classList.contains("open"));
         });
         window.addEventListener("message", function (event) {
-          if (event.origin !== base) return;
+          if (event.origin !== base || event.source !== iframe.contentWindow) return;
           if (event.data && event.data.type === "cogni:widget:close") setOpen(false);
         });
         wrap.appendChild(iframe);
         wrap.appendChild(btn);
         root.appendChild(wrap);
+        fetch(
+          base +
+            "/api/widget/" +
+            encodeURIComponent(key) +
+            "/config?hostname=" +
+            encodeURIComponent(location.hostname) +
+            (mountedVersion ? "&version=" + encodeURIComponent(String(mountedVersion)) : ""),
+          {
+            method: "POST",
+            credentials: "omit",
+            mode: "no-cors",
+          },
+        ).catch(function () {});
       }
 
       if (document.body) mount();

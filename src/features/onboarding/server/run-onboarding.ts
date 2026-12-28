@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { and, eq } from "drizzle-orm";
+import { and, eq, gte, inArray } from "drizzle-orm";
 
 import { chunkMarkdownDocument } from "@/features/knowledge/server/chunk";
 import { extractDocumentContent } from "@/features/knowledge/server/extract";
@@ -17,6 +17,7 @@ import {
   document as documentTable,
   documentChunk as documentChunkTable,
   documentRevision,
+  domainEvent,
   qaPair as qaPairTable,
   widget as widgetTable,
   workspace as workspaceTable,
@@ -116,6 +117,44 @@ export async function executeOnboardingPipeline({
     throw new Error("Workspace not found for onboarding.");
   }
 
+  const [workflowRunRow] = await db
+    .select({ startedAt: workflowRunTable.startedAt })
+    .from(workflowRunTable)
+    .where(
+      and(eq(workflowRunTable.id, workflowRunId), eq(workflowRunTable.workspaceId, workspaceId)),
+    )
+    .limit(1);
+  const runStartedAt = workflowRunRow?.startedAt ?? new Date().toISOString();
+  const collectOwnerFields = async (types: string[]) => {
+    const rows = await db
+      .select({ payload: domainEvent.payload })
+      .from(domainEvent)
+      .where(
+        and(
+          eq(domainEvent.workspaceId, workspaceId),
+          inArray(domainEvent.type, types),
+          gte(domainEvent.createdAt, runStartedAt),
+        ),
+      );
+    const fields = new Set<string>();
+    for (const row of rows) {
+      try {
+        const parsed = JSON.parse(row.payload) as { fields?: unknown };
+        if (!Array.isArray(parsed.fields)) {
+          fields.add("*");
+          continue;
+        }
+        for (const field of parsed.fields) {
+          if (typeof field === "string") fields.add(field);
+        }
+      } catch {
+        fields.add("*");
+      }
+    }
+    return fields;
+  };
+  const hasOwnerActivity = async (types: string[]) => (await collectOwnerFields(types)).size > 0;
+
   const progress: OnboardingProgressState = {
     currentStep: "extract-brand",
     stepIndex: 1,
@@ -134,32 +173,47 @@ export async function executeOnboardingPipeline({
     const brand = await runStep("extract-brand", async () => {
       const extracted = await extractSiteBrand(websiteUrl);
       const nowIso = new Date().toISOString();
+      const ownerEditedWorkspace = await hasOwnerActivity(["workspace.profile_updated"]);
+      const ownerWidgetFields = await collectOwnerFields(["widget.settings_saved"]);
+      const skipWidgetField = (field: string) =>
+        ownerWidgetFields.has("*") || ownerWidgetFields.has(field);
 
-      await db
-        .update(workspaceTable)
-        .set({
-          brandColor: extracted.primaryColor,
-          logo: extracted.logoUrl,
-          phone: extracted.phone,
-          businessHours: extracted.businessHours,
-          serviceAreas: JSON.stringify(extracted.serviceAreas),
-          websiteUrl: extracted.websiteUrl,
-          updatedAt: nowIso,
-        })
-        .where(eq(workspaceTable.id, workspaceId));
+      if (!ownerEditedWorkspace) {
+        await db
+          .update(workspaceTable)
+          .set({
+            brandColor: extracted.primaryColor,
+            logo: extracted.logoUrl,
+            phone: extracted.phone,
+            businessHours: extracted.businessHours,
+            serviceAreas: JSON.stringify(extracted.serviceAreas),
+            websiteUrl: extracted.websiteUrl,
+            updatedAt: nowIso,
+          })
+          .where(eq(workspaceTable.id, workspaceId));
+      }
 
-      await db
-        .update(widgetTable)
-        .set({
-          primaryColor: extracted.primaryColor,
-          userBubbleColor: extracted.primaryColor,
-          headerGradientFrom: extracted.primaryColor,
-          headerGradientTo: extracted.primaryColor,
-          logoUrl: extracted.logoUrl,
-          emergencyPhone: extracted.phone,
-          updatedAt: nowIso,
-        })
-        .where(eq(widgetTable.workspaceId, workspaceId));
+      const brandWidgetUpdate = {
+        ...(skipWidgetField("primaryColor") ? {} : { primaryColor: extracted.primaryColor }),
+        ...(skipWidgetField("userBubbleColor") ? {} : { userBubbleColor: extracted.primaryColor }),
+        ...(skipWidgetField("logoUrl") ? {} : { logoUrl: extracted.logoUrl }),
+        ...(skipWidgetField("emergencyPhone") ? {} : { emergencyPhone: extracted.phone }),
+      };
+      if (Object.keys(brandWidgetUpdate).length > 0) {
+        await db
+          .update(widgetTable)
+          .set({
+            ...brandWidgetUpdate,
+            ...(skipWidgetField("primaryColor")
+              ? {}
+              : {
+                  headerGradientFrom: extracted.primaryColor,
+                  headerGradientTo: extracted.primaryColor,
+                }),
+            updatedAt: nowIso,
+          })
+          .where(eq(widgetTable.workspaceId, workspaceId));
+      }
 
       return extracted;
     });
@@ -382,44 +436,65 @@ export async function executeOnboardingPipeline({
         uploadedTexts: crawlResult.uploadedTexts.map((u) => ({ title: u.title, text: u.text })),
       });
       const nowIso = new Date().toISOString();
+      const ownerEditedWorkspace = await hasOwnerActivity(["workspace.profile_updated"]);
+      const ownerWidgetFields = await collectOwnerFields(["widget.settings_saved"]);
+      const skipWidgetField = (field: string) =>
+        ownerWidgetFields.has("*") || ownerWidgetFields.has(field);
+      const ownerEditedQa = await hasOwnerActivity(["knowledge.qa_changed"]);
 
-      await db
-        .update(workspaceTable)
-        .set({
-          name:
-            existingWorkspace.name && existingWorkspace.name !== brand.websiteUrl
-              ? existingWorkspace.name
-              : synthesis.businessName,
-          tradeVertical: synthesis.tradeVertical,
-          serviceAreas: JSON.stringify(
-            synthesis.serviceAreas.length > 0 ? synthesis.serviceAreas : brand.serviceAreas,
-          ),
-          businessHours: synthesis.businessHours ?? brand.businessHours,
-          phone: synthesis.emergencyPhone ?? brand.phone,
-          updatedAt: nowIso,
-        })
-        .where(eq(workspaceTable.id, workspaceId));
+      if (!ownerEditedWorkspace) {
+        await db
+          .update(workspaceTable)
+          .set({
+            name:
+              existingWorkspace.name && existingWorkspace.name !== brand.websiteUrl
+                ? existingWorkspace.name
+                : synthesis.businessName,
+            tradeVertical: synthesis.tradeVertical,
+            serviceAreas: JSON.stringify(
+              synthesis.serviceAreas.length > 0 ? synthesis.serviceAreas : brand.serviceAreas,
+            ),
+            businessHours: synthesis.businessHours ?? brand.businessHours,
+            phone: synthesis.emergencyPhone ?? brand.phone,
+            updatedAt: nowIso,
+          })
+          .where(eq(workspaceTable.id, workspaceId));
+      }
 
-      await db
-        .update(widgetTable)
-        .set({
-          displayName: synthesis.displayName,
-          welcomeMessage: synthesis.welcomeMessage,
-          instructions: synthesis.instructions,
-          escalationKeywords: synthesis.escalationKeywords.join(","),
-          emergencyPhone: synthesis.emergencyPhone ?? brand.phone,
-          starterPrompts: JSON.stringify(synthesis.starterPrompts),
-          suggestions: JSON.stringify(synthesis.starterPrompts),
-          modelProvider: "OPENAI",
-          modelName: DEFAULT_OPENAI_MODEL,
-          updatedAt: nowIso,
-        })
-        .where(eq(widgetTable.workspaceId, workspaceId));
+      const synthesisWidgetUpdate = {
+        ...(skipWidgetField("displayName") ? {} : { displayName: synthesis.displayName }),
+        ...(skipWidgetField("welcomeMessage") ? {} : { welcomeMessage: synthesis.welcomeMessage }),
+        ...(skipWidgetField("instructions") ? {} : { instructions: synthesis.instructions }),
+        ...(skipWidgetField("escalationKeywords")
+          ? {}
+          : { escalationKeywords: synthesis.escalationKeywords.join(",") }),
+        ...(skipWidgetField("emergencyPhone")
+          ? {}
+          : { emergencyPhone: synthesis.emergencyPhone ?? brand.phone }),
+        ...(skipWidgetField("starterPrompts")
+          ? {}
+          : { starterPrompts: JSON.stringify(synthesis.starterPrompts) }),
+        ...(skipWidgetField("suggestions")
+          ? {}
+          : { suggestions: JSON.stringify(synthesis.starterPrompts) }),
+        ...(skipWidgetField("modelProvider") ? {} : { modelProvider: "OPENAI" }),
+        ...(skipWidgetField("modelName") ? {} : { modelName: DEFAULT_OPENAI_MODEL }),
+      };
+      if (Object.keys(synthesisWidgetUpdate).length > 0) {
+        await db
+          .update(widgetTable)
+          .set({ ...synthesisWidgetUpdate, updatedAt: nowIso })
+          .where(eq(widgetTable.workspaceId, workspaceId));
+      }
 
       const existingQa = await db
         .select({ id: qaPairTable.id, question: qaPairTable.question, answer: qaPairTable.answer })
         .from(qaPairTable)
         .where(eq(qaPairTable.workspaceId, workspaceId));
+
+      if (ownerEditedQa) {
+        return existingQa.length;
+      }
 
       for (const oldQa of existingQa) {
         await upsertQaPairHybridIndex(db, {

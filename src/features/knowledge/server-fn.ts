@@ -1,15 +1,23 @@
+import { requireKnowledgeManager } from "@/features/knowledge/server/permissions.server";
 import { randomUUID } from "node:crypto";
 import { createServerFn } from "@tanstack/react-start";
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 
+import {
+  isActiveRefreshLease,
+  isProcessingClaimStale,
+  nextProcessingToken,
+} from "@/features/knowledge/processing";
 import { extractDocumentContent, indexDocumentContent } from "@/features/knowledge/server/extract";
 import {
   deleteDocumentFromHybridIndex,
   upsertQaPairHybridIndex,
 } from "@/features/knowledge/server/hybrid-index";
 import { assertPublicHttpUrl } from "@/features/knowledge/server/safe-fetch";
-import { runSourceSync } from "@/features/knowledge/server/sync";
+import { emitDomainEvent } from "@/lib/events/domain-events";
+
+import { canManageWorkspace } from "@/lib/auth/permissions";
 import { requireDashboardContext } from "@/lib/auth/dashboard-context";
 import { deleteR2Object, putR2Object } from "@/lib/cloudflare/r2";
 import {
@@ -82,16 +90,16 @@ export const listWorkspaceKnowledge = createServerFn({ method: "GET" }).handler(
       .orderBy(desc(qaPairTable.updatedAt)),
   ]);
 
-  const docIds = docs.map((d) => d.id);
   const chunkCounts =
-    docIds.length > 0
+    docs.length > 0
       ? await db
           .select({
             documentId: documentChunkTable.documentId,
             count: sql<number>`count(*)`,
           })
           .from(documentChunkTable)
-          .where(inArray(documentChunkTable.documentId, docIds))
+          .innerJoin(documentTable, eq(documentTable.id, documentChunkTable.documentId))
+          .where(eq(documentTable.workspaceId, workspace.id))
           .groupBy(documentChunkTable.documentId)
       : [];
 
@@ -119,6 +127,8 @@ export const listWorkspaceKnowledge = createServerFn({ method: "GET" }).handler(
   }));
 
   return {
+    workspaceId: workspace.id,
+    canManage: canManageWorkspace(ctx.membership.role),
     workspaceName: workspace.name,
     documents,
     qaPairs,
@@ -139,7 +149,7 @@ export const addUrlSource = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ data }) => {
-    const ctx = await requireDashboardContext();
+    const ctx = await requireKnowledgeManager();
     const { db, workspace } = ctx;
 
     const normalizedUrl = /^https?:\/\//i.test(data.url) ? data.url : `https://${data.url}`;
@@ -200,7 +210,7 @@ export const addTextSource = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ data }) => {
-    const ctx = await requireDashboardContext();
+    const ctx = await requireKnowledgeManager();
     const { db, workspace } = ctx;
 
     const now = new Date();
@@ -245,7 +255,7 @@ export const uploadFileSource = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ data }) => {
-    const ctx = await requireDashboardContext();
+    const ctx = await requireKnowledgeManager();
     const { db, workspace } = ctx;
 
     if (!ALLOWED_SOURCE_MIMES.has(data.mimeType)) {
@@ -306,21 +316,170 @@ export const uploadFileSource = createServerFn({ method: "POST" })
     }
   });
 
-export const resyncDocumentSource = createServerFn({ method: "POST" })
-  .validator(z.object({ documentId: z.string().min(1) }))
+const sourceId = z.string().trim().min(1).max(128);
+
+export const inspectSource = createServerFn({ method: "GET" })
+  .validator(z.object({ documentId: sourceId, offset: z.number().int().min(0).max(1000000) }))
   .handler(async ({ data }) => {
-    const ctx = await requireDashboardContext();
-    return runSourceSync({
-      db: ctx.db,
-      workspaceId: ctx.workspace.id,
-      documentId: data.documentId,
-    });
+    const { db, workspace } = await requireDashboardContext();
+    const rows = await db
+      .select({ id: documentChunkTable.id, content: documentChunkTable.content })
+      .from(documentChunkTable)
+      .innerJoin(documentTable, eq(documentTable.id, documentChunkTable.documentId))
+      .where(
+        and(eq(documentTable.workspaceId, workspace.id), eq(documentTable.id, data.documentId)),
+      )
+      .orderBy(documentChunkTable.position, documentChunkTable.id)
+      .limit(6)
+      .offset(data.offset);
+    return { chunks: rows.slice(0, 5), more: rows.length > 5 };
+  });
+
+export const renameSource = createServerFn({ method: "POST" })
+  .validator(z.object({ documentId: sourceId, title: z.string().trim().min(1).max(140) }))
+  .handler(async ({ data }) => {
+    const { db, workspace } = await requireKnowledgeManager();
+    // D1 batches roll back both writes together if the search index cannot be updated.
+    const [saved] = await db.$client.batch([
+      db.$client
+        .prepare('UPDATE document SET title = ? WHERE "workspaceId" = ? AND id = ? RETURNING id')
+        .bind(data.title, workspace.id, data.documentId),
+      db.$client
+        .prepare(
+          'UPDATE document_chunk_fts SET title = ? WHERE workspace_id = ? AND document_id = ? AND EXISTS (SELECT 1 FROM document WHERE "workspaceId" = ? AND id = ?)',
+        )
+        .bind(data.title, workspace.id, data.documentId, workspace.id, data.documentId),
+    ]);
+    if (!saved?.results.length) throw new Error("Source not found.");
+    return { id: data.documentId };
+  });
+
+export const resyncDocumentSource = createServerFn({ method: "POST" })
+  .validator(z.object({ documentId: sourceId }))
+  .handler(async ({ data }) => {
+    const { db, workspace } = await requireKnowledgeManager();
+    const scope = and(
+      eq(documentTable.workspaceId, workspace.id),
+      eq(documentTable.id, data.documentId),
+    );
+    const [doc] = await db.select().from(documentTable).where(scope).limit(1);
+    if (!doc) throw new Error("Source not found.");
+    const nowMs = Date.now();
+    if (
+      (doc.status === "READY" || doc.status === "FAILED") &&
+      isActiveRefreshLease(doc.updatedAt, nowMs)
+    )
+      throw new Error("Source is already syncing. Try again shortly.");
+    const staleProcessing =
+      doc.status === "PROCESSING" && isProcessingClaimStale(doc.updatedAt, nowMs);
+    if (doc.status !== "READY" && doc.status !== "FAILED" && !staleProcessing)
+      throw new Error(
+        doc.status === "PROCESSING"
+          ? "Source is still syncing. Try again shortly."
+          : "Source is not available to sync.",
+      );
+    if (
+      (doc.storageKey && !doc.storageKey.startsWith(workspace.id + "/")) ||
+      (!doc.sourceUrl && !doc.storageKey)
+    )
+      throw new Error("No original file available. Add the source again.");
+    const { text, warning } = await extractDocumentContent(doc);
+    const token = nextProcessingToken(doc.updatedAt, nowMs);
+    const updatedAt = new Date(token).toISOString();
+    const [claimed] = await db
+      .update(documentTable)
+      .set({ status: "PROCESSING", updatedAt })
+      .where(
+        and(
+          scope,
+          eq(documentTable.updatedAt, doc.updatedAt),
+          eq(documentTable.status, doc.status),
+        ),
+      )
+      .returning({ id: documentTable.id });
+    if (!claimed) throw new Error("Source changed. Refresh and retry.");
+    try {
+      const result = await indexDocumentContent(db, doc.id, text, workspace.id, token, warning);
+      if (result.status !== "indexed") throw new Error("Source changed while indexing.");
+      await db
+        .update(documentTable)
+        .set({ lastSyncedAt: new Date().toISOString() })
+        .where(
+          and(
+            scope,
+            eq(documentTable.status, "READY"),
+            eq(documentTable.updatedAt, new Date(result.readyToken).toISOString()),
+          ),
+        );
+      return { warning };
+    } catch (error) {
+      await db
+        .update(documentTable)
+        .set({
+          status: doc.status === "PROCESSING" ? "FAILED" : doc.status,
+          errorMessage: "Sync failed. Retry indexing.",
+        })
+        .where(
+          and(
+            scope,
+            eq(documentTable.status, "PROCESSING"),
+            eq(documentTable.updatedAt, updatedAt),
+          ),
+        );
+      throw error;
+    }
+  });
+
+export const setDocumentSourceEnabled = createServerFn({ method: "POST" })
+  .validator(z.object({ documentId: sourceId, enabled: z.boolean() }))
+  .handler(async ({ data }) => {
+    const { db, workspace } = await requireKnowledgeManager();
+    const scope = and(
+      eq(documentTable.workspaceId, workspace.id),
+      eq(documentTable.id, data.documentId),
+    );
+    const [source] = await db
+      .select({
+        id: documentTable.id,
+        status: documentTable.status,
+        updatedAt: documentTable.updatedAt,
+      })
+      .from(documentTable)
+      .where(scope)
+      .limit(1);
+    if (!source) throw new Error("Source not found.");
+    if (source.status === "PROCESSING" && !isProcessingClaimStale(source.updatedAt))
+      throw new Error("Wait for indexing to finish first.");
+    const [chunk] = await db
+      .select({ id: documentChunkTable.id })
+      .from(documentChunkTable)
+      .where(eq(documentChunkTable.documentId, data.documentId))
+      .limit(1);
+    const nextStatus = data.enabled ? (chunk ? "READY" : "FAILED") : "DISABLED";
+    const [updated] = await db
+      .update(documentTable)
+      .set({
+        status: nextStatus,
+        errorMessage:
+          data.enabled && !chunk ? "No indexed content is available. Retry indexing." : null,
+        updatedAt: new Date().toISOString(),
+      })
+      .where(
+        and(
+          scope,
+          eq(documentTable.status, source.status),
+          eq(documentTable.updatedAt, source.updatedAt),
+        ),
+      )
+      .returning({ id: documentTable.id, status: documentTable.status });
+    if (!updated) throw new Error("Source changed. Refresh and retry.");
+    return updated;
   });
 
 export const deleteDocumentSource = createServerFn({ method: "POST" })
   .validator(z.object({ documentId: z.string().min(1) }))
   .handler(async ({ data }) => {
-    const ctx = await requireDashboardContext();
+    const ctx = await requireKnowledgeManager();
     const { db, workspace } = ctx;
 
     const existing = await db.query.document.findFirst({
@@ -356,7 +515,7 @@ export const upsertQaPair = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ data }) => {
-    const ctx = await requireDashboardContext();
+    const ctx = await requireKnowledgeManager();
     const { db, workspace } = ctx;
     const nowIso = new Date().toISOString();
 
@@ -385,6 +544,13 @@ export const upsertQaPair = createServerFn({ method: "POST" })
         answer: data.answer,
         enabled: data.enabled,
       });
+      await emitDomainEvent({
+        db,
+        workspaceId: workspace.id,
+        type: "knowledge.qa_changed",
+        entityId: existing.id,
+        payload: {},
+      });
 
       return { ok: true, id: existing.id };
     }
@@ -408,6 +574,13 @@ export const upsertQaPair = createServerFn({ method: "POST" })
       answer: data.answer,
       enabled: data.enabled,
     });
+    await emitDomainEvent({
+      db,
+      workspaceId: workspace.id,
+      type: "knowledge.qa_changed",
+      entityId: id,
+      payload: {},
+    });
 
     return { ok: true, id };
   });
@@ -415,7 +588,7 @@ export const upsertQaPair = createServerFn({ method: "POST" })
 export const deleteQaPair = createServerFn({ method: "POST" })
   .validator(z.object({ id: z.string().min(1) }))
   .handler(async ({ data }) => {
-    const ctx = await requireDashboardContext();
+    const ctx = await requireKnowledgeManager();
     const { db, workspace } = ctx;
 
     const existing = await db.query.qaPair.findFirst({
@@ -435,6 +608,13 @@ export const deleteQaPair = createServerFn({ method: "POST" })
     await db
       .delete(qaPairTable)
       .where(and(eq(qaPairTable.id, existing.id), eq(qaPairTable.workspaceId, workspace.id)));
+    await emitDomainEvent({
+      db,
+      workspaceId: workspace.id,
+      type: "knowledge.qa_changed",
+      entityId: existing.id,
+      payload: {},
+    });
 
     return { ok: true };
   });
