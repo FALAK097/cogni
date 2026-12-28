@@ -333,15 +333,19 @@ export const renameSource = createServerFn({ method: "POST" })
   .validator(z.object({ documentId: sourceId, title: z.string().trim().min(1).max(140) }))
   .handler(async ({ data }) => {
     const { db, workspace } = await requireKnowledgeManager();
-    const [saved] = await db
-      .update(documentTable)
-      .set({ title: data.title })
-      .where(
-        and(eq(documentTable.workspaceId, workspace.id), eq(documentTable.id, data.documentId)),
-      )
-      .returning({ id: documentTable.id });
-    if (!saved) throw new Error("Source not found.");
-    return saved;
+    // D1 batches roll back both writes together if the search index cannot be updated.
+    const [saved] = await db.$client.batch([
+      db.$client
+        .prepare('UPDATE document SET title = ? WHERE "workspaceId" = ? AND id = ? RETURNING id')
+        .bind(data.title, workspace.id, data.documentId),
+      db.$client
+        .prepare(
+          'UPDATE document_chunk_fts SET title = ? WHERE workspace_id = ? AND document_id = ? AND EXISTS (SELECT 1 FROM document WHERE "workspaceId" = ? AND id = ?)',
+        )
+        .bind(data.title, workspace.id, data.documentId, workspace.id, data.documentId),
+    ]);
+    if (!saved?.results.length) throw new Error("Source not found.");
+    return { id: data.documentId };
   });
 
 export const resyncDocumentSource = createServerFn({ method: "POST" })

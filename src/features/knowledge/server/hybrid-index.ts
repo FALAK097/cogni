@@ -83,12 +83,10 @@ export async function upsertDocumentChunksFts(
   {
     workspaceId,
     documentId,
-    title,
     chunks,
   }: {
     workspaceId: string;
     documentId: string;
-    title: string;
     chunks: { id: string; content: string }[];
   },
 ): Promise<void> {
@@ -102,9 +100,9 @@ export async function upsertDocumentChunksFts(
   const statements = chunks.map((chunk) =>
     db.$client
       .prepare(
-        "INSERT INTO document_chunk_fts (chunk_id, workspace_id, document_id, title, content) VALUES (?, ?, ?, ?, ?)",
+        'INSERT INTO document_chunk_fts (chunk_id, workspace_id, document_id, title, content) SELECT ?, "workspaceId", id, title, ? FROM document WHERE "workspaceId" = ? AND id = ?',
       )
-      .bind(chunk.id, workspaceId, documentId, title, chunk.content),
+      .bind(chunk.id, chunk.content, workspaceId, documentId),
   );
 
   for (const batch of chunkArray(statements, 25)) {
@@ -147,7 +145,7 @@ export async function syncDocumentHybridIndex(
     obsoleteChunkIds?: string[];
   },
 ): Promise<{ ftsSynced: boolean; vectorsSynced: boolean }> {
-  await upsertDocumentChunksFts(db, { workspaceId, documentId, title, chunks });
+  await upsertDocumentChunksFts(db, { workspaceId, documentId, chunks });
 
   if (obsoleteChunkIds.length > 0) {
     await deleteVectorIdsBestEffort(obsoleteChunkIds, `document:${documentId}`);
