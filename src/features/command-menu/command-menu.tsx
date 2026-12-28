@@ -166,10 +166,10 @@ const INBOX_FILTER_COMMANDS: Array<{
 
 export function CommandMenu({
   isAdmin,
-  integrationsEnabled,
+  showIntegrations,
 }: {
   isAdmin: boolean;
-  integrationsEnabled: boolean;
+  showIntegrations: boolean;
 }) {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -209,8 +209,7 @@ export function CommandMenu({
 
   const items = useMemo<CommandItem[]>(() => {
     const navigationItems = NAV_ITEMS.filter(
-      (item) =>
-        (!item.adminOnly || isAdmin) && (item.to !== "/integrations" || integrationsEnabled),
+      (item) => (!item.adminOnly || isAdmin) && (item.to !== "/integrations" || showIntegrations),
     ).map((item): CommandItem => ({
       id: item.id,
       label: item.label,
@@ -250,7 +249,7 @@ export function CommandMenu({
     };
 
     return [...navigationItems, ...filterItems, focusSearchItem];
-  }, [integrationsEnabled, isAdmin, navigate]);
+  }, [showIntegrations, isAdmin, navigate]);
 
   const normalizedQuery = query.trim().toLowerCase();
   const filtered = normalizedQuery

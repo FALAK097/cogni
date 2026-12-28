@@ -6,7 +6,7 @@ import {
   type WorkflowStep,
 } from "cloudflare:workers";
 
-import { and, eq, isNotNull, lte } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, lte } from "drizzle-orm";
 
 import { drainConversationQaQueue } from "@/features/conversation-qa/server/queue";
 import { drainSearchItemCleanup } from "@/features/knowledge/server/source-revisions";
@@ -96,14 +96,10 @@ function applySecurityHeaders(response: Response, url: URL): Response {
     const host = url.searchParams.get("hostname")?.toLowerCase();
     const allowed =
       host &&
-      /^[a-z0-9.-]+$/.test(host) &&
+      /^[a-z0-9._-]+$/.test(host) &&
       !url.searchParams.has("preview") &&
       url.searchParams.getAll("hostname").length === 1;
-    const ancestor = allowed
-      ? host === "localhost" || host === "127.0.0.1"
-        ? `http://${host}:* https://${host}:*`
-        : `https://${host}:*`
-      : "'none'";
+    const ancestor = allowed ? `http://${host}:* https://${host}:*` : "'none'";
     headers.append("Content-Security-Policy", `frame-ancestors ${ancestor}`);
   } else {
     headers.set("X-Frame-Options", "DENY");
@@ -205,6 +201,7 @@ export default {
           .where(
             and(
               eq(documentTable.sourceType, "URL"),
+              inArray(documentTable.status, ["READY", "FAILED"]),
               isNotNull(documentTable.syncIntervalHours),
               lte(documentTable.nextSyncAt, nowIso),
             ),

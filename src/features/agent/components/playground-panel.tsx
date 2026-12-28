@@ -6,6 +6,7 @@ import { RotateCcw, Send } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import type { AgentFormState } from "@/features/agent/form-types";
+import { normalizeLogoUrl } from "@/features/widget/domain";
 import { cn } from "@/lib/utils";
 
 type PreviewMessage = {
@@ -289,10 +290,11 @@ export function PlaygroundPanel({
   const botStyle = styled
     ? { backgroundColor: widget.botBubbleColor, color: widget.botBubbleTextColor }
     : undefined;
-  const avatar =
-    styled && widget.avatarStyle === "LOGO" && widget.logoUrl.startsWith("https://")
-      ? widget.logoUrl
-      : workspace.logo;
+  const avatar = styled
+    ? widget.avatarStyle === "LOGO"
+      ? normalizeLogoUrl(widget.logoUrl)
+      : null
+    : workspace.logo;
   const composerDisabled = isStarting || isStreaming || !sessionId;
 
   return (

@@ -8,6 +8,7 @@ import {
   updateWorkspaceMemberRole,
 } from "@/features/workspaces/server/owner-management";
 import { requireDashboardContext } from "@/lib/auth/dashboard-context";
+import { emitDomainEvent } from "@/lib/events/domain-events";
 import { canManageWorkspace } from "@/lib/auth/permissions";
 import { TRADE_VERTICALS, type TradeVertical } from "@/lib/brand";
 import {
@@ -332,6 +333,14 @@ export const updateWorkspaceProfile = createServerFn({ method: "POST" })
         updatedAt: nowIso,
       })
       .where(eq(workspaceTable.id, workspace.id));
+
+    await emitDomainEvent({
+      db,
+      workspaceId: workspace.id,
+      type: "workspace.profile_updated",
+      entityId: workspace.id,
+      payload: {},
+    });
 
     return {
       id: workspace.id,

@@ -13,6 +13,7 @@ import {
   assertPreviewWidgetAccess,
   assertPublicWidgetAccess,
   bearerToken,
+  resolveRequestHostname,
 } from "@/features/widget/server/widget-public";
 import { validateEmbedOrigin } from "@/features/widget/server/widget-service";
 import {
@@ -20,6 +21,7 @@ import {
   toWidgetHistoryMessages,
   widgetPreflightResponse,
 } from "@/features/widget/server/widget-utils";
+import { normalizeHostnameForMatch } from "@/features/widget/domain";
 import { requireDashboardContext } from "@/lib/auth/dashboard-context";
 import { getDb } from "@/lib/db/client";
 
@@ -112,25 +114,19 @@ export const Route = createFileRoute("/api/widget/$publicKey/session")({
           }
         }
 
-        const requestedHostname =
+        const resolvedHostname = normalizeHostnameForMatch(
           body.hostname ??
-          body.metadata.hostname ??
-          request.headers.get("x-widget-hostname") ??
-          null;
+            body.metadata.hostname ??
+            resolveRequestHostname(request) ??
+            request.headers.get("x-widget-hostname"),
+        );
         const access = await assertPublicWidgetAccess(db, publicKey, request, {
-          hostname: requestedHostname,
+          hostname: resolvedHostname,
         });
         if ("error" in access) return access.error;
 
         const { widget, settings, allowedDomains } = access;
-        const hostname = (
-          requestedHostname ??
-          request.headers.get("x-widget-hostname") ??
-          getRequestOrigin(request)?.replace(/^https?:\/\//, "") ??
-          "unknown"
-        )
-          .toLowerCase()
-          .replace(/\.$/, "");
+        const hostname = resolvedHostname ?? "unknown";
 
         const token = bearerToken(request);
         const nowIso = new Date().toISOString();

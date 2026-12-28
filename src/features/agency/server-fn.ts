@@ -46,6 +46,9 @@ function expandAuthorizedDomains(hostname: string): string[] {
     const root = normalized.slice(4);
     return root ? [normalized, root] : [normalized];
   }
+  if (!normalized.includes(".") || /^\d{1,3}(\.\d{1,3}){3}$/.test(normalized)) {
+    return [normalized];
+  }
   return [normalized, `www.${normalized}`];
 }
 

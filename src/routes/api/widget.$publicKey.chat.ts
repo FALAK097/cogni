@@ -22,10 +22,12 @@ import {
   assertPublicWidgetAccess,
   bearerToken,
   getAuthorizedVisitorSession,
+  resolveRequestHostname,
 } from "@/features/widget/server/widget-public";
 import { streamWidgetAgent } from "@/features/widget/server/widget-agent";
 import { readWidgetModelText } from "@/features/widget/server/widget-utils";
 import { validateEmbedOrigin } from "@/features/widget/server/widget-service";
+import { normalizeHostnameForMatch } from "@/features/widget/domain";
 import { getRequestGeo } from "@/lib/cloudflare/request-geo";
 import {
   buildWidgetAgentRuntimeContext,
@@ -242,14 +244,9 @@ export const Route = createFileRoute("/api/widget/$publicKey/chat")({
         const body = parsed.data;
         const { publicKey } = params;
         const clientIp = getTrustedClientIp(request.headers);
-        const requestedHostname =
-          body.hostname ??
-          body.metadata.hostname ??
-          request.headers.get("x-widget-hostname") ??
-          null;
-        const normalizedHostname = requestedHostname
-          ? requestedHostname.toLowerCase().replace(/\.$/, "")
-          : null;
+        const normalizedHostname = normalizeHostnameForMatch(
+          body.hostname ?? body.metadata.hostname ?? resolveRequestHostname(request),
+        );
 
         // ---- Dashboard preview (non-persistent, draft settings) ----
         if (body.preview) {

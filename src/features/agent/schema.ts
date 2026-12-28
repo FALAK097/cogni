@@ -1,10 +1,6 @@
 import { z } from "zod";
 
-import {
-  normalizeHostname,
-  normalizeLogoUrl,
-  type VisitorCustomField,
-} from "@/features/widget/domain";
+import { normalizeLogoUrl, type VisitorCustomField } from "@/features/widget/domain";
 
 export const AGENT_HEX_COLOR_REGEX = /^#[0-9a-f]{6}$/i;
 
@@ -165,23 +161,9 @@ export const agentSettingsInputSchema = z.object({
   enableLeadCapture: z.boolean(),
   visitorCaptureConfig: visitorCaptureConfigInputSchema,
   authorizedDomains: z
-    .array(
-      z
-        .string()
-        .trim()
-        .max(255)
-        .refine((value) => !!normalizeHostname(value), "Enter a valid domain."),
-    )
+    .array(z.string().trim().max(255))
     .max(50)
-    .transform((values) => {
-      const unique = new Set<string>();
-      for (const value of values) {
-        if (!value) continue;
-        const normalized = normalizeHostname(value);
-        if (normalized) unique.add(normalized);
-      }
-      return [...unique];
-    }),
+    .transform((values) => values.map((value) => value.trim()).filter(Boolean)),
   modelProvider: z.enum(["OPENAI", "OPENROUTER"]).optional(),
   modelName: z.string().trim().min(1).max(80).optional(),
 });

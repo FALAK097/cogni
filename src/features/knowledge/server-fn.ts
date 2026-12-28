@@ -4,12 +4,14 @@ import { createServerFn } from "@tanstack/react-start";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 
+import { isProcessingClaimStale, nextProcessingToken } from "@/features/knowledge/processing";
 import { extractDocumentContent, indexDocumentContent } from "@/features/knowledge/server/extract";
 import {
   deleteDocumentFromHybridIndex,
   upsertQaPairHybridIndex,
 } from "@/features/knowledge/server/hybrid-index";
 import { assertPublicHttpUrl } from "@/features/knowledge/server/safe-fetch";
+import { emitDomainEvent } from "@/lib/events/domain-events";
 
 import { canManageWorkspace } from "@/lib/auth/permissions";
 import { requireDashboardContext } from "@/lib/auth/dashboard-context";
@@ -358,15 +360,22 @@ export const resyncDocumentSource = createServerFn({ method: "POST" })
     );
     const [doc] = await db.select().from(documentTable).where(scope).limit(1);
     if (!doc) throw new Error("Source not found.");
-    if (doc.status !== "READY" && doc.status !== "FAILED")
-      throw new Error("Source is not available to sync.");
+    const nowMs = Date.now();
+    const staleProcessing =
+      doc.status === "PROCESSING" && isProcessingClaimStale(doc.updatedAt, nowMs);
+    if (doc.status !== "READY" && doc.status !== "FAILED" && !staleProcessing)
+      throw new Error(
+        doc.status === "PROCESSING"
+          ? "Source is still syncing. Try again shortly."
+          : "Source is not available to sync.",
+      );
     if (
       (doc.storageKey && !doc.storageKey.startsWith(workspace.id + "/")) ||
       (!doc.sourceUrl && !doc.storageKey)
     )
       throw new Error("No original file available. Add the source again.");
     const { text, warning } = await extractDocumentContent(doc);
-    const token = Date.now();
+    const token = nextProcessingToken(doc.updatedAt, nowMs);
     const updatedAt = new Date(token).toISOString();
     const [claimed] = await db
       .update(documentTable)
@@ -386,12 +395,21 @@ export const resyncDocumentSource = createServerFn({ method: "POST" })
       await db
         .update(documentTable)
         .set({ lastSyncedAt: new Date().toISOString() })
-        .where(and(scope, eq(documentTable.status, "READY")));
+        .where(
+          and(
+            scope,
+            eq(documentTable.status, "READY"),
+            eq(documentTable.updatedAt, new Date(result.readyToken).toISOString()),
+          ),
+        );
       return { warning };
     } catch (error) {
       await db
         .update(documentTable)
-        .set({ status: doc.status, errorMessage: "Sync failed. Retry indexing." })
+        .set({
+          status: doc.status === "PROCESSING" ? "FAILED" : doc.status,
+          errorMessage: "Sync failed. Retry indexing.",
+        })
         .where(
           and(
             scope,
@@ -412,12 +430,17 @@ export const setDocumentSourceEnabled = createServerFn({ method: "POST" })
       eq(documentTable.id, data.documentId),
     );
     const [source] = await db
-      .select({ id: documentTable.id, status: documentTable.status })
+      .select({
+        id: documentTable.id,
+        status: documentTable.status,
+        updatedAt: documentTable.updatedAt,
+      })
       .from(documentTable)
       .where(scope)
       .limit(1);
     if (!source) throw new Error("Source not found.");
-    if (source.status === "PROCESSING") throw new Error("Wait for indexing to finish first.");
+    if (source.status === "PROCESSING" && !isProcessingClaimStale(source.updatedAt))
+      throw new Error("Wait for indexing to finish first.");
     const [chunk] = await db
       .select({ id: documentChunkTable.id })
       .from(documentChunkTable)
@@ -432,9 +455,15 @@ export const setDocumentSourceEnabled = createServerFn({ method: "POST" })
           data.enabled && !chunk ? "No indexed content is available. Retry indexing." : null,
         updatedAt: new Date().toISOString(),
       })
-      .where(scope)
+      .where(
+        and(
+          scope,
+          eq(documentTable.status, source.status),
+          eq(documentTable.updatedAt, source.updatedAt),
+        ),
+      )
       .returning({ id: documentTable.id, status: documentTable.status });
-    if (!updated) throw new Error("Source not found.");
+    if (!updated) throw new Error("Source changed. Refresh and retry.");
     return updated;
   });
 
@@ -506,6 +535,13 @@ export const upsertQaPair = createServerFn({ method: "POST" })
         answer: data.answer,
         enabled: data.enabled,
       });
+      await emitDomainEvent({
+        db,
+        workspaceId: workspace.id,
+        type: "knowledge.qa_changed",
+        entityId: existing.id,
+        payload: {},
+      });
 
       return { ok: true, id: existing.id };
     }
@@ -528,6 +564,13 @@ export const upsertQaPair = createServerFn({ method: "POST" })
       question: data.question,
       answer: data.answer,
       enabled: data.enabled,
+    });
+    await emitDomainEvent({
+      db,
+      workspaceId: workspace.id,
+      type: "knowledge.qa_changed",
+      entityId: id,
+      payload: {},
     });
 
     return { ok: true, id };
@@ -556,6 +599,13 @@ export const deleteQaPair = createServerFn({ method: "POST" })
     await db
       .delete(qaPairTable)
       .where(and(eq(qaPairTable.id, existing.id), eq(qaPairTable.workspaceId, workspace.id)));
+    await emitDomainEvent({
+      db,
+      workspaceId: workspace.id,
+      type: "knowledge.qa_changed",
+      entityId: existing.id,
+      payload: {},
+    });
 
     return { ok: true };
   });

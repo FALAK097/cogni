@@ -69,6 +69,10 @@ function AppShellLayout() {
     retry: false,
   });
   const integrationsEnabled = integrationsQuery.data?.configured === true;
+  const activeWorkspaceRole = appSession.workspaces.find(
+    (workspace) => workspace.id === appSession.activeWorkspace.id,
+  )?.role;
+  const showIntegrations = integrationsEnabled || activeWorkspaceRole === "OWNER";
 
   async function handleNotificationClick(id: string, type: string) {
     void markNotificationRead({ data: { id } }).then(() =>
@@ -229,7 +233,7 @@ function AppShellLayout() {
             onClick={onNavigate}
             compact={collapsed && !onNavigate}
           />
-          {integrationsEnabled && (
+          {showIntegrations && (
             <NavRow
               to="/integrations"
               active={pathname.startsWith("/integrations")}
@@ -389,7 +393,7 @@ function AppShellLayout() {
       >
         <MobileTab
           to="/inbox"
-          active={pathname.startsWith("/inbox")}
+          active={pathname.startsWith("/inbox") || pathname.startsWith("/leads")}
           label="Conversations"
           icon={<Inbox className="size-5" />}
         />
@@ -426,7 +430,7 @@ function AppShellLayout() {
         </Sheet>
       </nav>
 
-      <CommandMenu isAdmin={appSession.isAdmin} integrationsEnabled={integrationsEnabled} />
+      <CommandMenu isAdmin={appSession.isAdmin} showIntegrations={showIntegrations} />
     </div>
   );
 }

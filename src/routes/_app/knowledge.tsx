@@ -43,6 +43,7 @@ import {
   upsertQaPair,
   type KnowledgeQaRow,
 } from "@/features/knowledge/server-fn";
+import { isProcessingClaimStale } from "@/features/knowledge/processing";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_app/knowledge")({
@@ -127,7 +128,11 @@ function KnowledgePage() {
   } = useQuery({
     queryKey: ["knowledge", "list", initialData.workspaceId],
     refetchInterval: (query) =>
-      query.state.data?.documents.some((doc) => doc.status === "PROCESSING") ? 5000 : false,
+      query.state.data?.documents.some(
+        (doc) => doc.status === "PROCESSING" && !isProcessingClaimStale(doc.updatedAt),
+      )
+        ? 5000
+        : false,
     queryFn: () => listWorkspaceKnowledge(),
     initialData,
   });
@@ -279,11 +284,19 @@ function KnowledgePage() {
 
   async function handleToggleSource(doc: KnowledgeDocumentRow) {
     try {
-      await setDocumentSourceEnabled({
+      const updated = await setDocumentSourceEnabled({
         data: { documentId: doc.id, enabled: doc.status === "DISABLED" },
       });
       await refresh();
-      toast.success(doc.status === "DISABLED" ? "Source enabled." : "Source disabled.");
+      if (doc.status === "DISABLED") {
+        if (updated.status === "FAILED") {
+          toast.warning("Source enabled, but it still needs indexing. Retry sync.");
+        } else {
+          toast.success("Source enabled.");
+        }
+      } else {
+        toast.success("Source disabled.");
+      }
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not update source.");
     }
@@ -821,6 +834,14 @@ function KnowledgePage() {
           ) : (
             matching.slice(currentPage * 20, (currentPage + 1) * 20).map((doc) => {
               const isUrl = doc.sourceType === "URL" || doc.sourceType === "SITEMAP";
+              const staleProcessing =
+                doc.status === "PROCESSING" && isProcessingClaimStale(doc.updatedAt);
+              const canResync =
+                doc.status !== "DISABLED" &&
+                doc.sourceType !== "TEXT" &&
+                (isUrl ||
+                  doc.status === "FAILED" ||
+                  (doc.status === "PROCESSING" && staleProcessing));
               const syncing = syncingId === doc.id;
               return (
                 <div
@@ -880,13 +901,15 @@ function KnowledgePage() {
                         : "hidden"
                     }
                   >
-                    {(isUrl || (doc.status === "FAILED" && doc.sourceType !== "TEXT")) && (
+                    {canResync && (
                       <Button
                         type="button"
                         variant="ghost"
                         size="icon"
                         aria-label={`Sync ${doc.title}`}
-                        disabled={syncingId !== null || doc.status === "PROCESSING"}
+                        disabled={
+                          syncingId !== null || (doc.status === "PROCESSING" && !staleProcessing)
+                        }
                         onClick={() => void handleResync(doc.id)}
                         className="size-11 text-muted-foreground hover:bg-background hover:text-foreground sm:size-9"
                       >
@@ -898,7 +921,9 @@ function KnowledgePage() {
                       variant="ghost"
                       size="icon"
                       aria-label={`${doc.status === "DISABLED" ? "Enable" : "Disable"} ${doc.title}`}
-                      disabled={syncingId !== null || doc.status === "PROCESSING"}
+                      disabled={
+                        syncingId !== null || (doc.status === "PROCESSING" && !staleProcessing)
+                      }
                       onClick={() => void handleToggleSource(doc)}
                       className="size-11 text-muted-foreground hover:bg-background hover:text-foreground sm:size-9"
                     >

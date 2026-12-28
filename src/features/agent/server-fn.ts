@@ -9,10 +9,18 @@ import { readWorkerEnv } from "@/lib/cloudflare/bindings";
 import {
   document as documentTable,
   widget as widgetTable,
+  widgetPublication,
   domainEvent,
   visitorSession,
 } from "@/lib/db/schema";
-import { type WidgetPublicationStatus, type WidgetWidgetConfig } from "@/features/widget/domain";
+import { emitDomainEvent } from "@/lib/events/domain-events";
+import {
+  normalizeHostname,
+  normalizeHostnameForMatch,
+  parseJsonArray,
+  type WidgetPublicationStatus,
+  type WidgetWidgetConfig,
+} from "@/features/widget/domain";
 import { publishWidgetDraft } from "@/features/widget/server/widget-publication-service";
 import {
   ensureWorkspaceWidget,
@@ -126,7 +134,23 @@ export const saveAgentSettings = createServerFn({ method: "POST" })
     const saved = await ensureWorkspaceWidget(db, workspace.id);
     const input = parsed.data;
 
-    const authorizedDomains = input.authorizedDomains;
+    const existingDomains = new Set(parseJsonArray(saved.authorizedDomains));
+    const normalizedDomains: string[] = [];
+    for (const rawValue of input.authorizedDomains) {
+      const trimmed = rawValue.trim();
+      if (!trimmed) continue;
+      const normalized = normalizeHostname(trimmed);
+      if (normalized) {
+        normalizedDomains.push(normalized);
+        continue;
+      }
+      if (existingDomains.has(trimmed)) {
+        normalizedDomains.push(trimmed);
+        continue;
+      }
+      throw new Error(`Enter a valid domain. "${trimmed}" is not supported.`);
+    }
+    const authorizedDomains = [...new Set(normalizedDomains)];
     const starterPrompts = input.starterPrompts;
     const suggestions = input.suggestions ?? starterPrompts;
     const nowIso = new Date().toISOString();
@@ -163,6 +187,14 @@ export const saveAgentSettings = createServerFn({ method: "POST" })
         updatedAt: nowIso,
       })
       .where(and(eq(widgetTable.id, saved.id), eq(widgetTable.workspaceId, workspace.id)));
+
+    await emitDomainEvent({
+      db,
+      workspaceId: workspace.id,
+      type: "widget.settings_saved",
+      entityId: saved.id,
+      payload: {},
+    });
 
     const updated = await ensureWorkspaceWidget(db, workspace.id);
     return {
@@ -210,14 +242,25 @@ export const checkInstallation = createServerFn({ method: "GET" }).handler(async
   const widget = await ensureWorkspaceWidget(db, workspace.id);
   const domains = toWidgetWidgetConfig(widget).authorizedDomains;
   if (!widget.isEnabled || !widget.publishedVersion || !domains.length) return null;
-  // Preserve the first mount for each site in this publication. Later heartbeats only
-  // update the last-seen time and cannot displace a confirmed conversation.
+
+  const [currentPublication] = await db
+    .select({ publishedAt: widgetPublication.publishedAt })
+    .from(widgetPublication)
+    .where(
+      and(
+        eq(widgetPublication.widgetId, widget.id),
+        eq(widgetPublication.version, widget.publishedVersion),
+      ),
+    )
+    .limit(1);
+
+  // Mount events are recorded with the publication version the loader actually fetched.
   const site = sql<string>`json_extract(${domainEvent.payload}, '$.hostname')`;
-  const mounts = db
+  const mountRows = await db
     .select({
-      hostname: site.as("site"),
-      firstSeen: sql<string>`min(${domainEvent.createdAt})`.as("firstSeen"),
-      lastSeen: sql<string>`max(${domainEvent.createdAt})`.as("lastSeen"),
+      hostname: site,
+      firstSeen: sql<string>`min(${domainEvent.createdAt})`,
+      lastSeen: sql<string>`max(${domainEvent.createdAt})`,
     })
     .from(domainEvent)
     .where(
@@ -228,30 +271,74 @@ export const checkInstallation = createServerFn({ method: "GET" }).handler(async
         sql`json_extract(${domainEvent.payload}, '$.version') = ${widget.publishedVersion}`,
       ),
     )
-    .groupBy(site)
-    .as("mounts");
-  const sites = await db
+    .groupBy(site);
+
+  // Conversation evidence is kept separate from mount timing so a suppressed mount signal
+  // cannot hide a real embedded exchange. Hosted chat links have no pageUrl and are excluded.
+  const conversationRows = await db
     .select({
-      hostname: mounts.hostname,
-      detectedAt: mounts.lastSeen,
-      conversationAt: sql<string | null>`max(${visitorSession.createdAt})`,
+      hostname: visitorSession.hostname,
+      lastConversationAt: sql<string>`max(${visitorSession.lastSeenAt})`,
     })
-    .from(mounts)
-    .leftJoin(
-      visitorSession,
+    .from(visitorSession)
+    .where(
       and(
         eq(visitorSession.widgetId, widget.id),
-        eq(visitorSession.hostname, mounts.hostname),
-        sql`${visitorSession.messageCount} > 0 and ${visitorSession.createdAt} >= ${mounts.firstSeen}`,
+        sql`${visitorSession.messageCount} > 0`,
+        sql`${visitorSession.pageUrl} is not null and trim(${visitorSession.pageUrl}) <> ''`,
+        ...(currentPublication
+          ? [sql`${visitorSession.lastSeenAt} >= ${currentPublication.publishedAt}`]
+          : []),
       ),
     )
-    .groupBy(sql`${mounts.hostname}`, sql`${mounts.lastSeen}`)
-    .orderBy(sql`max(${visitorSession.createdAt}) desc, ${mounts.lastSeen} desc`);
-  const found = sites.find((row) => validateEmbedHostname(row.hostname, domains));
-  if (!found) return null;
+    .groupBy(visitorSession.hostname);
+
+  type SiteEvidence = {
+    hostname: string;
+    firstSeen: string | null;
+    lastSeen: string | null;
+    conversationAt: string | null;
+  };
+  const byHostname = new Map<string, SiteEvidence>();
+  const ensureSite = (rawHostname: string) => {
+    const hostname = normalizeHostnameForMatch(rawHostname);
+    if (!hostname) return null;
+    let entry = byHostname.get(hostname);
+    if (!entry) {
+      entry = { hostname, firstSeen: null, lastSeen: null, conversationAt: null };
+      byHostname.set(hostname, entry);
+    }
+    return entry;
+  };
+  for (const row of mountRows) {
+    const entry = ensureSite(row.hostname);
+    if (!entry) continue;
+    if (!entry.firstSeen || row.firstSeen < entry.firstSeen) entry.firstSeen = row.firstSeen;
+    if (!entry.lastSeen || row.lastSeen > entry.lastSeen) entry.lastSeen = row.lastSeen;
+  }
+  for (const row of conversationRows) {
+    const entry = ensureSite(row.hostname);
+    if (!entry) continue;
+    if (!entry.conversationAt || row.lastConversationAt > entry.conversationAt) {
+      entry.conversationAt = row.lastConversationAt;
+    }
+  }
+
+  const sites = [...byHostname.values()].filter((row) =>
+    validateEmbedHostname(row.hostname, domains),
+  );
+  if (sites.length === 0) return null;
+  sites.sort((a, b) => {
+    const aTime = a.conversationAt ?? a.lastSeen ?? a.firstSeen ?? "";
+    const bTime = b.conversationAt ?? b.lastSeen ?? b.firstSeen ?? "";
+    return bTime.localeCompare(aTime);
+  });
+  const found = sites[0]!;
+  const detectedAt =
+    found.conversationAt ?? found.lastSeen ?? found.firstSeen ?? new Date().toISOString();
   return {
     hostname: found.hostname,
-    detectedAt: found.conversationAt ?? found.detectedAt,
+    detectedAt,
     conversation: !!found.conversationAt,
   };
 });

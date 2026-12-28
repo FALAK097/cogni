@@ -48,6 +48,7 @@
     .then(function (payload) {
       if (!payload || !payload.config) return;
       var cfg = payload.config;
+      var mountedVersion = payload.version;
       var primary = cfg.primaryColor || "#2d6a4f";
       var fg = ink(primary);
       var left = cfg.position === "bottom-left";
@@ -151,11 +152,19 @@
         wrap.appendChild(iframe);
         wrap.appendChild(btn);
         root.appendChild(wrap);
-        fetch(base + "/api/widget/" + encodeURIComponent(key) + "/config", {
-          method: "POST",
-          credentials: "omit",
-          mode: "no-cors",
-        }).catch(function () {});
+        fetch(
+          base +
+            "/api/widget/" +
+            encodeURIComponent(key) +
+            "/config?hostname=" +
+            encodeURIComponent(location.hostname) +
+            (mountedVersion ? "&version=" + encodeURIComponent(String(mountedVersion)) : ""),
+          {
+            method: "POST",
+            credentials: "omit",
+            mode: "no-cors",
+          },
+        ).catch(function () {});
       }
 
       if (document.body) mount();

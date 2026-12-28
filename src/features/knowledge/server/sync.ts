@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { and, eq, isNotNull, lte } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, lte } from "drizzle-orm";
 
+import { nextProcessingToken } from "@/features/knowledge/processing";
 import { chunkMarkdownDocument, htmlToMarkdown } from "@/features/knowledge/server/chunk";
 import { syncDocumentHybridIndex } from "@/features/knowledge/server/hybrid-index";
 import { fetchPublicText } from "@/features/knowledge/server/safe-fetch";
@@ -36,6 +37,7 @@ export async function runSourceSync({
             eq(documentTable.workspaceId, workspaceId),
             eq(documentTable.id, documentId),
             eq(documentTable.sourceType, "URL"),
+            inArray(documentTable.status, ["READY", "FAILED"]),
           ),
         )
         .limit(1)
@@ -46,6 +48,7 @@ export async function runSourceSync({
           and(
             eq(documentTable.workspaceId, workspaceId),
             eq(documentTable.sourceType, "URL"),
+            inArray(documentTable.status, ["READY", "FAILED"]),
             isNotNull(documentTable.syncIntervalHours),
             lte(documentTable.nextSyncAt, nowIso),
           ),
@@ -64,6 +67,29 @@ export async function runSourceSync({
 
     const intervalHours = doc.syncIntervalHours ?? DEFAULT_SYNC_INTERVAL_HOURS;
     const nextSyncIso = new Date(now.getTime() + intervalHours * 60 * 60 * 1_000).toISOString();
+    const claimToken = nextProcessingToken(doc.updatedAt);
+    const claimUpdatedAt = new Date(claimToken).toISOString();
+    const [claimed] = await db
+      .update(documentTable)
+      .set({ status: "PROCESSING", errorMessage: null, updatedAt: claimUpdatedAt })
+      .where(
+        and(
+          eq(documentTable.id, doc.id),
+          eq(documentTable.workspaceId, workspaceId),
+          eq(documentTable.status, doc.status),
+          eq(documentTable.updatedAt, doc.updatedAt),
+        ),
+      )
+      .returning({ id: documentTable.id });
+    if (!claimed) continue;
+
+    const ownedWhere = and(
+      eq(documentTable.id, doc.id),
+      eq(documentTable.workspaceId, workspaceId),
+      eq(documentTable.status, "PROCESSING"),
+      eq(documentTable.updatedAt, claimUpdatedAt),
+    );
+    const finishUpdatedAt = new Date(nextProcessingToken(claimUpdatedAt)).toISOString();
 
     try {
       const html = await fetchPublicText(
@@ -99,16 +125,18 @@ export async function runSourceSync({
         .limit(1);
 
       if (currentRev?.contentSha256 === contentSha) {
-        await db
+        const [completed] = await db
           .update(documentTable)
           .set({
+            status: doc.status,
             lastSyncedAt: nowIso,
             nextSyncAt: nextSyncIso,
             errorMessage: null,
-            updatedAt: nowIso,
+            updatedAt: finishUpdatedAt,
           })
-          .where(and(eq(documentTable.id, doc.id), eq(documentTable.workspaceId, workspaceId)));
-        unchanged += 1;
+          .where(ownedWhere)
+          .returning({ id: documentTable.id });
+        if (completed) unchanged += 1;
         continue;
       }
 
@@ -118,6 +146,19 @@ export async function runSourceSync({
       });
       if (chunks.length === 0) {
         throw new Error("Chunking produced zero segments.");
+      }
+
+      const [stillOwned] = await db
+        .select({ status: documentTable.status, updatedAt: documentTable.updatedAt })
+        .from(documentTable)
+        .where(and(eq(documentTable.id, doc.id), eq(documentTable.workspaceId, workspaceId)))
+        .limit(1);
+      if (
+        !stillOwned ||
+        stillOwned.status !== "PROCESSING" ||
+        stillOwned.updatedAt !== claimUpdatedAt
+      ) {
+        continue;
       }
 
       const oldChunks = await db
@@ -165,29 +206,31 @@ export async function runSourceSync({
         obsoleteChunkIds,
       });
 
-      await db
+      const [completed] = await db
         .update(documentTable)
         .set({
           status: "READY",
           errorMessage: null,
           lastSyncedAt: nowIso,
           nextSyncAt: nextSyncIso,
-          updatedAt: nowIso,
+          updatedAt: finishUpdatedAt,
         })
-        .where(and(eq(documentTable.id, doc.id), eq(documentTable.workspaceId, workspaceId)));
-
-      updated += 1;
+        .where(ownedWhere)
+        .returning({ id: documentTable.id });
+      if (completed) updated += 1;
     } catch (error) {
-      await db
+      const [failedUpdate] = await db
         .update(documentTable)
         .set({
+          status: doc.status,
           errorMessage: error instanceof Error ? error.message.slice(0, 240) : "Sync failed.",
           lastSyncedAt: nowIso,
           nextSyncAt: nextSyncIso,
-          updatedAt: nowIso,
+          updatedAt: finishUpdatedAt,
         })
-        .where(and(eq(documentTable.id, doc.id), eq(documentTable.workspaceId, workspaceId)));
-      failed += 1;
+        .where(ownedWhere)
+        .returning({ id: documentTable.id });
+      if (failedUpdate) failed += 1;
     }
   }
 

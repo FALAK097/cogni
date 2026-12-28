@@ -369,6 +369,12 @@ export function normalizeHostname(value: string) {
   }
 }
 
+export function normalizeHostnameForMatch(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const normalized = value.trim().toLowerCase().replace(/\.$/, "");
+  return normalized || null;
+}
+
 export function hostnameMatches(hostname: string, allowedHostname: string) {
   if (allowedHostname.startsWith("*.")) {
     const root = allowedHostname.slice(2);

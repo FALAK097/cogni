@@ -375,6 +375,14 @@ export async function getDashboardAnalytics(
     columns: { questionHash: true, status: true, updatedAt: true },
   });
   const knowledgeGaps = buildKnowledgeGapSummary(current.unansweredQuestions, gapReviews);
+  const currentResolutionRate =
+    current.aiHandledConversations > 0
+      ? (current.aiResolvedConversations / current.aiHandledConversations) * 100
+      : 0;
+  const previousResolutionRate =
+    previous.aiHandledConversations > 0
+      ? (previous.aiResolvedConversations / previous.aiHandledConversations) * 100
+      : 0;
 
   return {
     dateRange: {
@@ -390,20 +398,15 @@ export async function getDashboardAnalytics(
       uniqueUsers: toMetric(current.uniqueUserCount, previous.uniqueUserCount),
       closedConversations: toMetric(current.closedConversations, previous.closedConversations),
       aiResolutionRate: {
-        ...toMetric(
-          current.aiHandledConversations > 0
-            ? (current.aiResolvedConversations / current.aiHandledConversations) * 100
-            : 0,
-          previous.aiHandledConversations > 0
-            ? (previous.aiResolvedConversations / previous.aiHandledConversations) * 100
-            : 0,
-        ),
+        ...toMetric(currentResolutionRate, previousResolutionRate),
+        changePercent:
+          current.aiHandledConversations > 0 && previous.aiHandledConversations > 0
+            ? toMetric(currentResolutionRate, previousResolutionRate).changePercent
+            : null,
         eligible: current.aiHandledConversations,
         resolved: current.aiResolvedConversations,
         formatted:
-          current.aiHandledConversations > 0
-            ? `${Math.round((current.aiResolvedConversations / current.aiHandledConversations) * 100)}%`
-            : "—",
+          current.aiHandledConversations > 0 ? `${Math.round(currentResolutionRate)}%` : "—",
       },
       avgAiResponseTime: {
         ...toMetric(current.avgAiResponseTimeMs, previous.avgAiResponseTimeMs),

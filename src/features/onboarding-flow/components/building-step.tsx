@@ -152,6 +152,15 @@ export function BuildingStep({
         ))}
       </div>
 
+      {!isFailed && actionError && (
+        <p
+          role="alert"
+          className="mt-5 rounded-2xl bg-destructive/10 px-3.5 py-3 text-sm text-destructive"
+        >
+          {actionError}
+        </p>
+      )}
+
       {isFailed && (
         <div className="mt-5 space-y-4">
           <p
