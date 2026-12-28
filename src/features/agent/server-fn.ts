@@ -153,6 +153,34 @@ export const saveAgentSettings = createServerFn({ method: "POST" })
     const authorizedDomains = [...new Set(normalizedDomains)];
     const starterPrompts = input.starterPrompts;
     const suggestions = input.suggestions ?? starterPrompts;
+    const previous = toWidgetWidgetConfig(saved);
+    const changedFields: string[] = [];
+    const markChanged = (field: string, changed: boolean) => {
+      if (changed) changedFields.push(field);
+    };
+    markChanged("displayName", input.displayName !== previous.displayName);
+    markChanged("welcomeMessage", input.welcomeMessage !== previous.welcomeMessage);
+    markChanged("instructions", input.instructions !== previous.instructions);
+    markChanged("escalationKeywords", input.escalationKeywords !== previous.escalationKeywords);
+    markChanged(
+      "emergencyPhone",
+      (input.emergencyPhone ?? null) !== (previous.emergencyPhone ?? null),
+    );
+    markChanged("primaryColor", input.primaryColor !== previous.primaryColor);
+    markChanged("userBubbleColor", input.userBubbleColor !== previous.userBubbleColor);
+    markChanged("logoUrl", (input.logoUrl ?? null) !== (previous.logoUrl ?? null));
+    if (input.modelProvider) {
+      markChanged("modelProvider", input.modelProvider !== previous.modelProvider);
+    }
+    if (input.modelName) {
+      markChanged("modelName", input.modelName !== previous.modelName);
+    }
+    const previousPrompts =
+      previous.starterPrompts.length > 0 ? previous.starterPrompts : previous.suggestions;
+    const promptsChanged = JSON.stringify(input.starterPrompts) !== JSON.stringify(previousPrompts);
+    if (promptsChanged) {
+      changedFields.push("starterPrompts", "suggestions");
+    }
     const nowIso = new Date().toISOString();
 
     await db
@@ -193,7 +221,7 @@ export const saveAgentSettings = createServerFn({ method: "POST" })
       workspaceId: workspace.id,
       type: "widget.settings_saved",
       entityId: saved.id,
-      payload: {},
+      payload: { fields: changedFields },
     });
 
     const updated = await ensureWorkspaceWidget(db, workspace.id);
