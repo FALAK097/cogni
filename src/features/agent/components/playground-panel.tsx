@@ -285,7 +285,7 @@ export function PlaygroundPanel({
 
   const starterPrompts = [
     ...new Set(widget.starterPrompts.map((prompt) => prompt.trim()).filter(Boolean)),
-  ].slice(0, 4);
+  ].slice(0, 6);
   const botStyle = styled
     ? { backgroundColor: widget.botBubbleColor, color: widget.botBubbleTextColor }
     : undefined;

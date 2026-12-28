@@ -417,20 +417,29 @@ export function ChatSurface({
       setBooting(true);
       setBootError(null);
       try {
-        const stored = preview
+        type StoredSession = { browserSessionId?: string; token?: string; visitorId?: string };
+        const stored = preview ? null : readStorage<StoredSession>(storageKey);
+        // Old keys were shared across hosts. Only the session endpoint can confirm ownership.
+        const legacyKey = `cogni:widget:${publicKey}`;
+        const legacy =
+          !preview && !options?.newChat && !stored && !token
+            ? readStorage<StoredSession>(legacyKey)
+            : null;
+        const migrating =
+          typeof legacy?.token === "string" &&
+          !!legacy.token &&
+          typeof legacy.browserSessionId === "string" &&
+          !!legacy.browserSessionId;
+        let effectiveVisitorId = stored?.visitorId ?? visitorId ?? crypto.randomUUID();
+        const useToken = options?.newChat
           ? null
-          : readStorage<{ browserSessionId?: string; token?: string; visitorId?: string }>(
-              storageKey,
-            );
-        const effectiveVisitorId = options?.newChat
-          ? (visitorId ?? stored?.visitorId ?? crypto.randomUUID())
-          : (stored?.visitorId ?? visitorId ?? crypto.randomUUID());
-        setVisitorId(effectiveVisitorId);
-        const useToken = options?.newChat ? null : (token ?? stored?.token ?? null);
+          : (token ?? stored?.token ?? (migrating ? legacy.token : null) ?? null);
         const existingBrowserId = options?.newChat
           ? null
-          : (options?.overrideBrowserId ?? browserSessionId ?? stored?.browserSessionId ?? null);
-
+          : (options?.overrideBrowserId ??
+            browserSessionId ??
+            stored?.browserSessionId ??
+            (migrating ? legacy.browserSessionId : null));
         const requestSession = (credential: string | null) =>
           fetch(`/api/widget/${publicKey}/session`, {
             method: "POST",
@@ -442,18 +451,27 @@ export function ChatSurface({
             body: JSON.stringify({
               preview,
               sessionId: credential ? existingBrowserId : null,
-              visitorId: effectiveVisitorId,
+              visitorId: credential && migrating ? undefined : effectiveVisitorId,
               hostname,
               metadata: { ...metadata, hostname },
             }),
           });
         let response = await requestSession(useToken);
-        if (response.status === 401 && useToken && !preview) response = await requestSession(null);
+        if (
+          useToken &&
+          !preview &&
+          (response.status === 401 || (migrating && response.status === 400))
+        ) {
+          response = await requestSession(null);
+        } else if (response.ok && migrating && typeof legacy.visitorId === "string") {
+          effectiveVisitorId = legacy.visitorId;
+        }
         if (!response.ok) {
           const payload = (await response.json().catch(() => null)) as { error?: string } | null;
           throw new Error(payload?.error ?? "This chat is currently unavailable.");
         }
         const data = (await response.json()) as SessionResponse;
+        setVisitorId(effectiveVisitorId);
         setBrowserSessionId(data.browserSessionId);
         setToken(data.token ?? null);
         setVisitorSessionId(data.sessionId ?? null);

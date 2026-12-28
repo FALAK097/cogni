@@ -1,5 +1,4 @@
 import {
-  normalizeHostname,
   normalizeLogoUrl,
   type VisitorCaptureConfig,
   type VisitorCaptureTriggerMode,
@@ -130,23 +129,15 @@ function emptyCustomField(): CustomFieldDraft {
 
 export { emptyCustomField };
 
-export function formFromWidget(
-  widget: WidgetWidgetConfig,
-  workspace: { websiteUrl: string | null },
-): AgentFormState {
-  const starterPrompts = [...widget.starterPrompts];
+export function formFromWidget(widget: WidgetWidgetConfig): AgentFormState {
+  const starterPrompts = [
+    ...(widget.starterPrompts.length ? widget.starterPrompts : widget.suggestions),
+  ];
   while (starterPrompts.length < AGENT_STARTER_SLOT_COUNT) {
     starterPrompts.push("");
   }
 
   const authorizedDomains = [...widget.authorizedDomains];
-  if (authorizedDomains.length === 0 && workspace.websiteUrl) {
-    const hostname = normalizeHostname(workspace.websiteUrl);
-    if (hostname && !authorizedDomains.includes(hostname)) {
-      authorizedDomains.push(hostname);
-    }
-  }
-
   const capture = widget.visitorCaptureConfig;
 
   return {

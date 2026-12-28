@@ -165,7 +165,13 @@ export const agentSettingsInputSchema = z.object({
   enableLeadCapture: z.boolean(),
   visitorCaptureConfig: visitorCaptureConfigInputSchema,
   authorizedDomains: z
-    .array(z.string().trim().max(255))
+    .array(
+      z
+        .string()
+        .trim()
+        .max(255)
+        .refine((value) => !!normalizeHostname(value), "Enter a valid domain."),
+    )
     .max(50)
     .transform((values) => {
       const unique = new Set<string>();

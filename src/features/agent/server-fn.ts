@@ -6,12 +6,13 @@ import { agentSettingsInputSchema } from "@/features/agent/schema";
 import { canManageWorkspace } from "@/lib/auth/permissions";
 import { requireDashboardContext } from "@/lib/auth/dashboard-context";
 import { readWorkerEnv } from "@/lib/cloudflare/bindings";
-import { document as documentTable, widget as widgetTable } from "@/lib/db/schema";
 import {
-  normalizeHostname,
-  type WidgetPublicationStatus,
-  type WidgetWidgetConfig,
-} from "@/features/widget/domain";
+  document as documentTable,
+  widget as widgetTable,
+  domainEvent,
+  visitorSession,
+} from "@/lib/db/schema";
+import { type WidgetPublicationStatus, type WidgetWidgetConfig } from "@/features/widget/domain";
 import { publishWidgetDraft } from "@/features/widget/server/widget-publication-service";
 import {
   ensureWorkspaceWidget,
@@ -125,12 +126,7 @@ export const saveAgentSettings = createServerFn({ method: "POST" })
     const saved = await ensureWorkspaceWidget(db, workspace.id);
     const input = parsed.data;
 
-    let authorizedDomains = input.authorizedDomains;
-    if (authorizedDomains.length === 0 && workspace.websiteUrl) {
-      const hostname = normalizeHostname(workspace.websiteUrl);
-      if (hostname) authorizedDomains = [hostname];
-    }
-
+    const authorizedDomains = input.authorizedDomains;
     const starterPrompts = input.starterPrompts;
     const suggestions = input.suggestions ?? starterPrompts;
     const nowIso = new Date().toISOString();
@@ -214,39 +210,48 @@ export const checkInstallation = createServerFn({ method: "GET" }).handler(async
   const widget = await ensureWorkspaceWidget(db, workspace.id);
   const domains = toWidgetWidgetConfig(widget).authorizedDomains;
   if (!widget.isEnabled || !widget.publishedVersion || !domains.length) return null;
-  const events = await db.query.domainEvent.findMany({
-    where: (event, { and, eq }) =>
+  // Preserve the first mount for each site in this publication. Later heartbeats only
+  // update the last-seen time and cannot displace a confirmed conversation.
+  const site = sql<string>`json_extract(${domainEvent.payload}, '$.hostname')`;
+  const mounts = db
+    .select({
+      hostname: site.as("site"),
+      firstSeen: sql<string>`min(${domainEvent.createdAt})`.as("firstSeen"),
+      lastSeen: sql<string>`max(${domainEvent.createdAt})`.as("lastSeen"),
+    })
+    .from(domainEvent)
+    .where(
       and(
-        eq(event.workspaceId, workspace.id),
-        eq(event.entityId, widget.id),
-        eq(event.type, "widget.installed"),
+        eq(domainEvent.workspaceId, workspace.id),
+        eq(domainEvent.entityId, widget.id),
+        eq(domainEvent.type, "widget.installed"),
+        sql`json_extract(${domainEvent.payload}, '$.version') = ${widget.publishedVersion}`,
       ),
-    orderBy: (event, { desc }) => [desc(event.createdAt)],
-    limit: 100,
-    columns: { payload: true, createdAt: true },
-  });
-  for (const event of events) {
-    const signal = z
-      .object({ version: z.number(), hostname: z.string() })
-      .safeParse(JSON.parse(event.payload));
-    if (
-      !signal.success ||
-      signal.data.version !== widget.publishedVersion ||
-      !validateEmbedHostname(signal.data.hostname, domains)
     )
-      continue;
-    const { hostname } = signal.data;
-    const session = await db.query.visitorSession.findFirst({
-      where: (v, { and, eq, gt, gte }) =>
-        and(
-          eq(v.widgetId, widget.id),
-          eq(v.hostname, hostname),
-          gt(v.messageCount, 0),
-          gte(v.createdAt, event.createdAt),
-        ),
-      columns: { id: true },
-    });
-    return { hostname, detectedAt: event.createdAt, conversation: !!session };
-  }
-  return null;
+    .groupBy(site)
+    .as("mounts");
+  const sites = await db
+    .select({
+      hostname: mounts.hostname,
+      detectedAt: mounts.lastSeen,
+      conversationAt: sql<string | null>`max(${visitorSession.createdAt})`,
+    })
+    .from(mounts)
+    .leftJoin(
+      visitorSession,
+      and(
+        eq(visitorSession.widgetId, widget.id),
+        eq(visitorSession.hostname, mounts.hostname),
+        sql`${visitorSession.messageCount} > 0 and ${visitorSession.createdAt} >= ${mounts.firstSeen}`,
+      ),
+    )
+    .groupBy(sql`${mounts.hostname}`, sql`${mounts.lastSeen}`)
+    .orderBy(sql`max(${visitorSession.createdAt}) desc, ${mounts.lastSeen} desc`);
+  const found = sites.find((row) => validateEmbedHostname(row.hostname, domains));
+  if (!found) return null;
+  return {
+    hostname: found.hostname,
+    detectedAt: found.conversationAt ?? found.detectedAt,
+    conversation: !!found.conversationAt,
+  };
 });

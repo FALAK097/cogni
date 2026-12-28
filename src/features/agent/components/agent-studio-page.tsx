@@ -47,11 +47,9 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
     initialData,
   });
 
-  const [form, setForm] = useState<AgentFormState>(() =>
-    formFromWidget(initialData.widget, initialData.workspace),
-  );
+  const [form, setForm] = useState<AgentFormState>(() => formFromWidget(initialData.widget));
   const [baseline, setBaseline] = useState<AgentFormState>(() =>
-    formFromWidget(initialData.widget, { ...initialData.workspace, websiteUrl: null }),
+    formFromWidget(initialData.widget),
   );
   const [domainDraft, setDomainDraft] = useState("");
   const [publishOpen, setPublishOpen] = useState(false);
@@ -80,7 +78,7 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
         : prev,
     );
     if (resetForm) {
-      const next = formFromWidget(result.widget, { ...workspace, websiteUrl: null });
+      const next = formFromWidget(result.widget);
       setForm(next);
       setBaseline(next);
     }
@@ -121,7 +119,7 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
 
   function resolveFormForSubmit(): AgentFormState | null {
     let nextForm = form;
-    const draft = domainDraft.trim();
+    const draft = publishOpen ? domainDraft.trim() : "";
     if (draft) {
       const normalized = normalizeHostname(draft);
       if (!normalized) {
@@ -317,7 +315,7 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
         published={Boolean(publication.current)}
         publishedVersion={publication.current?.version ?? null}
         hasUnpublishedChanges={publication.hasUnpublishedChanges}
-        hasEmbedDomain={data.hasEmbedDomain || form.authorizedDomains.length > 0}
+        hasEmbedDomain={data.hasEmbedDomain}
         isLive={data.isLive}
         canPublish={canManage}
         publishing={isPublishing || saveMutation.isPending}
@@ -361,7 +359,13 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
           />
         </aside>
       </div>
-      <Dialog open={publishOpen} onOpenChange={setPublishOpen}>
+      <Dialog
+        open={publishOpen}
+        onOpenChange={(open) => {
+          if (!open) setDomainDraft("");
+          setPublishOpen(open);
+        }}
+      >
         <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
           <DialogTitle>Publish widget</DialogTitle>
           <DialogDescription>
@@ -383,6 +387,16 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
             domains={data.widget.authorizedDomains}
             enabled={data.widget.isEnabled}
           />
+          {canManage && (
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={handleSave}
+              disabled={isPublishing || saveMutation.isPending || (!dirty && !domainDraft.trim())}
+            >
+              Save without publishing
+            </Button>
+          )}
           {canManage && (
             <Button
               type="button"
