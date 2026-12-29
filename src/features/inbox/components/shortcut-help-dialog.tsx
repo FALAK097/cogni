@@ -26,8 +26,8 @@ export function ShortcutHelpDialog({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent showCloseButton={false} className="gap-0 p-0 sm:max-w-sm">
-        <DialogHeader className="px-5 pt-5 pb-2">
+      <DialogContent className="gap-0 p-0 sm:max-w-sm">
+        <DialogHeader className="pt-5 pr-12 pb-2 pl-5">
           <DialogTitle className="font-display text-base font-bold tracking-tight">
             Keyboard shortcuts
           </DialogTitle>

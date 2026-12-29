@@ -37,9 +37,30 @@ const MODES = ["AUTO", "APPROVAL"] as const;
 
 const RISK_CLASS: Record<string, string> = {
   LOW: "bg-muted text-muted-foreground",
-  MEDIUM: "bg-accent text-foreground",
+  MEDIUM: "bg-tag-bg text-tag-fg",
   HIGH: "bg-destructive/10 text-destructive",
 };
+
+const PROVIDER_LABEL: Record<string, string> = {
+  INTERNAL: "Internal",
+  RESEND: "Resend",
+  GMAIL: "Gmail",
+  GOOGLE_CALENDAR: "Google Calendar",
+  SLACK: "Slack",
+  WHATSAPP: "WhatsApp",
+  DISCORD: "Discord",
+};
+
+function providerLabel(provider: string): string {
+  return (
+    PROVIDER_LABEL[provider] ??
+    provider
+      .toLowerCase()
+      .split(/[_-]+/)
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(" ")
+  );
+}
 
 export function ToolPoliciesSection({
   tools,
@@ -146,8 +167,13 @@ export function ToolPoliciesSection({
                     <p className="mt-0.5 text-xs text-muted-foreground">{tool.description}</p>
                   )}
                   <div className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground">
-                    <span>{tool.provider}</span>
-                    {isPending && <Loader2 className="size-3 animate-spin" aria-hidden="true" />}
+                    <span>{providerLabel(tool.provider)}</span>
+                    {isPending && (
+                      <Loader2
+                        className="size-3 animate-spin motion-reduce:animate-none"
+                        aria-hidden="true"
+                      />
+                    )}
                   </div>
                 </div>
 
@@ -172,7 +198,7 @@ export function ToolPoliciesSection({
                               "min-h-11 rounded-lg px-3 text-xs font-medium disabled:pointer-events-none disabled:opacity-50 sm:min-h-9",
                               active
                                 ? "bg-background text-foreground hover:bg-background"
-                                : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+                                : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground",
                             )}
                           >
                             {mode === "AUTO" ? "Auto" : "Approval"}
@@ -183,6 +209,7 @@ export function ToolPoliciesSection({
                   </fieldset>
                   <Switch
                     aria-label={`Enable ${tool.label}`}
+                    className="after:-inset-y-[13px]"
                     checked={tool.enabled}
                     disabled={disabled}
                     onCheckedChange={(checked) => saveTool(tool, { enabled: checked })}

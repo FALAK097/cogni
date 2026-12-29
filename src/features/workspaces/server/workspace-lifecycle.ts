@@ -282,6 +282,38 @@ export const createWorkspaceFromWebsite = createServerFn({ method: "POST" })
     const nowIso = new Date().toISOString();
     const displayName = data.businessName?.trim() || safeUrl.hostname.replace(/^www\./i, "");
 
+    // Validate and upload every file before creating the workspace so a bad
+    // upload never leaves a half-created workspace in the switcher.
+    const preparedFiles: Array<{
+      key: string;
+      buffer: Buffer;
+      contentType: string;
+    }> = [];
+    for (const file of data.files ?? []) {
+      if (!ALLOWED_UPLOAD_MIMES.has(file.mimeType)) {
+        throw new Error(`Unsupported file type: ${file.name}`);
+      }
+      const buffer = Buffer.from(file.base64, "base64");
+      if (buffer.byteLength === 0 || buffer.byteLength > MAX_UPLOAD_BYTES) {
+        throw new Error(`File ${file.name} exceeds 4 MB limit.`);
+      }
+      preparedFiles.push({
+        key: `${workspaceId}/onboarding/${randomUUID()}-${sanitizeFilename(file.name)}`,
+        buffer,
+        contentType: file.mimeType,
+      });
+    }
+
+    const uploadedFileKeys: string[] = [];
+    for (const file of preparedFiles) {
+      await putR2Object({
+        key: file.key,
+        body: file.buffer,
+        contentType: file.contentType,
+      });
+      uploadedFileKeys.push(file.key);
+    }
+
     await db.insert(workspaceTable).values({
       id: workspaceId,
       name: displayName,
@@ -323,24 +355,6 @@ export const createWorkspaceFromWebsite = createServerFn({ method: "POST" })
       authorizedDomains: JSON.stringify(expandAuthorizedDomains(safeUrl.hostname)),
       updatedAt: nowIso,
     });
-
-    const uploadedFileKeys: string[] = [];
-    for (const file of data.files ?? []) {
-      if (!ALLOWED_UPLOAD_MIMES.has(file.mimeType)) {
-        throw new Error(`Unsupported file type: ${file.name}`);
-      }
-      const buffer = Buffer.from(file.base64, "base64");
-      if (buffer.byteLength === 0 || buffer.byteLength > MAX_UPLOAD_BYTES) {
-        throw new Error(`File ${file.name} exceeds 4 MB limit.`);
-      }
-      const key = `${workspaceId}/onboarding/${randomUUID()}-${sanitizeFilename(file.name)}`;
-      await putR2Object({
-        key,
-        body: buffer,
-        contentType: file.mimeType,
-      });
-      uploadedFileKeys.push(key);
-    }
 
     const workflowRunId = randomUUID();
     await db.insert(workflowRun).values({

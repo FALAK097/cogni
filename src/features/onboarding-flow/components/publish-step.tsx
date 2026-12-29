@@ -182,7 +182,10 @@ export function PublishStep({
             </form>
 
             {domainError && (
-              <p role="alert" className="text-sm text-destructive">
+              <p
+                role="alert"
+                className="rounded-xl bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
+              >
                 {domainError}
               </p>
             )}

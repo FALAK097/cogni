@@ -25,6 +25,7 @@ export function parseInsightsRange(value: unknown): InsightsRange {
 }
 
 export function formatChangePercent(value: number): string {
+  if (!Number.isFinite(value)) return "—";
   const magnitude = Math.abs(value);
   const rounded = magnitude >= 100 ? String(Math.round(magnitude)) : magnitude.toFixed(1);
   const sign = value > 0 ? "+" : value < 0 ? "\u2212" : "";

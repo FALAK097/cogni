@@ -51,11 +51,11 @@ import {
 import { cn } from "@/lib/utils";
 
 const INPUT_CLASS =
-  "h-11 min-h-11 w-full rounded-xl bg-muted px-3 text-base text-foreground shadow-none sm:h-10 sm:min-h-10 sm:text-sm";
+  "h-11 min-h-11 w-full rounded-xl bg-muted px-3 text-base text-foreground shadow-none focus-visible:ring-2 focus-visible:ring-ring sm:h-10 sm:min-h-10 sm:text-sm";
 const SELECT_TRIGGER_CLASS =
   "h-11 w-full min-w-0 rounded-xl border-0 bg-muted px-3 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=default]:h-11 sm:h-10 sm:text-sm";
 const TEXTAREA_CLASS =
-  "min-h-16 w-full rounded-xl bg-muted px-3 py-2.5 text-base shadow-none sm:text-sm";
+  "min-h-16 w-full rounded-xl bg-muted px-3 py-2.5 text-base shadow-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm";
 const LABEL_CLASS = "mb-1.5 block text-xs font-medium text-muted-foreground";
 const TAG_PATTERN = /^[\p{L}\p{N}][\p{L}\p{N} ._-]{0,49}$/u;
 
@@ -99,7 +99,8 @@ function LeadDetailBody({ contactId, onClose }: { contactId: string; onClose: ()
   if (isPending) {
     return (
       <div className="flex flex-1 items-center justify-center p-6 text-muted-foreground">
-        <Loader2 className="size-5 animate-spin" aria-label="Loading lead" />
+        <Loader2 className="size-5 animate-spin" aria-hidden="true" />
+        <span className="sr-only">Loading lead</span>
       </div>
     );
   }
@@ -307,7 +308,7 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
             type="button"
             variant="secondary"
             onClick={() => setMergeOpen(true)}
-            className="min-h-11 px-3.5 text-xs font-medium sm:min-h-9"
+            className="min-h-11 px-3.5 text-xs font-medium focus-visible:ring-ring sm:min-h-9"
           >
             Merge
           </Button>
@@ -317,7 +318,7 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
             size="icon"
             aria-label="Close"
             onClick={onClose}
-            className="size-11 shrink-0 text-muted-foreground hover:bg-muted hover:text-foreground sm:size-9"
+            className="size-11 shrink-0 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring sm:size-9"
           >
             <X className="size-4" />
           </Button>
@@ -420,7 +421,7 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
                 <SelectTrigger id="lead-urgency" className={SELECT_TRIGGER_CLASS}>
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="rounded-xl bg-popover shadow-none ring-0">
+                <SelectContent className="rounded-xl bg-muted ">
                   {urgencyOptions.map((option) => (
                     <SelectItem key={option.value} value={option.value}>
                       {option.label}
@@ -443,7 +444,7 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
                 <SelectTrigger id="lead-status" className={SELECT_TRIGGER_CLASS}>
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="rounded-xl bg-popover shadow-none ring-0">
+                <SelectContent className="rounded-xl bg-muted ">
                   {statusOptionItems.map((option) => (
                     <SelectItem key={option.value} value={option.value}>
                       {option.label}
@@ -454,23 +455,25 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
             </div>
           </div>
 
-          <div>
-            <span className={LABEL_CLASS}>Tags</span>
+          <fieldset aria-labelledby="lead-tags-label" className="m-0 min-w-0 border-0 p-0">
+            <span id="lead-tags-label" className={LABEL_CLASS}>
+              Tags
+            </span>
             {tags.length > 0 && (
               <div className="flex flex-wrap items-center gap-1.5">
                 {tags.map((tag) => (
                   <span
                     key={tag}
-                    className="inline-flex min-h-9 items-center gap-1 rounded-full bg-accent pr-1 pl-2.5 text-xs font-medium text-foreground"
+                    className="inline-flex max-w-full min-h-11 items-center gap-1 rounded-full bg-accent pr-0.5 pl-2.5 text-xs font-medium text-foreground sm:min-h-9 sm:pr-1"
                   >
-                    {tag}
+                    <span className="min-w-0 truncate">{tag}</span>
                     <Button
                       type="button"
                       variant="ghost"
                       size="icon-xs"
                       aria-label={`Remove tag ${tag}`}
                       onClick={() => setTags((previous) => previous.filter((item) => item !== tag))}
-                      className="size-7 text-muted-foreground hover:bg-muted hover:text-foreground"
+                      className="size-11 shrink-0 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring sm:size-7"
                     >
                       <X className="size-3.5" />
                     </Button>
@@ -497,24 +500,26 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
                 type="button"
                 variant="secondary"
                 onClick={handleAddTag}
-                className="min-h-11 px-3.5 text-sm sm:min-h-10"
+                className="min-h-11 px-3.5 text-sm focus-visible:ring-ring sm:min-h-10"
               >
                 Add
               </Button>
             </div>
-          </div>
+          </fieldset>
 
-          <div>
-            <span className={LABEL_CLASS}>Custom fields</span>
+          <fieldset aria-labelledby="lead-custom-fields-label" className="m-0 min-w-0 border-0 p-0">
+            <span id="lead-custom-fields-label" className={LABEL_CLASS}>
+              Custom fields
+            </span>
             {customFields.length > 0 && (
               <div className="space-y-2">
-                {customFields.map((field) => (
+                {customFields.map((field, index) => (
                   <div key={field.id} className="flex items-center gap-2">
                     <Input
                       type="text"
                       value={field.key}
                       onChange={(event) => updateCustomField(field.id, { key: event.target.value })}
-                      aria-label="Field name"
+                      aria-label={`Field ${index + 1} name`}
                       placeholder="Field"
                       className={cn(INPUT_CLASS, "min-w-0 flex-1")}
                     />
@@ -524,7 +529,7 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
                       onChange={(event) =>
                         updateCustomField(field.id, { value: event.target.value })
                       }
-                      aria-label="Field value"
+                      aria-label={`Field ${index + 1} value`}
                       placeholder="Value"
                       className={cn(INPUT_CLASS, "min-w-0 flex-1")}
                     />
@@ -532,9 +537,9 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
                       type="button"
                       variant="ghost"
                       size="icon"
-                      aria-label="Remove field"
+                      aria-label={`Remove field ${index + 1}`}
                       onClick={() => removeCustomField(field.id)}
-                      className="size-11 shrink-0 text-muted-foreground hover:bg-muted hover:text-foreground sm:size-10"
+                      className="size-11 shrink-0 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring sm:size-10"
                     >
                       <X className="size-4" />
                     </Button>
@@ -547,14 +552,14 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
               variant="ghost"
               onClick={addCustomField}
               className={cn(
-                "gap-1.5 bg-muted px-3 text-xs font-medium text-foreground hover:bg-accent",
+                "gap-1.5 bg-muted px-3 text-xs font-medium text-foreground hover:bg-accent focus-visible:ring-ring",
                 customFields.length > 0 ? "mt-2 min-h-11 sm:min-h-9" : "min-h-11 sm:min-h-9",
               )}
             >
-              <Plus className="size-3.5" />
+              <Plus className="size-3.5" aria-hidden="true" />
               Add field
             </Button>
-          </div>
+          </fieldset>
         </form>
 
         <section aria-labelledby="lead-conversations-heading">
@@ -574,7 +579,7 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
                   to="/inbox"
                   search={{ c: entry.id }}
                   onClick={onClose}
-                  className="flex min-h-11 items-center gap-3 rounded-lg bg-muted px-3 py-2.5 transition-[background-color] duration-150 ease-out hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  className="flex min-h-11 items-center gap-3 rounded-lg bg-muted px-3 py-2.5 transition-[background-color,transform] duration-150 ease-out hover:bg-accent active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
@@ -651,9 +656,11 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
               <Button
                 type="submit"
                 disabled={noteMutation.isPending || !noteBody.trim()}
-                className="min-h-11 gap-2 px-4 text-sm sm:min-h-10"
+                className="min-h-11 gap-2 px-4 text-sm focus-visible:ring-ring sm:min-h-10"
               >
-                {noteMutation.isPending && <Loader2 className="size-4 animate-spin" />}
+                {noteMutation.isPending && (
+                  <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                )}
                 Add note
               </Button>
             </div>
@@ -686,7 +693,7 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
           variant="ghost"
           disabled={deleteMutation.isPending}
           onClick={() => setDeleteOpen(true)}
-          className="min-h-11 gap-2 px-3 text-sm text-muted-foreground hover:bg-muted hover:text-destructive sm:min-h-10"
+          className="min-h-11 gap-2 px-3 text-sm text-muted-foreground hover:bg-muted hover:text-destructive focus-visible:ring-ring sm:min-h-10"
         >
           <Trash2 className="size-4" />
           Delete
@@ -696,7 +703,7 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
             type="button"
             variant="secondary"
             onClick={onClose}
-            className="min-h-11 px-4 text-sm sm:min-h-10"
+            className="min-h-11 px-4 text-sm focus-visible:ring-ring sm:min-h-10"
           >
             Close
           </Button>
@@ -704,9 +711,12 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
             type="submit"
             form="lead-detail-form"
             disabled={saveMutation.isPending}
-            className="min-h-11 gap-2 px-5 text-sm sm:min-h-10"
+            aria-busy={saveMutation.isPending}
+            className="min-h-11 gap-2 px-5 text-sm focus-visible:ring-ring sm:min-h-10"
           >
-            {saveMutation.isPending && <Loader2 className="size-4 animate-spin" />}
+            {saveMutation.isPending && (
+              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+            )}
             Save
           </Button>
         </div>

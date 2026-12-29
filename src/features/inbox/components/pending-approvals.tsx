@@ -43,7 +43,11 @@ export function PendingApprovals({
           mutation.isPending && mutation.variables?.approvalId === approval.id;
         const approving = pendingForApproval && mutation.variables?.decision === "approve";
         return (
-          <div key={approval.id} className="rounded-xl bg-tag-bg px-4 py-3 text-tag-fg">
+          <div
+            key={approval.id}
+            aria-busy={pendingForApproval}
+            className="rounded-xl bg-tag-bg px-4 py-3 text-tag-fg"
+          >
             <div className="flex items-start gap-2">
               <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
               <div className="min-w-0 flex-1">
@@ -67,7 +71,7 @@ export function PendingApprovals({
                       onClick={() =>
                         mutation.mutate({ approvalId: approval.id, decision: "approve" })
                       }
-                      className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground transition-[background-color,transform,opacity] duration-150 ease-out hover:bg-primary-hover active:scale-[0.97] disabled:opacity-50 md:min-h-9 md:text-xs"
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground transition-[background-color,transform,opacity] duration-150 ease-out hover:bg-primary-hover active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 md:min-h-9 md:text-xs"
                     >
                       {approving && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
                       Approve
@@ -78,8 +82,11 @@ export function PendingApprovals({
                       onClick={() =>
                         mutation.mutate({ approvalId: approval.id, decision: "reject" })
                       }
-                      className="inline-flex min-h-11 items-center rounded-full bg-background px-4 text-sm font-medium text-foreground transition-[background-color,transform,opacity] duration-150 ease-out hover:bg-muted active:scale-[0.97] disabled:opacity-50 md:min-h-9 md:text-xs"
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-foreground/10 px-4 text-sm font-medium text-foreground transition-[background-color,transform,opacity] duration-150 ease-out hover:bg-foreground/15 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 md:min-h-9 md:text-xs"
                     >
+                      {pendingForApproval && !approving && (
+                        <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                      )}
                       Reject
                     </button>
                   </div>

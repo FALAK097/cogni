@@ -17,10 +17,10 @@ export type ActionRow = {
 };
 
 const STATUS_CLASS: Record<string, string> = {
-  COMPLETED: "bg-primary/12 text-primary",
+  COMPLETED: "bg-success-muted text-success",
   FAILED: "bg-destructive/10 text-destructive",
-  PENDING: "bg-accent text-foreground",
-  RUNNING: "bg-accent text-foreground",
+  PENDING: "bg-tag-bg text-tag-fg",
+  RUNNING: "bg-tag-bg text-tag-fg",
   NOT_SENT: "bg-muted text-muted-foreground",
   UNKNOWN: "bg-muted text-muted-foreground",
 };

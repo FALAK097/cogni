@@ -3,6 +3,7 @@ import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 
 import { CogniMascot } from "@/components/brand/cogni-mascot";
+import { AmbientFlow } from "@/components/marketing/visuals/ambient-gradient";
 import { Loader2 } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -186,7 +187,10 @@ function SignInPage() {
       </div>
 
       <aside className="relative hidden overflow-hidden p-8 lg:flex lg:items-center lg:justify-center">
-        <div className="w-full max-w-[640px]">
+        <div className="pointer-events-none absolute inset-0 -z-0 [mask-image:radial-gradient(ellipse_at_center,black_42%,transparent_92%)]">
+          <AmbientFlow className="absolute inset-0 size-full" />
+        </div>
+        <div className="relative z-10 w-full max-w-[640px]">
           <img
             src="/assets/product/inbox.png"
             alt="Cogni shared inbox showing conversations, contact details and AI agent timeline"

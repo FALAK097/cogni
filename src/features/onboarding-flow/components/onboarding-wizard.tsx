@@ -112,6 +112,8 @@ export function OnboardingWizard({
   const [tradeVertical, setTradeVertical] = useState<TradeVertical>("GENERAL_SERVICE");
   const [uploads, setUploads] = useState<OnboardingUploadFile[]>([]);
   const [isCreating, setIsCreating] = useState(false);
+  const [isReadingFiles, setIsReadingFiles] = useState(false);
+  const readingFilesRef = useRef(false);
   const [startError, setStartError] = useState<string | null>(null);
 
   const [isRetrying, setIsRetrying] = useState(false);
@@ -214,6 +216,7 @@ export function OnboardingWizard({
         await switchActiveWorkspace({ data: { workspaceId } });
         const data = await getAgentStudioData();
         if (cancelled) return;
+        setReadyError(null);
         setStudio(data);
         if (!displayNameTouchedRef.current) {
           setDisplayName(data.widget.displayName);
@@ -232,6 +235,7 @@ export function OnboardingWizard({
   }, [step, workspaceId]);
 
   async function handleFilesSelected(files: File[]) {
+    if (readingFilesRef.current || files.length === 0) return;
     const remainingSlots = Math.max(0, MAX_DOCUMENTS - uploads.length);
     if (remainingSlots === 0) {
       toast.error("You can attach up to 3 documents.");
@@ -241,33 +245,39 @@ export function OnboardingWizard({
       toast.error("You can attach up to 3 documents.");
     }
 
+    readingFilesRef.current = true;
+    setIsReadingFiles(true);
     const next: OnboardingUploadFile[] = [];
-    for (const file of files.slice(0, remainingSlots)) {
-      if (file.size > MAX_DOCUMENT_BYTES) {
-        toast.error(`${file.name} exceeds 4 MB.`);
-        continue;
+    try {
+      for (const file of files.slice(0, remainingSlots)) {
+        if (file.size > MAX_DOCUMENT_BYTES) {
+          toast.error(`${file.name} exceeds 4 MB.`);
+          continue;
+        }
+        const mimeType = resolveDocumentMimeType(file);
+        if (!mimeType) {
+          toast.error(`${file.name} is not a supported document.`);
+          continue;
+        }
+        try {
+          const base64 = await readFileAsBase64(file);
+          next.push({
+            id: crypto.randomUUID(),
+            name: file.name,
+            mimeType,
+            size: file.size,
+            base64,
+          });
+        } catch {
+          toast.error(`Could not read ${file.name}.`);
+        }
       }
-      const mimeType = resolveDocumentMimeType(file);
-      if (!mimeType) {
-        toast.error(`${file.name} is not a supported document.`);
-        continue;
+      if (next.length > 0) {
+        setUploads((prev) => [...prev, ...next].slice(0, MAX_DOCUMENTS));
       }
-      try {
-        const base64 = await readFileAsBase64(file);
-        next.push({
-          id: crypto.randomUUID(),
-          name: file.name,
-          mimeType,
-          size: file.size,
-          base64,
-        });
-      } catch {
-        toast.error(`Could not read ${file.name}.`);
-      }
-    }
-
-    if (next.length > 0) {
-      setUploads((prev) => [...prev, ...next].slice(0, MAX_DOCUMENTS));
+    } finally {
+      readingFilesRef.current = false;
+      setIsReadingFiles(false);
     }
   }
 
@@ -276,7 +286,7 @@ export function OnboardingWizard({
   }
 
   async function handleCreateAgent() {
-    if (isCreating) return;
+    if (isCreating || isReadingFiles) return;
     const trimmedUrl = websiteUrl.trim();
     if (!trimmedUrl) {
       setStartError("Business website is required.");
@@ -375,7 +385,11 @@ export function OnboardingWizard({
     setDisplayName("");
     displayNameTouchedRef.current = false;
     setBuildActionError(null);
+    setStartError(null);
+    setReadyError(null);
     setIsRetrying(false);
+    setIsReadingFiles(false);
+    readingFilesRef.current = false;
     setStep("start");
     void navigate({ to: "/onboarding", search: { new: true }, replace: true });
   }
@@ -383,6 +397,7 @@ export function OnboardingWizard({
   function handleDisplayNameChange(value: string) {
     displayNameTouchedRef.current = true;
     setDisplayName(value);
+    if (readyError) setReadyError(null);
   }
 
   async function runPublishPipeline() {
@@ -444,6 +459,11 @@ export function OnboardingWizard({
 
   function handleContinueToPublish() {
     if (!workspaceId) return;
+    if (studio && !displayName.trim()) {
+      setReadyError("Agent name is required.");
+      return;
+    }
+    setReadyError(null);
     setPublishError(null);
     setPublishStage("prepare");
     setStep("publish");
@@ -456,7 +476,7 @@ export function OnboardingWizard({
   }
 
   async function handleAddDomain() {
-    if (!workspaceId || !studio || isAddingDomain) return;
+    if (!workspaceId || !studio || isAddingDomain || !domainDraft.trim()) return;
     const normalized = normalizeHostname(domainDraft);
     if (!normalized) {
       setDomainError("Enter a valid domain.");
@@ -564,6 +584,7 @@ export function OnboardingWizard({
         onRemoveUpload={handleRemoveUpload}
         onSubmit={() => void handleCreateAgent()}
         isSubmitting={isCreating}
+        isReadingFiles={isReadingFiles}
         error={startError}
       />
     );
@@ -598,7 +619,7 @@ export function OnboardingWizard({
           {step === "building" && job && (job.status === "RUNNING" || job.status === "QUEUED") && (
             <button
               type="button"
-              className="mt-5 min-h-11 text-sm font-medium text-primary transition-opacity duration-150 ease-out hover:opacity-80"
+              className="mt-5 min-h-11 rounded-xl px-1 text-sm font-medium text-primary transition-[opacity,transform] duration-150 ease-out hover:opacity-80 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
               onClick={async () => {
                 try {
                   await switchActiveWorkspace({ data: { workspaceId: job.workspaceId } });

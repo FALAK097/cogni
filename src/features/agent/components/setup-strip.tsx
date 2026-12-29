@@ -49,6 +49,7 @@ export function SetupStrip({
         className={cn(
           buttonVariants({ variant: "ghost", size: "sm" }),
           stepClass,
+          "hover:bg-background",
           knowledgeComplete ? "text-foreground" : "text-muted-foreground hover:text-foreground",
         )}
       >

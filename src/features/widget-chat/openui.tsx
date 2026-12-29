@@ -11,9 +11,9 @@ import { z } from "zod/v4";
 import { Phone, Send } from "@/components/icons";
 import { Input } from "@/components/ui/input";
 
-const CARD_CLASS = "rounded-2xl bg-black/[0.055] p-3.5";
+const CARD_CLASS = "rounded-2xl bg-current/[0.055] p-3.5";
 const ACTION_BUTTON_CLASS =
-  "min-h-11 rounded-xl bg-black/[0.07] px-3 text-left text-sm font-medium transition-[background-color,transform] duration-150 ease-out hover:bg-black/[0.12] focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97]";
+  "min-h-11 rounded-xl bg-current/[0.07] px-3 text-left text-sm font-medium transition-[background-color,transform] duration-150 ease-out hover:bg-current/[0.12] focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97]";
 
 const TriageSelector = defineComponent({
   name: "TriageSelector",
@@ -65,13 +65,13 @@ const EmergencyBanner = defineComponent({
               href={`tel:${props.phone!.replace(/[^\d+]/g, "")}`}
               className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#ff8a4c] px-4 text-sm font-semibold text-[#121a36] transition-[opacity,transform] duration-150 ease-out hover:opacity-90 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97]"
             >
-              <Phone className="size-4" />
+              <Phone className="size-4" aria-hidden="true" />
               Call now
             </a>
           ) : null}
           <button
             type="button"
-            className="min-h-11 rounded-xl bg-black/[0.07] px-4 text-sm font-medium transition-[background-color,transform] duration-150 ease-out hover:bg-black/[0.12] focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97]"
+            className="min-h-11 rounded-xl bg-current/[0.07] px-4 text-sm font-medium transition-[background-color,transform] duration-150 ease-out hover:bg-current/[0.12] focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97]"
             onClick={() =>
               void triggerAction(
                 "This is an emergency. Please connect me with the on-call team right away.",
@@ -117,17 +117,16 @@ const ServiceAreaCheck = defineComponent({
             value={postalCode}
             onChange={(event) => setPostalCode(event.target.value)}
             placeholder={props.placeholder ?? "ZIP / Postal code"}
-            aria-label="ZIP or postal code"
             autoComplete="postal-code"
-            className="h-11 min-h-11 w-auto flex-1 rounded-xl border-0 bg-white/85 px-3 text-base text-[#121a36] shadow-none placeholder:text-black/35 focus-visible:ring-2 focus-visible:ring-current sm:text-sm md:text-sm"
+            className="h-11 min-h-11 w-auto flex-1 rounded-xl border-0 bg-white/85 px-3 text-base text-[#121a36] shadow-none placeholder:text-current/35 focus-visible:ring-2 focus-visible:ring-current sm:text-sm md:text-sm"
           />
           <button
             type="submit"
             disabled={!trimmed}
             aria-label="Check service area"
-            className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-black/[0.07] transition-[background-color,transform] duration-150 ease-out hover:bg-black/[0.12] focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] disabled:pointer-events-none disabled:opacity-35"
+            className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-current/[0.07] transition-[background-color,transform] duration-150 ease-out hover:bg-current/[0.12] focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] disabled:pointer-events-none disabled:opacity-35"
           >
-            <Send className="size-4" />
+            <Send className="size-4" aria-hidden="true" />
           </button>
         </div>
       </form>

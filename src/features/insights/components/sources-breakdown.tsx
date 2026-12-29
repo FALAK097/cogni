@@ -48,7 +48,9 @@ export function SourcesBreakdown({
                 <div
                   className="h-full rounded-full"
                   style={{
-                    width: `${Math.max(2, Math.min(100, item.percentage))}%`,
+                    width: `${
+                      item.percentage > 0 ? Math.max(2, Math.min(100, item.percentage)) : 0
+                    }%`,
                     backgroundColor: BAR_COLORS[index % BAR_COLORS.length],
                   }}
                 />

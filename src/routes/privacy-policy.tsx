@@ -4,6 +4,15 @@ import { LegalPage, LegalSection, legalLinkClass } from "@/components/marketing/
 import { BRAND } from "@/lib/brand";
 
 export const Route = createFileRoute("/privacy-policy")({
+  head: () => ({
+    meta: [
+      { title: "Privacy Policy — Cogni" },
+      {
+        name: "description",
+        content: "How Cogni isolates, processes and protects workspace and visitor data.",
+      },
+    ],
+  }),
   component: PrivacyPolicyPage,
 });
 

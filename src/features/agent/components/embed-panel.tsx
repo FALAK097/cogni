@@ -61,6 +61,7 @@ export function EmbedPanel({
     "min-h-11 gap-1.5 rounded-xl px-3 text-xs font-medium text-foreground hover:bg-muted sm:min-h-9",
   );
 
+  const detectedAt = status.data ? formatDetectedAt(status.data.detectedAt) : "";
   const statusText = !currentVersion
     ? "Not published"
     : !enabled
@@ -69,10 +70,10 @@ export function EmbedPanel({
         ? "Add an authorized domain"
         : status.isError
           ? "Installation check failed"
-          : status.isPending
+          : status.isFetching
             ? "Checking installation…"
             : status.data
-              ? `${status.data.conversation ? "Conversation received" : "Script detected"} · ${status.data.hostname} · ${new Date(status.data.detectedAt).toLocaleString()}`
+              ? `${status.data.conversation ? "Conversation received" : "Script detected"} · ${status.data.hostname}${detectedAt ? ` · ${detectedAt}` : ""}`
               : "Waiting for installation";
 
   return (
@@ -88,7 +89,11 @@ export function EmbedPanel({
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <output
-          className={cn("text-xs", status.isError ? "text-destructive" : "text-muted-foreground")}
+          aria-live="polite"
+          className={cn(
+            "min-w-0 break-words text-xs",
+            status.isError ? "text-destructive" : "text-muted-foreground",
+          )}
         >
           {statusText}
         </output>
@@ -129,7 +134,7 @@ export function EmbedPanel({
       </div>
 
       <details className="text-xs text-muted-foreground">
-        <summary className="min-h-11 cursor-pointer content-center font-medium text-foreground sm:min-h-8">
+        <summary className="min-h-11 cursor-pointer content-center rounded-lg font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 sm:min-h-8">
           Install steps
         </summary>
         <p className="pt-1">
@@ -171,4 +176,10 @@ export function EmbedPanel({
       </div>
     </section>
   );
+}
+
+function formatDetectedAt(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleString();
 }

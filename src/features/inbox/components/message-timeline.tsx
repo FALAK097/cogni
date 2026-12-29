@@ -164,7 +164,7 @@ function MessageAttachments({ metadata }: { metadata?: MessageJson["metadata"] }
             href={safeUrl}
             target="_blank"
             rel="noreferrer noopener"
-            className="block max-w-full rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="block max-w-full rounded-xl outline-none transition-[transform,opacity] duration-150 ease-out hover:opacity-90 active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-ring"
           >
             {body}
           </a>
@@ -179,9 +179,9 @@ function MessageCitations({ citations }: { citations?: MessageCitation[] }) {
 
   return (
     <div className="mt-1.5 flex flex-col gap-1">
-      {citations.map((citation) => (
+      {citations.map((citation, index) => (
         <details
-          key={citation.documentId}
+          key={`${citation.documentId}-${index}`}
           className="group max-w-full rounded-lg bg-muted px-2.5 py-1.5 text-xs text-muted-foreground"
         >
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 outline-none focus-visible:ring-2 focus-visible:ring-ring md:min-h-0 [&::-webkit-details-marker]:hidden">

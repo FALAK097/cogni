@@ -9,6 +9,9 @@
     ".wrangler/**",
     ".cloudflare/**",
     "src/routeTree.gen.ts",
-    "cloudflare-env.d.ts"
+    "cloudflare-env.d.ts",
+    "src/lib/dither/**",
+    "src/lib/ascii/**",
+    "src/lib/gradient-engine/**"
   ]
 }

@@ -37,6 +37,7 @@ export function StartStep({
   onRemoveUpload,
   onSubmit,
   isSubmitting,
+  isReadingFiles,
   error,
 }: {
   form: StartFormValues;
@@ -47,6 +48,7 @@ export function StartStep({
   onRemoveUpload: (id: string) => void;
   onSubmit: () => void;
   isSubmitting: boolean;
+  isReadingFiles: boolean;
   error: string | null;
 }) {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -63,6 +65,7 @@ export function StartStep({
   }
 
   const documentsFull = form.uploads.length >= MAX_DOCUMENTS;
+  const busy = isSubmitting || isReadingFiles;
 
   return (
     <section aria-labelledby="onboarding-start-heading">
@@ -88,10 +91,11 @@ export function StartStep({
             autoComplete="url"
             autoCapitalize="none"
             spellCheck={false}
-            required
             placeholder="yourcompany.com"
             value={form.websiteUrl}
             disabled={isSubmitting}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? "onboarding-start-error" : undefined}
             onChange={(event) => onWebsiteUrlChange(event.target.value)}
             className={fieldControlClass}
           />
@@ -124,6 +128,7 @@ export function StartStep({
             <Select
               value={form.tradeVertical}
               items={TRADE_OPTIONS}
+              disabled={isSubmitting}
               onValueChange={(value) => {
                 if (typeof value === "string") onTradeChange(value as TradeVertical);
               }}
@@ -134,12 +139,12 @@ export function StartStep({
               >
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="rounded-2xl bg-popover shadow-none ring-0">
+              <SelectContent className="rounded-2xl bg-muted ">
                 {TRADE_OPTIONS.map((option) => (
                   <SelectItem
                     key={option.value}
                     value={option.value}
-                    className="min-h-11 sm:min-h-9"
+                    className="min-h-11 rounded-lg focus:bg-background sm:min-h-9"
                   >
                     {option.label}
                   </SelectItem>
@@ -150,11 +155,20 @@ export function StartStep({
         </div>
 
         <fieldset className="m-0 min-w-0 space-y-3 border-0 p-0">
-          <legend className="mb-1 text-sm font-medium text-foreground">Documents</legend>
+          <legend className="mb-1 text-sm font-medium text-foreground">
+            Documents
+            {form.uploads.length > 0 && (
+              <span className="text-muted-foreground tabular-nums">
+                {" "}
+                · {form.uploads.length}/{MAX_DOCUMENTS}
+              </span>
+            )}
+          </legend>
           <input
             ref={fileInputRef}
             type="file"
             multiple
+            disabled={busy}
             accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
             className="hidden"
             onChange={handleFileChange}
@@ -162,12 +176,16 @@ export function StartStep({
           <Button
             type="button"
             variant="secondary"
-            disabled={isSubmitting || documentsFull}
+            disabled={busy || documentsFull}
             onClick={() => fileInputRef.current?.click()}
             className="min-h-11 gap-2 rounded-xl px-4 text-sm"
           >
-            <FileUp className="size-4" />
-            Add documents
+            {isReadingFiles ? (
+              <Loader2 className="size-4 animate-spin" />
+            ) : (
+              <FileUp className="size-4" />
+            )}
+            {isReadingFiles ? "Reading documents…" : "Add documents"}
           </Button>
 
           {form.uploads.length > 0 && (
@@ -202,6 +220,7 @@ export function StartStep({
 
         {error && (
           <p
+            id="onboarding-start-error"
             role="alert"
             className="rounded-xl bg-destructive/10 px-3.5 py-3 text-sm text-destructive"
           >
@@ -212,13 +231,18 @@ export function StartStep({
         <div className="flex justify-end pt-2">
           <Button
             type="submit"
-            disabled={isSubmitting}
+            disabled={busy}
             className={cn("min-h-12 w-full gap-2 rounded-xl px-6 text-sm font-semibold sm:w-auto")}
           >
             {isSubmitting ? (
               <>
                 <Loader2 className="size-4 animate-spin" />
                 Building…
+              </>
+            ) : isReadingFiles ? (
+              <>
+                <Loader2 className="size-4 animate-spin" />
+                Reading documents…
               </>
             ) : (
               <>

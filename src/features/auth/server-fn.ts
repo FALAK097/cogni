@@ -16,6 +16,22 @@ export const getPublicAuthFlags = createServerFn({ method: "GET" }).handler(asyn
 
 export const getAppShellSession = createServerFn({ method: "GET" }).handler(async () => {
   const ctx = await requireDashboardContext();
+  const workspaces = ctx.memberships
+    .map((m) => ({
+      id: m.workspace.id,
+      name: m.workspace.name,
+      slug: m.workspace.slug,
+      logo: m.workspace.logo,
+      status: m.workspace.status,
+      tradeVertical: m.workspace.tradeVertical,
+      avatarSeed: m.workspace.avatarSeed,
+      role: m.role,
+    }))
+    .sort((a, b) => {
+      if (a.id === ctx.workspace.id) return -1;
+      if (b.id === ctx.workspace.id) return 1;
+      return a.name.localeCompare(b.name);
+    });
   return {
     user: {
       id: ctx.session.user.id,
@@ -35,15 +51,7 @@ export const getAppShellSession = createServerFn({ method: "GET" }).handler(asyn
       demoSlug: ctx.workspace.demoSlug,
       avatarSeed: ctx.workspace.avatarSeed,
     },
-    workspaces: ctx.memberships.map((m) => ({
-      id: m.workspace.id,
-      name: m.workspace.name,
-      slug: m.workspace.slug,
-      logo: m.workspace.logo,
-      status: m.workspace.status,
-      tradeVertical: m.workspace.tradeVertical,
-      role: m.role,
-    })),
+    workspaces,
   };
 });
 

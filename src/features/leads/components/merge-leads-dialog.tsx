@@ -36,7 +36,7 @@ export function MergeLeadsDialog({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [mergeIntoSelected, setMergeIntoSelected] = useState(false);
 
-  const { data, isFetching } = useQuery({
+  const { data, isFetching, isError, refetch } = useQuery({
     queryKey: ["leads", "list", "merge", search.trim()],
     queryFn: () => listLeads({ data: { search: search.trim() || undefined } }),
     enabled: open,
@@ -82,7 +82,7 @@ export function MergeLeadsDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="gap-4 rounded-xl bg-popover p-5 shadow-none ring-0 sm:max-w-md"
+        className="gap-4 rounded-xl bg-popover p-5 sm:max-w-md"
       >
         <DialogHeader className="flex-row items-center justify-between gap-3 space-y-0">
           <div className="min-w-0">
@@ -99,9 +99,9 @@ export function MergeLeadsDialog({
             size="icon"
             aria-label="Close"
             onClick={() => handleOpenChange(false)}
-            className="size-11 shrink-0 text-muted-foreground hover:bg-muted hover:text-foreground sm:size-9"
+            className="size-11 shrink-0 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring sm:size-9"
           >
-            <X className="size-4" />
+            <X className="size-4" aria-hidden="true" />
           </Button>
         </DialogHeader>
 
@@ -118,19 +118,34 @@ export function MergeLeadsDialog({
                 setSearch(event.target.value);
                 setSelectedId(null);
               }}
-              placeholder="Search leads"
-              aria-label="Search leads to merge"
-              className="h-11 min-h-11 w-full rounded-xl bg-muted pr-3 pl-9 text-base shadow-none sm:h-10 sm:min-h-10 sm:text-sm"
+              placeholder="Search contacts"
+              aria-label="Search contacts to merge"
+              className="h-11 min-h-11 w-full rounded-xl bg-muted pr-3 pl-9 text-base shadow-none focus-visible:ring-2 focus-visible:ring-ring sm:h-10 sm:min-h-10 sm:text-sm"
             />
           </div>
 
           <div className="max-h-56 space-y-0.5 overflow-y-auto">
-            {isFetching && candidates.length === 0 ? (
+            {isError && candidates.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-6 text-center">
+                <p className="text-sm font-medium text-foreground">Could not load contacts.</p>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => void refetch()}
+                  className="mt-2 min-h-11 px-4 text-xs font-medium focus-visible:ring-ring sm:min-h-9"
+                >
+                  Try again
+                </Button>
+              </div>
+            ) : isFetching && candidates.length === 0 ? (
               <div className="flex items-center justify-center py-6 text-muted-foreground">
-                <Loader2 className="size-4 animate-spin" aria-label="Searching leads" />
+                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                <span className="sr-only">Searching contacts</span>
               </div>
             ) : candidates.length === 0 ? (
-              <p className="py-6 text-center text-sm text-muted-foreground">No other leads.</p>
+              <p className="py-6 text-center text-sm text-muted-foreground">
+                {search.trim() ? "No matching contacts." : "No other contacts."}
+              </p>
             ) : (
               candidates.map((lead) => {
                 const active = selectedId === lead.id;
@@ -142,7 +157,7 @@ export function MergeLeadsDialog({
                     aria-pressed={active}
                     onClick={() => setSelectedId(lead.id)}
                     className={cn(
-                      "flex h-auto min-h-11 w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left font-normal whitespace-normal transition-[background-color,transform] duration-150 ease-out active:scale-[0.99]",
+                      "flex h-auto min-h-11 w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left font-normal whitespace-normal transition-[background-color,transform] duration-150 ease-out focus-visible:ring-ring active:scale-[0.99]",
                       active ? "bg-accent text-foreground hover:bg-accent" : "hover:bg-muted",
                     )}
                   >
@@ -196,17 +211,18 @@ export function MergeLeadsDialog({
               variant="secondary"
               disabled={mutation.isPending}
               onClick={() => handleOpenChange(false)}
-              className="min-h-11 px-4 text-sm sm:min-h-10"
+              className="min-h-11 px-4 text-sm focus-visible:ring-ring sm:min-h-10"
             >
               Cancel
             </Button>
             <Button
               type="button"
               disabled={!selected || mutation.isPending}
+              aria-busy={mutation.isPending}
               onClick={() => mutation.mutate()}
-              className="min-h-11 gap-2 px-5 text-sm sm:min-h-10"
+              className="min-h-11 gap-2 px-5 text-sm focus-visible:ring-ring sm:min-h-10"
             >
-              {mutation.isPending && <Loader2 className="size-4 animate-spin" />}
+              {mutation.isPending && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
               Merge
             </Button>
           </DialogFooter>

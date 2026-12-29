@@ -1,10 +1,10 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
 
 import { ClientAvatar } from "@/components/brand/client-avatar";
-import { Loader2, Save } from "@/components/icons";
+import { Loader2, Save, X } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -59,6 +59,16 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
   const [isGoingLive, setIsGoingLive] = useState(false);
 
   const dirty = useMemo(() => !areAgentFormsEqual(form, baseline), [form, baseline]);
+
+  useEffect(() => {
+    if (!dirty) return;
+    function handleBeforeUnload(event: BeforeUnloadEvent) {
+      event.preventDefault();
+      event.returnValue = "";
+    }
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [dirty]);
 
   const canManage = data.canManage;
   const workspace = data.workspace;
@@ -274,6 +284,11 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
                 Unpublished changes
               </span>
             )}
+            {dirty && (
+              <span className="inline-flex min-h-7 items-center rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-medium text-foreground">
+                Unsaved changes
+              </span>
+            )}
             {!canManage && (
               <span className="inline-flex min-h-7 items-center rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
                 Read only
@@ -393,9 +408,29 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
           setPublishOpen(open);
         }}
       >
-        <DialogContent className="max-h-[90dvh] gap-5 overflow-y-auto sm:max-w-xl">
-          <DialogTitle>Publish widget</DialogTitle>
-          <DialogDescription>Publish to update the live widget.</DialogDescription>
+        <DialogContent
+          showCloseButton={false}
+          className="max-h-[90dvh] gap-5 overflow-y-auto sm:max-w-xl"
+        >
+          <div className="flex items-start justify-between gap-3 pr-0">
+            <div className="space-y-1.5">
+              <DialogTitle>Publish widget</DialogTitle>
+              <DialogDescription>Publish to update the live widget.</DialogDescription>
+            </div>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label="Close publish dialog"
+              onClick={() => {
+                setDomainDraft("");
+                setPublishOpen(false);
+              }}
+              className="size-11 shrink-0 rounded-full text-muted-foreground hover:bg-muted hover:text-foreground sm:size-9"
+            >
+              <X className="size-4" />
+            </Button>
+          </div>
           <DomainsSection
             form={form}
             canManage={canManage && !isPublishing}
@@ -420,7 +455,8 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
                 disabled={isPublishing || saveMutation.isPending || (!dirty && !domainDraft.trim())}
                 className="min-h-11 rounded-full px-4 text-sm sm:min-h-9"
               >
-                Save without publishing
+                {saveMutation.isPending && <Loader2 className="size-4 animate-spin" />}
+                {saveMutation.isPending ? "Saving…" : "Save without publishing"}
               </Button>
               <Button
                 type="button"

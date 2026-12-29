@@ -43,7 +43,7 @@ const urgencyFilterOptions = [
 ];
 
 const FILTER_TAB_CLASS =
-  "min-h-11 shrink-0 rounded-lg px-3 text-sm font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] sm:min-h-8 sm:text-xs";
+  "min-h-11 shrink-0 rounded-lg px-3 text-sm font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50 sm:min-h-8 sm:text-xs";
 
 function LeadsPage() {
   const initialData = Route.useLoaderData();
@@ -106,7 +106,7 @@ function LeadsPage() {
       document.body.appendChild(link);
       link.click();
       link.remove();
-      URL.revokeObjectURL(url);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       toast.success("Leads exported.");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not export leads.");
@@ -126,16 +126,16 @@ function LeadsPage() {
             {total} {total === 1 ? "contact" : "contacts"}
           </span>
           {isFetching && (
-            <Loader2
-              className="size-3.5 animate-spin text-muted-foreground"
-              aria-label="Refreshing contacts"
-            />
+            <>
+              <Loader2 className="size-3.5 animate-spin text-muted-foreground" aria-hidden="true" />
+              <span className="sr-only">Refreshing contacts</span>
+            </>
           )}
         </div>
         <div className="flex items-center gap-1.5">
           <Link
             to="/inbox"
-            className="inline-flex min-h-11 items-center rounded-full px-3 text-xs font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:min-h-9"
+            className="inline-flex min-h-11 items-center rounded-full px-3 text-xs font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-accent hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:min-h-9"
           >
             Inbox
           </Link>
@@ -143,17 +143,18 @@ function LeadsPage() {
             type="button"
             variant="secondary"
             onClick={() => setImportOpen(true)}
-            className="min-h-11 gap-1.5 px-3.5 text-sm sm:min-h-9 sm:text-xs"
+            className="min-h-11 gap-1.5 px-3.5 text-sm focus-visible:ring-ring sm:min-h-9 sm:text-xs"
           >
-            <Upload className="size-4" />
+            <Upload className="size-4" aria-hidden="true" />
             Import
           </Button>
           <Button
             type="button"
             variant="secondary"
             disabled={exporting}
+            aria-busy={exporting}
             onClick={() => void handleExport()}
-            className="min-h-11 gap-1.5 px-3.5 text-sm sm:min-h-9 sm:text-xs"
+            className="min-h-11 gap-1.5 px-3.5 text-sm focus-visible:ring-ring sm:min-h-9 sm:text-xs"
           >
             {exporting ? (
               <Loader2 className="size-4 animate-spin" />
@@ -177,7 +178,8 @@ function LeadsPage() {
             onChange={(event) => setSearchInput(event.target.value)}
             placeholder="Search contacts"
             aria-label="Search contacts"
-            className="h-11 min-h-11 w-full rounded-xl bg-muted pr-3 pl-9 text-base shadow-none sm:h-10 sm:min-h-10 sm:text-sm"
+            enterKeyHint="search"
+            className="h-11 min-h-11 w-full rounded-xl bg-muted pr-3 pl-9 text-base shadow-none focus-visible:ring-2 focus-visible:ring-ring sm:h-10 sm:min-h-10 sm:text-sm"
           />
         </div>
         <Select
@@ -193,7 +195,7 @@ function LeadsPage() {
           >
             <SelectValue />
           </SelectTrigger>
-          <SelectContent className="rounded-xl bg-popover shadow-none ring-0">
+          <SelectContent className="rounded-xl bg-muted ">
             {urgencyFilterOptions.map((option) => (
               <SelectItem key={option.value} value={option.value}>
                 {option.label}
@@ -203,7 +205,10 @@ function LeadsPage() {
         </Select>
       </div>
 
-      <div className="-mx-1 mt-3 flex items-center gap-0.5 overflow-x-auto rounded-xl bg-muted p-0.5 sm:inline-flex">
+      <fieldset
+        aria-label="Filter by status"
+        className="m-0 -mx-1 mt-3 flex min-w-0 items-center gap-0.5 overflow-x-auto rounded-xl border-0 bg-muted p-0.5 sm:inline-flex"
+      >
         <Button
           type="button"
           variant="ghost"
@@ -212,8 +217,8 @@ function LeadsPage() {
           className={cn(
             FILTER_TAB_CLASS,
             statusFilter === "ALL"
-              ? "bg-background font-semibold text-foreground hover:bg-background"
-              : "text-muted-foreground hover:bg-background hover:text-foreground",
+              ? "bg-primary font-semibold text-primary-foreground hover:bg-primary-hover"
+              : "text-muted-foreground hover:bg-accent hover:text-foreground",
           )}
         >
           All ({total})
@@ -228,14 +233,14 @@ function LeadsPage() {
             className={cn(
               FILTER_TAB_CLASS,
               statusFilter === status
-                ? "bg-background font-semibold text-foreground hover:bg-background"
-                : "text-muted-foreground hover:bg-background hover:text-foreground",
+                ? "bg-primary font-semibold text-primary-foreground hover:bg-primary-hover"
+                : "text-muted-foreground hover:bg-accent hover:text-foreground",
             )}
           >
             {formatLeadStatus(status)} ({counts[status] ?? 0})
           </Button>
         ))}
-      </div>
+      </fieldset>
 
       {isError && leads.length === 0 ? (
         <EmptyState
@@ -244,13 +249,13 @@ function LeadsPage() {
           icon={Users}
           title="Could not load contacts."
           titleAs="h2"
-          className="mt-4 rounded-xl bg-surface-subtle"
+          className="mt-4 rounded-xl bg-muted"
         >
           <Button
             type="button"
             variant="secondary"
             onClick={() => void refetch()}
-            className="min-h-11 px-4 text-sm sm:min-h-9"
+            className="min-h-11 px-4 text-sm focus-visible:ring-ring sm:min-h-9"
           >
             Retry
           </Button>
@@ -261,14 +266,14 @@ function LeadsPage() {
           icon={Users}
           title={hasActiveSearch ? "No matching contacts." : "No contacts yet."}
           titleAs="h2"
-          className="mt-4 rounded-xl bg-surface-subtle"
+          className="mt-4 rounded-xl bg-muted"
         >
           {hasActiveSearch ? (
             <Button
               type="button"
               variant="secondary"
               onClick={clearFilters}
-              className="min-h-11 px-4 text-sm sm:min-h-9"
+              className="min-h-11 px-4 text-sm focus-visible:ring-ring sm:min-h-9"
             >
               Clear filters
             </Button>
@@ -276,7 +281,7 @@ function LeadsPage() {
             <Button
               type="button"
               onClick={() => setImportOpen(true)}
-              className="min-h-11 gap-2 px-4 text-sm sm:min-h-9"
+              className="min-h-11 gap-2 px-4 text-sm focus-visible:ring-ring sm:min-h-9"
             >
               <Upload className="size-4" />
               Import leads
@@ -287,6 +292,7 @@ function LeadsPage() {
         <>
           <div className="mt-4 hidden md:block">
             <table className="w-full text-left text-sm">
+              <caption className="sr-only">Contacts</caption>
               <thead>
                 <tr className="text-xs font-medium text-muted-foreground">
                   <th scope="col" className="px-3 py-2 font-medium">
@@ -314,7 +320,7 @@ function LeadsPage() {
                   <tr
                     key={lead.id}
                     onClick={() => setSelectedLeadId(lead.id)}
-                    className="cursor-pointer transition-[background-color] duration-150 ease-out hover:bg-muted [&>td:first-child]:rounded-l-lg [&>td:last-child]:rounded-r-lg"
+                    className="cursor-pointer transition-[background-color] duration-150 ease-out hover:bg-muted focus-within:bg-muted [&>td:first-child]:rounded-l-lg [&>td:last-child]:rounded-r-lg"
                   >
                     <td className="px-3 py-2.5">
                       <button

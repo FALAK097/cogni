@@ -60,6 +60,17 @@ function parseAreasInput(value: string): string[] {
   return areas;
 }
 
+function isValidWebsiteUrl(value: string): boolean {
+  const trimmed = value.trim();
+  if (!trimmed) return true;
+  try {
+    const url = new URL(trimmed);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 export function WorkspaceProfileSection({
   profile,
   canManage,
@@ -83,6 +94,7 @@ export function WorkspaceProfileSection({
   const [businessHoursStart, setBusinessHoursStart] = useState(profile.businessHoursStart);
   const [businessHoursEnd, setBusinessHoursEnd] = useState(profile.businessHoursEnd);
   const [nameError, setNameError] = useState(false);
+  const [websiteError, setWebsiteError] = useState(false);
   const [awayMessageError, setAwayMessageError] = useState(false);
 
   const timezoneOptions = (
@@ -139,10 +151,12 @@ export function WorkspaceProfileSection({
     event.preventDefault();
     if (!canManage) return;
     const missingName = !name.trim();
+    const invalidWebsite = !isValidWebsiteUrl(websiteUrl);
     const missingAway = awayMessageEnabled && !awayMessage.trim();
     setNameError(missingName);
+    setWebsiteError(invalidWebsite);
     setAwayMessageError(missingAway);
-    if (missingName || missingAway) return;
+    if (missingName || invalidWebsite || missingAway) return;
     mutation.mutate();
   }
 
@@ -165,7 +179,11 @@ export function WorkspaceProfileSection({
       >
         Workspace
       </h2>
-      <form onSubmit={handleSubmit} className="mt-3 rounded-xl bg-surface-subtle p-4 sm:p-5">
+      <form
+        onSubmit={handleSubmit}
+        aria-busy={mutation.isPending || undefined}
+        className="mt-3 rounded-xl bg-surface-subtle p-4 sm:p-5"
+      >
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <Label htmlFor="settings-name" className={LABEL_CLASS}>
@@ -177,6 +195,7 @@ export function WorkspaceProfileSection({
               required
               maxLength={120}
               aria-invalid={nameError || undefined}
+              aria-describedby={nameError ? "settings-name-error" : undefined}
               disabled={!canManage}
               value={name}
               onChange={(event) => {
@@ -186,7 +205,9 @@ export function WorkspaceProfileSection({
               className={FIELD_CLASS}
             />
             {nameError && (
-              <p className="mt-1 text-xs text-destructive">Workspace name is required.</p>
+              <p id="settings-name-error" role="alert" className="mt-1 text-xs text-destructive">
+                Workspace name is required.
+              </p>
             )}
           </div>
           <div>
@@ -212,9 +233,13 @@ export function WorkspaceProfileSection({
               >
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="rounded-lg bg-popover shadow-none ring-0">
+              <SelectContent className="rounded-lg bg-muted ring-0">
                 {TRADE_OPTIONS.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
+                  <SelectItem
+                    key={option.value}
+                    value={option.value}
+                    className="focus:bg-foreground/10 focus:text-foreground"
+                  >
                     {option.label}
                   </SelectItem>
                 ))}
@@ -232,10 +257,20 @@ export function WorkspaceProfileSection({
               maxLength={500}
               disabled={!canManage}
               placeholder="https://example.com"
+              aria-invalid={websiteError || undefined}
+              aria-describedby={websiteError ? "settings-website-error" : undefined}
               value={websiteUrl}
-              onChange={(event) => setWebsiteUrl(event.target.value)}
+              onChange={(event) => {
+                setWebsiteUrl(event.target.value);
+                if (websiteError) setWebsiteError(false);
+              }}
               className={FIELD_CLASS}
             />
+            {websiteError && (
+              <p id="settings-website-error" role="alert" className="mt-1 text-xs text-destructive">
+                Enter a valid http(s) URL.
+              </p>
+            )}
           </div>
           <div>
             <Label htmlFor="settings-phone" className={LABEL_CLASS}>
@@ -271,9 +306,13 @@ export function WorkspaceProfileSection({
               >
                 <SelectValue placeholder="America/New_York" />
               </SelectTrigger>
-              <SelectContent className="max-h-72 rounded-lg bg-popover shadow-none ring-0">
+              <SelectContent className="max-h-72 rounded-lg bg-muted ring-0">
                 {timezoneOptions.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
+                  <SelectItem
+                    key={option.value}
+                    value={option.value}
+                    className="focus:bg-foreground/10 focus:text-foreground"
+                  >
                     {option.label}
                   </SelectItem>
                 ))}
@@ -314,9 +353,9 @@ export function WorkspaceProfileSection({
         <div className="mt-6">
           <h3 className="text-sm font-semibold text-foreground">Availability</h3>
           <div className="mt-3 grid gap-4 sm:grid-cols-2">
-            <div className="sm:col-span-2">
-              <span className={LABEL_CLASS}>Business days</span>
-              <div className="flex flex-wrap gap-1.5">
+            <fieldset className="m-0 min-w-0 border-0 p-0 sm:col-span-2">
+              <legend className={LABEL_CLASS}>Business days</legend>
+              <div className="flex w-fit flex-wrap gap-1 rounded-xl bg-muted p-1">
                 {BUSINESS_DAY_OPTIONS.map((day) => {
                   const selected = businessDays.includes(day.value);
                   return (
@@ -331,8 +370,8 @@ export function WorkspaceProfileSection({
                       className={cn(
                         "min-h-11 min-w-11 rounded-lg px-3 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10",
                         selected
-                          ? "bg-accent text-foreground hover:bg-accent"
-                          : "bg-muted text-muted-foreground hover:bg-muted hover:text-foreground",
+                          ? "bg-background text-foreground hover:bg-background"
+                          : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground",
                       )}
                     >
                       {day.label}
@@ -340,7 +379,7 @@ export function WorkspaceProfileSection({
                   );
                 })}
               </div>
-            </div>
+            </fieldset>
             <div>
               <Label htmlFor="settings-hours-start" className={LABEL_CLASS}>
                 Opens
@@ -384,6 +423,7 @@ export function WorkspaceProfileSection({
               </Label>
               <Switch
                 id="settings-away-enabled"
+                className="after:-inset-y-[13px]"
                 checked={awayMessageEnabled}
                 disabled={!canManage}
                 onCheckedChange={(checked) => {
@@ -402,6 +442,7 @@ export function WorkspaceProfileSection({
                 required={awayMessageEnabled}
                 maxLength={500}
                 aria-invalid={awayMessageError || undefined}
+                aria-describedby={awayMessageError ? "settings-away-message-error" : undefined}
                 disabled={!canManage || !awayMessageEnabled}
                 value={awayMessage}
                 onChange={(event) => {
@@ -411,7 +452,13 @@ export function WorkspaceProfileSection({
                 className={TEXTAREA_CLASS}
               />
               {awayMessageError && (
-                <p className="mt-1 text-xs text-destructive">Auto-reply message is required.</p>
+                <p
+                  id="settings-away-message-error"
+                  role="alert"
+                  className="mt-1 text-xs text-destructive"
+                >
+                  Auto-reply message is required.
+                </p>
               )}
             </div>
           </div>
@@ -424,7 +471,12 @@ export function WorkspaceProfileSection({
               disabled={mutation.isPending || !isDirty}
               className="min-h-11 gap-2 px-5 text-sm sm:min-h-10"
             >
-              {mutation.isPending && <Loader2 className="size-4 animate-spin" />}
+              {mutation.isPending && (
+                <Loader2
+                  className="size-4 animate-spin motion-reduce:animate-none"
+                  aria-hidden="true"
+                />
+              )}
               Save
             </Button>
           </div>

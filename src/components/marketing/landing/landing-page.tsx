@@ -17,6 +17,9 @@ import {
   Zap,
 } from "@/components/icons";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { AmbientMesh } from "@/components/marketing/visuals/ambient-gradient";
+import { EdgeSkyAscii } from "@/components/marketing/visuals/edge-sky-ascii";
+import { SignalDither } from "@/components/marketing/visuals/signal-dither";
 import { BRAND } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
@@ -110,10 +113,10 @@ function LandingNav() {
           </Link>
           <Link
             to="/sign-in"
-            className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-primary-hover active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+            className="group inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-primary-hover active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
           >
             Get started
-            <ArrowRight className="size-3.5" />
+            <ArrowRight className="size-3.5 transition-transform duration-150 ease-out group-hover:translate-x-0.5" />
           </Link>
           <button
             type="button"
@@ -244,14 +247,14 @@ function Hero() {
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
             <Link
               to="/sign-in"
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-primary-hover active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+              className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-primary-hover active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
             >
               Get started
-              <ArrowRight className="size-4" />
+              <ArrowRight className="size-4 transition-transform duration-150 ease-out group-hover:translate-x-0.5" />
             </Link>
             <a
               href="#agent"
-              className="inline-flex h-12 items-center justify-center rounded-full bg-muted px-6 text-sm font-medium text-foreground transition-colors duration-150 ease-out hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+              className="inline-flex h-12 items-center justify-center rounded-full bg-muted px-6 text-sm font-medium text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-accent active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
             >
               Explore the product
             </a>
@@ -272,11 +275,14 @@ function Hero() {
           </div>
         </div>
 
-        <div className="relative">
+        <div className="relative isolate">
+          <div className="pointer-events-none absolute -inset-x-10 -inset-y-10 opacity-75 sm:-inset-x-14 sm:-inset-y-14 sm:opacity-90">
+            <SignalDither className="absolute inset-0 size-full" />
+          </div>
           <BrowserFrame
             src="/assets/product/inbox.png"
             alt="Cogni shared inbox with conversations, customer details and AI handoff controls"
-            className="relative"
+            className="relative z-10"
           />
         </div>
       </div>
@@ -312,9 +318,7 @@ function ShiftSection() {
           ))}
         </div>
         <div className="mt-10 flex flex-wrap items-center gap-x-10 gap-y-4">
-          <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-            Works with
-          </span>
+          <span className="text-sm font-medium text-muted-foreground">Works with</span>
           <div className="flex flex-wrap items-center gap-x-7 gap-y-4">
             {INTEGRATION_LOGOS.map((logo) => (
               <img
@@ -554,40 +558,47 @@ function SecuritySection() {
           title="Private by design, hosted at the edge."
           body="Cogni runs as one native Cloudflare Worker close to your visitors, with workspace isolation built into every query."
         />
-        <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            {
-              icon: Globe,
-              title: "Edge runtime",
-              body: "Cloudflare Workers, D1, R2, Queues, Workflows, Vectorize and Durable Objects.",
-            },
-            {
-              icon: ShieldCheck,
-              title: "Tenant scoped",
-              body: "Every query, file prefix and vector namespace is checked against workspace membership.",
-            },
-            {
-              icon: Lock,
-              title: "Private access",
-              body: "Google sign-in is limited to approved emails and invited workspace members.",
-            },
-            {
-              icon: Plug,
-              title: "Server-side secrets",
-              body: "Provider keys and integration tokens stay in Worker secrets and never reach the browser.",
-            },
-          ].map((item) => {
-            const Icon = item.icon;
-            return (
-              <div key={item.title}>
-                <Icon className="size-5 text-primary" />
-                <h3 className="mt-3 text-base font-semibold tracking-[-0.01em] text-foreground">
-                  {item.title}
-                </h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{item.body}</p>
-              </div>
-            );
-          })}
+        <div className="mt-10 grid items-center gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-16">
+          <div className="grid gap-8 sm:grid-cols-2">
+            {[
+              {
+                icon: Globe,
+                title: "Edge runtime",
+                body: "Cloudflare Workers, D1, R2, Queues, Workflows, Vectorize and Durable Objects.",
+              },
+              {
+                icon: ShieldCheck,
+                title: "Tenant scoped",
+                body: "Every query, file prefix and vector namespace is checked against workspace membership.",
+              },
+              {
+                icon: Lock,
+                title: "Private access",
+                body: "Google sign-in is limited to approved emails and invited workspace members.",
+              },
+              {
+                icon: Plug,
+                title: "Server-side secrets",
+                body: "Provider keys and integration tokens stay in Worker secrets and never reach the browser.",
+              },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <div key={item.title}>
+                  <Icon className="size-5 text-primary" />
+                  <h3 className="mt-3 text-base font-semibold tracking-[-0.01em] text-foreground">
+                    {item.title}
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                    {item.body}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+          <div className="relative h-[240px] w-full sm:h-[300px] lg:h-[320px]">
+            <EdgeSkyAscii className="absolute inset-0 size-full" />
+          </div>
         </div>
       </div>
     </section>
@@ -602,7 +613,7 @@ function FaqSection() {
         <div className="space-y-1">
           {FAQS.map((faq) => (
             <details key={faq.question} className="group py-1">
-              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 rounded-xl px-3 text-left text-sm font-semibold text-foreground transition-colors duration-150 ease-out hover:bg-muted group-open:bg-muted">
+              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 rounded-xl px-3 text-left text-sm font-semibold text-foreground transition-colors duration-150 ease-out hover:bg-muted group-open:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40">
                 {faq.question}
                 <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 ease-out group-open:rotate-180" />
               </summary>
@@ -619,8 +630,11 @@ function FaqSection() {
 
 function ClosingCta() {
   return (
-    <section className="bg-background px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
-      <div className="mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-8 py-8 lg:flex-row lg:items-center">
+    <section className="relative isolate overflow-hidden bg-background px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+      <div className="gradient-band-mask pointer-events-none absolute inset-0 -z-10 opacity-90">
+        <AmbientMesh className="absolute inset-0 size-full" />
+      </div>
+      <div className="relative mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-8 py-8 lg:flex-row lg:items-center">
         <div className="flex min-w-0 items-start gap-4">
           <CogniMascot size={56} mood="happy" />
           <div>
@@ -636,14 +650,14 @@ function ClosingCta() {
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
           <Link
             to="/sign-in"
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-primary-hover active:scale-[0.97]"
+            className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-primary-hover active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
           >
             Get started
-            <ArrowRight className="size-4" />
+            <ArrowRight className="size-4 transition-transform duration-150 ease-out group-hover:translate-x-0.5" />
           </Link>
           <Link
             to="/sign-in"
-            className="inline-flex h-12 items-center justify-center rounded-full bg-muted px-6 text-sm font-medium text-foreground transition-colors duration-150 ease-out hover:bg-accent"
+            className="inline-flex h-12 items-center justify-center rounded-full bg-muted px-6 text-sm font-medium text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-accent active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
           >
             Sign in
           </Link>
@@ -705,8 +719,14 @@ function LandingFooter() {
 export function LandingPage() {
   return (
     <div className="min-h-dvh bg-background text-foreground">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-full focus:bg-primary focus:px-4 focus:text-sm focus:font-semibold focus:text-primary-foreground"
+      >
+        Skip to content
+      </a>
       <LandingNav />
-      <main>
+      <main id="main">
         <Hero />
         <ShiftSection />
         <AgentSection />

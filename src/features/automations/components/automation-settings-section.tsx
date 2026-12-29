@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ComponentProps, type FormEvent } from "react";
+import { useEffect, useRef, useState, type ComponentProps, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
@@ -175,7 +175,7 @@ const CONTROL_BASE_CLASS =
 const TEXTAREA_BASE_CLASS =
   "min-h-16 w-full min-w-0 rounded-lg px-3 py-2 text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm";
 const ICON_BUTTON_CLASS =
-  "flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 sm:min-h-9 sm:min-w-9";
+  "flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none motion-reduce:active:scale-100 sm:min-h-9 sm:min-w-9";
 
 function TextControl({ className, ...props }: ComponentProps<"input">) {
   return <input {...props} className={cn(CONTROL_BASE_CLASS, "bg-muted", className)} />;
@@ -225,9 +225,13 @@ function SelectControl({
       >
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
-      <SelectContent className="max-h-72 rounded-lg bg-popover shadow-none ring-0">
+      <SelectContent className="max-h-72 rounded-lg bg-muted ring-0">
         {options.map((option) => (
-          <SelectItem key={option.value} value={option.value}>
+          <SelectItem
+            key={option.value}
+            value={option.value}
+            className="focus:bg-foreground/10 focus:text-foreground"
+          >
             {option.label}
           </SelectItem>
         ))}
@@ -487,6 +491,7 @@ function ActionFields({
         <div className="flex min-h-11 items-center gap-2 sm:min-h-10">
           <Switch
             aria-label={`${label} pause AI`}
+            className="after:-inset-y-[13px]"
             checked={action.paused}
             onCheckedChange={(checked) => onChange({ type: "pause_ai", paused: checked })}
           />
@@ -582,6 +587,12 @@ export function AutomationSettingsSection() {
   const [editor, setEditor] = useState<AutomationRuleDraft | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<AutomationRuleRow | null>(null);
+  const nameInputRef = useRef<HTMLInputElement>(null);
+  const editorOpen = editor !== null;
+  const editorId = editor?.id;
+  useEffect(() => {
+    if (editorOpen) nameInputRef.current?.focus();
+  }, [editorOpen, editorId]);
 
   const query = useQuery({
     queryKey: AUTOMATION_QUERY_KEY,
@@ -826,7 +837,11 @@ export function AutomationSettingsSection() {
       </div>
 
       {editor && canManage ? (
-        <form onSubmit={handleSubmit} className="mt-3 rounded-xl bg-surface-subtle p-4 sm:p-5">
+        <form
+          onSubmit={handleSubmit}
+          aria-busy={saveMutation.isPending || undefined}
+          className="mt-3 rounded-xl bg-surface-subtle p-4 sm:p-5"
+        >
           <h3 className="font-display text-base font-semibold tracking-tight text-foreground">
             {editor.id ? "Edit rule" : "New rule"}
           </h3>
@@ -837,6 +852,7 @@ export function AutomationSettingsSection() {
                 Name
               </label>
               <TextControl
+                ref={nameInputRef}
                 id="automation-rule-name"
                 value={editor.name}
                 maxLength={AUTOMATION_LIMITS.nameMax}
@@ -870,6 +886,7 @@ export function AutomationSettingsSection() {
             </label>
             <Switch
               id="automation-rule-active"
+              className="after:-inset-y-[13px]"
               checked={editor.active}
               onCheckedChange={(checked) => updateDraft((draft) => ({ ...draft, active: checked }))}
             />
@@ -999,7 +1016,10 @@ export function AutomationSettingsSection() {
               className="min-h-11 px-4 sm:min-h-10"
             >
               {saveMutation.isPending ? (
-                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                <Loader2
+                  className="size-4 animate-spin motion-reduce:animate-none"
+                  aria-hidden="true"
+                />
               ) : null}
               {editor.id ? "Save changes" : "Create rule"}
             </Button>
@@ -1009,11 +1029,25 @@ export function AutomationSettingsSection() {
 
       <div className="mt-3 rounded-xl bg-surface-subtle p-4 sm:p-5">
         {query.isLoading ? (
-          <div className="flex items-center justify-center py-6 text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          </div>
+          <output className="flex items-center justify-center py-6 text-muted-foreground">
+            <Loader2
+              className="size-4 animate-spin motion-reduce:animate-none"
+              aria-hidden="true"
+            />
+            <span className="sr-only">Loading automations</span>
+          </output>
         ) : query.isError ? (
-          <div className="py-2 text-sm text-destructive">Could not load automations.</div>
+          <div role="alert" className="flex flex-col items-center py-4 text-center">
+            <p className="text-sm font-medium text-destructive">Could not load automations.</p>
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => void query.refetch()}
+              className="mt-2 min-h-11 px-4 text-xs font-medium sm:min-h-9"
+            >
+              Try again
+            </Button>
+          </div>
         ) : rules.length === 0 ? (
           <div className="py-2 text-sm text-muted-foreground">No automations yet.</div>
         ) : (
@@ -1062,6 +1096,7 @@ export function AutomationSettingsSection() {
                   ) : null}
                   <Switch
                     aria-label={`Enable ${rule.name}`}
+                    className="after:-inset-y-[13px]"
                     checked={rule.active}
                     disabled={!canManage || toggleMutation.isPending}
                     onCheckedChange={(checked) => toggleMutation.mutate({ rule, active: checked })}

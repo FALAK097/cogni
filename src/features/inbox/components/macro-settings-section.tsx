@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
@@ -65,9 +65,9 @@ const SELECT_TRIGGER_CLASS =
   "h-11 w-full min-w-0 rounded-lg border-0 bg-muted px-3 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=default]:h-11 sm:text-sm";
 const LABEL_CLASS = "mb-1.5 block text-xs font-medium text-muted-foreground";
 const TOGGLE_CLASS =
-  "min-h-11 rounded-full px-3 text-xs font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8";
+  "min-h-11 rounded-full px-3 text-xs font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none motion-reduce:active:scale-100 sm:min-h-9";
 const ICON_BUTTON_CLASS =
-  "flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50 sm:size-9";
+  "flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-accent hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none motion-reduce:active:scale-100 sm:size-9";
 
 const PRIORITY_OPTIONS = [
   { value: "", label: "No change" },
@@ -128,6 +128,11 @@ export function MacroSettingsSection() {
   const [form, setForm] = useState<MacroFormState>(EMPTY_FORM);
   const [formOpen, setFormOpen] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const nameInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (formOpen) nameInputRef.current?.focus();
+  }, [formOpen]);
 
   const macrosQuery = useQuery({
     queryKey: inboxKeys.macros(),
@@ -224,8 +229,9 @@ export function MacroSettingsSection() {
         </h2>
         <Button
           type="button"
+          disabled={formOpen}
           onClick={startCreate}
-          className="min-h-11 px-3.5 text-xs font-medium sm:min-h-9"
+          className="min-h-11 px-3.5 text-xs font-medium focus-visible:ring-ring sm:min-h-9"
         >
           <Plus className="size-3.5" aria-hidden="true" />
           New macro
@@ -234,13 +240,18 @@ export function MacroSettingsSection() {
 
       <div className="mt-3 rounded-xl bg-surface-subtle p-4 sm:p-5">
         {formOpen && (
-          <form onSubmit={handleSubmit} className="mb-5">
+          <form
+            onSubmit={handleSubmit}
+            aria-busy={saveMutation.isPending || undefined}
+            className="mb-5"
+          >
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <Label htmlFor="macro-name" className={LABEL_CLASS}>
                   Name
                 </Label>
                 <Input
+                  ref={nameInputRef}
                   id="macro-name"
                   type="text"
                   maxLength={40}
@@ -289,9 +300,13 @@ export function MacroSettingsSection() {
                   <SelectTrigger id="macro-priority" className={SELECT_TRIGGER_CLASS}>
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="rounded-lg bg-popover shadow-none ring-0">
+                  <SelectContent className="rounded-lg bg-muted ring-0">
                     {PRIORITY_OPTIONS.map((option) => (
-                      <SelectItem key={option.value} value={option.value}>
+                      <SelectItem
+                        key={option.value}
+                        value={option.value}
+                        className="focus:bg-foreground/10 focus:text-foreground"
+                      >
                         {option.label}
                       </SelectItem>
                     ))}
@@ -318,9 +333,13 @@ export function MacroSettingsSection() {
                   <SelectTrigger id="macro-snooze" className={SELECT_TRIGGER_CLASS}>
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="rounded-lg bg-popover shadow-none ring-0">
+                  <SelectContent className="rounded-lg bg-muted ring-0">
                     {SNOOZE_OPTIONS.map((option) => (
-                      <SelectItem key={option.value} value={option.value}>
+                      <SelectItem
+                        key={option.value}
+                        value={option.value}
+                        className="focus:bg-foreground/10 focus:text-foreground"
+                      >
                         {option.label}
                       </SelectItem>
                     ))}
@@ -370,8 +389,8 @@ export function MacroSettingsSection() {
                 className={cn(
                   TOGGLE_CLASS,
                   form.assignSelf
-                    ? "bg-accent text-foreground hover:bg-accent"
-                    : "bg-muted text-muted-foreground hover:bg-accent hover:text-foreground",
+                    ? "bg-primary text-primary-foreground hover:bg-primary-hover"
+                    : "bg-muted text-muted-foreground hover:bg-foreground/5 hover:text-foreground",
                 )}
               >
                 Assign to me
@@ -384,8 +403,8 @@ export function MacroSettingsSection() {
                 className={cn(
                   TOGGLE_CLASS,
                   form.close
-                    ? "bg-accent text-foreground hover:bg-accent"
-                    : "bg-muted text-muted-foreground hover:bg-accent hover:text-foreground",
+                    ? "bg-primary text-primary-foreground hover:bg-primary-hover"
+                    : "bg-muted text-muted-foreground hover:bg-foreground/5 hover:text-foreground",
                 )}
               >
                 Close conversation
@@ -398,8 +417,8 @@ export function MacroSettingsSection() {
                 className={cn(
                   TOGGLE_CLASS,
                   form.pauseAi
-                    ? "bg-accent text-foreground hover:bg-accent"
-                    : "bg-muted text-muted-foreground hover:bg-accent hover:text-foreground",
+                    ? "bg-primary text-primary-foreground hover:bg-primary-hover"
+                    : "bg-muted text-muted-foreground hover:bg-foreground/5 hover:text-foreground",
                 )}
               >
                 Pause AI
@@ -411,17 +430,21 @@ export function MacroSettingsSection() {
                 type="button"
                 variant="ghost"
                 onClick={cancelForm}
-                className="min-h-11 px-4 text-xs font-medium sm:min-h-9"
+                className="min-h-11 px-4 text-xs font-medium focus-visible:ring-ring sm:min-h-9"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={!canSave}
-                className="min-h-11 px-4 text-xs font-medium sm:min-h-9"
+                aria-busy={saveMutation.isPending}
+                className="min-h-11 px-4 text-xs font-medium focus-visible:ring-ring sm:min-h-9"
               >
                 {saveMutation.isPending && (
-                  <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                  <Loader2
+                    className="size-3.5 animate-spin motion-reduce:animate-none"
+                    aria-hidden="true"
+                  />
                 )}
                 Save macro
               </Button>
@@ -430,10 +453,13 @@ export function MacroSettingsSection() {
         )}
 
         {macrosQuery.isPending ? (
-          <div className="flex items-center justify-center py-6">
-            <Loader2 className="size-4 animate-spin text-muted-foreground" aria-hidden="true" />
+          <output className="flex items-center justify-center py-6">
+            <Loader2
+              className="size-4 animate-spin text-muted-foreground motion-reduce:animate-none"
+              aria-hidden="true"
+            />
             <span className="sr-only">Loading macros</span>
-          </div>
+          </output>
         ) : macrosQuery.isError ? (
           <div className="flex flex-col items-center justify-center py-6 text-center">
             <p className="text-sm font-medium text-foreground">Could not load macros.</p>
@@ -441,7 +467,7 @@ export function MacroSettingsSection() {
               type="button"
               variant="ghost"
               onClick={() => void macrosQuery.refetch()}
-              className="mt-2 min-h-11 px-4 text-xs font-medium sm:min-h-9"
+              className="mt-2 min-h-11 px-4 text-xs font-medium focus-visible:ring-ring sm:min-h-9"
             >
               Try again
             </Button>
@@ -461,7 +487,7 @@ export function MacroSettingsSection() {
               return (
                 <div
                   key={macro.id}
-                  className="rounded-lg px-2 py-2.5 transition-[background-color] duration-150 ease-out hover:bg-muted"
+                  className="rounded-lg px-2 py-2.5 transition-[background-color] duration-150 ease-out hover:bg-accent"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
@@ -514,7 +540,7 @@ export function MacroSettingsSection() {
         onOpenChange={(open) => {
           if (!open) setConfirmDeleteId(null);
         }}
-        title="Delete this saved reply?"
+        title="Delete this macro?"
         description="It will no longer appear in the inbox composer."
         confirmLabel="Delete"
         destructive

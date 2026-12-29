@@ -14,7 +14,7 @@ import type { SatisfactionPoint, TimeSeriesPoint } from "@/features/analytics/ty
 import { formatDayLabel } from "../utils";
 
 const TOOLTIP_CONTENT_STYLE = {
-  background: "var(--muted)",
+  background: "var(--accent)",
   border: "none",
   borderRadius: 10,
   boxShadow: "none",
@@ -115,7 +115,9 @@ export function SatisfactionChart({ data }: { data: SatisfactionPoint[] }) {
       </h2>
       {hasScores ? (
         <>
-          <p className="sr-only">Average AI answer score over time.</p>
+          <p className="sr-only">
+            Average AI answer score over time, {data.length} {data.length === 1 ? "day" : "days"}.
+          </p>
           <div className={CHART_HEIGHT_CLASS} aria-hidden="true">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={data} margin={{ top: 6, right: 6, bottom: 0, left: -18 }}>

@@ -494,12 +494,12 @@ export function VisitorIntakeSection({ form, setForm, canManage }: SectionProps)
                     >
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="rounded-xl bg-popover shadow-none ring-0">
+                    <SelectContent className="rounded-xl bg-muted ">
                       {CUSTOM_FIELD_TYPE_OPTIONS.map((option) => (
                         <SelectItem
                           key={option.value}
                           value={option.value}
-                          className="min-h-11 sm:min-h-8"
+                          className="min-h-11 rounded-lg focus:bg-background sm:min-h-8"
                         >
                           {option.label}
                         </SelectItem>
@@ -614,12 +614,13 @@ export function DomainsSection({
           onKeyDown={(event) => {
             if (event.key === "Enter") {
               event.preventDefault();
-              onAddDomain();
+              if (domainDraft.trim()) onAddDomain();
             }
           }}
           placeholder="example.com or *.example.com"
           spellCheck={false}
           autoCapitalize="none"
+          autoComplete="off"
           className={cn(tonalInputClass, "min-w-0 flex-1")}
         />
         <Button

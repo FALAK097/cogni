@@ -69,7 +69,7 @@ const NAV_ITEMS: Array<{
   {
     id: "nav-leads",
     label: "Contacts",
-    keywords: "contacts customers pipeline",
+    keywords: "contacts leads customers pipeline",
     icon: Users,
     to: "/leads",
   },
@@ -284,7 +284,7 @@ export function CommandMenu({ showIntegrations }: { showIntegrations: boolean })
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="top-[14%] flex max-h-[min(520px,80dvh)] max-w-[calc(100%-1.5rem)] translate-y-0 flex-col gap-0 overflow-hidden rounded-2xl bg-popover p-0 shadow-none ring-0 sm:max-w-[560px]"
+        className="top-[14%] flex max-h-[min(520px,80dvh)] max-w-[calc(100%-1.5rem)] translate-y-0 flex-col gap-0 overflow-hidden rounded-2xl bg-popover p-0 sm:max-w-[560px]"
       >
         <DialogHeader className="sr-only">
           <DialogTitle>Command menu</DialogTitle>
@@ -305,6 +305,7 @@ export function CommandMenu({ showIntegrations }: { showIntegrations: boolean })
             placeholder="Search commands"
             aria-label="Search commands"
             aria-controls="command-menu-list"
+            aria-activedescendant={activeItemId ? `command-menu-item-${activeItemId}` : undefined}
             className="h-12 min-h-12 border-0 bg-transparent px-0 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-0"
           />
           <Kbd className="hidden shrink-0 sm:inline-flex">Esc</Kbd>
@@ -345,7 +346,7 @@ export function CommandMenu({ showIntegrations }: { showIntegrations: boolean })
                             "flex min-h-11 w-full items-center gap-2.5 rounded-xl px-2.5 text-left text-sm font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                             active
                               ? "bg-accent text-foreground"
-                              : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
+                              : "text-muted-foreground hover:bg-accent hover:text-foreground",
                           )}
                         >
                           <Icon className="size-4 shrink-0" aria-hidden="true" />

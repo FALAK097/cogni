@@ -103,10 +103,18 @@ export function IntegrationGrid({
         const icon = integrationIcon(pack.slug);
         const connected = pack.status === "CONNECTED";
         const connecting = pack.status === "CONNECTING";
+        const failed = pack.status === "ERROR";
+        const actionLabel = connected
+          ? `Manage ${pack.name}`
+          : connecting
+            ? `Connecting ${pack.name}`
+            : failed
+              ? `Review ${pack.name} connection`
+              : `Connect ${pack.name}`;
         return (
           <article
             key={pack.slug}
-            className="flex min-h-[178px] flex-col rounded-2xl bg-surface-subtle p-5 transition-colors duration-150 ease-out hover:bg-muted"
+            className="flex min-h-[178px] flex-col rounded-2xl bg-surface-subtle p-5"
           >
             <div className="flex items-start justify-between gap-3">
               <span className="flex size-8 shrink-0 items-center justify-center">
@@ -119,17 +127,23 @@ export function IntegrationGrid({
                     className="h-7 w-auto max-w-24 object-contain"
                   />
                 ) : (
-                  <Plug className="size-6 text-muted-foreground" />
+                  <Plug className="size-6 text-muted-foreground" aria-hidden="true" />
                 )}
               </span>
               {connected && (
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-success">
-                  <span className="size-1.5 rounded-full bg-success" />
+                  <span className="size-1.5 rounded-full bg-success" aria-hidden="true" />
                   Connected
                 </span>
               )}
               {connecting && (
                 <span className="text-[11px] font-semibold text-muted-foreground">Connecting</span>
+              )}
+              {failed && (
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-destructive">
+                  <span className="size-1.5 rounded-full bg-destructive" aria-hidden="true" />
+                  Error
+                </span>
               )}
             </div>
             <div className="mt-4 flex-1">
@@ -144,11 +158,12 @@ export function IntegrationGrid({
               <Button
                 type="button"
                 variant={connected ? "secondary" : "default"}
-                disabled={!configured || !isOwner}
+                aria-label={actionLabel}
+                disabled={!configured || !isOwner || connecting}
                 onClick={() => onSelect(pack)}
-                className="min-h-9 rounded-lg px-3.5 text-xs font-semibold"
+                className="min-h-11 rounded-lg px-3.5 text-xs font-semibold sm:min-h-9"
               >
-                {connected ? "Manage" : "Connect"}
+                {connected ? "Manage" : connecting ? "Connecting…" : failed ? "Review" : "Connect"}
               </Button>
             </div>
           </article>

@@ -49,7 +49,7 @@ function RangeControl({
               "min-h-11 rounded-full px-3 text-xs font-medium sm:min-h-8",
               active
                 ? "bg-background text-foreground hover:bg-background"
-                : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground",
             )}
           >
             {range}D
@@ -79,6 +79,8 @@ export function InsightsPage({
     initialData,
   });
 
+  const hasCustomRange = Boolean(filter.from && filter.to);
+
   function handleRangeChange(next: InsightsRange) {
     setEditing(false);
     if (next === filter.range) return;
@@ -93,10 +95,13 @@ export function InsightsPage({
             Dashboard
           </h1>
           {isFetching && (
-            <Loader2
-              className="size-3.5 animate-spin text-muted-foreground"
-              aria-label="Refreshing dashboard"
-            />
+            <output className="inline-flex items-center">
+              <Loader2
+                className="size-3.5 animate-spin text-muted-foreground motion-reduce:animate-none"
+                aria-hidden="true"
+              />
+              <span className="sr-only">Refreshing dashboard</span>
+            </output>
           )}
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
@@ -104,9 +109,12 @@ export function InsightsPage({
           <Button
             type="button"
             variant="ghost"
-            aria-pressed={filter.from ? true : undefined}
-            className="min-h-11 rounded-full px-3 text-xs font-medium sm:min-h-8"
+            className={cn(
+              "min-h-11 rounded-full px-3 text-xs font-medium sm:min-h-8",
+              hasCustomRange && "bg-muted text-foreground hover:bg-muted",
+            )}
             aria-expanded={editing}
+            aria-controls="insights-custom-range"
             onClick={() => {
               setInvalid(false);
               setEditing(!editing);
@@ -118,7 +126,8 @@ export function InsightsPage({
       </div>
       <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
         <span>
-          <time>{data.dateRange.start}</time> – <time>{data.dateRange.end}</time>
+          <time dateTime={data.dateRange.start}>{data.dateRange.start}</time> –{" "}
+          <time dateTime={data.dateRange.end}>{data.dateRange.end}</time>
         </span>
         <span aria-hidden="true">·</span>
         <span>Workspace time</span>
@@ -134,8 +143,12 @@ export function InsightsPage({
       </div>
       {editing && (
         <form
+          id="insights-custom-range"
           key={data.dateRange.start + data.dateRange.end}
           className="mt-4 flex flex-wrap items-end gap-3"
+          onInput={() => {
+            if (invalid) setInvalid(false);
+          }}
           onSubmit={(event) => {
             event.preventDefault();
             const values = new FormData(event.currentTarget);
@@ -150,14 +163,17 @@ export function InsightsPage({
           }}
         >
           {(["from", "to"] as const).map((name) => (
-            <label key={name} className="grid gap-1.5 text-xs font-medium text-muted-foreground">
+            <label
+              key={name}
+              className="grid min-w-0 flex-1 basis-36 gap-1.5 text-xs font-medium text-muted-foreground sm:flex-none sm:basis-auto"
+            >
               {name === "from" ? "From" : "To"}
               <input
                 required
                 type="date"
                 name={name}
                 defaultValue={name === "from" ? data.dateRange.start : data.dateRange.end}
-                className="min-h-11 rounded-lg bg-muted px-3 text-base text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:text-sm"
+                className="min-h-11 w-full min-w-0 rounded-lg bg-muted px-3 text-base text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:text-sm"
               />
             </label>
           ))}

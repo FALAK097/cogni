@@ -50,8 +50,12 @@ export function CopyButton({
         className,
       )}
     >
-      {copied ? <Check className="size-3.5 text-primary" /> : <Copy className="size-3.5" />}
-      {copied ? copiedLabel : idleLabel}
+      {copied ? (
+        <Check aria-hidden="true" className="size-3.5 text-primary" />
+      ) : (
+        <Copy aria-hidden="true" className="size-3.5" />
+      )}
+      <span aria-live="polite">{copied ? copiedLabel : idleLabel}</span>
     </Button>
   );
 }

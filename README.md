@@ -6,28 +6,26 @@ Cogni is a single native **Cloudflare Worker** built with **TanStack Start**, **
 
 ## Brand & UI
 
-Cogni uses an original identity: midnight ink (`#121A36`), cobalt signal (`#2F4BFF`), apricot warmth (`#FF8A4C`), and pure white surfaces (`#FFFFFF`) with neutral gray controls (`#F4F4F4`). The original **Spark** mascot (`src/components/brand/cogni-mascot.tsx`) is an apricot four-point thought spark with cobalt eyes and a tiny orbiting satellite. Landing, sign-in, onboarding, widget, and dashboard surfaces share the same flat, borderless, shadow-free tonal system.
+Cogni uses an original identity: midnight ink (`#121A36`), cobalt signal (`#2F4BFF`), apricot warmth (`#FF8A4C`), teal status (`#0F8F8A`), and pure white surfaces (`#FFFFFF`) with neutral gray controls (`#F4F4F4`). The original **Spark** mascot (`src/components/brand/cogni-mascot.tsx`) is an apricot four-point thought spark with cobalt eyes and a tiny orbiting satellite. Geist and Geist Mono carry the type system. Landing, sign-in, onboarding, widget, and dashboard surfaces share the same flat, borderless, white tonal system, with custom Dither, animated Gradient, and ASCII skyline visuals on public surfaces (`src/components/marketing/visuals`).
 
 ## Product Surfaces
 
-- `/` — Original landing page covering what Cogni is, the operational problem it solves, how it works, interactive product tour, trades, features, agency workflow, trust, FAQ, contact form, and demo request dialog
-- `/sign-in` — Split-screen sign-in with Google OAuth on the left (dev email/password in development only) and an original branded illustration on the right; redirects to `/onboarding`
-- `/onboarding` — Guided admin onboarding wizard: website URL, business name, trade, optional documents → live crawl/build progress → ready review with demo link → publish and embed snippet; `?new=1` starts a fresh agent
-- `/agency` — Client directory, inline URL-first onboarding, and a Guided setup entry point: paste a business website, optionally attach up to 3 documents, and watch the crawl/extract/index/QA build progress
+- `/` — Original landing page covering the AI agent, shared inbox, knowledge base, Insights, widget, integrations, edge security, and FAQ, with custom Dither, ASCII skyline, and animated Gradient visuals
+- `/sign-in` — Split-screen sign-in with Google OAuth on the left (dev email/password in development only) and a real product capture over a soft animated gradient on the right
+- `/onboarding` — Guided multi-workspace onboarding: website URL, business name, trade, optional documents → live crawl/build progress → ready review → publish and embed snippet; `?new=1` starts a fresh workspace
 - `/inbox` — Three-pane live support inbox with bulk actions, `Cmd/Ctrl+K` command palette, keyboard shortcuts/help, labels, saved views, assignment, snooze, macros/saved replies, slash commands, internal notes, AI takeover, and mobile drill-down
 - `/leads` — Lead CRM with search/filter, CSV import, CSV export, lead detail editing, custom fields/tags/notes, and lead merge
 - `/agent` — Agent Studio: identity, appearance, visitor intake, authorized domains, publish, live playground, embed snippet, and preview/demo links
 - `/knowledge` — Website, uploaded document, text, and Q&A knowledge management with hybrid indexing
-- `/integrations` — Composio action packs, signed outbound webhooks, and per-tool policies
+- `/integrations` — Composio app grid and drawer, signed outbound webhooks, recent actions, and per-tool policies
 - `/insights` — Conversation analytics, AI answer feedback, post-conversation CSAT (average, distribution, comments), top questions, sources, and unanswered-question knowledge gaps
 - `/settings` — Workspace profile, availability and after-hours auto-reply, team members/invites, saved replies (macros), and automation rules
-- `/demo/$slug` — Zero-login personalized demo chat
 - `/embed/$publicKey` — Isolated widget chat frame loaded by the ~5 KB `public/loader.js`
 - `/privacy-policy`, `/terms`
 
 ## Support & Lead Features
 
-- **Onboarding**: URL crawl via Cloudflare Browser Rendering (with safe HTML fetch fallback), brand extraction, chunking, knowledge indexing, starter Q&A generation, automatic demo workspace/widget creation, and optional PDF/DOCX/TXT attachments.
+- **Onboarding**: URL crawl via Cloudflare Browser Rendering (with safe HTML fetch fallback), brand extraction, chunking, knowledge indexing, starter Q&A generation, workspace/widget creation, and optional PDF/DOCX/TXT attachments.
 - **Inbox**: Real-time polling, filters, label filters, saved views, assignment, priority, snooze presets, AI pause/takeover, closing conversations, and macros that send a reply and apply actions (labels, priority, assignment, snooze, pause AI, close).
 - **Automation rules**: Triggered on new message, new conversation, lead capture, or escalation; condition matching (message, priority, status, label, lead urgency/source/status, trade, first message, outside business hours) and 13 actions.
 - **After-hours auto-reply**: Workspace business days/hours and timezone aware (including overnight windows), with an optional auto-reply message when outside hours.
@@ -104,8 +102,8 @@ The loader mounts only a closed Shadow DOM launcher; the chat UI loads lazily in
 
 ## Architecture Notes
 
-- Public routes: `/`, `/sign-in`, `/privacy-policy`, `/terms`, `/invite/$token`, `/demo/$slug`, `/embed/$publicKey`.
-- Admin onboarding route: `/onboarding` (admin-only; returning admins with a live workspace go straight to `/inbox`, while `/onboarding?new=1` always opens the wizard).
+- Public routes: `/`, `/sign-in`, `/privacy-policy`, `/terms`, `/invite/$token`, `/embed/$publicKey`.
+- Onboarding route: `/onboarding` (workspace members with a live workspace go straight to `/inbox`, while `/onboarding?new=1` always opens the new-workspace wizard).
 - Production access is locked to `ADMIN_ALLOWLIST_EMAILS` (default `galafalak09@gmail.com`); invited clients are gated by `ALLOW_INVITED_CLIENT_LOGIN` and active workspace invites/memberships.
 - Tenant isolation: every query is scoped by verified `workspaceId`; Vectorize namespaces and R2 prefixes are workspace-scoped.
 - Hybrid retrieval: Vectorize semantic lane plus D1 FTS5 lexical lane fused with Reciprocal Rank Fusion and optional Workers AI reranking.

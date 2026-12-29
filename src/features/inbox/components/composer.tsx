@@ -44,6 +44,10 @@ export function Composer({
       }),
     onSuccess: async (_result, payload) => {
       setText("");
+      setSavedRepliesOpen(false);
+      setSlashMode(false);
+      setReplyQuery("");
+      setActiveIndex(0);
       if (payload.kind === "reply") setDraft(null);
       toast.success(payload.kind === "reply" ? "Reply sent." : "Note added.");
       await Promise.all([
@@ -61,7 +65,7 @@ export function Composer({
     mutationFn: () => draftReply({ data: { conversationId } }),
     onSuccess: (result) => {
       const nextDraft = result.draft.trim();
-      if (nextDraft) setDraft(nextDraft);
+      setDraft(nextDraft || null);
     },
     onError: (error) => {
       toast.error(error instanceof Error ? error.message : "Could not draft a reply.");
@@ -226,9 +230,11 @@ export function Composer({
     <div className="shrink-0 bg-background px-4 pt-2 pb-4 md:px-6">
       <div ref={containerRef} className="relative mx-auto flex w-full max-w-3xl flex-col gap-2">
         {savedRepliesOpen && (
-          <div
+          <dialog
+            open
             data-inbox-overlay="true"
-            className="absolute right-0 bottom-full z-30 mb-2 w-full max-w-sm rounded-xl bg-accent p-1.5 shadow-none"
+            aria-label="Saved replies"
+            className="absolute right-0 bottom-full left-auto z-30 m-0 mb-2 w-full max-w-sm rounded-xl border-0 bg-accent p-1.5 shadow-none"
           >
             {filteredReplies.length === 0 ? (
               <p className="px-3 py-2 text-xs text-muted-foreground">No saved replies</p>
@@ -252,12 +258,17 @@ export function Composer({
                         className={cn(
                           "flex min-h-11 w-full flex-col items-start justify-center rounded-xl px-3 py-2 text-left transition-[background-color,color] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-9",
                           active
-                            ? "bg-background text-foreground"
-                            : "text-foreground hover:bg-muted",
+                            ? "bg-primary text-primary-foreground hover:bg-primary-hover"
+                            : "text-foreground hover:bg-background",
                         )}
                       >
                         <span className="w-full truncate text-xs font-medium">{macro.name}</span>
-                        <span className="w-full truncate text-[11px] text-muted-foreground">
+                        <span
+                          className={cn(
+                            "w-full truncate text-[11px]",
+                            active ? "text-primary-foreground/80" : "text-muted-foreground",
+                          )}
+                        >
                           {macro.content}
                         </span>
                       </button>
@@ -266,11 +277,14 @@ export function Composer({
                 })}
               </ul>
             )}
-          </div>
+          </dialog>
         )}
 
         <div className="flex items-center justify-between gap-2">
-          <div className="inline-flex items-center gap-0.5 rounded-full bg-muted p-0.5">
+          <fieldset
+            aria-label="Message type"
+            className="m-0 inline-flex min-w-0 items-center gap-0.5 rounded-full border-0 bg-muted p-0.5"
+          >
             <button
               type="button"
               aria-pressed={mode === "reply"}
@@ -278,8 +292,8 @@ export function Composer({
               className={cn(
                 "min-h-11 rounded-full px-3 text-xs font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8",
                 mode === "reply"
-                  ? "bg-background text-foreground"
-                  : "text-muted-foreground hover:text-foreground",
+                  ? "bg-primary text-primary-foreground hover:bg-primary-hover"
+                  : "text-muted-foreground hover:bg-accent hover:text-foreground",
               )}
             >
               Reply
@@ -291,22 +305,23 @@ export function Composer({
               className={cn(
                 "min-h-11 rounded-full px-3 text-xs font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8",
                 mode === "note"
-                  ? "bg-background text-foreground"
-                  : "text-muted-foreground hover:text-foreground",
+                  ? "bg-primary text-primary-foreground hover:bg-primary-hover"
+                  : "text-muted-foreground hover:bg-accent hover:text-foreground",
               )}
             >
               Note
             </button>
-          </div>
+          </fieldset>
 
           <div className="flex items-center gap-1">
             <button
               type="button"
               aria-label="Saved replies"
-              aria-haspopup="listbox"
+              aria-haspopup="dialog"
               aria-expanded={savedRepliesOpen}
+              aria-controls="composer-saved-replies"
               onClick={toggleSavedReplies}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-accent hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8"
             >
               <BookOpen className="size-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">Saved replies</span>
@@ -314,9 +329,9 @@ export function Composer({
 
             <button
               type="button"
-              disabled={draftMutation.isPending}
+              disabled={draftMutation.isPending || sendMutation.isPending}
               onClick={() => draftMutation.mutate()}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-muted-foreground transition-[background-color,color,transform,opacity] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-60 md:min-h-8"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-muted-foreground transition-[background-color,color,transform,opacity] duration-150 ease-out hover:bg-accent hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-60 md:min-h-8"
             >
               {draftMutation.isPending ? (
                 <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
@@ -329,11 +344,13 @@ export function Composer({
         </div>
 
         {draftMutation.isError && (
-          <p className="px-1 text-xs text-destructive">Draft unavailable. Try again.</p>
+          <p role="alert" className="px-1 text-xs text-destructive">
+            Draft unavailable. Try again.
+          </p>
         )}
 
         {draft && (
-          <div className="rounded-xl bg-muted p-3">
+          <div aria-live="polite" className="rounded-xl bg-muted p-3">
             <p className="text-sm leading-relaxed break-words whitespace-pre-wrap text-foreground [overflow-wrap:anywhere]">
               {draft}
             </p>
@@ -341,14 +358,14 @@ export function Composer({
               <button
                 type="button"
                 onClick={handleUseDraft}
-                className="min-h-11 rounded-full bg-primary px-4 text-xs font-medium text-primary-foreground transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8"
+                className="min-h-11 rounded-full bg-primary px-4 text-xs font-medium text-primary-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-primary-hover active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8"
               >
                 Use draft
               </button>
               <button
                 type="button"
                 onClick={() => setDraft(null)}
-                className="min-h-11 rounded-full px-3 text-xs font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8"
+                className="min-h-11 rounded-full px-3 text-xs font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-accent hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8"
               >
                 Discard
               </button>
@@ -365,6 +382,12 @@ export function Composer({
             onKeyDown={handleKeyDown}
             placeholder={mode === "reply" ? "Write a reply…" : "Write an internal note…"}
             aria-label={mode === "reply" ? "Reply to customer" : "Internal note"}
+            aria-controls={savedRepliesOpen ? "composer-saved-replies" : undefined}
+            aria-activedescendant={
+              savedRepliesOpen && activeReplyIndex >= 0
+                ? `saved-reply-${filteredReplies[activeReplyIndex]?.id ?? ""}`
+                : undefined
+            }
             className="chat-scrollbar max-h-40 min-h-11 flex-1 resize-none overflow-y-auto rounded-2xl border-0 bg-muted px-4 py-2.5 text-base leading-relaxed text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring md:text-sm"
           />
           <button

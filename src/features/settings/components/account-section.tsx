@@ -63,9 +63,12 @@ export function AccountSection({
             className="min-h-11 gap-2 self-start bg-muted px-4 text-sm text-foreground hover:bg-accent hover:text-destructive sm:min-h-10 sm:self-auto"
           >
             {signingOut ? (
-              <Loader2 className="size-4 animate-spin" />
+              <Loader2
+                className="size-4 animate-spin motion-reduce:animate-none"
+                aria-hidden="true"
+              />
             ) : (
-              <LogOut className="size-4" />
+              <LogOut className="size-4" aria-hidden="true" />
             )}
             Sign out
           </Button>
@@ -73,13 +76,13 @@ export function AccountSection({
         <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1">
           <Link
             to="/privacy-policy"
-            className="inline-flex min-h-11 items-center text-sm text-muted-foreground transition-[color] duration-150 ease-out hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="inline-flex min-h-11 items-center rounded-md text-sm text-muted-foreground transition-[color] duration-150 ease-out hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             Privacy policy
           </Link>
           <Link
             to="/terms"
-            className="inline-flex min-h-11 items-center text-sm text-muted-foreground transition-[color] duration-150 ease-out hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="inline-flex min-h-11 items-center rounded-md text-sm text-muted-foreground transition-[color] duration-150 ease-out hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             Terms of service
           </Link>

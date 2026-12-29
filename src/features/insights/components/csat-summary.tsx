@@ -48,7 +48,11 @@ export function CsatSummary({
         </button>
       )}
       {isError && !data ? null : isPending || !data ? (
-        <output className="mt-3 block space-y-2" aria-label="Loading satisfaction summary">
+        <output
+          className="mt-3 block space-y-2"
+          aria-label="Loading satisfaction summary"
+          aria-busy="true"
+        >
           <Skeleton className="h-8 w-24 rounded-lg" />
           <Skeleton className="h-3 w-32 rounded-md" />
           <Skeleton className="h-16 w-full rounded-lg" />
@@ -70,12 +74,12 @@ export function CsatSummary({
               Average {data.average.toFixed(1)} / 5 · {formatCount(data.total)}{" "}
               {data.total === 1 ? "response" : "responses"}
             </div>
-            <div className="mt-4 space-y-2.5">
+            <ul className="mt-4 space-y-2.5" aria-label="Rating distribution">
               {[5, 4, 3, 2, 1].map((rating) => {
                 const count = data.distribution[rating as 1 | 2 | 3 | 4 | 5];
                 const percent = data.total > 0 ? (count / data.total) * 100 : 0;
                 return (
-                  <div
+                  <li
                     key={rating}
                     className="flex items-center gap-2.5"
                     aria-label={`${rating} of 5: ${count} ${count === 1 ? "response" : "responses"}`}
@@ -97,10 +101,10 @@ export function CsatSummary({
                     <span className="w-8 shrink-0 text-right text-[11px] text-muted-foreground tabular-nums">
                       {count}
                     </span>
-                  </div>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           </div>
           <div className="min-w-0">
             <h3 className="text-xs font-medium text-muted-foreground">Recent comments</h3>

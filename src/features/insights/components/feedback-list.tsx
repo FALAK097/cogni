@@ -44,7 +44,9 @@ export function FeedbackList({ items }: { items: NegativeFeedbackItem[] }) {
                   </span>
                   <div className="flex shrink-0 items-center gap-2">
                     {item.reason && (
-                      <span className="text-[11px] font-medium text-tag-fg">{item.reason}</span>
+                      <span className="rounded-md bg-tag-bg px-1.5 py-0.5 text-[11px] font-medium text-tag-fg">
+                        {item.reason}
+                      </span>
                     )}
                     <span className="text-[11px] text-muted-foreground tabular-nums">
                       {formatFeedbackTime(item.feedbackAt)}

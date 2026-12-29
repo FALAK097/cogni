@@ -59,11 +59,30 @@ export function TeamSection({ data }: { data: WorkspaceSettingsData }) {
   const roleMutation = useMutation({
     mutationFn: (input: { memberId: string; role: WorkspaceRole }) =>
       changeMemberRole({ data: input }),
+    onMutate: async ({ memberId, role }) => {
+      await queryClient.cancelQueries({ queryKey: ["settings", "workspace"] });
+      const previous = queryClient.getQueryData<WorkspaceSettingsData>(["settings", "workspace"]);
+      if (previous) {
+        queryClient.setQueryData<WorkspaceSettingsData>(["settings", "workspace"], {
+          ...previous,
+          members: previous.members.map((member) =>
+            member.id === memberId ? { ...member, role } : member,
+          ),
+        });
+      }
+      return { previous };
+    },
     onSuccess: async () => {
       toast.success("Role updated.");
       await refresh();
     },
-    onError: async (error) => {
+    onError: async (error, _input, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData<WorkspaceSettingsData>(
+          ["settings", "workspace"],
+          context.previous,
+        );
+      }
       toast.error(error instanceof Error ? error.message : "Could not update role.");
       await refresh();
     },
@@ -200,9 +219,13 @@ export function TeamSection({ data }: { data: WorkspaceSettingsData }) {
                         >
                           <SelectValue />
                         </SelectTrigger>
-                        <SelectContent className="rounded-lg bg-popover shadow-none ring-0">
+                        <SelectContent className="rounded-lg bg-muted ring-0">
                           {ROLE_OPTIONS.map((option) => (
-                            <SelectItem key={option.value} value={option.value}>
+                            <SelectItem
+                              key={option.value}
+                              value={option.value}
+                              className="focus:bg-foreground/10 focus:text-foreground"
+                            >
                               {option.label}
                             </SelectItem>
                           ))}
@@ -214,10 +237,11 @@ export function TeamSection({ data }: { data: WorkspaceSettingsData }) {
                           variant="ghost"
                           size="icon"
                           aria-label={`Remove ${member.name}`}
+                          disabled={roleMutation.isPending}
                           onClick={() => setMemberToRemove(member)}
                           className="size-11 text-muted-foreground hover:bg-muted hover:text-destructive sm:size-9"
                         >
-                          <Trash2 className="size-4" />
+                          <Trash2 className="size-4" aria-hidden="true" />
                         </Button>
                       )}
                     </>
@@ -257,9 +281,13 @@ export function TeamSection({ data }: { data: WorkspaceSettingsData }) {
                 >
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="rounded-lg bg-popover shadow-none ring-0">
+                <SelectContent className="rounded-lg bg-muted ring-0">
                   {ROLE_OPTIONS.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
+                    <SelectItem
+                      key={option.value}
+                      value={option.value}
+                      className="focus:bg-foreground/10 focus:text-foreground"
+                    >
                       {option.label}
                     </SelectItem>
                   ))}
@@ -271,9 +299,12 @@ export function TeamSection({ data }: { data: WorkspaceSettingsData }) {
                 className="min-h-11 gap-2 px-4 text-sm sm:min-h-11"
               >
                 {inviteMutation.isPending ? (
-                  <Loader2 className="size-4 animate-spin" />
+                  <Loader2
+                    className="size-4 animate-spin motion-reduce:animate-none"
+                    aria-hidden="true"
+                  />
                 ) : (
-                  <UserPlus className="size-4" />
+                  <UserPlus className="size-4" aria-hidden="true" />
                 )}
                 Invite
               </Button>
@@ -285,7 +316,10 @@ export function TeamSection({ data }: { data: WorkspaceSettingsData }) {
                   <div className="text-[11px] font-medium text-muted-foreground">
                     Invite link for {createdInvite.email}
                   </div>
-                  <div className="truncate font-mono text-xs text-foreground">
+                  <div
+                    className="truncate font-mono text-xs text-foreground"
+                    title={createdInvite.url}
+                  >
                     {createdInvite.url}
                   </div>
                 </div>
@@ -296,7 +330,7 @@ export function TeamSection({ data }: { data: WorkspaceSettingsData }) {
                     onClick={() => void copyUrl(createdInvite.url)}
                     className="min-h-11 gap-1.5 bg-background px-3 text-xs font-medium text-foreground hover:bg-accent sm:min-h-9"
                   >
-                    <Copy className="size-3.5" />
+                    <Copy className="size-3.5" aria-hidden="true" />
                     Copy link
                   </Button>
                   <Button
@@ -314,26 +348,26 @@ export function TeamSection({ data }: { data: WorkspaceSettingsData }) {
           </div>
         )}
 
-        <div className="mt-5">
-          <h3 className="text-xs font-medium text-muted-foreground">Pending invites</h3>
-          {data.invites.length === 0 ? (
-            <p className="mt-2 text-xs text-muted-foreground">No pending invites.</p>
-          ) : (
-            <div className="-mx-2 mt-1 space-y-0.5">
-              {data.invites.map((invite) => (
-                <div
-                  key={invite.id}
-                  className="flex flex-col gap-2 rounded-lg px-2 py-2.5 transition-[background-color] duration-150 ease-out hover:bg-muted sm:flex-row sm:items-center sm:justify-between sm:gap-3"
-                >
-                  <div className="min-w-0">
-                    <div className="truncate text-sm font-medium text-foreground">
-                      {invite.email}
+        {data.canManage && (
+          <div className="mt-5">
+            <h3 className="text-xs font-medium text-muted-foreground">Pending invites</h3>
+            {data.invites.length === 0 ? (
+              <p className="mt-2 text-xs text-muted-foreground">No pending invites.</p>
+            ) : (
+              <div className="-mx-2 mt-1 space-y-0.5">
+                {data.invites.map((invite) => (
+                  <div
+                    key={invite.id}
+                    className="flex flex-col gap-2 rounded-lg px-2 py-2.5 transition-[background-color] duration-150 ease-out hover:bg-muted sm:flex-row sm:items-center sm:justify-between sm:gap-3"
+                  >
+                    <div className="min-w-0">
+                      <div className="truncate text-sm font-medium text-foreground">
+                        {invite.email}
+                      </div>
+                      <div className="text-xs text-muted-foreground">
+                        {roleLabel(invite.role)} · Expires {formatShortDate(invite.expiresAt)}
+                      </div>
                     </div>
-                    <div className="text-xs text-muted-foreground">
-                      {roleLabel(invite.role)} · Expires {formatShortDate(invite.expiresAt)}
-                    </div>
-                  </div>
-                  {data.canManage && (
                     <div className="flex shrink-0 items-center gap-1 self-end sm:self-auto">
                       <Button
                         type="button"
@@ -343,7 +377,7 @@ export function TeamSection({ data }: { data: WorkspaceSettingsData }) {
                         onClick={() => void copyInviteLink(invite.invitePath)}
                         className="size-11 text-muted-foreground hover:bg-muted hover:text-foreground sm:size-9"
                       >
-                        <Copy className="size-4" />
+                        <Copy className="size-4" aria-hidden="true" />
                       </Button>
                       <Button
                         type="button"
@@ -354,15 +388,15 @@ export function TeamSection({ data }: { data: WorkspaceSettingsData }) {
                         onClick={() => setInviteToRevoke(invite)}
                         className="size-11 text-muted-foreground hover:bg-muted hover:text-destructive sm:size-9"
                       >
-                        <Trash2 className="size-4" />
+                        <Trash2 className="size-4" aria-hidden="true" />
                       </Button>
                     </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       <ConfirmDialog

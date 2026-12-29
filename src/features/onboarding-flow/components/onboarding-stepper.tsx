@@ -19,7 +19,7 @@ export function OnboardingStepper({ currentStep }: { currentStep: WizardStep }) 
             >
               <span
                 className={cn(
-                  "h-1 rounded-full transition-colors duration-200 ease-out",
+                  "h-1 rounded-full transition-[background-color] duration-200 ease-out",
                   state === "complete" && "bg-primary",
                   state === "current" && "bg-primary",
                   state === "upcoming" && "bg-muted",
@@ -27,7 +27,7 @@ export function OnboardingStepper({ currentStep }: { currentStep: WizardStep }) 
               />
               <span
                 className={cn(
-                  "truncate text-xs transition-colors duration-150 ease-out",
+                  "truncate text-xs transition-[color] duration-150 ease-out",
                   state === "upcoming" ? "text-muted-foreground" : "text-foreground",
                   state === "current" ? "font-semibold" : "font-medium",
                 )}

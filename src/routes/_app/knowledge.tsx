@@ -136,6 +136,8 @@ function KnowledgePage() {
   const cancelBatch = useRef(false);
   const [busy, setBusy] = useState(false);
   const [syncingId, setSyncingId] = useState<string | null>(null);
+  const [togglingSourceId, setTogglingSourceId] = useState<string | null>(null);
+  const [togglingQaId, setTogglingQaId] = useState<string | null>(null);
   const [pendingConfirm, setPendingConfirm] = useState<
     | { kind: "source"; id: string; title: string; description: string }
     | { kind: "qa"; id: string; title: string; description: string }
@@ -174,7 +176,8 @@ function KnowledgePage() {
       .includes(search.trim().toLowerCase()),
   );
   if (sort === "title") matching.sort((a, b) => a.title.localeCompare(b.title));
-  if (sort === "status") matching.sort((a, b) => a.status.localeCompare(b.status));
+  else if (sort === "status") matching.sort((a, b) => a.status.localeCompare(b.status));
+  else matching.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   const pageCount = Math.max(1, Math.ceil(matching.length / 20));
   const currentPage = Math.min(page, pageCount - 1);
   const suggestions = useQuery({
@@ -211,13 +214,35 @@ function KnowledgePage() {
 
   async function handleAddSourceSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy) return;
+    const trimmedTitle = titleInput.trim();
+    const trimmedUrl = urlInput.trim();
+    if (sourceMode === "URL" || sourceMode === "SITEMAP") {
+      if (!trimmedUrl) {
+        toast.error(sourceMode === "SITEMAP" ? "Enter a sitemap URL." : "Enter a page URL.");
+        return;
+      }
+    } else if (sourceMode === "TEXT") {
+      if (!trimmedTitle) {
+        toast.error("Enter a title.");
+        return;
+      }
+      if (trimmedTitle.length < 2) {
+        toast.error("Title must be at least 2 characters.");
+        return;
+      }
+      if (textContent.trim().length < 10) {
+        toast.error("Add at least 10 characters of content.");
+        return;
+      }
+    }
     setBusy(true);
     try {
       if (sourceMode === "URL" || sourceMode === "SITEMAP") {
         await addUrlSource({
           data: {
-            url: urlInput.trim(),
-            title: titleInput.trim() || undefined,
+            url: trimmedUrl,
+            title: trimmedTitle || undefined,
             mode: sourceMode,
           },
         });
@@ -227,7 +252,7 @@ function KnowledgePage() {
       } else if (sourceMode === "TEXT") {
         await addTextSource({
           data: {
-            title: titleInput.trim(),
+            title: trimmedTitle,
             content: textContent.trim(),
           },
         });
@@ -287,6 +312,7 @@ function KnowledgePage() {
   }
 
   async function handleResync(documentId: string) {
+    if (syncingId !== null) return;
     setSyncingId(documentId);
     try {
       const res = await resyncDocumentSource({ data: { documentId } });
@@ -312,12 +338,15 @@ function KnowledgePage() {
   }
 
   async function handleToggleSource(doc: KnowledgeDocumentRow) {
+    if (togglingSourceId !== null || syncingId !== null) return;
+    const enabling = doc.status === "DISABLED";
+    setTogglingSourceId(doc.id);
     try {
       const updated = await setDocumentSourceEnabled({
-        data: { documentId: doc.id, enabled: doc.status === "DISABLED" },
+        data: { documentId: doc.id, enabled: enabling },
       });
       await refresh();
-      if (doc.status === "DISABLED") {
+      if (enabling) {
         if (updated.status === "FAILED") {
           toast.warning("Source enabled, but it still needs indexing. Retry sync.");
         } else {
@@ -328,26 +357,48 @@ function KnowledgePage() {
       }
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not update source.");
+    } finally {
+      setTogglingSourceId(null);
     }
   }
 
   async function handleSaveQa(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy) return;
+    const question = qaQuestion.trim();
+    const answer = qaAnswer.trim();
+    if (!question) {
+      toast.error("Enter a question.");
+      return;
+    }
+    if (question.length < 3) {
+      toast.error("Question must be at least 3 characters.");
+      return;
+    }
+    if (!answer) {
+      toast.error("Enter an answer.");
+      return;
+    }
+    if (answer.length < 3) {
+      toast.error("Answer must be at least 3 characters.");
+      return;
+    }
     setBusy(true);
     try {
       await upsertQaPair({
         data: {
           id: editingQaId ?? undefined,
-          question: qaQuestion.trim(),
-          answer: qaAnswer.trim(),
+          question,
+          answer,
           category: qaCategory.trim() || "GENERAL",
           enabled: qaEnabled,
         },
       });
+      const wasEditing = editingQaId !== null;
       resetQaForm();
       setComposerOpen(false);
       await refresh();
-      toast.success(editingQaId ? "Q&A updated." : "Q&A saved.");
+      toast.success(wasEditing ? "Q&A updated." : "Q&A saved.");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not save Q&A.");
     } finally {
@@ -355,7 +406,9 @@ function KnowledgePage() {
     }
   }
 
-  async function handleToggleQa(item: KnowledgeQaRow) {
+  async function handleToggleQa(item: KnowledgeQaRow, enabled: boolean) {
+    if (togglingQaId !== null) return;
+    setTogglingQaId(item.id);
     try {
       await upsertQaPair({
         data: {
@@ -363,12 +416,15 @@ function KnowledgePage() {
           question: item.question,
           answer: item.answer,
           category: item.category,
-          enabled: !item.enabled,
+          enabled,
         },
       });
       await refresh();
+      toast.success(enabled ? "Q&A enabled." : "Q&A disabled.");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not update Q&A.");
+    } finally {
+      setTogglingQaId(null);
     }
   }
 
@@ -414,7 +470,10 @@ function KnowledgePage() {
       </div>
 
       <div className="-mx-1 mt-5 flex items-center overflow-x-auto px-1">
-        <div className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-muted p-1">
+        <fieldset
+          aria-label="Knowledge views"
+          className="m-0 inline-flex shrink-0 items-center gap-0.5 rounded-full border-0 bg-muted p-1"
+        >
           <Button
             type="button"
             variant="ghost"
@@ -468,7 +527,7 @@ function KnowledgePage() {
               Suggestions
             </Button>
           )}
-        </div>
+        </fieldset>
       </div>
 
       {data.canManage && tab === "SUGGESTIONS" && (
@@ -487,7 +546,10 @@ function KnowledgePage() {
           ) : suggestions.data ? (
             <KnowledgeGaps gaps={suggestions.data.knowledgeGaps} />
           ) : (
-            <output className="flex min-h-[200px] items-center justify-center rounded-2xl bg-muted text-sm text-muted-foreground">
+            <output
+              aria-live="polite"
+              className="flex min-h-[200px] items-center justify-center rounded-2xl bg-muted text-sm text-muted-foreground"
+            >
               Loading suggestions…
             </output>
           )}
@@ -595,6 +657,7 @@ function KnowledgePage() {
                       disabled={busy}
                       accept=".md,.pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
                       onChange={(event) => void handleFileUpload(event.target.files)}
+                      aria-hidden="true"
                       className="sr-only"
                       tabIndex={-1}
                     />
@@ -618,7 +681,10 @@ function KnowledgePage() {
                     </div>
                     {uploadProgress && (
                       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-background px-3 py-2">
-                        <output className="min-w-0 text-xs break-all text-foreground">
+                        <output
+                          aria-live="polite"
+                          className="min-w-0 text-xs break-all text-foreground"
+                        >
                           {uploadProgress}
                         </output>
                         <Button
@@ -685,6 +751,10 @@ function KnowledgePage() {
                           id="knowledge-url"
                           type="text"
                           inputMode="url"
+                          autoCapitalize="none"
+                          autoComplete="off"
+                          spellCheck={false}
+                          maxLength={500}
                           required
                           placeholder={
                             sourceMode === "SITEMAP"
@@ -701,6 +771,7 @@ function KnowledgePage() {
                       <Button
                         type="button"
                         variant="secondary"
+                        disabled={busy}
                         onClick={() => {
                           if (!busy) setComposerOpen(false);
                         }}
@@ -732,6 +803,8 @@ function KnowledgePage() {
                     id="knowledge-qa-question"
                     type="text"
                     required
+                    minLength={3}
+                    maxLength={240}
                     placeholder="Do you offer emergency service?"
                     value={qaQuestion}
                     onChange={(event) => setQaQuestion(event.target.value)}
@@ -745,6 +818,8 @@ function KnowledgePage() {
                   <Textarea
                     id="knowledge-qa-answer"
                     required
+                    minLength={3}
+                    maxLength={2000}
                     rows={4}
                     placeholder="Yes, 24/7 for urgent repairs."
                     value={qaAnswer}
@@ -760,6 +835,7 @@ function KnowledgePage() {
                     <Input
                       id="knowledge-qa-category"
                       type="text"
+                      maxLength={40}
                       placeholder="General"
                       value={qaCategory}
                       onChange={(event) => setQaCategory(event.target.value)}
@@ -784,6 +860,7 @@ function KnowledgePage() {
                   <Button
                     type="button"
                     variant="secondary"
+                    disabled={busy}
                     onClick={() => {
                       resetQaForm();
                       setComposerOpen(false);
@@ -855,12 +932,12 @@ function KnowledgePage() {
                 >
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="rounded-xl bg-popover shadow-none ring-0">
+                <SelectContent className="rounded-xl bg-muted ">
                   {SORT_OPTIONS.map((option) => (
                     <SelectItem
                       key={option.value}
                       value={option.value}
-                      className="min-h-11 sm:min-h-8"
+                      className="min-h-11 rounded-lg focus:bg-background sm:min-h-8"
                     >
                       {option.label}
                     </SelectItem>
@@ -903,8 +980,10 @@ function KnowledgePage() {
                 doc.sourceType !== "TEXT" &&
                 (isUrl ||
                   doc.status === "FAILED" ||
+                  doc.status === "READY" ||
                   (doc.status === "PROCESSING" && staleProcessing));
               const syncing = syncingId === doc.id;
+              const toggling = togglingSourceId === doc.id;
               return (
                 <div
                   key={doc.id}
@@ -968,7 +1047,9 @@ function KnowledgePage() {
                         size="icon"
                         aria-label={`Sync ${doc.title}`}
                         disabled={
-                          syncingId !== null || (doc.status === "PROCESSING" && !staleProcessing)
+                          syncingId !== null ||
+                          togglingSourceId !== null ||
+                          (doc.status === "PROCESSING" && !staleProcessing)
                         }
                         onClick={() => void handleResync(doc.id)}
                         className="size-11 rounded-full text-muted-foreground hover:bg-accent hover:text-foreground sm:size-9"
@@ -982,12 +1063,16 @@ function KnowledgePage() {
                       size="icon"
                       aria-label={`${doc.status === "DISABLED" ? "Enable" : "Disable"} ${doc.title}`}
                       disabled={
-                        syncingId !== null || (doc.status === "PROCESSING" && !staleProcessing)
+                        syncingId !== null ||
+                        togglingSourceId !== null ||
+                        (doc.status === "PROCESSING" && !staleProcessing)
                       }
                       onClick={() => void handleToggleSource(doc)}
                       className="size-11 rounded-full text-muted-foreground hover:bg-accent hover:text-foreground sm:size-9"
                     >
-                      {doc.status === "DISABLED" ? (
+                      {toggling ? (
+                        <Loader2 className="size-4 animate-spin" />
+                      ) : doc.status === "DISABLED" ? (
                         <Play className="size-4" />
                       ) : (
                         <Pause className="size-4" />
@@ -998,6 +1083,7 @@ function KnowledgePage() {
                       variant="ghost"
                       size="icon"
                       aria-label={`Delete ${doc.title}`}
+                      disabled={syncing || toggling}
                       onClick={() =>
                         setPendingConfirm({
                           kind: "source",
@@ -1111,7 +1197,8 @@ function KnowledgePage() {
                     <Switch
                       aria-label={`${item.enabled ? "Disable" : "Enable"} Q&A: ${item.question}`}
                       checked={item.enabled}
-                      onCheckedChange={() => void handleToggleQa(item)}
+                      disabled={togglingQaId !== null}
+                      onCheckedChange={(checked) => void handleToggleQa(item, checked)}
                     />
                     <span className="w-6 text-xs font-medium text-muted-foreground">
                       {item.enabled ? "On" : "Off"}
@@ -1122,6 +1209,7 @@ function KnowledgePage() {
                     variant="ghost"
                     size="icon"
                     aria-label={`Edit Q&A: ${item.question}`}
+                    disabled={togglingQaId !== null}
                     onClick={() => startEditQa(item)}
                     className="size-11 rounded-full text-muted-foreground hover:bg-accent hover:text-foreground sm:size-9"
                   >
@@ -1132,6 +1220,7 @@ function KnowledgePage() {
                     variant="ghost"
                     size="icon"
                     aria-label={`Delete Q&A: ${item.question}`}
+                    disabled={togglingQaId !== null}
                     onClick={() =>
                       setPendingConfirm({
                         kind: "qa",
@@ -1205,8 +1294,23 @@ function SourceInspector({
         if (!open) onClose();
       }}
     >
-      <DialogContent className="max-h-[90dvh] gap-5 overflow-y-auto sm:max-w-2xl">
-        <DialogTitle className="pr-8 break-words">{doc.title}</DialogTitle>
+      <DialogContent
+        showCloseButton={false}
+        className="max-h-[90dvh] gap-5 overflow-y-auto sm:max-w-2xl"
+      >
+        <div className="flex items-start justify-between gap-3">
+          <DialogTitle className="min-w-0 break-words">{doc.title}</DialogTitle>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label="Close source details"
+            onClick={onClose}
+            className="size-11 shrink-0 rounded-full text-muted-foreground hover:bg-muted hover:text-foreground sm:size-9"
+          >
+            <X className="size-4" />
+          </Button>
+        </div>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
           <span
             className={cn(
@@ -1233,10 +1337,12 @@ function SourceInspector({
             className="flex flex-wrap gap-2"
             onSubmit={async (event) => {
               event.preventDefault();
-              if (saving || !title.trim()) return;
+              const nextTitle = title.trim();
+              if (saving || !nextTitle || nextTitle === doc.title) return;
               setSaving(true);
               try {
-                await renameSource({ data: { documentId: doc.id, title } });
+                await renameSource({ data: { documentId: doc.id, title: nextTitle } });
+                setTitle(nextTitle);
                 await refresh();
                 toast.success("Source renamed.");
               } catch {
@@ -1302,7 +1408,7 @@ function SourceInspector({
             type="button"
             variant="ghost"
             size="sm"
-            disabled={!offset}
+            disabled={!offset || query.isFetching}
             onClick={() => setOffset(offset - 5)}
             className="min-h-11 rounded-full px-3 text-xs font-medium sm:min-h-9"
           >
@@ -1313,7 +1419,7 @@ function SourceInspector({
             type="button"
             variant="ghost"
             size="sm"
-            disabled={!query.data?.more}
+            disabled={!query.data?.more || query.isFetching}
             onClick={() => setOffset(offset + 5)}
             className="min-h-11 rounded-full px-3 text-xs font-medium sm:min-h-9"
           >

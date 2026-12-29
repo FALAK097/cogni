@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { requireDashboardContext } from "@/lib/auth/dashboard-context";
@@ -16,24 +16,29 @@ export type NotificationItem = {
 
 export const listNotifications = createServerFn({ method: "GET" }).handler(async () => {
   const { db, workspace, session } = await requireDashboardContext();
-  const rows = await db
-    .select({
-      id: notificationTable.id,
-      type: notificationTable.type,
-      title: notificationTable.title,
-      body: notificationTable.body,
-      readAt: notificationTable.readAt,
-      createdAt: notificationTable.createdAt,
-    })
-    .from(notificationTable)
-    .where(
-      and(
-        eq(notificationTable.workspaceId, workspace.id),
-        eq(notificationTable.userId, session.user.id),
-      ),
-    )
-    .orderBy(desc(notificationTable.createdAt))
-    .limit(30);
+  const scope = and(
+    eq(notificationTable.workspaceId, workspace.id),
+    eq(notificationTable.userId, session.user.id),
+  );
+  const [rows, unreadRows] = await Promise.all([
+    db
+      .select({
+        id: notificationTable.id,
+        type: notificationTable.type,
+        title: notificationTable.title,
+        body: notificationTable.body,
+        readAt: notificationTable.readAt,
+        createdAt: notificationTable.createdAt,
+      })
+      .from(notificationTable)
+      .where(scope)
+      .orderBy(desc(notificationTable.createdAt))
+      .limit(30),
+    db
+      .select({ count: sql<number>`count(*)` })
+      .from(notificationTable)
+      .where(and(scope, isNull(notificationTable.readAt))),
+  ]);
 
   const items: NotificationItem[] = rows.map((row) => ({
     ...row,
@@ -41,7 +46,7 @@ export const listNotifications = createServerFn({ method: "GET" }).handler(async
   }));
   return {
     items,
-    unreadCount: items.filter((item) => !item.readAt).length,
+    unreadCount: Number(unreadRows[0]?.count ?? 0),
   };
 });
 

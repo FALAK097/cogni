@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-import { Search } from "@/components/icons";
+import { Search, X } from "@/components/icons";
 import { Input } from "@/components/ui/input";
 import {
   listIntegrations,
@@ -14,6 +14,7 @@ import {
 } from "@/features/integrations/actions/server-fn";
 import {
   IntegrationGrid,
+  integrationDescription,
   integrationGroup,
 } from "@/features/integrations/components/integration-grid";
 import { IntegrationDrawer } from "@/features/integrations/components/integration-drawer";
@@ -50,7 +51,7 @@ export function IntegrationsPage({
 }) {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
-  const [selectedPack, setSelectedPack] = useState<IntegrationPackRow | null>(null);
+  const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const { data: overview } = useQuery({
@@ -96,7 +97,10 @@ export function IntegrationsPage({
     () =>
       overview.packs.filter((pack) => {
         if (!normalizedSearch) return true;
-        return `${pack.name} ${pack.slug} ${integrationGroup(pack.slug)}`
+        return `${pack.name} ${pack.slug} ${integrationGroup(pack.slug)} ${integrationDescription(
+          pack.slug,
+          pack.name,
+        )}`
           .toLowerCase()
           .includes(normalizedSearch);
       }),
@@ -106,9 +110,12 @@ export function IntegrationsPage({
     group,
     packs: filteredPacks.filter((pack) => integrationGroup(pack.slug) === group),
   })).filter((entry) => entry.packs.length > 0);
+  const selectedPack = selectedSlug
+    ? (overview.packs.find((pack) => pack.slug === selectedSlug) ?? null)
+    : null;
 
   function openPack(pack: IntegrationPackRow) {
-    setSelectedPack(pack);
+    setSelectedSlug(pack.slug);
     setDrawerOpen(true);
   }
 
@@ -126,41 +133,61 @@ export function IntegrationsPage({
       </div>
 
       <div className="relative mt-5 max-w-md">
-        <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Search
+          className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+          aria-hidden="true"
+        />
         <Input
           type="search"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           placeholder="Search integrations"
           aria-label="Search integrations"
-          className="h-11 min-h-11 rounded-xl bg-muted pr-3 pl-10 text-base sm:text-sm"
+          className="h-11 min-h-11 rounded-xl bg-muted pr-11 pl-10 text-base [&::-webkit-search-cancel-button]:hidden sm:text-sm"
         />
+        {search && (
+          <button
+            type="button"
+            aria-label="Clear search"
+            onClick={() => setSearch("")}
+            className="absolute top-1/2 right-0 flex size-11 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-foreground/10 hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none motion-reduce:active:scale-100"
+          >
+            <X className="size-4" aria-hidden="true" />
+          </button>
+        )}
       </div>
 
       {!overview.configured && (
         <p className="mt-4 text-sm font-medium text-muted-foreground">Composio not configured.</p>
       )}
+      {!overview.isOwner && (
+        <p className="mt-2 text-sm text-muted-foreground">
+          Only workspace owners can connect apps.
+        </p>
+      )}
 
       <div className="mt-6 space-y-8">
         {grouped.length === 0 ? (
-          <p className="py-10 text-sm text-muted-foreground">No integrations found.</p>
+          <output className="block py-10 text-sm text-muted-foreground">
+            No integrations found.
+          </output>
         ) : (
-          grouped.map((entry) => (
-            <section key={entry.group} aria-labelledby={`integrations-${entry.group}`}>
-              <h2
-                id={`integrations-${entry.group}`}
-                className="mb-3 text-xs font-semibold text-muted-foreground"
-              >
-                {entry.group}
-              </h2>
-              <IntegrationGrid
-                packs={entry.packs}
-                configured={overview.configured}
-                isOwner={overview.isOwner}
-                onSelect={openPack}
-              />
-            </section>
-          ))
+          grouped.map((entry) => {
+            const headingId = `integrations-${entry.group.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+            return (
+              <section key={entry.group} aria-labelledby={headingId}>
+                <h2 id={headingId} className="mb-3 text-xs font-semibold text-muted-foreground">
+                  {entry.group}
+                </h2>
+                <IntegrationGrid
+                  packs={entry.packs}
+                  configured={overview.configured}
+                  isOwner={overview.isOwner}
+                  onSelect={openPack}
+                />
+              </section>
+            );
+          })
         )}
       </div>
 

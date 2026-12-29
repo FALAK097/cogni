@@ -43,7 +43,10 @@ export function ConfirmDialog({
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel className="min-h-11 rounded-xl border-0 sm:min-h-10">
+          <AlertDialogCancel
+            disabled={pending}
+            className="min-h-11 rounded-xl border-0 sm:min-h-10"
+          >
             {cancelLabel}
           </AlertDialogCancel>
           <AlertDialogAction

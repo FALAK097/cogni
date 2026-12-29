@@ -35,7 +35,10 @@ export function Inspector({
   return (
     <div className="flex h-full min-h-0 w-full flex-col bg-surface-subtle">
       <div className="flex shrink-0 items-center justify-between gap-2 px-4 pt-3 pb-2">
-        <div className="inline-flex min-w-0 flex-1 items-center gap-0.5 rounded-xl bg-muted p-0.5">
+        <fieldset
+          aria-label="Inspector sections"
+          className="m-0 inline-flex min-w-0 flex-1 items-center gap-0.5 rounded-xl border-0 bg-muted p-0.5"
+        >
           <button
             type="button"
             aria-pressed={tab === "details"}
@@ -43,8 +46,8 @@ export function Inspector({
             className={cn(
               "min-h-11 flex-1 rounded-lg px-3 text-xs font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8",
               tab === "details"
-                ? "bg-background font-semibold text-foreground"
-                : "text-muted-foreground hover:text-foreground",
+                ? "bg-primary font-semibold text-primary-foreground hover:bg-primary-hover"
+                : "text-muted-foreground hover:bg-accent hover:text-foreground",
             )}
           >
             Details
@@ -56,19 +59,19 @@ export function Inspector({
             className={cn(
               "min-h-11 flex-1 rounded-lg px-3 text-xs font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8",
               tab === "cogni"
-                ? "bg-background font-semibold text-foreground"
-                : "text-muted-foreground hover:text-foreground",
+                ? "bg-primary font-semibold text-primary-foreground hover:bg-primary-hover"
+                : "text-muted-foreground hover:bg-accent hover:text-foreground",
             )}
           >
             Cogni
           </button>
-        </div>
+        </fieldset>
         {onClose && (
           <button
             type="button"
             aria-label="Close details"
             onClick={onClose}
-            className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:size-8"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-accent hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:size-8"
           >
             <X className="size-4" aria-hidden="true" />
           </button>
@@ -174,7 +177,7 @@ function DetailsTab({ detail }: { detail: InboxConversationDetail }) {
           {contact.email && (
             <a
               href={`mailto:${contact.email}`}
-              className="flex items-start gap-2 text-xs text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              className="flex items-start gap-2 text-xs text-muted-foreground transition-[color] duration-150 ease-out hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
               <Mail className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
               <span className="min-w-0 break-all">{contact.email}</span>
@@ -183,7 +186,7 @@ function DetailsTab({ detail }: { detail: InboxConversationDetail }) {
           {contact.phone && (
             <a
               href={`tel:${contact.phone.replace(/[^\d+]/g, "")}`}
-              className="flex items-start gap-2 text-xs text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              className="flex items-start gap-2 text-xs text-muted-foreground transition-[color] duration-150 ease-out hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
               <Phone className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
               <span className="min-w-0 break-all">{contact.phone}</span>
@@ -251,12 +254,14 @@ function DetailsTab({ detail }: { detail: InboxConversationDetail }) {
                   type="button"
                   disabled={priorityMutation.isPending}
                   aria-pressed={active}
-                  onClick={() => priorityMutation.mutate(priority)}
+                  onClick={() => {
+                    if (!active && !priorityMutation.isPending) priorityMutation.mutate(priority);
+                  }}
                   className={cn(
                     "min-h-11 rounded-full px-2.5 text-[11px] font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-60 md:min-h-8",
                     active
-                      ? "bg-primary font-semibold text-primary-foreground"
-                      : "bg-muted text-muted-foreground hover:text-foreground",
+                      ? "bg-primary font-semibold text-primary-foreground hover:bg-primary-hover"
+                      : "bg-muted text-muted-foreground hover:bg-accent hover:text-foreground",
                   )}
                 >
                   {formatEnumLabel(priority)}
@@ -271,7 +276,9 @@ function DetailsTab({ detail }: { detail: InboxConversationDetail }) {
             <Pill
               key={label}
               tone="muted"
-              onRemove={() => labelMutation.mutate(label)}
+              onRemove={() => {
+                if (!labelMutation.isPending) labelMutation.mutate(label);
+              }}
               removeLabel={`Remove ${label} label`}
             >
               {label}
@@ -368,9 +375,9 @@ function CogniTab({ detail }: { detail: InboxConversationDetail }) {
           </p>
         ) : (
           <div className="space-y-1.5">
-            {citations.map((citation) => (
+            {citations.map((citation, index) => (
               <details
-                key={citation.documentId}
+                key={`${citation.documentId}-${index}`}
                 className="group rounded-lg bg-muted px-2.5 py-1.5 text-xs text-muted-foreground"
               >
                 <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 outline-none focus-visible:ring-2 focus-visible:ring-ring md:min-h-0 [&::-webkit-details-marker]:hidden">

@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import type { ReactNode } from "react";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
 
 import { CogniMascot } from "@/components/brand/cogni-mascot";
 import { ChatSurface } from "@/features/widget-chat/ChatSurface";
@@ -12,14 +13,18 @@ type EmbedSearch = {
   embedded?: boolean;
 };
 
+function toBooleanFlag(value: unknown) {
+  return value === true || value === 1 || value === "1" || value === "true";
+}
+
 export const Route = createFileRoute("/embed/$publicKey")({
   validateSearch: (search: Record<string, unknown>): EmbedSearch => {
     return {
       hostname: typeof search.hostname === "string" ? search.hostname : undefined,
       pageUrl: typeof search.pageUrl === "string" ? search.pageUrl : undefined,
       referrer: typeof search.referrer === "string" ? search.referrer : undefined,
-      preview: search.preview === "1" || search.preview === 1 || search.preview === true,
-      embedded: search.embedded === "1" || search.embedded === 1 || search.embedded === true,
+      preview: toBooleanFlag(search.preview),
+      embedded: toBooleanFlag(search.embedded),
     };
   },
   loaderDeps: ({ search }) => ({
@@ -35,6 +40,8 @@ export const Route = createFileRoute("/embed/$publicKey")({
       },
     }),
   component: EmbedPage,
+  pendingComponent: EmbedPending,
+  errorComponent: EmbedError,
 });
 
 const REASON_COPY: Record<string, string> = {
@@ -45,6 +52,52 @@ const REASON_COPY: Record<string, string> = {
   forbidden: "Preview access denied.",
 };
 
+function EmbedShell({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex h-dvh w-full flex-col items-center justify-center bg-white px-6 text-center text-[#121a36]">
+      {children}
+    </div>
+  );
+}
+
+function EmbedPending() {
+  return (
+    <EmbedShell>
+      <output className="flex items-center gap-1.5">
+        <span className="sr-only">Loading chat…</span>
+        <span aria-hidden="true" className="size-2 animate-pulse rounded-full bg-black/25" />
+        <span
+          aria-hidden="true"
+          className="size-2 animate-pulse rounded-full bg-black/25 [animation-delay:120ms]"
+        />
+        <span
+          aria-hidden="true"
+          className="size-2 animate-pulse rounded-full bg-black/25 [animation-delay:240ms]"
+        />
+      </output>
+    </EmbedShell>
+  );
+}
+
+function EmbedError() {
+  const router = useRouter();
+  return (
+    <EmbedShell>
+      <CogniMascot size={40} mood="idle" trackCursor={false} />
+      <p role="alert" className="mt-3 text-sm font-medium">
+        This chat is not available.
+      </p>
+      <button
+        type="button"
+        onClick={() => void router.invalidate()}
+        className="mt-3 inline-flex min-h-11 items-center justify-center rounded-xl bg-black/[0.055] px-4 text-sm font-medium transition-[background-color,transform] duration-150 ease-out hover:bg-black/[0.09] focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97]"
+      >
+        Try again
+      </button>
+    </EmbedShell>
+  );
+}
+
 function EmbedPage() {
   const result = Route.useLoaderData();
   const search = Route.useSearch();
@@ -52,19 +105,19 @@ function EmbedPage() {
 
   if (!result.ok) {
     return (
-      <div className="flex h-dvh w-full flex-col items-center justify-center bg-background px-6 text-center">
+      <EmbedShell>
         <CogniMascot size={40} mood="idle" trackCursor={false} />
-        <p className="mt-3 text-sm font-medium text-foreground">
+        <p role="alert" className="mt-3 text-sm font-medium">
           {REASON_COPY[result.reason] ?? "This chat is not available."}
         </p>
-      </div>
+      </EmbedShell>
     );
   }
 
   return (
     <div
       className="h-dvh w-full overflow-hidden bg-white"
-      style={{ backgroundColor: result.config.backgroundColor }}
+      style={{ backgroundColor: result.config.backgroundColor || "#ffffff" }}
     >
       <ChatSurface
         publicKey={publicKey}

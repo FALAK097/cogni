@@ -22,7 +22,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { getConversationChannelLabel } from "@/features/conversations/channel-label";
 import { SNOOZE_PRESET_OPTIONS, type SnoozePreset } from "@/features/conversations/snooze-schedule";
 import { cn } from "@/lib/utils";
@@ -164,12 +170,12 @@ export function ConversationThread({
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col">
       <header className="shrink-0 bg-background px-3 pt-2.5 pb-2.5 md:px-6 md:pt-3.5">
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
           <button
             type="button"
             onClick={onBack}
             aria-label="Back to inbox"
-            className="flex size-11 shrink-0 items-center justify-center rounded-full text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-muted active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:hidden"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-accent active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:hidden"
           >
             <ArrowLeft className="size-5" aria-hidden="true" />
           </button>
@@ -183,7 +189,7 @@ export function ConversationThread({
             shape="circle"
           />
 
-          <div className="min-w-0 flex-1">
+          <div className="min-w-[7rem] flex-1">
             <h2 className="truncate font-display text-[15px] font-semibold tracking-tight text-foreground">
               {detail.contact.name}
             </h2>
@@ -192,7 +198,7 @@ export function ConversationThread({
             </p>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1">
+          <div className="ml-auto flex shrink-0 items-center gap-1">
             {!isClosed &&
               (detail.aiPaused ? (
                 <button
@@ -249,11 +255,9 @@ export function ConversationThread({
                   </button>
                 }
               />
-              <DropdownMenuContent
-                align="end"
-                className="w-56 border-0 bg-popover shadow-none ring-0"
-              >
+              <DropdownMenuContent align="end" className="w-56 border-0 bg-muted ">
                 <DropdownMenuItem
+                  disabled={actionMutation.isPending}
                   className="min-h-11 md:min-h-10"
                   onClick={() => actionMutation.mutate({ action: "assign", memberId: null })}
                 >
@@ -270,6 +274,7 @@ export function ConversationThread({
                 {detail.members.map((member) => (
                   <DropdownMenuItem
                     key={member.id}
+                    disabled={actionMutation.isPending}
                     className="min-h-11 md:min-h-10"
                     onClick={() => actionMutation.mutate({ action: "assign", memberId: member.id })}
                   >
@@ -301,10 +306,7 @@ export function ConversationThread({
                   </button>
                 }
               />
-              <DropdownMenuContent
-                align="end"
-                className="w-64 border-0 bg-popover p-1.5 shadow-none ring-0"
-              >
+              <DropdownMenuContent align="end" className="w-64 border-0 bg-muted p-1.5 ">
                 <DropdownMenuLabel className="px-3 py-1.5 text-[11px] font-semibold text-muted-foreground">
                   Macros
                 </DropdownMenuLabel>
@@ -394,7 +396,9 @@ export function ConversationThread({
             <Pill
               key={label}
               tone="accent"
-              onRemove={() => labelMutation.mutate({ label, action: "remove" })}
+              onRemove={() => {
+                if (!labelMutation.isPending) labelMutation.mutate({ label, action: "remove" });
+              }}
               removeLabel={`Remove ${label} label`}
             >
               {label}
@@ -423,12 +427,13 @@ export function ConversationThread({
         <SheetContent
           side="right"
           showCloseButton={false}
-          className="w-[320px] max-w-[92vw] border-0 bg-surface-subtle p-0 shadow-none ring-0 sm:max-w-[340px]"
+          className="w-[320px] max-w-[92vw] border-0 bg-surface-subtle p-0 sm:max-w-[340px]"
         >
           <SheetHeader className="sr-only">
             <SheetTitle>Conversation details</SheetTitle>
+            <SheetDescription>Contact, conversation and AI context</SheetDescription>
           </SheetHeader>
-          <Inspector detail={detail} onClose={() => setDetailsOpen(false)} />
+          <Inspector key={detail.id} detail={detail} onClose={() => setDetailsOpen(false)} />
         </SheetContent>
       </Sheet>
     </div>

@@ -189,12 +189,14 @@ export function ImportLeadsDialog({
 }) {
   const queryClient = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const parseTokenRef = useRef(0);
   const [fileName, setFileName] = useState<string | null>(null);
   const [rows, setRows] = useState<ImportRow[]>([]);
   const [skipped, setSkipped] = useState(0);
   const [parsing, setParsing] = useState(false);
 
   function reset() {
+    parseTokenRef.current += 1;
     setFileName(null);
     setRows([]);
     setSkipped(0);
@@ -221,21 +223,27 @@ export function ImportLeadsDialog({
   });
 
   async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
+    const input = event.currentTarget;
+    const file = input.files?.[0];
     if (!file) return;
+    const token = ++parseTokenRef.current;
     setParsing(true);
+    setFileName(null);
+    setRows([]);
+    setSkipped(0);
     try {
       const text = await file.text();
+      if (parseTokenRef.current !== token) return;
       const parsed = buildImportRows(text);
       setFileName(file.name);
       setRows(parsed.rows);
       setSkipped(parsed.skipped);
       if (parsed.rows.length === 0) toast.error("No valid rows found in CSV.");
     } catch {
-      toast.error("Could not read CSV file.");
+      if (parseTokenRef.current === token) toast.error("Could not read CSV file.");
     } finally {
-      setParsing(false);
-      event.target.value = "";
+      if (parseTokenRef.current === token) setParsing(false);
+      input.value = "";
     }
   }
 
@@ -245,7 +253,7 @@ export function ImportLeadsDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="gap-4 rounded-xl bg-popover p-5 shadow-none ring-0 sm:max-w-md"
+        className="gap-4 rounded-xl bg-popover p-5 sm:max-w-md"
       >
         <DialogHeader className="flex-row items-center justify-between gap-3 space-y-0">
           <div className="min-w-0">
@@ -262,9 +270,9 @@ export function ImportLeadsDialog({
             size="icon"
             aria-label="Close"
             onClick={() => handleOpenChange(false)}
-            className="size-11 shrink-0 text-muted-foreground hover:bg-muted hover:text-foreground sm:size-9"
+            className="size-11 shrink-0 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring sm:size-9"
           >
-            <X className="size-4" />
+            <X className="size-4" aria-hidden="true" />
           </Button>
         </DialogHeader>
 
@@ -291,7 +299,7 @@ export function ImportLeadsDialog({
               variant="secondary"
               disabled={busy}
               onClick={() => fileInputRef.current?.click()}
-              className="min-h-11 gap-2 px-4 text-sm sm:min-h-10"
+              className="min-h-11 gap-2 px-4 text-sm focus-visible:ring-ring sm:min-h-10"
             >
               {parsing ? (
                 <Loader2 className="size-4 animate-spin" aria-hidden="true" />
@@ -306,8 +314,14 @@ export function ImportLeadsDialog({
             <div className="rounded-lg bg-muted px-3 py-2.5 text-sm text-foreground">
               <div className="truncate text-xs text-muted-foreground">{fileName}</div>
               <div className="mt-0.5 tabular-nums">
-                <span className="font-medium">{rows.length}</span>{" "}
-                {rows.length === 1 ? "row" : "rows"} ready
+                {rows.length === 0 ? (
+                  <span className="font-medium text-destructive">No valid rows</span>
+                ) : (
+                  <>
+                    <span className="font-medium">{rows.length}</span>{" "}
+                    {rows.length === 1 ? "row" : "rows"} ready
+                  </>
+                )}
                 {skipped > 0 && <span className="text-muted-foreground"> · {skipped} skipped</span>}
               </div>
             </div>
@@ -317,19 +331,20 @@ export function ImportLeadsDialog({
             <Button
               type="button"
               variant="secondary"
-              disabled={mutation.isPending}
+              disabled={busy}
               onClick={() => handleOpenChange(false)}
-              className="min-h-11 px-4 text-sm sm:min-h-10"
+              className="min-h-11 px-4 text-sm focus-visible:ring-ring sm:min-h-10"
             >
               Cancel
             </Button>
             <Button
               type="button"
               disabled={rows.length === 0 || busy}
+              aria-busy={mutation.isPending}
               onClick={() => mutation.mutate()}
-              className="min-h-11 gap-2 px-5 text-sm sm:min-h-10"
+              className="min-h-11 gap-2 px-5 text-sm focus-visible:ring-ring sm:min-h-10"
             >
-              {mutation.isPending && <Loader2 className="size-4 animate-spin" />}
+              {mutation.isPending && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
               Import
             </Button>
           </DialogFooter>

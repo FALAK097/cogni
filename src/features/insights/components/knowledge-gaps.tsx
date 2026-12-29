@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type KeyboardEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
@@ -49,7 +49,10 @@ export function KnowledgeGaps({ gaps }: { gaps: KnowledgeGapSummary }) {
   const queryClient = useQueryClient();
   const [tab, setTab] = useState<GapTab>("OPEN");
   const [answerTarget, setAnswerTarget] = useState<KnowledgeGapItem | null>(null);
-  const [busyQuestion, setBusyQuestion] = useState<string | null>(null);
+  const [busy, setBusy] = useState<{
+    question: string;
+    status: KnowledgeGapReviewStatus;
+  } | null>(null);
 
   const statusMutation = useMutation({
     mutationFn: async (input: { question: string; status: KnowledgeGapReviewStatus }) => {
@@ -74,12 +77,25 @@ export function KnowledgeGaps({ gaps }: { gaps: KnowledgeGapSummary }) {
   });
 
   function handleStatus(gap: KnowledgeGapItem, status: KnowledgeGapReviewStatus) {
-    if (busyQuestion) return;
-    setBusyQuestion(gap.question);
-    statusMutation.mutate(
-      { question: gap.question, status },
-      { onSettled: () => setBusyQuestion(null) },
-    );
+    if (busy) return;
+    setBusy({ question: gap.question, status });
+    statusMutation.mutate({ question: gap.question, status }, { onSettled: () => setBusy(null) });
+  }
+
+  function handleTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    let nextIndex: number | null = null;
+    if (event.key === "ArrowRight") nextIndex = (index + 1) % TABS.length;
+    else if (event.key === "ArrowLeft") nextIndex = (index - 1 + TABS.length) % TABS.length;
+    else if (event.key === "Home") nextIndex = 0;
+    else if (event.key === "End") nextIndex = TABS.length - 1;
+    if (nextIndex === null) return;
+    const next = TABS[nextIndex];
+    if (!next) return;
+    event.preventDefault();
+    setTab(next.value);
+    const tabs =
+      event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+    tabs?.[nextIndex]?.focus();
   }
 
   const items = tabItems(gaps, tab);
@@ -95,7 +111,7 @@ export function KnowledgeGaps({ gaps }: { gaps: KnowledgeGapSummary }) {
           role="tablist"
           aria-label="Knowledge gap status"
         >
-          {TABS.map((entry) => {
+          {TABS.map((entry, index) => {
             const active = tab === entry.value;
             return (
               <Button
@@ -103,13 +119,17 @@ export function KnowledgeGaps({ gaps }: { gaps: KnowledgeGapSummary }) {
                 type="button"
                 variant="ghost"
                 role="tab"
+                id={`gap-tab-${entry.value.toLowerCase()}`}
+                aria-controls="gap-tabpanel"
                 aria-selected={active}
+                tabIndex={active ? 0 : -1}
+                onKeyDown={(event) => handleTabKeyDown(event, index)}
                 onClick={() => setTab(entry.value)}
                 className={cn(
                   "min-h-11 shrink-0 rounded-full px-3 text-xs font-medium sm:min-h-8",
                   active
                     ? "bg-background text-foreground hover:bg-background"
-                    : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                    : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground",
                 )}
               >
                 {entry.label} {tabCount(gaps, entry.value)}
@@ -119,98 +139,123 @@ export function KnowledgeGaps({ gaps }: { gaps: KnowledgeGapSummary }) {
         </div>
       </div>
 
-      {items.length === 0 ? (
-        <EmptyState
-          mode="inline"
-          icon={BookOpen}
-          title={
-            tab === "OPEN"
-              ? "No open gaps."
-              : tab === "RESOLVED"
-                ? "No resolved gaps."
-                : "No ignored gaps."
-          }
-          className="min-h-0 pt-6 pb-2"
-        />
-      ) : (
-        <ul className="mt-2 -mx-2 space-y-0.5">
-          {items.map((gap) => {
-            const busy = busyQuestion === gap.question;
-            const actionsDisabled = busy || busyQuestion !== null;
-            return (
-              <li
-                key={gap.question}
-                className="flex flex-col gap-2.5 rounded-lg px-2 py-3 transition-[background-color] duration-150 ease-out hover:bg-muted sm:flex-row sm:items-center sm:justify-between sm:gap-4"
-              >
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium break-words text-foreground">{gap.question}</p>
-                  <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
-                    <span className="font-medium text-foreground tabular-nums">
-                      {gap.count} {gap.count === 1 ? "ask" : "asks"}
-                    </span>
-                    {gap.signals.map((signal) => (
-                      <span
-                        key={signal}
-                        className={cn(
-                          "font-medium",
-                          signal === "UNANSWERED" ? "text-tag-fg" : "text-muted-foreground",
-                        )}
-                      >
-                        {SIGNAL_LABEL[signal]}
+      <div id="gap-tabpanel" role="tabpanel" aria-labelledby={`gap-tab-${tab.toLowerCase()}`}>
+        {items.length === 0 ? (
+          <EmptyState
+            mode="inline"
+            icon={BookOpen}
+            title={
+              tab === "OPEN"
+                ? "No open gaps."
+                : tab === "RESOLVED"
+                  ? "No resolved gaps."
+                  : "No ignored gaps."
+            }
+            className="min-h-0 pt-6 pb-2"
+          />
+        ) : (
+          <ul className="mt-2 -mx-2 space-y-0.5">
+            {items.map((gap) => {
+              const rowBusy = busy?.question === gap.question;
+              const busyStatus = rowBusy ? busy?.status : undefined;
+              const actionsDisabled = rowBusy || busy !== null;
+              return (
+                <li
+                  key={gap.question}
+                  aria-busy={rowBusy || undefined}
+                  className="flex flex-col gap-2.5 rounded-lg px-2 py-3 transition-[background-color] duration-150 ease-out hover:bg-muted sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium break-words text-foreground">
+                      {gap.question}
+                    </p>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
+                      <span className="font-medium text-foreground tabular-nums">
+                        {gap.count} {gap.count === 1 ? "ask" : "asks"}
                       </span>
-                    ))}
-                    <span className="tabular-nums">{formatAskedAt(gap.askedAt)}</span>
+                      {gap.signals.map((signal) => (
+                        <span
+                          key={signal}
+                          className={cn(
+                            "rounded-md px-1.5 py-0.5 font-medium",
+                            signal === "UNANSWERED"
+                              ? "bg-tag-bg text-tag-fg"
+                              : "bg-muted text-muted-foreground",
+                          )}
+                        >
+                          {SIGNAL_LABEL[signal]}
+                        </span>
+                      ))}
+                      <span className="tabular-nums">{formatAskedAt(gap.askedAt)}</span>
+                    </div>
                   </div>
-                </div>
 
-                <div className="flex shrink-0 flex-wrap items-center gap-1 self-end sm:self-auto">
-                  {tab === "OPEN" ? (
-                    <>
-                      <Button
-                        type="button"
-                        onClick={() => setAnswerTarget(gap)}
-                        className="min-h-11 px-3.5 text-xs font-medium sm:min-h-9"
-                      >
-                        Add answer
-                      </Button>
+                  <div className="flex shrink-0 flex-wrap items-center gap-1 self-end sm:self-auto">
+                    {tab === "OPEN" ? (
+                      <>
+                        <Button
+                          type="button"
+                          disabled={busy !== null}
+                          onClick={() => setAnswerTarget(gap)}
+                          className="min-h-11 px-3.5 text-xs font-medium sm:min-h-9"
+                        >
+                          Add answer
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          disabled={actionsDisabled}
+                          onClick={() => handleStatus(gap, "RESOLVED")}
+                          className="min-h-11 px-3 text-xs font-medium text-foreground hover:bg-muted sm:min-h-9"
+                        >
+                          {busyStatus === "RESOLVED" && (
+                            <Loader2
+                              className="size-3.5 animate-spin motion-reduce:animate-none"
+                              aria-hidden="true"
+                            />
+                          )}
+                          Resolve
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          disabled={actionsDisabled}
+                          onClick={() => handleStatus(gap, "IGNORED")}
+                          className="min-h-11 px-3 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground sm:min-h-9"
+                        >
+                          {busyStatus === "IGNORED" && (
+                            <Loader2
+                              className="size-3.5 animate-spin motion-reduce:animate-none"
+                              aria-hidden="true"
+                            />
+                          )}
+                          Ignore
+                        </Button>
+                      </>
+                    ) : (
                       <Button
                         type="button"
                         variant="ghost"
                         disabled={actionsDisabled}
-                        onClick={() => handleStatus(gap, "RESOLVED")}
+                        onClick={() => handleStatus(gap, "OPEN")}
                         className="min-h-11 px-3 text-xs font-medium text-foreground hover:bg-muted sm:min-h-9"
                       >
-                        {busy && <Loader2 className="size-3.5 animate-spin" />}
-                        Resolve
+                        {busyStatus === "OPEN" && (
+                          <Loader2
+                            className="size-3.5 animate-spin motion-reduce:animate-none"
+                            aria-hidden="true"
+                          />
+                        )}
+                        Reopen
                       </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        disabled={actionsDisabled}
-                        onClick={() => handleStatus(gap, "IGNORED")}
-                        className="min-h-11 px-3 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground sm:min-h-9"
-                      >
-                        Ignore
-                      </Button>
-                    </>
-                  ) : (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      disabled={actionsDisabled}
-                      onClick={() => handleStatus(gap, "OPEN")}
-                      className="min-h-11 px-3 text-xs font-medium text-foreground hover:bg-muted sm:min-h-9"
-                    >
-                      {busy && <Loader2 className="size-3.5 animate-spin" />}
-                      Reopen
-                    </Button>
-                  )}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
 
       {answerTarget && (
         <AddAnswerDialog

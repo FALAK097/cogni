@@ -4,6 +4,15 @@ import { LegalPage, LegalSection, legalLinkClass } from "@/components/marketing/
 import { BRAND } from "@/lib/brand";
 
 export const Route = createFileRoute("/terms")({
+  head: () => ({
+    meta: [
+      { title: "Terms of Service — Cogni" },
+      {
+        name: "description",
+        content: "Terms for using Cogni workspaces, AI agents and embedded support widgets.",
+      },
+    ],
+  }),
   component: TermsPage,
 });
 

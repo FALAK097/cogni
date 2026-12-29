@@ -171,6 +171,12 @@ function readableInk(hex: string): string {
   return luminance > 0.62 ? "#121a36" : "#ffffff";
 }
 
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
 function mapHistory(messages: HistoryMessage[]): ChatMessage[] {
   return messages.map((message) => {
     const firstDocument = message.metadata?.documents?.[0];
@@ -258,9 +264,9 @@ function IntakeField({
   onChange: (value: string) => void;
 }) {
   const inputId = useId();
-  const labelClass = "block text-xs font-medium text-black/65";
+  const labelClass = "block text-xs font-medium text-current/65";
   const commonClass =
-    "h-11 min-h-11 w-full rounded-xl border-0 bg-white/85 px-3 text-base text-[#121a36] shadow-none placeholder:text-black/35 focus-visible:ring-2 focus-visible:ring-current sm:text-sm md:text-sm";
+    "h-11 min-h-11 w-full rounded-xl border-0 bg-white/85 px-3 text-base text-[#121a36] shadow-none placeholder:text-current/35 focus-visible:ring-2 focus-visible:ring-current sm:text-sm md:text-sm";
 
   if (field.type === "select") {
     return (
@@ -278,11 +284,11 @@ function IntakeField({
           <SelectTrigger
             aria-labelledby={`${inputId}-label`}
             aria-required={required}
-            className="h-11 w-full min-w-0 rounded-xl border-0 bg-white/85 px-3 text-base text-[#121a36] shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-current data-[size=default]:h-11 sm:text-sm"
+            className="h-11 w-full min-w-0 rounded-xl border-0 bg-white/85 px-3 text-base text-[#121a36] shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-current data-placeholder:text-black/45 data-[size=default]:h-11 sm:text-sm"
           >
             <SelectValue placeholder="Select" />
           </SelectTrigger>
-          <SelectContent className="rounded-xl bg-white shadow-none ring-0">
+          <SelectContent className="rounded-xl bg-white text-[#121a36] ">
             {(field.options ?? []).map((option) => (
               <SelectItem key={option} value={option} className="min-h-11 sm:min-h-9">
                 {option}
@@ -391,7 +397,10 @@ export function ChatSurface({
   const [csatSubmitting, setCsatSubmitting] = useState(false);
   const [csatError, setCsatError] = useState<string | null>(null);
   const [csatMessage, setCsatMessage] = useState<string | null>(null);
-  const scrollEndRef = useRef<HTMLDivElement>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const autoScrollRef = useRef(true);
+  const capturedRef = useRef(false);
+  const intakeOpenRef = useRef(false);
   const intakeRef = useRef<HTMLFormElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const bootedRef = useRef(false);
@@ -489,8 +498,10 @@ export function ChatSurface({
         if (savedLead && typeof savedLead.name === "string") {
           setStoredLead(savedLead);
           setCaptured(true);
+          capturedRef.current = true;
         } else if (data.visitor?.leadCapturedAt) {
           setCaptured(true);
+          capturedRef.current = true;
         }
 
         if (options?.newChat) {
@@ -578,6 +589,14 @@ export function ChatSurface({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  useEffect(() => {
+    capturedRef.current = captured;
+  }, [captured]);
+
+  useEffect(() => {
+    intakeOpenRef.current = intakeOpen;
+  }, [intakeOpen]);
+
   const showCsatCard = Boolean(
     pendingCsat &&
     !preview &&
@@ -586,16 +605,24 @@ export function ChatSurface({
   );
 
   useEffect(() => {
-    scrollEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    if (!autoScrollRef.current) return;
+    const container = scrollContainerRef.current;
+    if (!container) return;
+    container.scrollTo({
+      top: container.scrollHeight,
+      behavior: streaming || prefersReducedMotion() ? "auto" : "smooth",
+    });
   }, [messages, streaming, intakeOpen, showCsatCard, activeCard, csatMessage]);
 
   useEffect(() => {
-    if (intakeOpen) {
-      window.setTimeout(
-        () => intakeRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }),
-        60,
-      );
-    }
+    if (!intakeOpen) return;
+    const timer = window.setTimeout(() => {
+      intakeRef.current?.scrollIntoView({
+        behavior: prefersReducedMotion() ? "auto" : "smooth",
+        block: "nearest",
+      });
+    }, 60);
+    return () => window.clearTimeout(timer);
   }, [intakeOpen]);
 
   // Non-destructive polling keeps the widget synced with teammate replies and takeover state.
@@ -699,6 +726,7 @@ export function ChatSurface({
         });
         if (!response.ok) return false;
         setCaptured(true);
+        capturedRef.current = true;
         setStoredLead(values);
         writeStorage(leadStorageKey, values);
         setPendingLead(null);
@@ -722,6 +750,7 @@ export function ChatSurface({
 
   const openIntake = useCallback(() => {
     if (!hasIntakeFields) return;
+    autoScrollRef.current = true;
     setIntakeValues((previous) => {
       if (previous.name || previous.email || previous.phone) return previous;
       return {
@@ -761,7 +790,6 @@ export function ChatSurface({
           setIntakeError("Could not save your details. Try again.");
           return;
         }
-        setPendingLead(values);
         setIntakeOpen(false);
         return;
       }
@@ -828,6 +856,7 @@ export function ChatSurface({
       }
     }
     setInput("");
+    autoScrollRef.current = true;
     setStreaming(true);
 
     const leadForChat = pendingLead ?? storedLead;
@@ -976,24 +1005,21 @@ export function ChatSurface({
 
       if (!receivedDone) throw new Error("The connection was interrupted.");
 
-      setMessages((previous) => {
-        const nextUserTurns = previous.filter((message) => message.role === "user").length;
-        if (!preview && hasIntakeFields && !captured && !intakeOpen) {
-          if (
-            capture.triggerMode === "AFTER_N_MESSAGES" &&
-            nextUserTurns >= capture.messageThreshold
-          ) {
-            window.setTimeout(() => openIntake(), 0);
-          } else if (capture.triggerMode === "ON_INTENT") {
-            const lowered = text.toLowerCase();
-            const matched = capture.intentKeywords.find((keyword) =>
-              lowered.includes(keyword.toLowerCase()),
-            );
-            if (matched) window.setTimeout(() => openIntake(), 0);
-          }
+      const nextUserTurns = historyMessages.filter((message) => message.role === "user").length + 1;
+      if (!preview && hasIntakeFields && !capturedRef.current && !intakeOpenRef.current) {
+        if (
+          capture.triggerMode === "AFTER_N_MESSAGES" &&
+          nextUserTurns >= capture.messageThreshold
+        ) {
+          openIntake();
+        } else if (capture.triggerMode === "ON_INTENT") {
+          const lowered = text.toLowerCase();
+          const matched = capture.intentKeywords.find((keyword) =>
+            lowered.includes(keyword.toLowerCase()),
+          );
+          if (matched) openIntake();
         }
-        return previous;
-      });
+      }
     } catch (error) {
       const message = error instanceof Error ? error.message : "Something went wrong.";
       setMessages((previous) => {
@@ -1191,6 +1217,7 @@ export function ChatSurface({
     setCsatSubmitting(false);
     setCsatError(null);
     setCsatMessage(null);
+    autoScrollRef.current = true;
     void startSession({ newChat: true });
   }
 
@@ -1204,7 +1231,15 @@ export function ChatSurface({
   const hasUserMessages = messages.some((message) => message.role === "user");
   const showStarterPrompts = !hasUserMessages && starts.length > 0 && !intakeOpen;
   const showWelcome = !hasUserMessages && messages.length === 0;
-  const isEmbedded = embedded || (typeof window !== "undefined" && window.parent !== window);
+  const [isEmbedded, setIsEmbedded] = useState(embedded);
+
+  useEffect(() => {
+    if (embedded) {
+      setIsEmbedded(true);
+      return;
+    }
+    setIsEmbedded(typeof window !== "undefined" && window.parent !== window);
+  }, [embedded]);
 
   useEffect(() => {
     if (!isEmbedded) return;
@@ -1246,7 +1281,7 @@ export function ChatSurface({
             <ClientAvatar
               seed={workspaceName || publicKey}
               imageUrl={null}
-              alt={config.agentName}
+              alt=""
               size={36}
               variant={config.avatarVariant === "profiles" ? "profiles" : "bauhaus"}
             />
@@ -1267,7 +1302,7 @@ export function ChatSurface({
             className="flex size-11 shrink-0 items-center justify-center rounded-xl transition-[background-color,transform] duration-150 ease-out hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97]"
             style={{ color: headerInk }}
           >
-            <Phone className="size-4" />
+            <Phone className="size-4" aria-hidden="true" />
           </a>
         ) : null}
         {!preview ? (
@@ -1279,7 +1314,7 @@ export function ChatSurface({
             style={{ color: headerInk }}
             disabled={streaming || booting}
           >
-            <RotateCcw className="size-4" />
+            <RotateCcw className="size-4" aria-hidden="true" />
           </button>
         ) : null}
         {isEmbedded ? (
@@ -1290,12 +1325,17 @@ export function ChatSurface({
             className="flex size-11 shrink-0 items-center justify-center rounded-xl transition-[background-color,transform] duration-150 ease-out hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97]"
             style={{ color: headerInk }}
           >
-            <X className="size-4" />
+            <X className="size-4" aria-hidden="true" />
           </button>
         ) : null}
       </header>
 
       <div
+        ref={scrollContainerRef}
+        onScroll={(event) => {
+          const el = event.currentTarget;
+          autoScrollRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 72;
+        }}
         role="log"
         aria-live={streaming ? "off" : "polite"}
         aria-busy={streaming || booting}
@@ -1304,14 +1344,24 @@ export function ChatSurface({
       >
         {booting ? (
           <div className="flex h-full items-center justify-center">
-            <div className="flex items-center gap-1.5" aria-label="Loading chat">
-              <span className="size-2 animate-pulse rounded-full bg-black/25" />
-              <span className="size-2 animate-pulse rounded-full bg-black/25 [animation-delay:120ms]" />
-              <span className="size-2 animate-pulse rounded-full bg-black/25 [animation-delay:240ms]" />
-            </div>
+            <output className="flex items-center gap-1.5">
+              <span className="sr-only">Loading chat…</span>
+              <span
+                aria-hidden="true"
+                className="size-2 animate-pulse rounded-full bg-current/25"
+              />
+              <span
+                aria-hidden="true"
+                className="size-2 animate-pulse rounded-full bg-current/25 [animation-delay:120ms]"
+              />
+              <span
+                aria-hidden="true"
+                className="size-2 animate-pulse rounded-full bg-current/25 [animation-delay:240ms]"
+              />
+            </output>
           </div>
         ) : bootError ? (
-          <div role="alert" className="rounded-2xl bg-black/5 px-3.5 py-3 text-sm">
+          <div role="alert" className="rounded-2xl bg-current/5 px-3.5 py-3 text-sm">
             <p>{bootError}</p>
             <button
               type="button"
@@ -1357,7 +1407,7 @@ export function ChatSurface({
                     type="button"
                     disabled={streaming || booting}
                     onClick={() => void sendMessage(prompt)}
-                    className="min-h-11 max-w-full rounded-xl bg-black/[0.055] px-3 py-2 text-left text-[13px] leading-snug transition-[background-color,transform] duration-150 ease-out hover:bg-black/[0.09] focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50"
+                    className="min-h-11 max-w-full rounded-xl bg-current/[0.055] px-3 py-2 text-left text-[13px] leading-snug transition-[background-color,transform] duration-150 ease-out hover:bg-current/[0.09] focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50"
                   >
                     {prompt}
                   </button>
@@ -1368,7 +1418,7 @@ export function ChatSurface({
             {activeCard ? <OpenUiCard card={activeCard} onAction={handleCardAction} /> : null}
 
             {handoff ? (
-              <div className="flex items-center justify-between gap-2 rounded-xl bg-black/[0.055] px-3 py-1.5 text-xs">
+              <div className="flex items-center justify-between gap-2 rounded-xl bg-current/[0.055] px-3 py-1.5 text-xs">
                 <span className="min-w-0 font-medium">
                   {handoff.assigneeName
                     ? `Connected with ${handoff.assigneeName}`
@@ -1432,7 +1482,7 @@ export function ChatSurface({
                     <div
                       className={cn(
                         "rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed break-words",
-                        message.error && "bg-black/[0.06]",
+                        message.error && "bg-current/[0.06]",
                       )}
                       style={
                         message.error
@@ -1446,14 +1496,23 @@ export function ChatSurface({
                       {message.body ? (
                         <Streamdown className="widget-chat-md">{message.body}</Streamdown>
                       ) : message.streaming ? (
-                        <span
+                        <output
                           className="inline-flex items-center gap-1 py-0.5"
                           aria-label="Assistant is typing"
                         >
-                          <span className="size-1.5 animate-bounce rounded-full bg-current opacity-50" />
-                          <span className="size-1.5 animate-bounce rounded-full bg-current opacity-50 [animation-delay:120ms]" />
-                          <span className="size-1.5 animate-bounce rounded-full bg-current opacity-50 [animation-delay:240ms]" />
-                        </span>
+                          <span
+                            aria-hidden="true"
+                            className="size-1.5 animate-bounce rounded-full bg-current opacity-50"
+                          />
+                          <span
+                            aria-hidden="true"
+                            className="size-1.5 animate-bounce rounded-full bg-current opacity-50 [animation-delay:120ms]"
+                          />
+                          <span
+                            aria-hidden="true"
+                            className="size-1.5 animate-bounce rounded-full bg-current opacity-50 [animation-delay:240ms]"
+                          />
+                        </output>
                       ) : null}
                     </div>
 
@@ -1475,10 +1534,11 @@ export function ChatSurface({
                                 onClick={() =>
                                   setExpandedCitation((previous) => (previous === key ? null : key))
                                 }
-                                className="inline-flex min-h-11 max-w-full items-center gap-1 rounded-lg bg-black/[0.055] px-2.5 py-1 text-left text-xs font-medium transition-[background-color,transform] duration-150 ease-out hover:bg-black/[0.09] focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] sm:min-h-8"
+                                className="inline-flex min-h-11 max-w-full items-center gap-1 rounded-lg bg-current/[0.055] px-2.5 py-1 text-left text-xs font-medium transition-[background-color,transform] duration-150 ease-out hover:bg-current/[0.09] focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] sm:min-h-8"
                               >
                                 <span className="truncate">{citation.title}</span>
                                 <ChevronDown
+                                  aria-hidden="true"
                                   className={cn(
                                     "size-3 shrink-0 transition-transform duration-150 ease-out",
                                     expanded && "rotate-180",
@@ -1486,7 +1546,7 @@ export function ChatSurface({
                                 />
                               </button>
                               {expanded ? (
-                                <div className="mt-1 max-w-xs rounded-lg bg-black/[0.045] px-2.5 py-2 text-xs leading-relaxed opacity-85">
+                                <div className="mt-1 max-w-xs rounded-lg bg-current/[0.045] px-2.5 py-2 text-xs leading-relaxed opacity-85">
                                   <p>{citation.excerpt}</p>
                                   {sourceUrl ? (
                                     <a
@@ -1518,7 +1578,7 @@ export function ChatSurface({
                           aria-pressed={message.feedback === "positive"}
                           onClick={() => void handleFeedback(message, "positive")}
                           className={cn(
-                            "flex size-11 items-center justify-center rounded-lg transition-[background-color,color,opacity,transform] duration-150 ease-out hover:bg-black/[0.05] focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] sm:size-8",
+                            "flex size-11 items-center justify-center rounded-lg transition-[background-color,color,opacity,transform] duration-150 ease-out hover:bg-current/[0.05] focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] sm:size-8",
                             message.feedback === "positive"
                               ? "opacity-100"
                               : "opacity-55 hover:opacity-100",
@@ -1529,7 +1589,7 @@ export function ChatSurface({
                               : undefined
                           }
                         >
-                          <ThumbsUp className="size-4" />
+                          <ThumbsUp className="size-4" aria-hidden="true" />
                         </button>
                         <button
                           type="button"
@@ -1537,7 +1597,7 @@ export function ChatSurface({
                           aria-pressed={message.feedback === "negative"}
                           onClick={() => void handleFeedback(message, "negative")}
                           className={cn(
-                            "flex size-11 items-center justify-center rounded-lg transition-[background-color,color,opacity,transform] duration-150 ease-out hover:bg-black/[0.05] focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] sm:size-8",
+                            "flex size-11 items-center justify-center rounded-lg transition-[background-color,color,opacity,transform] duration-150 ease-out hover:bg-current/[0.05] focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] sm:size-8",
                             message.feedback === "negative"
                               ? "opacity-100"
                               : "opacity-55 hover:opacity-100",
@@ -1548,10 +1608,9 @@ export function ChatSurface({
                               : undefined
                           }
                         >
-                          <ThumbsDown className="size-4" />
+                          <ThumbsDown className="size-4" aria-hidden="true" />
                         </button>
-                        {message.showReasons ||
-                        (message.feedback === "negative" && !message.feedbackReason) ? (
+                        {message.feedback === "negative" ? (
                           <div className="flex w-full flex-wrap gap-1.5 pl-1 pt-0.5 sm:w-auto">
                             {NEGATIVE_REASONS.map((reason) => {
                               const selected = message.feedbackReason === reason.id;
@@ -1564,8 +1623,8 @@ export function ChatSurface({
                                     void handleFeedback(message, "negative", reason.id)
                                   }
                                   className={cn(
-                                    "min-h-11 rounded-lg bg-black/[0.055] px-3 text-xs font-medium transition-[background-color,transform] duration-150 ease-out hover:bg-black/[0.09] focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] sm:min-h-8 sm:px-2",
-                                    selected && "bg-black/[0.09]",
+                                    "min-h-11 rounded-lg bg-current/[0.055] px-3 text-xs font-medium transition-[background-color,transform] duration-150 ease-out hover:bg-current/[0.09] focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] sm:min-h-8 sm:px-2",
+                                    selected && "bg-current/[0.09]",
                                   )}
                                   style={selected ? { color: config.primaryColor } : undefined}
                                 >
@@ -1587,7 +1646,7 @@ export function ChatSurface({
                 ref={intakeRef}
                 onSubmit={handleIntakeSubmit}
                 aria-busy={intakeSubmitting}
-                className="space-y-3 rounded-2xl bg-black/[0.045] p-3.5"
+                className="space-y-3 rounded-2xl bg-current/[0.045] p-3.5"
                 noValidate
               >
                 <div className="text-sm font-semibold">Your details</div>
@@ -1644,7 +1703,9 @@ export function ChatSurface({
                     className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl px-4 text-sm font-semibold transition-[opacity,transform] duration-150 ease-out hover:opacity-90 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] disabled:pointer-events-none disabled:opacity-60"
                     style={{ backgroundColor: config.primaryColor, color: headerInk }}
                   >
-                    {intakeSubmitting ? <Loader2 className="size-4 animate-spin" /> : null}
+                    {intakeSubmitting ? (
+                      <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                    ) : null}
                     {intakeSubmitting ? "Saving…" : "Continue"}
                   </button>
                   {!Object.values(capture.fields).some((rule) => rule.enabled && rule.required) &&
@@ -1688,14 +1749,12 @@ export function ChatSurface({
             {csatMessage && !preview ? (
               <output className="block px-1 text-xs font-medium opacity-70">{csatMessage}</output>
             ) : null}
-
-            <div ref={scrollEndRef} />
           </>
         )}
       </div>
 
       <div className="shrink-0 px-3 pb-1 pt-1">
-        <div className="flex items-end gap-1.5 rounded-2xl bg-black/[0.055] p-1.5 transition-[box-shadow] duration-150 ease-out focus-within:ring-2 focus-within:ring-current/30">
+        <div className="flex items-end gap-1.5 rounded-2xl bg-current/[0.055] p-1.5 transition-[box-shadow] duration-150 ease-out focus-within:ring-2 focus-within:ring-current/30">
           {!preview && visitorSessionId && token ? (
             <>
               <input
@@ -1710,12 +1769,12 @@ export function ChatSurface({
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploading || streaming || booting}
                 aria-label={uploading ? "Uploading file" : "Attach a photo or PDF"}
-                className="flex size-11 shrink-0 items-center justify-center rounded-xl opacity-65 transition-[background-color,opacity,transform] duration-150 ease-out hover:bg-black/[0.06] hover:opacity-100 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] disabled:pointer-events-none disabled:opacity-30"
+                className="flex size-11 shrink-0 items-center justify-center rounded-xl opacity-65 transition-[background-color,opacity,transform] duration-150 ease-out hover:bg-current/[0.06] hover:opacity-100 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] disabled:pointer-events-none disabled:opacity-30"
               >
                 {uploading ? (
-                  <Loader2 className="size-4 animate-spin" />
+                  <Loader2 className="size-4 animate-spin" aria-hidden="true" />
                 ) : (
-                  <Upload className="size-4" />
+                  <Upload className="size-4" aria-hidden="true" />
                 )}
               </button>
             </>
@@ -1724,6 +1783,7 @@ export function ChatSurface({
             value={input}
             onChange={(event) => setInput(event.target.value)}
             onKeyDown={(event) => {
+              if (event.nativeEvent.isComposing || event.keyCode === 229) return;
               if (event.key === "Enter" && !event.shiftKey) {
                 event.preventDefault();
                 if (!streaming && !booting) void sendMessage(input);
@@ -1743,7 +1803,7 @@ export function ChatSurface({
             className="flex size-11 shrink-0 items-center justify-center rounded-xl transition-[opacity,transform] duration-150 ease-out hover:opacity-90 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] disabled:pointer-events-none disabled:opacity-35"
             style={{ backgroundColor: config.primaryColor, color: headerInk }}
           >
-            <Send className="size-4" />
+            <Send className="size-4" aria-hidden="true" />
           </button>
         </div>
         <div className="flex min-h-11 items-center justify-between px-1 text-[11px] opacity-60">

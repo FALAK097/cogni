@@ -314,21 +314,25 @@ export function InboxPage({
 
   function handleFilterChange(nextFilter: InboxFilter) {
     setSelectedIds(new Set());
+    setSelectionMode(false);
     onFilterChange(nextFilter);
   }
 
   function handleLabelChange(nextLabel: string | null) {
     setSelectedIds(new Set());
+    setSelectionMode(false);
     onLabelChange(nextLabel);
   }
 
   function handleApplyView(nextFilter: InboxFilter, nextLabel: string | null) {
     setSelectedIds(new Set());
+    setSelectionMode(false);
     onApplyView(nextFilter, nextLabel);
   }
 
   function handleSearchChange(value: string) {
     setSelectedIds(new Set());
+    setSelectionMode(false);
     setSearchInput(value);
   }
 
@@ -400,7 +404,11 @@ export function InboxPage({
         >
           {selectedId ? (
             detail ? (
-              <ConversationThread detail={detail} onBack={() => onSelectConversation(null)} />
+              <ConversationThread
+                key={detail.id}
+                detail={detail}
+                onBack={() => onSelectConversation(null)}
+              />
             ) : detailQuery.isError ? (
               <ThreadMessage
                 text="Could not load conversation."

@@ -320,7 +320,7 @@ export function PlaygroundPanel({
       </div>
 
       <fieldset
-        className="inline-flex w-fit gap-0.5 rounded-full bg-background p-1"
+        className="inline-flex w-fit gap-0.5 rounded-full bg-muted p-1"
         aria-label="Preview mode"
       >
         {[true, false].map((mode) => (
@@ -331,9 +331,9 @@ export function PlaygroundPanel({
             aria-pressed={styled === mode}
             onClick={() => setStyled(mode)}
             className={cn(
-              "min-h-11 rounded-full px-3.5 text-xs font-medium sm:min-h-8",
+              "min-h-11 rounded-full px-3.5 text-xs font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] sm:min-h-8",
               styled === mode
-                ? "bg-accent text-foreground hover:bg-accent"
+                ? "bg-background text-foreground hover:bg-background"
                 : "text-muted-foreground hover:bg-transparent hover:text-foreground",
             )}
           >
@@ -346,8 +346,10 @@ export function PlaygroundPanel({
           styled ? { backgroundColor: widget.backgroundColor, color: widget.textColor } : undefined
         }
         ref={scrollRef}
+        role="log"
+        aria-label="Playground conversation"
         aria-busy={isStreaming || isStarting}
-        className="chat-scrollbar flex max-h-80 min-h-48 flex-col gap-3 overflow-y-auto rounded-xl bg-background p-2"
+        className="chat-scrollbar flex max-h-80 min-h-48 flex-col gap-3 overflow-y-auto rounded-xl bg-muted p-2"
       >
         {messages.length === 0 ? (
           <>
@@ -380,7 +382,10 @@ export function PlaygroundPanel({
                       variant="ghost"
                       disabled={composerDisabled}
                       onClick={() => void sendMessage(prompt)}
-                      className="h-auto min-h-11 justify-start rounded-xl bg-muted px-3 py-2 text-left text-xs font-medium whitespace-normal text-foreground hover:bg-accent hover:text-foreground sm:min-h-9"
+                      className={cn(
+                        "h-auto min-h-11 justify-start rounded-xl px-3 py-2 text-left text-xs font-medium whitespace-normal text-foreground hover:text-foreground sm:min-h-9",
+                        styled ? "bg-muted hover:bg-accent" : "bg-background hover:bg-accent",
+                      )}
                     >
                       {prompt}
                     </Button>
@@ -406,7 +411,10 @@ export function PlaygroundPanel({
                           }
                         : undefined
                     }
-                    className="max-w-[85%] rounded-2xl rounded-br-md bg-muted px-3.5 py-2.5 text-sm leading-relaxed break-words whitespace-pre-wrap text-foreground"
+                    className={cn(
+                      "max-w-[85%] rounded-2xl rounded-br-md px-3.5 py-2.5 text-sm leading-relaxed break-words whitespace-pre-wrap text-foreground",
+                      styled ? "bg-muted" : "bg-background",
+                    )}
                   >
                     {message.body}
                   </div>
@@ -438,7 +446,7 @@ export function PlaygroundPanel({
                       </Streamdown>
                       {!!message.sources?.length && (
                         <details className="mt-2 text-xs">
-                          <summary className="cursor-pointer">
+                          <summary className="min-h-8 cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
                             Sources ({message.sources.length})
                           </summary>
                           <ul>
@@ -449,8 +457,10 @@ export function PlaygroundPanel({
                         </details>
                       )}
                     </>
-                  ) : (
+                  ) : activeStream ? (
                     <ThinkingDots />
+                  ) : (
+                    <span className="text-muted-foreground">No response.</span>
                   )}
                 </div>
               </div>
@@ -462,16 +472,16 @@ export function PlaygroundPanel({
       {error && (
         <div
           role="alert"
-          className="flex items-center justify-between gap-2 rounded-xl bg-background px-3 py-2 text-xs text-destructive"
+          className="flex items-center justify-between gap-2 rounded-xl bg-destructive/10 px-3 py-2 text-xs text-destructive"
         >
-          <span className="min-w-0">{error}</span>
+          <span className="min-w-0 break-words">{error}</span>
           {!sessionId && !isStarting && (
             <Button
               type="button"
               variant="ghost"
               size="sm"
               onClick={() => void startSession(null)}
-              className="min-h-11 shrink-0 rounded-lg px-2 font-medium text-foreground hover:bg-muted sm:min-h-8"
+              className="min-h-11 shrink-0 rounded-lg px-2 font-medium text-foreground hover:bg-destructive/15 sm:min-h-8"
             >
               Retry
             </Button>
@@ -484,7 +494,7 @@ export function PlaygroundPanel({
           event.preventDefault();
           void sendMessage(input);
         }}
-        className="flex items-end gap-2 rounded-xl bg-background p-1.5 transition-[box-shadow] duration-150 ease-out focus-within:ring-2 focus-within:ring-ring/30"
+        className="flex items-end gap-2 rounded-xl bg-muted p-1.5 transition-[box-shadow] duration-150 ease-out focus-within:ring-2 focus-within:ring-ring/50"
       >
         <Textarea
           rows={1}
@@ -492,7 +502,7 @@ export function PlaygroundPanel({
           disabled={composerDisabled}
           onChange={(event) => setInput(event.target.value)}
           onKeyDown={(event) => {
-            if (event.key === "Enter" && !event.shiftKey) {
+            if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
               event.preventDefault();
               void sendMessage(input);
             }
@@ -532,10 +542,16 @@ export function PlaygroundPanel({
 
 function ThinkingDots({ className }: { className?: string }) {
   return (
-    <span aria-label="Thinking" className={cn("inline-flex items-center gap-1", className)}>
-      <span className="size-1.5 animate-pulse rounded-full bg-muted-foreground" />
-      <span className="size-1.5 animate-pulse rounded-full bg-muted-foreground [animation-delay:120ms]" />
-      <span className="size-1.5 animate-pulse rounded-full bg-muted-foreground [animation-delay:240ms]" />
-    </span>
+    <output aria-label="Thinking" className={cn("inline-flex items-center gap-1", className)}>
+      <span aria-hidden="true" className="size-1.5 animate-pulse rounded-full bg-current" />
+      <span
+        aria-hidden="true"
+        className="size-1.5 animate-pulse rounded-full bg-current [animation-delay:120ms]"
+      />
+      <span
+        aria-hidden="true"
+        className="size-1.5 animate-pulse rounded-full bg-current [animation-delay:240ms]"
+      />
+    </output>
   );
 }

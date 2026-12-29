@@ -36,7 +36,7 @@ export function Pill({
           type="button"
           onClick={onRemove}
           aria-label={removeLabel ?? "Remove"}
-          className="-my-3 -mr-1 ml-0.5 inline-flex min-h-11 min-w-7 items-center justify-center rounded-full text-current opacity-70 transition-[background-color,opacity,transform] duration-150 ease-out hover:bg-muted hover:opacity-100 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:-my-1.5 md:min-h-5 md:min-w-5"
+          className="-my-3 -mr-1 ml-0.5 inline-flex min-h-11 min-w-7 items-center justify-center rounded-full text-current opacity-70 transition-[background-color,opacity,transform] duration-150 ease-out hover:bg-foreground/10 hover:opacity-100 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:-my-1.5 md:min-h-5 md:min-w-5"
         >
           <X className="size-3" aria-hidden="true" />
         </button>

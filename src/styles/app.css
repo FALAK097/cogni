@@ -35,6 +35,24 @@
 
   --color-brand: var(--brand);
   --color-brand-tint: var(--brand-tint);
+  --color-dither-ink: var(--dither-ink);
+  --color-dither-paper: var(--dither-paper);
+  --color-dither-blue: var(--dither-color-blue);
+  --color-dither-purple: var(--dither-color-purple);
+  --color-dither-green: var(--dither-color-green);
+  --color-dither-pink: var(--dither-color-pink);
+  --color-dither-orange: var(--dither-color-orange);
+  --color-dither-red: var(--dither-color-red);
+  --color-dither-grey: var(--dither-color-grey);
+  --color-ascii-ink: var(--ascii-ink);
+  --color-ascii-paper: var(--ascii-paper);
+  --color-ascii-blue: var(--ascii-color-blue);
+  --color-ascii-purple: var(--ascii-color-purple);
+  --color-ascii-green: var(--ascii-color-green);
+  --color-ascii-pink: var(--ascii-color-pink);
+  --color-ascii-orange: var(--ascii-color-orange);
+  --color-ascii-red: var(--ascii-color-red);
+  --color-ascii-grey: var(--ascii-color-grey);
   --color-primary-hover: var(--primary-hover);
   --color-success: var(--success);
   --color-success-muted: var(--success-muted);
@@ -129,6 +147,37 @@
   --sidebar-accent-foreground: #121a36;
   --sidebar-border: transparent;
   --sidebar-ring: #2f4bff;
+
+  /* Dither + ASCII engines: both inherit Cogni's brand tokens. */
+  --dither-ink: var(--primary);
+  --dither-paper: var(--background);
+  --dither-cell: 3px;
+  --dither-bloom: 0.6;
+  --dither-color-blue: #2f4bff;
+  --dither-color-purple: #6d7cff;
+  --dither-color-green: #0f8f8a;
+  --dither-color-pink: #e86a8a;
+  --dither-color-orange: #ff8a4c;
+  --dither-color-red: #c8443c;
+  --dither-color-grey: #7c8494;
+  --ascii-ink: var(--primary);
+  --ascii-paper: var(--background);
+  --ascii-cell: 11px;
+  --ascii-font: "Geist Mono", "PaperMono", ui-monospace, monospace;
+  --ascii-glow: 0.35;
+  --ascii-bloom: var(--ascii-glow);
+  --ascii-color-blue: #2f4bff;
+  --ascii-color-purple: #6d7cff;
+  --ascii-color-green: #0f8f8a;
+  --ascii-color-pink: #e86a8a;
+  --ascii-color-orange: #ff8a4c;
+  --ascii-color-red: #c8443c;
+  --ascii-color-grey: #7c8494;
+
+  --ambient-mesh-1: #e3e9ff;
+  --ambient-mesh-2: #ffe4d3;
+  --ambient-flow-2: #dbe4ff;
+  --ambient-flow-3: #ffe1cf;
 }
 
 .dark {
@@ -181,6 +230,36 @@
   --sidebar-accent-foreground: #f4f4f5;
   --sidebar-border: transparent;
   --sidebar-ring: #8ea2ff;
+
+  --dither-ink: var(--primary);
+  --dither-paper: var(--background);
+  --dither-cell: 3px;
+  --dither-bloom: 1;
+  --dither-color-blue: #8ea2ff;
+  --dither-color-purple: #b8a4ff;
+  --dither-color-green: #6ad9d2;
+  --dither-color-pink: #f39ab4;
+  --dither-color-orange: #ff9a63;
+  --dither-color-red: #f08a82;
+  --dither-color-grey: #9a9aa3;
+  --ascii-ink: var(--primary);
+  --ascii-paper: var(--background);
+  --ascii-cell: 11px;
+  --ascii-font: "Geist Mono", "PaperMono", ui-monospace, monospace;
+  --ascii-glow: 0.65;
+  --ascii-bloom: var(--ascii-glow);
+  --ascii-color-blue: #8ea2ff;
+  --ascii-color-purple: #b8a4ff;
+  --ascii-color-green: #6ad9d2;
+  --ascii-color-pink: #f39ab4;
+  --ascii-color-orange: #ff9a63;
+  --ascii-color-red: #f08a82;
+  --ascii-color-grey: #9a9aa3;
+
+  --ambient-mesh-1: #17224a;
+  --ambient-mesh-2: #3a2218;
+  --ambient-flow-2: #1a2550;
+  --ambient-flow-3: #3a2419;
 }
 
 @layer base {
@@ -249,4 +328,15 @@
 .chat-scrollbar::-webkit-scrollbar-thumb {
   background-color: color-mix(in oklch, var(--muted-foreground) 28%, transparent);
   border-radius: 9999px;
+}
+
+.gradient-band-mask {
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, black 14%, black 86%, transparent),
+    linear-gradient(to bottom, transparent, black 20%, black 80%, transparent);
+  mask-image:
+    linear-gradient(to right, transparent, black 14%, black 86%, transparent),
+    linear-gradient(to bottom, transparent, black 20%, black 80%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
 }
