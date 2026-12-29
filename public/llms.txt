@@ -58,5 +58,5 @@ Local service businesses such as plumbing, HVAC, roofing and electrical companie
 - Built by [Morrowood Studio](https://morrowoodstudio.dev/)
 - GitHub: https://github.com/FALAK097/cogni
 - License: MIT (Copyright 2026 Pinloom)
-- Privacy: https://pinloom.morrowoodstudio.dev/privacy
-- Terms: https://pinloom.morrowoodstudio.dev/terms
+- Privacy: https://cogni.morrowoodstudio.dev/privacy-policy
+- Terms: https://cogni.morrowoodstudio.dev/terms

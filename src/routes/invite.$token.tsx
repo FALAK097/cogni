@@ -12,7 +12,6 @@ import { authClient } from "@/lib/auth/client";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/invite/$token")({
-  head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
   loader: async ({ params }) => {
     const [preview, session] = await Promise.all([
       getInvitePreview({ data: { token: params.token } }),
@@ -20,6 +19,7 @@ export const Route = createFileRoute("/invite/$token")({
     ]);
     return { preview, session };
   },
+  head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
   component: InvitePage,
   pendingComponent: InvitePending,
   errorComponent: InviteError,

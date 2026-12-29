@@ -18,7 +18,6 @@ function toBooleanFlag(value: unknown) {
 }
 
 export const Route = createFileRoute("/embed/$publicKey")({
-  head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
   validateSearch: (search: Record<string, unknown>): EmbedSearch => {
     return {
       hostname: typeof search.hostname === "string" ? search.hostname : undefined,
@@ -40,6 +39,7 @@ export const Route = createFileRoute("/embed/$publicKey")({
         preview: deps.preview,
       },
     }),
+  head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
   component: EmbedPage,
   pendingComponent: EmbedPending,
   errorComponent: EmbedError,

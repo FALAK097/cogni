@@ -71,3 +71,8 @@ Cogni is invite-only and pricing is arranged directly with the team. Contact hel
 
 Email: hello@morrowoodstudio.dev
 Pricing file: https://cogni.morrowoodstudio.dev/pricing.md
+
+## Legal
+
+- Privacy Policy: https://cogni.morrowoodstudio.dev/privacy-policy
+- Terms of Service: https://cogni.morrowoodstudio.dev/terms

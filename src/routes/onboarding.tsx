@@ -9,7 +9,6 @@ type OnboardingSearch = {
 };
 
 export const Route = createFileRoute("/onboarding")({
-  head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
   validateSearch: (search: Record<string, unknown>): OnboardingSearch => {
     const isNew =
       search.new === "1" || search.new === 1 || search.new === true || search.new === "true";
@@ -19,6 +18,7 @@ export const Route = createFileRoute("/onboarding")({
   },
   loaderDeps: ({ search }) => ({ resume: search.resume }),
   loader: () => getOnboardingFlowState(),
+  head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
   component: OnboardingRoute,
 });
 

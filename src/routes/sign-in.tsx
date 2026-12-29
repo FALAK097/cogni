@@ -7,6 +7,11 @@ import { seoHead } from "@/lib/seo";
 type SignInSearch = { invite?: string };
 
 export const Route = createFileRoute("/sign-in")({
+  validateSearch: (search: Record<string, unknown>): SignInSearch => {
+    const invite = typeof search.invite === "string" ? search.invite.trim() : "";
+    return invite.length > 0 && invite.length <= 128 ? { invite } : {};
+  },
+  loader: () => getPublicAuthFlags(),
   head: () =>
     seoHead({
       title: "Sign in — Cogni",
@@ -15,11 +20,6 @@ export const Route = createFileRoute("/sign-in")({
       path: "/sign-in",
       robots: "noindex, follow",
     }),
-  validateSearch: (search: Record<string, unknown>): SignInSearch => {
-    const invite = typeof search.invite === "string" ? search.invite.trim() : "";
-    return invite.length > 0 && invite.length <= 128 ? { invite } : {};
-  },
-  loader: () => getPublicAuthFlags(),
   component: SignInRoute,
 });
 

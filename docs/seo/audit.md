@@ -20,6 +20,7 @@ Site: https://cogni.morrowoodstudio.dev
 - 0 metadata issues, 0 canonical issues, 0 structured-data issues, 0 social metadata issues.
 - Canonical, Open Graph, Twitter and JSON-LD present across public pages.
 - `robots.txt`, `sitemap.xml`, `llms.txt`, `llms-full.txt`, `pricing.md` and `og-image.png` served successfully.
+- Sign-in and onboarding remain crawlable so search engines can read their `noindex` meta tags; private app, embed and invite routes stay disallowed.
 - HSTS header added to all responses.
 - Internal links observed rose from 163 to 577, with contextual links between homepage features, feature pages, use cases, comparisons, guides and footer.
 - Remaining local-only crawl notes: canonical URLs point at the production origin (expected on localhost) and development responses are uncompressed.
