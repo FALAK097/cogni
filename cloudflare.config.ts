@@ -39,6 +39,7 @@ export default defineConfig(({ mode }) => {
         INGESTION_QUEUE: bindings.queue({
           name: isDev ? "cogni-ingestion-dev" : "cogni-ingestion",
         }),
+        EMAIL: bindings.sendEmail(),
         CONVERSATION_ROOM: bindings.durableObject({
           worker: "cogni",
           exportName: "ConversationRoomDO",
@@ -60,6 +61,7 @@ export default defineConfig(({ mode }) => {
         APP_ROOT_DOMAIN: bindings.text("cogni.morrowoodstudio.dev"),
         ADMIN_ALLOWLIST_EMAILS: bindings.text("galafalak09@gmail.com"),
         ALLOW_INVITED_CLIENT_LOGIN: bindings.text(isDev ? "true" : "false"),
+        AUTH_EMAIL_FROM: bindings.text("Cogni <no-reply@cogni.morrowoodstudio.dev>"),
         OPENROUTER_FREE_MODEL: bindings.text("openrouter/free"),
         CLOUDFLARE_ACCOUNT_ID: bindings.text("598a393819cd44e21ef2145dabea9a2f"),
         R2_BUCKET_NAME: bindings.text(isDev ? "widget-development" : "widget-prod-uploads"),
