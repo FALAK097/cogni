@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { CogniMascot } from "@/components/brand/cogni-mascot";
 import {
   ArrowRight,
+  BookOpen,
   Bot,
   Check,
   ChevronDown,
@@ -19,7 +20,6 @@ import {
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { AmbientMesh } from "@/components/marketing/visuals/ambient-gradient";
-import { EdgeSkyAscii } from "@/components/marketing/visuals/edge-sky-ascii";
 import { SignalDither } from "@/components/marketing/visuals/signal-dither";
 import { BRAND } from "@/lib/brand";
 import { cn } from "@/lib/utils";
@@ -247,15 +247,30 @@ function FeatureLine({
   );
 }
 
+const HERO_TABS = [
+  { href: "#inbox", label: "Conversations", icon: Inbox, active: true },
+  { href: "#agent", label: "AI agent", icon: Bot, active: false },
+  { href: "#knowledge", label: "Knowledge", icon: BookOpen, active: false },
+  { href: "#integrations", label: "Integrations", icon: Plug, active: false },
+] as const;
+
 function Hero() {
   return (
     <section className="relative overflow-hidden bg-background">
-      <div className="mx-auto grid max-w-[1200px] items-center gap-12 px-4 pt-10 pb-16 sm:px-6 sm:pt-14 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-14 lg:px-8 lg:pt-16 lg:pb-24">
-        <div className="relative z-10">
-          <h1 className="max-w-[13ch] text-[2.65rem] leading-[0.98] font-semibold tracking-[-0.055em] text-foreground sm:text-[3.6rem] lg:text-[4rem]">
+      <div className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-[560px] opacity-55 [mask-image:radial-gradient(ellipse_at_74%_12%,black_0%,transparent_68%)] sm:h-[720px]">
+        <SignalDither className="absolute inset-0 size-full" />
+      </div>
+
+      <div className="relative z-10 mx-auto max-w-[1200px] px-4 pt-12 pb-14 sm:px-6 sm:pt-16 lg:px-8 lg:pt-20 lg:pb-20">
+        <div className="max-w-[1020px]">
+          <p className="inline-flex items-center gap-2 text-sm font-semibold text-foreground">
+            <Sparkles className="size-4 text-primary" aria-hidden="true" />
+            AI support for home-service teams
+          </p>
+          <h1 className="mt-5 max-w-[15ch] text-[2.9rem] leading-[0.96] font-semibold tracking-[-0.06em] text-foreground sm:text-[4.25rem] lg:text-[5.4rem]">
             The support desk that answers and books.
           </h1>
-          <p className="mt-6 max-w-[34rem] text-base leading-relaxed text-muted-foreground sm:text-lg">
+          <p className="mt-6 max-w-[42rem] text-base leading-relaxed text-muted-foreground sm:text-lg">
             Cogni turns your website into a trained AI agent, shared inbox and knowledge base for
             home-service teams. Answer customers, capture leads and book jobs from one place.
           </p>
@@ -268,37 +283,45 @@ function Hero() {
               <ArrowRight className="size-4 transition-transform duration-150 ease-out group-hover:translate-x-0.5" />
             </Link>
             <a
-              href="#agent"
+              href="#inbox"
               className="inline-flex h-12 items-center justify-center rounded-full bg-muted px-6 text-sm font-medium text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-accent active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
             >
               Explore the product
             </a>
           </div>
-          <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-muted-foreground">
-            <span className="inline-flex items-center gap-2">
-              <span className="size-1.5 rounded-full bg-primary" />
-              AI agent
-            </span>
-            <span className="inline-flex items-center gap-2">
-              <span className="size-1.5 rounded-full bg-lime" />
-              Shared inbox
-            </span>
-            <span className="inline-flex items-center gap-2">
-              <span className="size-1.5 rounded-full bg-success" />
-              Ready in minutes
-            </span>
-          </div>
         </div>
 
-        <div className="relative isolate">
-          <div className="pointer-events-none absolute -inset-x-10 -inset-y-10 opacity-75 sm:-inset-x-14 sm:-inset-y-14 sm:opacity-90">
-            <SignalDither className="absolute inset-0 size-full" />
+        <div className="mt-12 sm:mt-16 lg:mt-20">
+          <div className="overflow-hidden rounded-[26px] bg-background shadow-[0_24px_70px_rgba(18,26,54,0.08)] sm:rounded-[32px]">
+            <div className="flex items-center gap-1 overflow-x-auto bg-muted/60 px-2 pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
+              {HERO_TABS.map((tab) => {
+                const Icon = tab.icon;
+                return (
+                  <a
+                    key={tab.href}
+                    href={tab.href}
+                    className={cn(
+                      "relative inline-flex min-h-12 shrink-0 items-center gap-2 rounded-t-2xl px-3.5 text-sm font-medium transition-[background-color,color] duration-150 ease-out sm:px-5 sm:text-[15px]",
+                      tab.active
+                        ? "bg-background font-semibold text-foreground after:absolute after:inset-x-4 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary"
+                        : "text-muted-foreground hover:bg-background/60 hover:text-foreground",
+                    )}
+                  >
+                    <Icon className="size-4" aria-hidden="true" />
+                    {tab.label}
+                  </a>
+                );
+              })}
+            </div>
+            <img
+              src="/assets/product/inbox.png"
+              alt="Cogni shared inbox with conversations, customer details and AI handoff controls"
+              loading="eager"
+              decoding="async"
+              fetchPriority="high"
+              className="h-auto w-full object-contain"
+            />
           </div>
-          <BrowserFrame
-            src="/assets/product/inbox.png"
-            alt="Cogni shared inbox with conversations, customer details and AI handoff controls"
-            className="relative z-10"
-          />
         </div>
       </div>
     </section>
@@ -309,7 +332,7 @@ function ShiftSection() {
   return (
     <section className="bg-background py-14 sm:py-16">
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
-        <div className="grid gap-8 pb-12 sm:grid-cols-3 sm:gap-10">
+        <div className="grid gap-8 sm:grid-cols-3 sm:gap-10">
           {[
             {
               title: "Answers in seconds",
@@ -331,22 +354,6 @@ function ShiftSection() {
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.body}</p>
             </div>
           ))}
-        </div>
-        <div className="mt-10 flex flex-wrap items-center gap-x-10 gap-y-4">
-          <span className="text-sm font-medium text-muted-foreground">Works with</span>
-          <div className="flex flex-wrap items-center gap-x-7 gap-y-4">
-            {INTEGRATION_LOGOS.map((logo) => (
-              <img
-                key={logo.name}
-                src={logo.src}
-                alt={logo.name}
-                width={26}
-                height={26}
-                loading="lazy"
-                className="h-7 w-auto opacity-90"
-              />
-            ))}
-          </div>
         </div>
       </div>
     </section>
@@ -565,61 +572,6 @@ function IntegrationsSection() {
   );
 }
 
-function SecuritySection() {
-  return (
-    <section id="security" className="scroll-mt-20 bg-background py-16 sm:py-24">
-      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
-        <SectionHeading
-          title="Private by design, hosted at the edge."
-          body="Cogni runs as one native Cloudflare Worker close to your visitors, with workspace isolation built into every query."
-        />
-        <div className="mt-10 grid items-center gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-16">
-          <div className="grid gap-8 sm:grid-cols-2">
-            {[
-              {
-                icon: Globe,
-                title: "Edge runtime",
-                body: "Cloudflare Workers, D1, R2, Queues, Workflows, Vectorize and Durable Objects.",
-              },
-              {
-                icon: ShieldCheck,
-                title: "Tenant scoped",
-                body: "Every query, file prefix and vector namespace is checked against workspace membership.",
-              },
-              {
-                icon: Lock,
-                title: "Private access",
-                body: "Google sign-in is limited to approved emails and invited workspace members.",
-              },
-              {
-                icon: Plug,
-                title: "Server-side secrets",
-                body: "Provider keys and integration tokens stay in Worker secrets and never reach the browser.",
-              },
-            ].map((item) => {
-              const Icon = item.icon;
-              return (
-                <div key={item.title}>
-                  <Icon className="size-5 text-primary" />
-                  <h3 className="mt-3 text-base font-semibold tracking-[-0.01em] text-foreground">
-                    {item.title}
-                  </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                    {item.body}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-          <div className="relative h-[240px] w-full sm:h-[300px] lg:h-[320px]">
-            <EdgeSkyAscii className="absolute inset-0 size-full" />
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 function FaqSection() {
   return (
     <section id="faq" className="scroll-mt-20 bg-background py-16 sm:py-24">
@@ -702,7 +654,6 @@ function LandingFooter() {
             { href: "#knowledge", label: "Knowledge" },
             { href: "#insights", label: "Insights" },
             { href: "#integrations", label: "Integrations" },
-            { href: "#security", label: "Security" },
             { href: "#faq", label: "FAQ" },
           ].map((link) => (
             <a
@@ -750,7 +701,6 @@ export function LandingPage() {
         <InsightsSection />
         <WidgetSection />
         <IntegrationsSection />
-        <SecuritySection />
         <FaqSection />
         <ClosingCta />
       </main>

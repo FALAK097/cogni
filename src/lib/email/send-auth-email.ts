@@ -54,7 +54,7 @@ function renderAuthEmailHtml(type: AuthEmailType, otp: string): string {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>${escapeHtml(SUBJECTS[type])}</title>
   </head>
-  <body style="margin:0;padding:0;background-color:#ffffff;color:#121a36;font-family:Geist,Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+  <body style="margin:0;padding:0;background-color:#ffffff;color:#121a36;font-family:'Plus Jakarta Sans',Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
     <div style="display:none;max-height:0;overflow:hidden;opacity:0;">Your Cogni code is ${safeOtp}. It expires in ${OTP_EXPIRY_MINUTES} minutes.</div>
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#ffffff;">
       <tr>

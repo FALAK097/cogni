@@ -6,18 +6,23 @@ import { ClientAvatar } from "@/components/brand/client-avatar";
 import {
   ArrowLeft,
   Bot,
+  Check,
   CheckCircle,
+  Clock,
   MoreHorizontal,
   RotateCcw,
   Sliders,
   UserCheck,
+  Zap,
 } from "@/components/icons";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -29,7 +34,11 @@ import {
 } from "@/components/ui/sheet";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { getConversationChannelLabel } from "@/features/conversations/channel-label";
-import { SNOOZE_PRESET_OPTIONS, type SnoozePreset } from "@/features/conversations/snooze-schedule";
+import {
+  SNOOZE_PRESET_OPTIONS,
+  getSnoozeUntil,
+  type SnoozePreset,
+} from "@/features/conversations/snooze-schedule";
 import { cn } from "@/lib/utils";
 
 import {
@@ -62,10 +71,29 @@ type ConversationAction =
 const ACTION_BUTTON_CLASS =
   "inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 text-xs font-medium transition-[background-color,transform,opacity] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:active:scale-100 md:min-h-8";
 
-const MENU_ITEM_CLASS = "min-h-11 cursor-pointer md:min-h-10";
+const MENU_ITEM_CLASS = "min-h-11 cursor-pointer rounded-xl md:min-h-9";
 
 const MENU_CONTENT_CLASS =
-  "w-64 rounded-xl border-0 bg-muted p-1.5 text-popover-foreground shadow-none";
+  "w-64 rounded-2xl border-0 bg-popover p-1.5 text-popover-foreground shadow-[0_12px_32px_rgba(18,26,54,0.12)]";
+
+const SUBMENU_CONTENT_CLASS =
+  "w-60 rounded-2xl border-0 bg-popover p-1.5 text-popover-foreground shadow-[0_12px_32px_rgba(18,26,54,0.12)]";
+
+const SUB_TRIGGER_CLASS =
+  "min-h-11 cursor-pointer rounded-xl px-3 py-2 text-sm font-medium md:min-h-9";
+
+function formatSnoozePreview(preset: SnoozePreset, timezone: string) {
+  const iso = getSnoozeUntil(preset, timezone);
+  const date = new Date(iso);
+  const hoursUntil = (date.getTime() - Date.now()) / 3_600_000;
+  const options: Intl.DateTimeFormatOptions = {
+    timeZone: timezone,
+    hour: "numeric",
+    minute: "2-digit",
+  };
+  if (hoursUntil >= 20) options.weekday = "short";
+  return new Intl.DateTimeFormat("en-US", options).format(date);
+}
 
 export function ConversationThread({
   detail,
@@ -230,101 +258,140 @@ export function ConversationThread({
               <TooltipContent side="bottom">More actions</TooltipContent>
             </Tooltip>
             <DropdownMenuContent align="end" className={MENU_CONTENT_CLASS}>
-              <DropdownMenuLabel className="px-2.5 py-1.5 text-[11px] font-semibold text-muted-foreground">
-                Assign
-              </DropdownMenuLabel>
-              <DropdownMenuItem
-                disabled={actionMutation.isPending}
-                className={MENU_ITEM_CLASS}
-                onClick={() => actionMutation.mutate({ action: "assign", memberId: null })}
-              >
-                <span
-                  className={cn(
-                    "min-w-0 flex-1 truncate",
-                    detail.assignedMemberId === null && "font-semibold",
-                  )}
-                >
-                  Unassigned
-                </span>
-              </DropdownMenuItem>
-              {detail.members.map((member) => (
-                <DropdownMenuItem
-                  key={member.id}
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger
                   disabled={actionMutation.isPending}
-                  className={MENU_ITEM_CLASS}
-                  onClick={() => actionMutation.mutate({ action: "assign", memberId: member.id })}
+                  className={SUB_TRIGGER_CLASS}
                 >
-                  <span
-                    className={cn(
-                      "min-w-0 flex-1 truncate",
-                      detail.assignedMemberId === member.id && "font-semibold",
-                    )}
+                  <UserCheck className="size-4" aria-hidden="true" />
+                  Assign
+                  <span className="ml-auto max-w-24 truncate text-[11px] font-normal text-muted-foreground">
+                    {detail.assignedMemberId
+                      ? (detail.members.find((member) => member.id === detail.assignedMemberId)
+                          ?.name ?? "Assigned")
+                      : "Unassigned"}
+                  </span>
+                </DropdownMenuSubTrigger>
+                <DropdownMenuSubContent className={SUBMENU_CONTENT_CLASS}>
+                  <DropdownMenuItem
+                    disabled={actionMutation.isPending}
+                    className={MENU_ITEM_CLASS}
+                    onClick={() => actionMutation.mutate({ action: "assign", memberId: null })}
                   >
-                    {member.name}
-                  </span>
-                  <span className="text-[11px] text-muted-foreground">
-                    {formatEnumLabel(member.role)}
-                  </span>
-                </DropdownMenuItem>
-              ))}
-
-              <DropdownMenuSeparator className="bg-muted" />
-              <DropdownMenuLabel className="px-2.5 py-1.5 text-[11px] font-semibold text-muted-foreground">
-                Snooze
-              </DropdownMenuLabel>
-              {isSnoozed && (
-                <DropdownMenuItem
-                  disabled={actionMutation.isPending}
-                  className={MENU_ITEM_CLASS}
-                  onClick={() => actionMutation.mutate({ action: "unsnooze" })}
-                >
-                  Unsnooze
-                </DropdownMenuItem>
-              )}
-              {SNOOZE_PRESET_OPTIONS.map((option) => (
-                <DropdownMenuItem
-                  key={option.value}
-                  disabled={actionMutation.isPending}
-                  className={MENU_ITEM_CLASS}
-                  onClick={() =>
-                    actionMutation.mutate({ action: "snooze", snoozePreset: option.value })
-                  }
-                >
-                  {option.label}
-                </DropdownMenuItem>
-              ))}
-
-              <DropdownMenuSeparator className="bg-muted" />
-              <DropdownMenuLabel className="px-2.5 py-1.5 text-[11px] font-semibold text-muted-foreground">
-                Macros
-              </DropdownMenuLabel>
-              {detail.macros.length === 0 ? (
-                <DropdownMenuItem disabled className={MENU_ITEM_CLASS}>
-                  No macros
-                </DropdownMenuItem>
-              ) : (
-                detail.macros.map((macro) => {
-                  const preview =
-                    macro.content.trim() ||
-                    summarizeMacroActions(macro.actions).join(" · ") ||
-                    macro.name;
-                  return (
+                    <span className="min-w-0 flex-1 truncate">Unassigned</span>
+                    {detail.assignedMemberId === null ? (
+                      <Check className="ml-auto size-3.5 text-primary" aria-hidden="true" />
+                    ) : null}
+                  </DropdownMenuItem>
+                  {detail.members.map((member) => (
                     <DropdownMenuItem
-                      key={macro.id}
-                      disabled={macroMutation.isPending}
-                      className="min-h-11 cursor-pointer items-start md:min-h-10"
-                      onClick={() => macroMutation.mutate(macro.id)}
+                      key={member.id}
+                      disabled={actionMutation.isPending}
+                      className={MENU_ITEM_CLASS}
+                      onClick={() =>
+                        actionMutation.mutate({ action: "assign", memberId: member.id })
+                      }
                     >
-                      <span className="flex min-w-0 flex-1 flex-col text-left">
-                        <span className="truncate text-sm font-medium">{macro.name}</span>
-                        <span className="truncate text-[11px] font-normal text-muted-foreground">
-                          {preview}
+                      <span className="min-w-0 flex-1 truncate">{member.name}</span>
+                      {detail.assignedMemberId === member.id ? (
+                        <Check className="ml-auto size-3.5 text-primary" aria-hidden="true" />
+                      ) : (
+                        <span className="text-[11px] font-normal text-muted-foreground">
+                          {formatEnumLabel(member.role)}
                         </span>
+                      )}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger
+                  disabled={actionMutation.isPending}
+                  className={SUB_TRIGGER_CLASS}
+                >
+                  <Clock className="size-4" aria-hidden="true" />
+                  Snooze
+                  {isSnoozed ? (
+                    <span className="ml-auto text-[11px] font-normal text-muted-foreground">
+                      Snoozed
+                    </span>
+                  ) : null}
+                </DropdownMenuSubTrigger>
+                <DropdownMenuSubContent className="w-64 rounded-2xl border-0 bg-popover p-1.5 text-popover-foreground shadow-[0_12px_32px_rgba(18,26,54,0.12)]">
+                  {isSnoozed && (
+                    <>
+                      <DropdownMenuItem
+                        disabled={actionMutation.isPending}
+                        className={MENU_ITEM_CLASS}
+                        onClick={() => actionMutation.mutate({ action: "unsnooze" })}
+                      >
+                        Unsnooze
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator className="bg-muted" />
+                    </>
+                  )}
+                  {SNOOZE_PRESET_OPTIONS.map((option) => (
+                    <DropdownMenuItem
+                      key={option.value}
+                      disabled={actionMutation.isPending}
+                      className={MENU_ITEM_CLASS}
+                      onClick={() =>
+                        actionMutation.mutate({ action: "snooze", snoozePreset: option.value })
+                      }
+                    >
+                      <span className="min-w-0 flex-1 truncate">{option.label}</span>
+                      <span className="ml-auto text-[11px] font-normal text-muted-foreground tabular-nums">
+                        {formatSnoozePreview(option.value, detail.workspace.timezone)}
                       </span>
                     </DropdownMenuItem>
-                  );
-                })
-              )}
+                  ))}
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger
+                  disabled={actionMutation.isPending}
+                  className={SUB_TRIGGER_CLASS}
+                >
+                  <Zap className="size-4" aria-hidden="true" />
+                  Macros
+                  {detail.macros.length > 0 ? (
+                    <span className="ml-auto text-[11px] font-normal text-muted-foreground tabular-nums">
+                      {detail.macros.length}
+                    </span>
+                  ) : null}
+                </DropdownMenuSubTrigger>
+                <DropdownMenuSubContent className={SUBMENU_CONTENT_CLASS}>
+                  {detail.macros.length === 0 ? (
+                    <DropdownMenuItem disabled className={MENU_ITEM_CLASS}>
+                      No macros
+                    </DropdownMenuItem>
+                  ) : (
+                    detail.macros.map((macro) => {
+                      const preview =
+                        macro.content.trim() ||
+                        summarizeMacroActions(macro.actions).join(" · ") ||
+                        macro.name;
+                      return (
+                        <DropdownMenuItem
+                          key={macro.id}
+                          disabled={macroMutation.isPending}
+                          className="min-h-11 cursor-pointer items-start rounded-xl md:min-h-10"
+                          onClick={() => macroMutation.mutate(macro.id)}
+                        >
+                          <span className="flex min-w-0 flex-1 flex-col text-left">
+                            <span className="truncate text-sm font-medium">{macro.name}</span>
+                            <span className="truncate text-[11px] font-normal text-muted-foreground">
+                              {preview}
+                            </span>
+                          </span>
+                        </DropdownMenuItem>
+                      );
+                    })
+                  )}
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
 
               <DropdownMenuSeparator className="bg-muted xl:hidden" />
               <DropdownMenuItem

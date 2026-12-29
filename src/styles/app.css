@@ -15,9 +15,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: "Geist", "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Geist", "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-heading: "Geist", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono", "PaperMono", ui-monospace, SFMono-Regular, monospace;
 
   --color-surface-rail: var(--surface-rail);
@@ -122,7 +122,7 @@
   --secondary: #f4f4f4;
   --secondary-foreground: #121a36;
   --muted: #f4f4f4;
-  --muted-foreground: #666a73;
+  --muted-foreground: #4f566b;
   --accent: #eeeeee;
   --accent-foreground: #121a36;
   --destructive: #c8443c;
@@ -206,7 +206,7 @@
   --secondary: #1a1a1a;
   --secondary-foreground: #f4f4f5;
   --muted: #1c1c1c;
-  --muted-foreground: #a1a1aa;
+  --muted-foreground: #b7bac5;
   --accent: #262626;
   --accent-foreground: #f4f4f5;
   --destructive: #f08a82;
