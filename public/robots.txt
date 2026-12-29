@@ -1,0 +1,11 @@
+# Search engines and AI search crawlers are welcome on public pages.
+# Private workspace, embed and invite routes are not for indexing.
+# Sign-in and onboarding stay crawlable so their noindex meta tag can be read.
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /embed/
+Disallow: /invite/
+Disallow: /leads
+
+Sitemap: https://cogni.morrowoodstudio.dev/sitemap.xml

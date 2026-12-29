@@ -2,6 +2,8 @@ import type { QueryClient } from "@tanstack/react-query";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { HeadContent, Outlet, Scripts, createRootRouteWithContext } from "@tanstack/react-router";
 
+import { JsonLd } from "@/components/marketing/json-ld";
+import { organizationGraph } from "@/components/marketing/seo-schema";
 import { NotFoundPage } from "@/components/marketing/not-found-page";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
@@ -19,7 +21,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: `${BRAND.name} — ${BRAND.tagline}` },
+      { title: `${BRAND.name} — AI Support Desk for Local Businesses` },
       { name: "description", content: BRAND.description },
       { name: "theme-color", content: "#2f4bff" },
     ],
@@ -46,6 +48,7 @@ function RootDocument() {
         <HeadContent />
       </head>
       <body className="min-h-screen antialiased">
+        <JsonLd data={organizationGraph} />
         <ThemeProvider defaultTheme="light">
           <QueryClientProvider client={queryClient}>
             <TooltipProvider>

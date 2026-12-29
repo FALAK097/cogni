@@ -18,6 +18,7 @@ export const Route = createFileRoute("/onboarding")({
   },
   loaderDeps: ({ search }) => ({ resume: search.resume }),
   loader: () => getOnboardingFlowState(),
+  head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
   component: OnboardingRoute,
 });
 

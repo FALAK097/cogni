@@ -21,6 +21,8 @@ import {
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { FaqAccordion } from "@/components/marketing/faq-accordion";
+import { JsonLd } from "@/components/marketing/json-ld";
+import { faqSchema } from "@/components/marketing/seo-schema";
 import { ClosingDither } from "@/components/marketing/visuals/closing-dither";
 import { DitherCorners } from "@/components/marketing/visuals/dither-corners";
 import { FooterVisual } from "@/components/marketing/visuals/footer-visual";
@@ -68,6 +70,16 @@ const FAQS = [
     question: "Which tools can Cogni connect to?",
     answer:
       "Composio connects apps like Gmail, Google Calendar, Slack, HubSpot, Discord, WhatsApp, Notion, Airtable, Google Sheets and form tools. Webhooks and tool policies are covered in Integrations.",
+  },
+  {
+    question: "Is Cogni an AI chatbot or a support desk?",
+    answer:
+      "Cogni is both: a website AI chat widget powered by Spark, and a full support desk with a shared inbox, knowledge base, lead capture, booking prompts and analytics. Spark answers grounded in your content and hands conversations to your team when needed.",
+  },
+  {
+    question: "What types of local businesses use Cogni?",
+    answer:
+      "Cogni is built for local service businesses such as plumbers, HVAC companies, roofers, electricians, cleaners and other teams that answer the same service, hours, pricing and booking questions every day.",
   },
   {
     question: "Where does Cogni run?",
@@ -435,6 +447,8 @@ function ShiftSection() {
 const FEATURES = [
   {
     id: "spark",
+    href: "/features/ai-customer-support",
+    linkLabel: "Explore AI customer support",
     icon: Sparkles,
     title: "Spark knows your business.",
     body: "Point Cogni at your website. Spark learns your services, brand and policies, then stays tied to the sources it used.",
@@ -465,6 +479,8 @@ const FEATURES = [
   },
   {
     id: "inbox",
+    href: "/features/shared-inbox",
+    linkLabel: "Explore shared inbox",
     icon: Inbox,
     title: "Every conversation in one calm place.",
     body: "A fast shared inbox built for real support work. Jump between threads, see context and act without losing your place.",
@@ -495,6 +511,8 @@ const FEATURES = [
   },
   {
     id: "knowledge",
+    href: "/features/knowledge-base",
+    linkLabel: "Explore knowledge base",
     icon: BookOpen,
     title: "Answers with receipts.",
     body: "Add pages, PDFs, documents, notes and saved Q&A. Cogni retrieves the right snippets and searches website and document content together.",
@@ -520,6 +538,8 @@ const FEATURES = [
   },
   {
     id: "widget",
+    href: "/features/ai-chat-widget",
+    linkLabel: "Explore AI chat widget",
     icon: Sparkles,
     title: "A widget that looks like your site.",
     body: "Match colors, bubbles, typography, radius and avatar to your brand. Preview every draft before you publish a version.",
@@ -545,6 +565,8 @@ const FEATURES = [
   },
   {
     id: "insights",
+    href: "/features/analytics",
+    linkLabel: "Explore support analytics",
     icon: Bot,
     title: "Know what customers keep asking.",
     body: "Conversation volume, Spark resolution, feedback and common questions in one clear view. Filter by date and compare periods.",
@@ -570,6 +592,8 @@ const FEATURES = [
   },
   {
     id: "integrations",
+    href: "/features/integrations",
+    linkLabel: "Explore integrations",
     icon: Plug,
     title: "Connect the tools you already use.",
     body: "Turn on Composio integrations, connect accounts and control which actions Spark can run automatically or with approval.",
@@ -594,6 +618,61 @@ const FEATURES = [
     ],
   },
 ] as const;
+
+function DefinitionSection() {
+  return (
+    <section className="bg-background py-10 sm:py-14">
+      <div className="mx-auto grid max-w-[1200px] gap-6 px-4 sm:px-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16 lg:px-8">
+        <h2 className="text-3xl leading-[1.08] font-semibold tracking-[-0.04em] text-foreground sm:text-4xl">
+          What is Cogni?
+        </h2>
+        <div className="space-y-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
+          <p>
+            <strong className="font-semibold text-foreground">
+              Cogni is an AI support desk for local businesses.
+            </strong>{" "}
+            It turns your website into Spark, a trained AI support assistant that answers customer
+            questions using your own services, hours and policies, then captures leads, offers
+            booking prompts and hands conversations to your team in a shared inbox.
+          </p>
+          <p>
+            Unlike a standalone chatbot, Cogni combines the website widget, AI assistant, knowledge
+            base and shared inbox in one workspace — so unanswered questions become knowledge
+            improvements and your team can take over at any time. Explore{" "}
+            <a
+              href="/features/ai-customer-support"
+              className="font-medium text-primary underline underline-offset-4 hover:opacity-80"
+            >
+              AI customer support
+            </a>
+            ,{" "}
+            <a
+              href="/features/ai-chat-widget"
+              className="font-medium text-primary underline underline-offset-4 hover:opacity-80"
+            >
+              the AI chat widget
+            </a>
+            ,{" "}
+            <a
+              href="/features/shared-inbox"
+              className="font-medium text-primary underline underline-offset-4 hover:opacity-80"
+            >
+              the shared inbox
+            </a>
+            , or{" "}
+            <a
+              href="/use-cases"
+              className="font-medium text-primary underline underline-offset-4 hover:opacity-80"
+            >
+              use cases for local trades
+            </a>
+            .
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 function FeatureGrid() {
   const integrationLogos = [
@@ -670,15 +749,15 @@ function FeatureGrid() {
                           />
                         ))}
                       </div>
-                      <Link
-                        to="/sign-in"
-                        className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-primary transition-opacity duration-150 ease-out hover:opacity-80"
-                      >
-                        Explore integrations
-                        <ArrowRight className="size-4" />
-                      </Link>
                     </div>
                   )}
+                  <a
+                    href={feature.href}
+                    className="mt-auto inline-flex min-h-10 items-center gap-1.5 pt-4 text-sm font-semibold text-primary transition-opacity duration-150 ease-out hover:opacity-80"
+                  >
+                    {feature.linkLabel}
+                    <ArrowRight className="size-4" aria-hidden="true" />
+                  </a>
                 </div>
               </article>
             );
@@ -757,6 +836,9 @@ const FOOTER_COLUMNS = [
   {
     title: "Resources",
     links: [
+      { label: "Features", href: "/features" },
+      { label: "Use cases", href: "/use-cases" },
+      { label: "Guides", href: "/guides" },
       { label: "FAQ", href: "/#faq" },
       { label: "Privacy Policy", href: "/privacy-policy" },
       { label: "Terms", href: "/terms" },
@@ -892,6 +974,7 @@ export function LandingFooter() {
 export function LandingPage() {
   return (
     <div className="min-h-dvh bg-background text-foreground">
+      <JsonLd data={faqSchema(FAQS)} />
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-full focus:bg-primary focus:px-4 focus:text-sm focus:font-semibold focus:text-primary-foreground"
@@ -902,6 +985,7 @@ export function LandingPage() {
       <main id="main">
         <Hero />
         <ShiftSection />
+        <DefinitionSection />
         <FeatureGrid />
         <FaqSection />
         <ClosingCta />

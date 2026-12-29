@@ -40,16 +40,16 @@ export type ComparisonCompetitor = {
   faqs: ComparisonFaq[];
 };
 
-const LAST_UPDATED = "December 2026";
+const LAST_UPDATED = "December 29, 2026";
 
 export const COMPARISON_COMPETITORS: ComparisonCompetitor[] = [
   {
     slug: "chatwoot",
     name: "Chatwoot",
     category: "Open-source customer engagement platform",
-    metaTitle: "Cogni vs Chatwoot — AI support desk for local businesses",
+    metaTitle: "Chatwoot Alternative for Local Businesses — Cogni",
     metaDescription:
-      "Compare Cogni and Chatwoot: a website-trained AI support desk for local businesses versus an open-source omnichannel helpdesk.",
+      "Looking for a Chatwoot alternative? Compare Cogni's website-trained AI support desk, shared inbox and knowledge base for local businesses.",
     eyebrow: "Cogni vs Chatwoot",
     title: "Cogni vs Chatwoot for local businesses",
     description:
@@ -151,9 +151,9 @@ export const COMPARISON_COMPETITORS: ComparisonCompetitor[] = [
     slug: "intercom",
     name: "Intercom",
     category: "AI-first customer service platform",
-    metaTitle: "Cogni vs Intercom — AI support desk for local businesses",
+    metaTitle: "Intercom Alternative for Local Businesses — Cogni",
     metaDescription:
-      "Compare Cogni and Intercom: a focused website-trained AI support desk for local businesses versus an AI-first customer service platform.",
+      "Looking for an Intercom alternative? Compare Cogni's website-trained AI support desk, shared inbox and knowledge base for local businesses.",
     eyebrow: "Cogni vs Intercom",
     title: "Cogni vs Intercom for local businesses",
     description:
@@ -253,9 +253,9 @@ export const COMPARISON_COMPETITORS: ComparisonCompetitor[] = [
     slug: "zendesk",
     name: "Zendesk",
     category: "Enterprise customer service suite",
-    metaTitle: "Cogni vs Zendesk — AI support desk for local businesses",
+    metaTitle: "Zendesk Alternative for Local Businesses — Cogni",
     metaDescription:
-      "Compare Cogni and Zendesk: a website-trained AI support desk for local businesses versus an enterprise customer service suite.",
+      "Looking for a Zendesk alternative? Compare Cogni's website-trained AI support desk, shared inbox and knowledge base for local businesses.",
     eyebrow: "Cogni vs Zendesk",
     title: "Cogni vs Zendesk for local businesses",
     description:
@@ -354,9 +354,9 @@ export const COMPARISON_COMPETITORS: ComparisonCompetitor[] = [
     slug: "tidio",
     name: "Tidio",
     category: "SMB live chat and AI support",
-    metaTitle: "Cogni vs Tidio — AI support desk for local businesses",
+    metaTitle: "Tidio Alternative for Local Businesses — Cogni",
     metaDescription:
-      "Compare Cogni and Tidio: a website-trained AI support desk for local businesses versus SMB live chat and AI support tools.",
+      "Looking for a Tidio alternative? Compare Cogni's website-trained AI support desk, shared inbox and knowledge base for local businesses.",
     eyebrow: "Cogni vs Tidio",
     title: "Cogni vs Tidio for local businesses",
     description:
@@ -454,9 +454,9 @@ export const COMPARISON_COMPETITORS: ComparisonCompetitor[] = [
     slug: "freshdesk",
     name: "Freshdesk",
     category: "Cloud helpdesk and ticketing",
-    metaTitle: "Cogni vs Freshdesk — AI support desk for local businesses",
+    metaTitle: "Freshdesk Alternative for Local Businesses — Cogni",
     metaDescription:
-      "Compare Cogni and Freshdesk: a website-trained AI support desk for local businesses versus a cloud helpdesk and ticketing platform.",
+      "Looking for a Freshdesk alternative? Compare Cogni's website-trained AI support desk, shared inbox and knowledge base for local businesses.",
     eyebrow: "Cogni vs Freshdesk",
     title: "Cogni vs Freshdesk for local businesses",
     description:
@@ -553,9 +553,9 @@ export const COMPARISON_COMPETITORS: ComparisonCompetitor[] = [
     slug: "crisp",
     name: "Crisp",
     category: "All-in-one customer messaging platform",
-    metaTitle: "Cogni vs Crisp — AI support desk for local businesses",
+    metaTitle: "Crisp Alternative for Local Businesses — Cogni",
     metaDescription:
-      "Compare Cogni and Crisp: a website-trained AI support desk for local businesses versus an all-in-one customer messaging and helpdesk platform.",
+      "Looking for a Crisp alternative? Compare Cogni's website-trained AI support desk, shared inbox and knowledge base for local businesses.",
     eyebrow: "Cogni vs Crisp",
     title: "Cogni vs Crisp for local businesses",
     description:
@@ -653,9 +653,9 @@ export const COMPARISON_COMPETITORS: ComparisonCompetitor[] = [
     slug: "hubspot",
     name: "HubSpot Service Hub",
     category: "CRM-connected customer service",
-    metaTitle: "Cogni vs HubSpot Service Hub — AI support desk for local businesses",
+    metaTitle: "HubSpot Service Hub Alternative — Cogni",
     metaDescription:
-      "Compare Cogni and HubSpot Service Hub: a website-trained AI support desk for local businesses versus a CRM-connected customer service platform.",
+      "Looking for a HubSpot Service Hub alternative? Compare Cogni's website-trained AI support desk, shared inbox and knowledge base.",
     eyebrow: "Cogni vs HubSpot Service Hub",
     title: "Cogni vs HubSpot Service Hub for local businesses",
     description:
@@ -754,9 +754,9 @@ export const COMPARISON_COMPETITORS: ComparisonCompetitor[] = [
     slug: "helpscout",
     name: "Help Scout",
     category: "Shared inbox and help desk",
-    metaTitle: "Cogni vs Help Scout — AI support desk for local businesses",
+    metaTitle: "Help Scout Alternative for Local Businesses — Cogni",
     metaDescription:
-      "Compare Cogni and Help Scout: a website-trained AI support desk for local businesses versus a shared inbox and help desk for support teams.",
+      "Looking for a Help Scout alternative? Compare Cogni's website-trained AI support desk, shared inbox and knowledge base for local businesses.",
     eyebrow: "Cogni vs Help Scout",
     title: "Cogni vs Help Scout for local businesses",
     description:
@@ -853,9 +853,9 @@ export const COMPARISON_COMPETITORS: ComparisonCompetitor[] = [
     slug: "front",
     name: "Front",
     category: "Shared inbox and customer operations",
-    metaTitle: "Cogni vs Front — AI support desk for local businesses",
+    metaTitle: "Front Alternative for Local Businesses — Cogni",
     metaDescription:
-      "Compare Cogni and Front: a website-trained AI support desk for local businesses versus a shared inbox and customer operations platform.",
+      "Looking for a Front alternative? Compare Cogni's website-trained AI support desk, shared inbox and knowledge base for local businesses.",
     eyebrow: "Cogni vs Front",
     title: "Cogni vs Front for local businesses",
     description:

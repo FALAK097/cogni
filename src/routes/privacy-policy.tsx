@@ -2,17 +2,15 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { LegalPage, LegalSection, legalLinkClass } from "@/components/marketing/legal-page";
 import { BRAND } from "@/lib/brand";
+import { seoHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/privacy-policy")({
-  head: () => ({
-    meta: [
-      { title: "Privacy Policy — Cogni" },
-      {
-        name: "description",
-        content: "How Cogni isolates, processes and protects workspace and visitor data.",
-      },
-    ],
-  }),
+  head: () =>
+    seoHead({
+      title: "Privacy Policy — Cogni",
+      description: "How Cogni isolates, processes and protects workspace and visitor data.",
+      path: "/privacy-policy",
+    }),
   component: PrivacyPolicyPage,
 });
 

@@ -1,0 +1,62 @@
+# Cogni
+
+> Cogni is an AI support desk for local businesses. It turns a website into Spark, a website-trained AI support assistant, with a shared inbox, knowledge base, chat widget, lead capture and booking prompts in one workspace.
+
+## What Cogni does
+
+- **Spark AI support assistant**: crawls the business website, answers customer questions from the business's own content, cites sources and escalates to a person when needed.
+- **Shared inbox**: AI replies and teammates work the same thread with pause, takeover, resume, assignment, snooze, labels and macros.
+- **Knowledge base**: website pages, documents (PDF, DOCX, TXT, Markdown), notes and exact Q&A pairs, with retrieval testing and unanswered-question gaps.
+- **Website chat widget**: brand-matched chat launcher with authorized domains, live preview and versioned publishing.
+- **Lead capture and booking**: visitor intake prompts collect contact and job details; Spark can offer appointment windows.
+- **Analytics**: resolution rate, AI reply time, CSAT feedback, channel and source trends, common questions.
+- **Integrations**: Composio apps such as Gmail, Google Calendar, Slack, HubSpot, Discord, WhatsApp, Notion, Airtable, Google Sheets, Cal.com and Microsoft Teams, with tool policies, approvals, webhooks and MCP.
+
+## Who it is for
+
+Local service businesses such as plumbing, HVAC, roofing and electrical companies, plus other local businesses that answer repeated questions about services, hours, service areas, pricing policies and booking.
+
+## Key pages
+
+- [Home](https://cogni.morrowoodstudio.dev/): product overview and FAQ
+- [Features](https://cogni.morrowoodstudio.dev/features): all product features
+- [AI customer support](https://cogni.morrowoodstudio.dev/features/ai-customer-support): website-trained AI support assistant
+- [AI chat widget](https://cogni.morrowoodstudio.dev/features/ai-chat-widget): website chat widget and lead capture
+- [Shared inbox](https://cogni.morrowoodstudio.dev/features/shared-inbox): AI and human handoff
+- [Knowledge base](https://cogni.morrowoodstudio.dev/features/knowledge-base): sources, citations and knowledge gaps
+- [Support analytics](https://cogni.morrowoodstudio.dev/features/analytics): resolution, CSAT and common questions
+- [Integrations](https://cogni.morrowoodstudio.dev/features/integrations): Composio apps, tool policies and webhooks
+- [Use cases](https://cogni.morrowoodstudio.dev/use-cases): plumbing, HVAC, roofing and electrical examples
+- [Compare Cogni](https://cogni.morrowoodstudio.dev/compare): comparisons with support platforms
+- [Guides](https://cogni.morrowoodstudio.dev/guides): buying and launch guides for local businesses
+
+## Comparisons
+
+- [Cogni vs Chatwoot](https://cogni.morrowoodstudio.dev/compare/chatwoot)
+- [Cogni vs Intercom](https://cogni.morrowoodstudio.dev/compare/intercom)
+- [Cogni vs Zendesk](https://cogni.morrowoodstudio.dev/compare/zendesk)
+- [Cogni vs Tidio](https://cogni.morrowoodstudio.dev/compare/tidio)
+- [Cogni vs Freshdesk](https://cogni.morrowoodstudio.dev/compare/freshdesk)
+- [Cogni vs Crisp](https://cogni.morrowoodstudio.dev/compare/crisp)
+- [Cogni vs HubSpot Service Hub](https://cogni.morrowoodstudio.dev/compare/hubspot)
+- [Cogni vs Help Scout](https://cogni.morrowoodstudio.dev/compare/helpscout)
+- [Cogni vs Front](https://cogni.morrowoodstudio.dev/compare/front)
+
+## Guides
+
+- [AI chatbot for local businesses: 2026 buyer's guide](https://cogni.morrowoodstudio.dev/guides/ai-chatbot-for-local-business)
+- [AI customer support for local businesses: complete guide](https://cogni.morrowoodstudio.dev/guides/ai-customer-support-for-local-businesses)
+
+## Pricing and access
+
+- [Pricing](https://cogni.morrowoodstudio.dev/pricing.md): Cogni is invite-only; contact hello@morrowoodstudio.dev for access.
+- No public self-serve sign-up or billing.
+
+## Company and contact
+
+- Email: hello@morrowoodstudio.dev
+- Built by [Morrowood Studio](https://morrowoodstudio.dev/)
+- GitHub: https://github.com/FALAK097/cogni
+- License: MIT (Copyright 2026 Pinloom)
+- Privacy: https://cogni.morrowoodstudio.dev/privacy-policy
+- Terms: https://cogni.morrowoodstudio.dev/terms

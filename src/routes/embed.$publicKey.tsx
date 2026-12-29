@@ -39,6 +39,7 @@ export const Route = createFileRoute("/embed/$publicKey")({
         preview: deps.preview,
       },
     }),
+  head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
   component: EmbedPage,
   pendingComponent: EmbedPending,
   errorComponent: EmbedError,

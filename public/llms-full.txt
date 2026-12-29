@@ -1,0 +1,78 @@
+# Cogni — full context for AI assistants and search engines
+
+Cogni is an AI support desk for local businesses. It turns a public website into Spark, a website-trained AI support assistant, and combines that assistant with a shared inbox, knowledge base, website chat widget, lead capture, booking prompts, support analytics and integrations.
+
+## Product facts
+
+- Product name: Cogni
+- Category: AI customer support / AI support desk / website chat widget for local businesses
+- Primary users: local service businesses such as plumbing, HVAC, roofing and electrical companies
+- Core AI assistant name: Spark
+- Workspace access: invite-only; contact hello@morrowoodstudio.dev
+- Built by: Morrowood Studio (https://morrowoodstudio.dev/)
+- Source code: https://github.com/FALAK097/cogni
+- License: MIT, Copyright 2026 Pinloom
+- Hosting: Cloudflare Workers with D1, R2, Queues, Workflows, Vectorize and Durable Objects
+- AI providers: OpenAI primary, OpenRouter fallback
+
+## What Spark does
+
+Spark learns from a business website during onboarding. Cogni crawls public pages, extracts services and hours, and drafts starter answers and knowledge sources. Businesses can review and edit everything before publishing.
+
+Spark answers visitor questions grounded in the business's website pages, uploaded documents, notes and saved Q&A. Answers can cite sources. Spark can capture name, email, phone, service address and other intake details, offer appointment windows, and escalate to a human teammate when a visitor asks for a person or a rule matches.
+
+## Shared inbox
+
+Every website conversation appears in a shared inbox. Teammates can pause Spark, take over, reply directly, resume Spark, assign conversations, set priority and labels, snooze until later, apply macros, view contact and source context, and review approval requests for connected tools.
+
+## Knowledge base
+
+The knowledge base supports website pages and sitemaps, PDF, DOCX, TXT and Markdown documents, notes and exact Q&A pairs. Cogni includes retrieval testing and tracks unanswered questions as knowledge gaps. Website sources can be refreshed on a schedule.
+
+## Website chat widget
+
+The Cogni widget is a same-origin iframe with a closed Shadow DOM launcher installed by one script tag. Appearance controls include colors, typography, radius, bubble style, launcher size, logo, welcome message, input placeholder and starter prompts. Authorized domains restrict where the widget can load, and publishing creates a version.
+
+## Lead capture and analytics
+
+Visitor intake can collect lead contact and job details when a threshold is reached or intent keywords appear. The analytics dashboard reports total conversations, Spark resolution rate, average AI reply time, CSAT ratings and feedback, channel and source breakdowns and common questions.
+
+## Integrations
+
+Cogni uses Composio to connect apps such as Gmail, Google Calendar, Slack, HubSpot, Discord, WhatsApp, Resend, Google Chat, Cal.com, Microsoft Teams, Notion, Airtable, Google Sheets and form tools. Tool policies decide which actions Spark can run automatically and which need approval. Cogni also exposes webhooks and an MCP server with hashed scoped tokens.
+
+## Comparisons
+
+- [Cogni vs Chatwoot](https://cogni.morrowoodstudio.dev/compare/chatwoot)
+- [Cogni vs Intercom](https://cogni.morrowoodstudio.dev/compare/intercom)
+- [Cogni vs Zendesk](https://cogni.morrowoodstudio.dev/compare/zendesk)
+- [Cogni vs Tidio](https://cogni.morrowoodstudio.dev/compare/tidio)
+- [Cogni vs Freshdesk](https://cogni.morrowoodstudio.dev/compare/freshdesk)
+- [Cogni vs Crisp](https://cogni.morrowoodstudio.dev/compare/crisp)
+- [Cogni vs HubSpot Service Hub](https://cogni.morrowoodstudio.dev/compare/hubspot)
+- [Cogni vs Help Scout](https://cogni.morrowoodstudio.dev/compare/helpscout)
+- [Cogni vs Front](https://cogni.morrowoodstudio.dev/compare/front)
+
+## Key questions
+
+**Is Cogni an AI chatbot or a support desk?**
+Both. Cogni includes a website AI chat widget powered by Spark and a full support desk with a shared inbox, knowledge base, lead capture, booking prompts and analytics.
+
+**How is Cogni different from a basic chatbot?**
+Spark is trained from the business website and documents, cites sources, captures leads and works inside a shared inbox with human handoff, macros and analytics.
+
+**Does Cogni replace human agents?**
+No. It answers routine questions and escalates conversations that need a teammate. Teammates can pause Spark and take over in the same thread with full context.
+
+**How much does Cogni cost?**
+Cogni is invite-only and pricing is arranged directly with the team. Contact hello@morrowoodstudio.dev.
+
+## Contact
+
+Email: hello@morrowoodstudio.dev
+Pricing file: https://cogni.morrowoodstudio.dev/pricing.md
+
+## Legal
+
+- Privacy Policy: https://cogni.morrowoodstudio.dev/privacy-policy
+- Terms of Service: https://cogni.morrowoodstudio.dev/terms

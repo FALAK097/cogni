@@ -2,17 +2,15 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { LegalPage, LegalSection, legalLinkClass } from "@/components/marketing/legal-page";
 import { BRAND } from "@/lib/brand";
+import { seoHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/terms")({
-  head: () => ({
-    meta: [
-      { title: "Terms of Service — Cogni" },
-      {
-        name: "description",
-        content: "Terms for using Cogni workspaces, Spark and embedded support widgets.",
-      },
-    ],
-  }),
+  head: () =>
+    seoHead({
+      title: "Terms of Service — Cogni",
+      description: "Terms for using Cogni workspaces, Spark and embedded support widgets.",
+      path: "/terms",
+    }),
   component: TermsPage,
 });
 

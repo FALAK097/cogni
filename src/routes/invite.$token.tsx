@@ -19,6 +19,7 @@ export const Route = createFileRoute("/invite/$token")({
     ]);
     return { preview, session };
   },
+  head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
   component: InvitePage,
   pendingComponent: InvitePending,
   errorComponent: InviteError,

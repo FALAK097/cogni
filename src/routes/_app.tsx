@@ -77,6 +77,7 @@ export const Route = createFileRoute("/_app")({
     const [session, sidebar] = await Promise.all([getAppShellSession(), getSidebarState()]);
     return { appSession: session, sidebarOpen: sidebar.sidebarOpen };
   },
+  head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
   component: AppShellLayout,
 });
 
