@@ -303,7 +303,7 @@ export function ImportLeadsDialog({
           </div>
 
           {fileName && (
-            <div className="rounded-lg bg-surface-subtle px-3 py-2.5 text-sm text-foreground">
+            <div className="rounded-lg bg-muted px-3 py-2.5 text-sm text-foreground">
               <div className="truncate text-xs text-muted-foreground">{fileName}</div>
               <div className="mt-0.5 tabular-nums">
                 <span className="font-medium">{rows.length}</span>{" "}

@@ -53,7 +53,7 @@ const PRIMARY_FILTERS: Array<{ value: InboxFilter; label: string }> = [
 ];
 
 const ICON_BUTTON_CLASS =
-  "flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-background hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:size-8";
+  "flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:size-8";
 
 const BULK_BUTTON_CLASS =
   "inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-muted px-3 text-xs font-medium text-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-accent active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-45 md:min-h-8";
@@ -208,7 +208,7 @@ export function InboxList({
                 "inline-flex min-h-11 items-center justify-center rounded-full px-2.5 text-xs font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8",
                 selectionMode
                   ? "bg-accent text-foreground"
-                  : "text-muted-foreground hover:bg-background hover:text-foreground",
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground",
               )}
             >
               {selectionMode ? "Done" : "Select"}
@@ -229,7 +229,7 @@ export function InboxList({
             onChange={(event) => onSearchChange(event.target.value)}
             placeholder="Search"
             aria-label="Search conversations"
-            className="h-11 min-h-11 w-full rounded-xl border-0 bg-background pr-11 pl-9 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring md:h-9 md:min-h-9 md:text-sm"
+            className="h-11 min-h-11 w-full rounded-xl border-0 bg-muted pr-11 pl-9 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring md:h-9 md:min-h-9 md:text-sm"
           />
           {search.length > 0 && (
             <button
@@ -276,7 +276,7 @@ export function InboxList({
                     "inline-flex min-h-11 max-w-48 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8",
                     label
                       ? "bg-accent text-foreground"
-                      : "text-muted-foreground hover:bg-background hover:text-foreground",
+                      : "text-muted-foreground hover:bg-muted hover:text-foreground",
                   )}
                 >
                   <span className="truncate">{label ?? "All labels"}</span>
@@ -341,7 +341,7 @@ export function InboxList({
                 }}
                 placeholder="View name"
                 aria-label="Saved view name"
-                className="min-h-11 w-28 min-w-0 rounded-xl bg-background px-2.5 text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8 md:w-36 md:text-xs"
+                className="min-h-11 w-28 min-w-0 rounded-xl bg-muted px-2.5 text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8 md:w-36 md:text-xs"
               />
               <button
                 type="submit"
@@ -371,7 +371,7 @@ export function InboxList({
             <button
               type="button"
               onClick={() => setSaveOpen(true)}
-              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-background hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8"
+              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8"
             >
               <Save className="size-3.5" aria-hidden="true" />
               Save view
@@ -457,7 +457,7 @@ export function InboxList({
             <button
               type="button"
               onClick={onRetry}
-              className="mt-3 min-h-11 rounded-full bg-background px-4 text-xs font-medium text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-accent active:scale-[0.97] md:min-h-9"
+              className="mt-3 min-h-11 rounded-full bg-muted px-4 text-xs font-medium text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-accent active:scale-[0.97] md:min-h-9"
             >
               Try again
             </button>
@@ -487,7 +487,7 @@ export function InboxList({
                 type="button"
                 disabled={isLoadingMore}
                 onClick={onLoadMore}
-                className="mt-1 flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-4 text-xs font-medium text-muted-foreground transition-[background-color,color,opacity] duration-150 ease-out hover:bg-background hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-60 md:min-h-9"
+                className="mt-1 flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-4 text-xs font-medium text-muted-foreground transition-[background-color,color,opacity] duration-150 ease-out hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-60 md:min-h-9"
               >
                 {isLoadingMore && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
                 Load more
@@ -889,7 +889,7 @@ function ConversationRow({
       <div
         className={cn(
           "flex min-h-[64px] w-full items-start gap-1 rounded-xl px-1 py-2 transition-[background-color] duration-150 ease-out",
-          selected ? "bg-accent" : "hover:bg-background/80",
+          selected ? "bg-accent" : "hover:bg-muted/80",
         )}
       >
         <span className="flex size-11 shrink-0 items-start justify-center pt-1.5 md:pt-1.5">
@@ -897,7 +897,7 @@ function ConversationRow({
             checked={selected}
             onCheckedChange={() => onToggleSelect(item.id)}
             aria-label={`Select ${item.contactName}`}
-            className="border-0 bg-background shadow-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="border-0 bg-muted shadow-none focus-visible:ring-2 focus-visible:ring-ring"
           />
         </span>
         <button
@@ -919,7 +919,7 @@ function ConversationRow({
       aria-current={active ? "true" : undefined}
       className={cn(
         "flex min-h-[64px] w-full items-start gap-2.5 rounded-xl px-2.5 py-2 text-left transition-[background-color,transform] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:scale-[0.97]",
-        active ? "bg-accent" : "hover:bg-background/80",
+        active ? "bg-accent" : "hover:bg-muted/80",
       )}
     >
       {content}

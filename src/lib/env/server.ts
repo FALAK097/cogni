@@ -7,7 +7,7 @@ const serverEnvShape = {
   DATABASE_URL: z.string().min(1).optional(),
   BETTER_AUTH_SECRET: z.string().min(32),
   BETTER_AUTH_URL: z.url(),
-  APP_ROOT_DOMAIN: z.string().min(1).default("cogni.falakgala.dev"),
+  APP_ROOT_DOMAIN: z.string().min(1).default("cogni.morrowoodstudio.dev"),
   ADMIN_ALLOWLIST_EMAILS: z.string().min(1).default("galafalak09@gmail.com"),
   ALLOW_INVITED_CLIENT_LOGIN: z.enum(["true", "false"]).default("false"),
   GOOGLE_CLIENT_ID: z.string().min(1).optional(),
@@ -42,7 +42,7 @@ export type ServerEnv = z.infer<typeof serverEnvSchema>;
 
 const skipValidationDefaults: Partial<Record<keyof ServerEnv, string>> = {
   ENV: "development",
-  APP_ROOT_DOMAIN: "cogni.falakgala.dev",
+  APP_ROOT_DOMAIN: "cogni.morrowoodstudio.dev",
   ADMIN_ALLOWLIST_EMAILS: "galafalak09@gmail.com",
   ALLOW_INVITED_CLIENT_LOGIN: "false",
   INGESTION_RECLAIM_STALE: "true",

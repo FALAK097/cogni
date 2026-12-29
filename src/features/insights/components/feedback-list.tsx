@@ -36,7 +36,7 @@ export function FeedbackList({ items }: { items: NegativeFeedbackItem[] }) {
               <Link
                 to="/inbox"
                 search={{ c: item.conversationId }}
-                className="block min-h-11 rounded-lg px-2 py-2.5 transition-[background-color] duration-150 ease-out hover:bg-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                className="block min-h-11 rounded-lg px-2 py-2.5 transition-[background-color] duration-150 ease-out hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="line-clamp-1 min-w-0 flex-1 text-sm font-medium text-foreground">

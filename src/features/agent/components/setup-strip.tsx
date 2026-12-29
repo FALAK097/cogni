@@ -42,7 +42,7 @@ export function SetupStrip({
   return (
     <section
       aria-label="Setup progress"
-      className="mt-4 flex flex-wrap items-center gap-0.5 rounded-2xl bg-surface-subtle p-1.5"
+      className="mt-4 flex flex-wrap items-center gap-0.5 rounded-2xl bg-muted p-1.5"
     >
       <Link
         to="/knowledge"
@@ -120,7 +120,7 @@ export function SetupStrip({
           size="sm"
           disabled={goingLive}
           onClick={onGoLive}
-          className={cn(stepClass, "bg-background text-foreground hover:bg-muted")}
+          className={cn(stepClass, "bg-background text-foreground hover:bg-accent")}
         >
           {goingLive ? <Loader2 className="size-3.5 animate-spin" /> : <Dot className="size-3.5" />}
           Activate workspace

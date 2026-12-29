@@ -54,8 +54,8 @@ function SettingsPage() {
                     className={cn(
                       "flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm font-medium transition-[background-color,color] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                       isActive
-                        ? "bg-surface-subtle text-foreground"
-                        : "text-muted-foreground hover:bg-surface-subtle/60 hover:text-foreground",
+                        ? "bg-muted text-foreground"
+                        : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
                     )}
                   >
                     <Icon className="size-4 shrink-0" aria-hidden="true" />

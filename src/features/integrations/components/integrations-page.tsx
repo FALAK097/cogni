@@ -133,7 +133,7 @@ export function IntegrationsPage({
           onChange={(event) => setSearch(event.target.value)}
           placeholder="Search integrations"
           aria-label="Search integrations"
-          className="h-11 min-h-11 rounded-xl bg-surface-subtle pr-3 pl-10 text-base sm:text-sm"
+          className="h-11 min-h-11 rounded-xl bg-muted pr-3 pl-10 text-base sm:text-sm"
         />
       </div>
 

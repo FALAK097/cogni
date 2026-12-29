@@ -85,7 +85,7 @@ export class SourceSyncWorkflow extends WorkflowEntrypoint<CloudflareEnv, Source
 }
 
 function getCanonicalHost(env: CloudflareEnv): string {
-  return String(env.APP_ROOT_DOMAIN || "cogni.falakgala.dev").toLowerCase();
+  return String(env.APP_ROOT_DOMAIN || "cogni.morrowoodstudio.dev").toLowerCase();
 }
 
 function applySecurityHeaders(response: Response, url: URL): Response {

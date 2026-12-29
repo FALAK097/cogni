@@ -123,7 +123,7 @@ export function ToolPoliciesSection({
             return (
               <div
                 key={key}
-                className="flex flex-col gap-3 rounded-2xl px-3 py-3 transition-[background-color] duration-150 ease-out hover:bg-surface-subtle sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-3 rounded-2xl px-3 py-3 transition-[background-color] duration-150 ease-out hover:bg-muted sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
@@ -172,7 +172,7 @@ export function ToolPoliciesSection({
                               "min-h-11 rounded-lg px-3 text-xs font-medium disabled:pointer-events-none disabled:opacity-50 sm:min-h-9",
                               active
                                 ? "bg-background text-foreground hover:bg-background"
-                                : "text-muted-foreground hover:bg-background/60 hover:text-foreground",
+                                : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
                             )}
                           >
                             {mode === "AUTO" ? "Auto" : "Approval"}

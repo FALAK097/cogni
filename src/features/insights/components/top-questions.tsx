@@ -24,7 +24,7 @@ export function TopQuestions({ items }: { items: TopQuestion[] }) {
               <Link
                 to="/inbox"
                 search={{ c: item.conversationId }}
-                className="flex min-h-11 items-center justify-between gap-3 rounded-lg px-2 py-2.5 transition-[background-color,color] duration-150 ease-out hover:bg-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                className="flex min-h-11 items-center justify-between gap-3 rounded-lg px-2 py-2.5 transition-[background-color,color] duration-150 ease-out hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
                 <span className="line-clamp-2 min-w-0 flex-1 text-sm text-foreground">
                   {item.question}

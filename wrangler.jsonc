@@ -10,7 +10,7 @@
   "observability": {
     "enabled": true,
   },
-  "routes": [{ "pattern": "cogni.falakgala.dev", "custom_domain": true }],
+  "routes": [{ "pattern": "cogni.morrowoodstudio.dev", "custom_domain": true }],
   "d1_databases": [
     {
       "binding": "DB",
@@ -87,8 +87,8 @@
   },
   "vars": {
     "ENV": "production",
-    "BETTER_AUTH_URL": "https://cogni.falakgala.dev",
-    "APP_ROOT_DOMAIN": "cogni.falakgala.dev",
+    "BETTER_AUTH_URL": "https://cogni.morrowoodstudio.dev",
+    "APP_ROOT_DOMAIN": "cogni.morrowoodstudio.dev",
     "ADMIN_ALLOWLIST_EMAILS": "galafalak09@gmail.com",
     "ALLOW_INVITED_CLIENT_LOGIN": "false",
     "OPENROUTER_FREE_MODEL": "openrouter/free",
@@ -152,7 +152,7 @@
         "ENV": "development",
         "UPLOAD_STORAGE": "r2",
         "BETTER_AUTH_URL": "http://127.0.0.1:3000",
-        "APP_ROOT_DOMAIN": "cogni.falakgala.dev",
+        "APP_ROOT_DOMAIN": "cogni.morrowoodstudio.dev",
         "ADMIN_ALLOWLIST_EMAILS": "galafalak09@gmail.com",
         "ALLOW_INVITED_CLIENT_LOGIN": "true",
         "OPENROUTER_FREE_MODEL": "openrouter/free",

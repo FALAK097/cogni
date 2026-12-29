@@ -178,11 +178,11 @@ const ICON_BUTTON_CLASS =
   "flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 sm:min-h-9 sm:min-w-9";
 
 function TextControl({ className, ...props }: ComponentProps<"input">) {
-  return <input {...props} className={cn(CONTROL_BASE_CLASS, "bg-background", className)} />;
+  return <input {...props} className={cn(CONTROL_BASE_CLASS, "bg-muted", className)} />;
 }
 
 function TextAreaControl({ className, ...props }: ComponentProps<"textarea">) {
-  return <textarea {...props} className={cn(TEXTAREA_BASE_CLASS, "bg-background", className)} />;
+  return <textarea {...props} className={cn(TEXTAREA_BASE_CLASS, "bg-muted", className)} />;
 }
 
 type SelectOption = { value: string; label: string };
@@ -219,7 +219,7 @@ function SelectControl({
         aria-label={ariaLabel}
         disabled={disabled}
         className={cn(
-          "h-11 w-full min-w-0 rounded-lg border-0 bg-background px-3 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=default]:h-11 sm:text-sm",
+          "h-11 w-full min-w-0 rounded-lg border-0 bg-muted px-3 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=default]:h-11 sm:text-sm",
           className,
         )}
       >
@@ -1021,7 +1021,7 @@ export function AutomationSettingsSection() {
             {rules.map((rule) => (
               <div
                 key={rule.id}
-                className="flex items-center justify-between gap-3 rounded-lg px-2 py-2.5 transition-[background-color] duration-150 ease-out hover:bg-background"
+                className="flex items-center justify-between gap-3 rounded-lg px-2 py-2.5 transition-[background-color] duration-150 ease-out hover:bg-muted"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">

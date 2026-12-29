@@ -262,7 +262,7 @@ export function AppearanceSection({ form, setForm, canManage }: SectionProps) {
         </Field>
       )}
 
-      <div className="flex min-h-11 items-center justify-between gap-3 rounded-xl bg-surface-subtle px-3.5">
+      <div className="flex min-h-11 items-center justify-between gap-3 rounded-xl bg-muted px-3.5">
         <Label htmlFor="agent-openui" className="text-sm font-medium text-foreground">
           OpenUI
         </Label>
@@ -327,7 +327,7 @@ export function VisitorIntakeSection({ form, setForm, canManage }: SectionProps)
         Visitor intake
       </h2>
 
-      <div className="flex min-h-11 items-center justify-between gap-3 rounded-xl bg-surface-subtle px-3.5">
+      <div className="flex min-h-11 items-center justify-between gap-3 rounded-xl bg-muted px-3.5">
         <Label htmlFor="agent-lead-capture" className="text-sm font-medium text-foreground">
           Lead capture
         </Label>
@@ -397,7 +397,7 @@ export function VisitorIntakeSection({ form, setForm, canManage }: SectionProps)
             return (
               <div
                 key={key}
-                className="flex min-h-11 flex-wrap items-center justify-between gap-2 rounded-xl bg-surface-subtle px-3.5 py-2 sm:min-h-10"
+                className="flex min-h-11 flex-wrap items-center justify-between gap-2 rounded-xl bg-muted px-3.5 py-2 sm:min-h-10"
               >
                 <span className="text-sm font-medium text-foreground">{label}</span>
                 <div className="flex items-center gap-4">
@@ -447,7 +447,7 @@ export function VisitorIntakeSection({ form, setForm, canManage }: SectionProps)
             size="sm"
             disabled={!canManage || capture.customFields.length >= AGENT_MAX_CUSTOM_FIELDS}
             onClick={addCustomField}
-            className="min-h-11 gap-1.5 rounded-lg bg-surface-subtle px-2.5 text-xs font-medium text-foreground hover:bg-muted sm:min-h-8"
+            className="min-h-11 gap-1.5 rounded-lg bg-muted px-2.5 text-xs font-medium text-foreground hover:bg-accent sm:min-h-8"
           >
             <Plus className="size-3.5" />
             Add field
@@ -457,7 +457,7 @@ export function VisitorIntakeSection({ form, setForm, canManage }: SectionProps)
         {capture.customFields.length > 0 && (
           <div className="space-y-2">
             {capture.customFields.map((field, index) => (
-              <div key={index} className="space-y-2 rounded-xl bg-surface-subtle p-3">
+              <div key={index} className="space-y-2 rounded-xl bg-muted p-3">
                 <div className="grid gap-2 sm:grid-cols-2">
                   <Input
                     value={field.key}
@@ -527,7 +527,7 @@ export function VisitorIntakeSection({ form, setForm, canManage }: SectionProps)
                       aria-label={`Remove custom field ${index + 1}`}
                       disabled={!canManage}
                       onClick={() => removeCustomField(index)}
-                      className="size-11 min-h-11 min-w-11 rounded-lg text-muted-foreground hover:bg-background hover:text-destructive sm:size-8 sm:min-h-8 sm:min-w-8"
+                      className="size-11 min-h-11 min-w-11 rounded-lg text-muted-foreground hover:bg-accent hover:text-destructive sm:size-8 sm:min-h-8 sm:min-w-8"
                     >
                       <Trash2 className="size-4" />
                     </Button>
@@ -582,7 +582,7 @@ export function DomainsSection({
           {form.authorizedDomains.map((domain) => (
             <li
               key={domain}
-              className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-surface-subtle px-3.5 py-1.5 sm:min-h-10"
+              className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-muted px-3.5 py-1.5 sm:min-h-10"
             >
               <span className="min-w-0 truncate font-mono text-sm text-foreground">{domain}</span>
               <span className="shrink-0 text-xs text-muted-foreground">
@@ -595,7 +595,7 @@ export function DomainsSection({
                 aria-label={`Remove ${domain}`}
                 disabled={!canManage}
                 onClick={() => onRemoveDomain(domain)}
-                className="size-11 min-h-11 min-w-11 shrink-0 rounded-lg text-muted-foreground hover:bg-background hover:text-destructive sm:size-8 sm:min-h-8 sm:min-w-8"
+                className="size-11 min-h-11 min-w-11 shrink-0 rounded-lg text-muted-foreground hover:bg-accent hover:text-destructive sm:size-8 sm:min-h-8 sm:min-w-8"
               >
                 <X className="size-4" />
               </Button>

@@ -116,7 +116,7 @@ export function IntegrationGrid({
                     alt=""
                     width={28}
                     height={28}
-                    className="size-7 object-contain"
+                    className="h-7 w-auto max-w-24 object-contain"
                   />
                 ) : (
                   <Plug className="size-6 text-muted-foreground" />

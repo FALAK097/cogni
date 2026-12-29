@@ -76,109 +76,109 @@
   --radius-3xl: calc(var(--radius) * 2);
 }
 
-/* Cogni 2026: neutral paper surfaces, Winkfold cobalt signal, apricot warmth, teal status. */
+/* Cogni 2026: pure white surfaces, Winkfold cobalt signal, apricot warmth, teal status. */
 :root,
 .light {
-  --surface-rail: #f5f7fb;
-  --surface-subtle: #f4f6fa;
+  --surface-rail: #ffffff;
+  --surface-subtle: #ffffff;
   --pine-chrome: #121a36;
   --paper: #ffffff;
   --lime: #ff8a4c;
   --tag-bg: #fff0e6;
   --tag-fg: #a84b1c;
-  --tab-sky: #e8eeff;
+  --tab-sky: #f4f4f4;
   --tab-butter: #fff2da;
   --tab-lime: #ffe8db;
   --tab-blush: #ffe5df;
-  --tab-lavender: #ece9ff;
+  --tab-lavender: #f1f1f1;
 
   --background: #ffffff;
   --foreground: #121a36;
-  --card: #f5f7fb;
+  --card: #ffffff;
   --card-foreground: #121a36;
   --popover: #ffffff;
   --popover-foreground: #121a36;
   --primary: #2f4bff;
   --primary-hover: #2037d4;
   --primary-foreground: #ffffff;
-  --secondary: #eef1f7;
+  --secondary: #f4f4f4;
   --secondary-foreground: #121a36;
-  --muted: #f0f3f8;
-  --muted-foreground: #5e6a84;
-  --accent: #e9edff;
+  --muted: #f4f4f4;
+  --muted-foreground: #666a73;
+  --accent: #eeeeee;
   --accent-foreground: #121a36;
   --destructive: #c8443c;
   --border: transparent;
-  --input: #f0f3f8;
+  --input: #f4f4f4;
   --ring: #2f4bff;
   --brand: #2f4bff;
-  --brand-tint: #edf1ff;
+  --brand-tint: #f3f3f3;
   --success: #0f8f8a;
-  --success-muted: #e3f4f2;
+  --success-muted: #e8f4f3;
   --chart-1: #2f4bff;
   --chart-2: #ff8a4c;
   --chart-3: #121a36;
   --chart-4: #0f8f8a;
   --chart-5: #6d7cff;
   --radius: 0.75rem;
-  --sidebar: #f7f8fc;
+  --sidebar: #ffffff;
   --sidebar-foreground: #121a36;
   --sidebar-primary: #2f4bff;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e9edff;
+  --sidebar-accent: #eeeeee;
   --sidebar-accent-foreground: #121a36;
   --sidebar-border: transparent;
   --sidebar-ring: #2f4bff;
 }
 
 .dark {
-  --surface-rail: #0e1322;
-  --surface-subtle: #12192b;
-  --pine-chrome: #080c17;
-  --paper: #0b101c;
+  --surface-rail: #0b0b0b;
+  --surface-subtle: #0b0b0b;
+  --pine-chrome: #050505;
+  --paper: #0b0b0b;
   --lime: #ff9a63;
   --tag-bg: #3f2a1e;
   --tag-fg: #ffc4a6;
-  --tab-sky: #b9ccff;
+  --tab-sky: #f4f4f4;
   --tab-butter: #ffe3a3;
   --tab-lime: #ffc7a6;
   --tab-blush: #ffb9a3;
-  --tab-lavender: #c9c2ff;
+  --tab-lavender: #cccccc;
 
-  --background: #0b101c;
-  --foreground: #f3f5fb;
-  --card: #12192b;
-  --card-foreground: #f3f5fb;
-  --popover: #161e33;
-  --popover-foreground: #f3f5fb;
+  --background: #0b0b0b;
+  --foreground: #f4f4f5;
+  --card: #111111;
+  --card-foreground: #f4f4f5;
+  --popover: #151515;
+  --popover-foreground: #f4f4f5;
   --primary: #8ea2ff;
   --primary-hover: #a6b6ff;
   --primary-foreground: #0a0f20;
-  --secondary: #1a2238;
-  --secondary-foreground: #f3f5fb;
-  --muted: #161e33;
-  --muted-foreground: #9aa5c2;
-  --accent: #1e2a5c;
-  --accent-foreground: #f3f5fb;
+  --secondary: #1a1a1a;
+  --secondary-foreground: #f4f4f5;
+  --muted: #1c1c1c;
+  --muted-foreground: #a1a1aa;
+  --accent: #262626;
+  --accent-foreground: #f4f4f5;
   --destructive: #f08a82;
   --border: transparent;
-  --input: #161e33;
+  --input: #1c1c1c;
   --ring: #8ea2ff;
   --brand: #9bb0ff;
-  --brand-tint: #1c2754;
+  --brand-tint: #1c1c1c;
   --success: #6ad9d2;
   --success-muted: #123531;
   --chart-1: #8ea2ff;
   --chart-2: #ff9a63;
-  --chart-3: #f3f5fb;
+  --chart-3: #f4f4f5;
   --chart-4: #6ad9d2;
   --chart-5: #b8c2ff;
-  --sidebar: #0e1322;
-  --sidebar-foreground: #f3f5fb;
+  --sidebar: #0b0b0b;
+  --sidebar-foreground: #f4f4f5;
   --sidebar-primary: #8ea2ff;
   --sidebar-primary-foreground: #0a0f20;
-  --sidebar-accent: #1a2547;
-  --sidebar-accent-foreground: #f3f5fb;
+  --sidebar-accent: #262626;
+  --sidebar-accent-foreground: #f4f4f5;
   --sidebar-border: transparent;
   --sidebar-ring: #8ea2ff;
 }
@@ -249,12 +249,4 @@
 .chat-scrollbar::-webkit-scrollbar-thumb {
   background-color: color-mix(in oklch, var(--muted-foreground) 28%, transparent);
   border-radius: 9999px;
-}
-
-.noise-surface {
-  background-image: radial-gradient(
-    color-mix(in oklch, var(--foreground) 6%, transparent) 0.5px,
-    transparent 0.5px
-  );
-  background-size: 4px 4px;
 }

@@ -1,7 +1,7 @@
 export const BRAND = {
   name: "Cogni",
   tagline: "AI customer support & lead agents for home-service teams",
-  domain: "cogni.falakgala.dev",
+  domain: "cogni.morrowoodstudio.dev",
   adminEmail: "galafalak09@gmail.com",
   legalEmail: "galafalak09@gmail.com",
   description:

@@ -347,7 +347,7 @@ export function PlaygroundPanel({
         }
         ref={scrollRef}
         aria-busy={isStreaming || isStarting}
-        className="chat-scrollbar flex max-h-80 min-h-48 flex-col gap-3 overflow-y-auto rounded-xl p-2"
+        className="chat-scrollbar flex max-h-80 min-h-48 flex-col gap-3 overflow-y-auto rounded-xl bg-background p-2"
       >
         {messages.length === 0 ? (
           <>
@@ -380,7 +380,7 @@ export function PlaygroundPanel({
                       variant="ghost"
                       disabled={composerDisabled}
                       onClick={() => void sendMessage(prompt)}
-                      className="h-auto min-h-11 justify-start rounded-xl bg-background px-3 py-2 text-left text-xs font-medium whitespace-normal text-foreground hover:bg-accent hover:text-foreground sm:min-h-9"
+                      className="h-auto min-h-11 justify-start rounded-xl bg-muted px-3 py-2 text-left text-xs font-medium whitespace-normal text-foreground hover:bg-accent hover:text-foreground sm:min-h-9"
                     >
                       {prompt}
                     </Button>
@@ -520,7 +520,7 @@ export function PlaygroundPanel({
           size="sm"
           disabled={isStreaming || isStarting}
           onClick={handleRestart}
-          className="min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-muted-foreground hover:text-foreground sm:min-h-9"
+          className="min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-foreground sm:min-h-9"
         >
           <RotateCcw className={cn("size-3.5", isStarting && "animate-spin")} />
           Restart

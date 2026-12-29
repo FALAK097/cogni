@@ -84,7 +84,7 @@ export function CsatSummary({
                       {rating}
                     </span>
                     <div
-                      className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-background"
+                      className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-muted"
                       aria-hidden="true"
                     >
                       <div

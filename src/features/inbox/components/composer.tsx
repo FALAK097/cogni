@@ -228,7 +228,7 @@ export function Composer({
         {savedRepliesOpen && (
           <div
             data-inbox-overlay="true"
-            className="absolute right-0 bottom-full z-30 mb-2 w-full max-w-sm rounded-xl bg-surface-subtle p-1.5 shadow-none"
+            className="absolute right-0 bottom-full z-30 mb-2 w-full max-w-sm rounded-xl bg-accent p-1.5 shadow-none"
           >
             {filteredReplies.length === 0 ? (
               <p className="px-3 py-2 text-xs text-muted-foreground">No saved replies</p>
@@ -253,7 +253,7 @@ export function Composer({
                           "flex min-h-11 w-full flex-col items-start justify-center rounded-xl px-3 py-2 text-left transition-[background-color,color] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-9",
                           active
                             ? "bg-background text-foreground"
-                            : "text-foreground hover:bg-background/60",
+                            : "text-foreground hover:bg-muted",
                         )}
                       >
                         <span className="w-full truncate text-xs font-medium">{macro.name}</span>
@@ -333,7 +333,7 @@ export function Composer({
         )}
 
         {draft && (
-          <div className="rounded-xl bg-surface-subtle p-3">
+          <div className="rounded-xl bg-muted p-3">
             <p className="text-sm leading-relaxed break-words whitespace-pre-wrap text-foreground [overflow-wrap:anywhere]">
               {draft}
             </p>

@@ -14,7 +14,7 @@ import type { SatisfactionPoint, TimeSeriesPoint } from "@/features/analytics/ty
 import { formatDayLabel } from "../utils";
 
 const TOOLTIP_CONTENT_STYLE = {
-  background: "var(--popover)",
+  background: "var(--muted)",
   border: "none",
   borderRadius: 10,
   boxShadow: "none",

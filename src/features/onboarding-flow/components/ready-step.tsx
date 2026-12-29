@@ -38,7 +38,7 @@ export function ReadyStep({
             { label: "Q&As", value: stats.qaPairs },
             { label: "Chunks", value: stats.chunks },
           ].map((stat) => (
-            <div key={stat.label} className="rounded-2xl bg-surface-subtle px-3.5 py-3.5">
+            <div key={stat.label} className="rounded-2xl bg-muted px-3.5 py-3.5">
               <div className="text-2xl font-semibold text-foreground tabular-nums">
                 {stat.value}
               </div>

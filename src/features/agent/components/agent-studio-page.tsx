@@ -285,7 +285,7 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             {canManage && (
-              <div className="flex min-h-11 items-center gap-2 rounded-full bg-surface-subtle px-3.5 sm:min-h-9">
+              <div className="flex min-h-11 items-center gap-2 rounded-full bg-muted px-3.5 sm:min-h-9">
                 <span className="text-xs font-medium text-muted-foreground">Enabled</span>
                 <Switch
                   checked={data.widget.isEnabled}
@@ -349,7 +349,7 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
           className="min-w-0"
         >
           <Tabs defaultValue="appearance" className="gap-4">
-            <TabsList className="group-data-[orientation=horizontal]/tabs:h-auto w-fit max-w-full gap-0.5 overflow-x-auto rounded-full bg-surface-subtle p-1">
+            <TabsList className="group-data-[orientation=horizontal]/tabs:h-auto w-fit max-w-full gap-0.5 overflow-x-auto rounded-full bg-muted p-1">
               {(
                 [
                   ["appearance", "Appearance"],

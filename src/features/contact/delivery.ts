@@ -44,7 +44,7 @@ export async function submitToWaitlyze(input: {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Origin: "https://cogni.falakgala.dev",
+        Origin: "https://cogni.morrowoodstudio.dev",
       },
       body: JSON.stringify({
         waitListId: WAITLYZE_CONTACT_FORM_ID,

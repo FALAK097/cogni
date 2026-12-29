@@ -36,7 +36,7 @@ export function MessageTimeline({ messages, aiName }: { messages: MessageJson[];
               <Fragment key={message.id}>
                 {showDay && dayLabel && (
                   <div className="flex justify-center py-1">
-                    <span className="rounded-full bg-surface-subtle px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+                    <span className="rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
                       {dayLabel}
                     </span>
                   </div>
@@ -104,7 +104,7 @@ function MessageItem({ message, aiName }: { message: MessageJson; aiName: string
             {formatMessageTime(message.createdAt)}
           </span>
         </div>
-        <div className="rounded-2xl rounded-tl-md bg-surface-subtle px-3.5 py-2.5 text-sm leading-relaxed text-foreground">
+        <div className="rounded-2xl rounded-tl-md bg-muted px-3.5 py-2.5 text-sm leading-relaxed text-foreground">
           <div className="min-w-0 break-words [overflow-wrap:anywhere] [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
             <Streamdown mode="static">{message.body}</Streamdown>
           </div>

@@ -108,10 +108,10 @@ export function PublishStep({
                 idleLabel="Copy"
                 copiedLabel="Copied"
                 toastSuccess="Embed snippet copied."
-                className="bg-surface-subtle text-foreground hover:bg-muted"
+                className="bg-muted text-foreground hover:bg-accent"
               />
             </div>
-            <pre className="overflow-x-auto rounded-2xl bg-surface-subtle p-4 font-mono text-xs leading-relaxed break-all whitespace-pre-wrap text-foreground">
+            <pre className="overflow-x-auto rounded-2xl bg-muted p-4 font-mono text-xs leading-relaxed break-all whitespace-pre-wrap text-foreground">
               <code>{snippet}</code>
             </pre>
           </div>
@@ -129,7 +129,7 @@ export function PublishStep({
                 {domains.map((domain) => (
                   <li
                     key={domain}
-                    className="flex min-h-11 items-center gap-2 rounded-xl bg-surface-subtle px-3.5 py-2"
+                    className="flex min-h-11 items-center gap-2 rounded-xl bg-muted px-3.5 py-2"
                   >
                     <Check className="size-4 shrink-0 text-primary" />
                     <span className="min-w-0 truncate font-mono text-sm text-foreground">
@@ -238,7 +238,7 @@ export function PublishStep({
         {activeLabel}
       </output>
 
-      <ol className="mt-6 space-y-0.5 rounded-2xl bg-surface-subtle p-2">
+      <ol className="mt-6 space-y-0.5 rounded-2xl bg-muted p-2">
         {PUBLISH_STEPS.map((item, index) => {
           const state = index < activeIndex ? "done" : index === activeIndex ? "active" : "pending";
           return (

@@ -1750,7 +1750,7 @@ export function ChatSurface({
           <span>
             {config.showBranding ? (
               <a
-                href="https://cogni.falakgala.dev"
+                href="https://cogni.morrowoodstudio.dev"
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex min-h-11 items-center rounded-md px-1 underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none"

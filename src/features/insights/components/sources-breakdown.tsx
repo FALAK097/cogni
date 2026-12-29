@@ -42,7 +42,7 @@ export function SourcesBreakdown({
                 </span>
               </div>
               <div
-                className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-background"
+                className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-muted"
                 aria-hidden="true"
               >
                 <div

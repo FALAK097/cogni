@@ -345,7 +345,7 @@ function CogniTab({ detail }: { detail: InboxConversationDetail }) {
   return (
     <div className="space-y-1">
       <Section title="Summary">
-        <div className="space-y-2 rounded-lg bg-background px-3 py-2.5">
+        <div className="space-y-2 rounded-lg bg-muted px-3 py-2.5">
           <InfoRow label="Messages">{detail.messages.length}</InfoRow>
           <InfoRow label="AI replies">{aiMessages.length}</InfoRow>
           <InfoRow label="Visitor messages">{visitorMessages.length}</InfoRow>
@@ -371,7 +371,7 @@ function CogniTab({ detail }: { detail: InboxConversationDetail }) {
             {citations.map((citation) => (
               <details
                 key={citation.documentId}
-                className="group rounded-lg bg-background px-2.5 py-1.5 text-xs text-muted-foreground"
+                className="group rounded-lg bg-muted px-2.5 py-1.5 text-xs text-muted-foreground"
               >
                 <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 outline-none focus-visible:ring-2 focus-visible:ring-ring md:min-h-0 [&::-webkit-details-marker]:hidden">
                   <FileText className="size-3.5 shrink-0" aria-hidden="true" />

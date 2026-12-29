@@ -135,7 +135,7 @@ function LeadsPage() {
         <div className="flex items-center gap-1.5">
           <Link
             to="/inbox"
-            className="inline-flex min-h-11 items-center rounded-full px-3 text-xs font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-surface-subtle hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:min-h-9"
+            className="inline-flex min-h-11 items-center rounded-full px-3 text-xs font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:min-h-9"
           >
             Inbox
           </Link>
@@ -177,7 +177,7 @@ function LeadsPage() {
             onChange={(event) => setSearchInput(event.target.value)}
             placeholder="Search contacts"
             aria-label="Search contacts"
-            className="h-11 min-h-11 w-full rounded-xl bg-surface-subtle pr-3 pl-9 text-base shadow-none sm:h-10 sm:min-h-10 sm:text-sm"
+            className="h-11 min-h-11 w-full rounded-xl bg-muted pr-3 pl-9 text-base shadow-none sm:h-10 sm:min-h-10 sm:text-sm"
           />
         </div>
         <Select
@@ -189,7 +189,7 @@ function LeadsPage() {
         >
           <SelectTrigger
             aria-label="Filter by urgency"
-            className="h-11 w-full min-w-0 rounded-xl border-0 bg-surface-subtle px-3 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=default]:h-11 sm:h-10 sm:w-40 sm:text-sm"
+            className="h-11 w-full min-w-0 rounded-xl border-0 bg-muted px-3 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=default]:h-11 sm:h-10 sm:w-40 sm:text-sm"
           >
             <SelectValue />
           </SelectTrigger>
@@ -203,7 +203,7 @@ function LeadsPage() {
         </Select>
       </div>
 
-      <div className="-mx-1 mt-3 flex items-center gap-0.5 overflow-x-auto rounded-xl bg-surface-subtle p-0.5 sm:inline-flex">
+      <div className="-mx-1 mt-3 flex items-center gap-0.5 overflow-x-auto rounded-xl bg-muted p-0.5 sm:inline-flex">
         <Button
           type="button"
           variant="ghost"
@@ -213,7 +213,7 @@ function LeadsPage() {
             FILTER_TAB_CLASS,
             statusFilter === "ALL"
               ? "bg-background font-semibold text-foreground hover:bg-background"
-              : "text-muted-foreground hover:bg-background/60 hover:text-foreground",
+              : "text-muted-foreground hover:bg-background hover:text-foreground",
           )}
         >
           All ({total})
@@ -229,7 +229,7 @@ function LeadsPage() {
               FILTER_TAB_CLASS,
               statusFilter === status
                 ? "bg-background font-semibold text-foreground hover:bg-background"
-                : "text-muted-foreground hover:bg-background/60 hover:text-foreground",
+                : "text-muted-foreground hover:bg-background hover:text-foreground",
             )}
           >
             {formatLeadStatus(status)} ({counts[status] ?? 0})
@@ -314,7 +314,7 @@ function LeadsPage() {
                   <tr
                     key={lead.id}
                     onClick={() => setSelectedLeadId(lead.id)}
-                    className="cursor-pointer transition-[background-color] duration-150 ease-out hover:bg-surface-subtle [&>td:first-child]:rounded-l-lg [&>td:last-child]:rounded-r-lg"
+                    className="cursor-pointer transition-[background-color] duration-150 ease-out hover:bg-muted [&>td:first-child]:rounded-l-lg [&>td:last-child]:rounded-r-lg"
                   >
                     <td className="px-3 py-2.5">
                       <button
@@ -383,7 +383,7 @@ function LeadsPage() {
                 key={lead.id}
                 type="button"
                 onClick={() => setSelectedLeadId(lead.id)}
-                className="flex min-h-11 w-full flex-col gap-1.5 rounded-xl px-2.5 py-2.5 text-left transition-[background-color,transform] duration-150 ease-out hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:scale-[0.99]"
+                className="flex min-h-11 w-full flex-col gap-1.5 rounded-xl px-2.5 py-2.5 text-left transition-[background-color,transform] duration-150 ease-out hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:scale-[0.99]"
               >
                 <span className="flex items-center justify-between gap-3">
                   <span className="flex min-w-0 items-center gap-3">

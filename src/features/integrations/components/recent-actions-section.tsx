@@ -80,7 +80,7 @@ export function RecentActionsSection({
           {actions.map((action) => (
             <div
               key={action.id}
-              className="flex flex-col gap-2 rounded-2xl px-3 py-3 transition-[background-color] duration-150 ease-out hover:bg-surface-subtle sm:flex-row sm:items-start sm:justify-between"
+              className="flex flex-col gap-2 rounded-2xl px-3 py-3 transition-[background-color] duration-150 ease-out hover:bg-muted sm:flex-row sm:items-start sm:justify-between"
             >
               <div className="min-w-0">
                 <div className="truncate text-sm font-medium text-foreground">

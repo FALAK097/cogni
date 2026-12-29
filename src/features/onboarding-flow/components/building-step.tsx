@@ -87,7 +87,7 @@ export function BuildingStep({
         className="mt-2 h-1.5 w-full appearance-none overflow-hidden rounded-full bg-muted [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-primary"
       />
 
-      <ol className="mt-6 space-y-0.5 rounded-2xl bg-surface-subtle p-2">
+      <ol className="mt-6 space-y-0.5 rounded-2xl bg-muted p-2">
         {BUILD_STEPS.map((item, index) => {
           const state =
             isComplete || index < activeIndex
@@ -138,7 +138,7 @@ export function BuildingStep({
           { label: "Chunks", value: chunksIndexed },
           { label: "Q&As", value: qaPairsCreated },
         ].map((stat) => (
-          <div key={stat.label} className="rounded-2xl bg-surface-subtle px-3.5 py-3.5">
+          <div key={stat.label} className="rounded-2xl bg-muted px-3.5 py-3.5">
             <div className="text-2xl font-semibold text-foreground tabular-nums">{stat.value}</div>
             <div className="mt-0.5 text-xs font-medium text-muted-foreground">{stat.label}</div>
           </div>

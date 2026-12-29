@@ -77,8 +77,8 @@ function SignInPage() {
               aria-label={`${BRAND.name} home`}
               className="inline-flex min-h-11 items-center gap-2.5 rounded-lg pr-2 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
             >
-              <CogniMascot size={32} mood="idle" />
-              <span className="text-lg font-semibold tracking-tight">{BRAND.name}</span>
+              <CogniMascot size={44} mood="idle" />
+              <span className="text-xl font-semibold tracking-tight">{BRAND.name}</span>
             </Link>
           </header>
 
@@ -185,13 +185,13 @@ function SignInPage() {
         </div>
       </div>
 
-      <aside className="relative hidden overflow-hidden bg-surface-subtle p-8 lg:flex lg:items-center lg:justify-center">
+      <aside className="relative hidden overflow-hidden p-8 lg:flex lg:items-center lg:justify-center">
         <div className="w-full max-w-[640px]">
           <img
             src="/assets/product/inbox.png"
             alt="Cogni shared inbox showing conversations, contact details and AI agent timeline"
             decoding="async"
-            className="h-auto w-full rounded-2xl object-cover"
+            className="h-auto w-full object-contain"
           />
         </div>
       </aside>

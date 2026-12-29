@@ -114,7 +114,7 @@ function sourceStatusClass(status: string): string {
   if (status === "READY") return "bg-success-muted text-success";
   if (status === "PROCESSING") return "bg-accent text-primary";
   if (status === "FAILED") return "bg-destructive/10 text-destructive";
-  return "bg-muted text-muted-foreground";
+  return "bg-accent text-muted-foreground";
 }
 
 function KnowledgePage() {
@@ -414,7 +414,7 @@ function KnowledgePage() {
       </div>
 
       <div className="-mx-1 mt-5 flex items-center overflow-x-auto px-1">
-        <div className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-surface-subtle p-1">
+        <div className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-muted p-1">
           <Button
             type="button"
             variant="ghost"
@@ -487,7 +487,7 @@ function KnowledgePage() {
           ) : suggestions.data ? (
             <KnowledgeGaps gaps={suggestions.data.knowledgeGaps} />
           ) : (
-            <output className="flex min-h-[200px] items-center justify-center rounded-2xl bg-surface-subtle text-sm text-muted-foreground">
+            <output className="flex min-h-[200px] items-center justify-center rounded-2xl bg-muted text-sm text-muted-foreground">
               Loading suggestions…
             </output>
           )}
@@ -540,7 +540,7 @@ function KnowledgePage() {
 
             {tab === "SOURCES" && (
               <div className="flex flex-col gap-4">
-                <div className="inline-flex w-fit max-w-full flex-wrap items-center gap-0.5 rounded-full bg-surface-subtle p-1">
+                <div className="inline-flex w-fit max-w-full flex-wrap items-center gap-0.5 rounded-full bg-muted p-1">
                   <Button
                     type="button"
                     variant="ghost"
@@ -581,7 +581,7 @@ function KnowledgePage() {
 
                 {sourceMode === "FILE" ? (
                   <div
-                    className="flex flex-col gap-3 rounded-xl bg-surface-subtle p-4"
+                    className="flex flex-col gap-3 rounded-xl bg-muted p-4"
                     onDragOver={(event) => event.preventDefault()}
                     onDrop={(event) => {
                       event.preventDefault();
@@ -829,7 +829,7 @@ function KnowledgePage() {
                 />
                 <Input
                   type="search"
-                  className="h-11 min-h-11 w-full rounded-xl bg-surface-subtle pr-3 pl-9 text-base sm:h-10 sm:min-h-10 sm:text-sm"
+                  className="h-11 min-h-11 w-full rounded-xl bg-muted pr-3 pl-9 text-base sm:h-10 sm:min-h-10 sm:text-sm"
                   aria-label="Search sources"
                   placeholder="Search sources"
                   value={search}
@@ -851,7 +851,7 @@ function KnowledgePage() {
               >
                 <SelectTrigger
                   aria-label="Sort sources"
-                  className="h-11 w-full min-w-0 rounded-xl border-0 bg-surface-subtle px-3 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=default]:h-11 sm:h-10 sm:w-44 sm:text-sm"
+                  className="h-11 w-full min-w-0 rounded-xl border-0 bg-muted px-3 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=default]:h-11 sm:h-10 sm:w-44 sm:text-sm"
                 >
                   <SelectValue />
                 </SelectTrigger>
@@ -908,7 +908,7 @@ function KnowledgePage() {
               return (
                 <div
                   key={doc.id}
-                  className="flex flex-col gap-2 rounded-xl bg-surface-subtle px-3 py-2.5 transition-[background-color] duration-150 ease-out hover:bg-accent/40 sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-2 rounded-xl bg-surface-subtle px-3 py-2.5 transition-[background-color] duration-150 ease-out hover:bg-accent sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="flex min-w-0 items-start gap-3 sm:items-center">
                     {isUrl ? (
@@ -971,7 +971,7 @@ function KnowledgePage() {
                           syncingId !== null || (doc.status === "PROCESSING" && !staleProcessing)
                         }
                         onClick={() => void handleResync(doc.id)}
-                        className="size-11 rounded-full text-muted-foreground hover:bg-background hover:text-foreground sm:size-9"
+                        className="size-11 rounded-full text-muted-foreground hover:bg-accent hover:text-foreground sm:size-9"
                       >
                         <RefreshCw className={cn("size-4", syncing && "animate-spin")} />
                       </Button>
@@ -985,7 +985,7 @@ function KnowledgePage() {
                         syncingId !== null || (doc.status === "PROCESSING" && !staleProcessing)
                       }
                       onClick={() => void handleToggleSource(doc)}
-                      className="size-11 rounded-full text-muted-foreground hover:bg-background hover:text-foreground sm:size-9"
+                      className="size-11 rounded-full text-muted-foreground hover:bg-accent hover:text-foreground sm:size-9"
                     >
                       {doc.status === "DISABLED" ? (
                         <Play className="size-4" />
@@ -1006,7 +1006,7 @@ function KnowledgePage() {
                           description: "The agent will stop using this source for answers.",
                         })
                       }
-                      className="size-11 rounded-full text-muted-foreground hover:bg-background hover:text-destructive sm:size-9"
+                      className="size-11 rounded-full text-muted-foreground hover:bg-accent hover:text-destructive sm:size-9"
                     >
                       <Trash2 className="size-4" />
                     </Button>
@@ -1074,7 +1074,7 @@ function KnowledgePage() {
             data.qaPairs.map((item) => (
               <div
                 key={item.id}
-                className="flex flex-col gap-2 rounded-xl bg-surface-subtle px-3.5 py-3 transition-[background-color] duration-150 ease-out hover:bg-accent/40 sm:flex-row sm:items-start sm:justify-between"
+                className="flex flex-col gap-2 rounded-xl bg-surface-subtle px-3.5 py-3 transition-[background-color] duration-150 ease-out hover:bg-accent sm:flex-row sm:items-start sm:justify-between"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -1123,7 +1123,7 @@ function KnowledgePage() {
                     size="icon"
                     aria-label={`Edit Q&A: ${item.question}`}
                     onClick={() => startEditQa(item)}
-                    className="size-11 rounded-full text-muted-foreground hover:bg-background hover:text-foreground sm:size-9"
+                    className="size-11 rounded-full text-muted-foreground hover:bg-accent hover:text-foreground sm:size-9"
                   >
                     <Pencil className="size-4" />
                   </Button>
@@ -1141,7 +1141,7 @@ function KnowledgePage() {
                           "This question and answer will be removed from the knowledge base.",
                       })
                     }
-                    className="size-11 rounded-full text-muted-foreground hover:bg-background hover:text-destructive sm:size-9"
+                    className="size-11 rounded-full text-muted-foreground hover:bg-accent hover:text-destructive sm:size-9"
                   >
                     <Trash2 className="size-4" />
                   </Button>
@@ -1286,14 +1286,14 @@ function SourceInspector({
             {query.data.chunks.map((chunk) => (
               <p
                 key={chunk.id}
-                className="rounded-xl bg-surface-subtle px-3.5 py-3 text-sm leading-relaxed break-words whitespace-pre-wrap text-foreground"
+                className="rounded-xl bg-muted px-3.5 py-3 text-sm leading-relaxed break-words whitespace-pre-wrap text-foreground"
               >
                 {chunk.content}
               </p>
             ))}
           </div>
         ) : (
-          <p className="rounded-xl bg-surface-subtle px-3.5 py-3 text-sm text-muted-foreground">
+          <p className="rounded-xl bg-muted px-3.5 py-3 text-sm text-muted-foreground">
             No indexed content.
           </p>
         )}

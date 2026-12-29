@@ -175,7 +175,7 @@ export function StartStep({
               {form.uploads.map((file) => (
                 <li
                   key={file.id}
-                  className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-surface-subtle pr-0.5 pl-3.5 sm:min-h-10"
+                  className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-muted pr-0.5 pl-3.5 sm:min-h-10"
                 >
                   <span className="flex min-w-0 items-center gap-2">
                     <FileText className="size-4 shrink-0 text-muted-foreground" />
@@ -190,7 +190,7 @@ export function StartStep({
                     aria-label={`Remove ${file.name}`}
                     disabled={isSubmitting}
                     onClick={() => onRemoveUpload(file.id)}
-                    className="size-11 min-h-11 min-w-11 shrink-0 rounded-lg text-muted-foreground hover:bg-background hover:text-foreground sm:size-8 sm:min-h-8 sm:min-w-8"
+                    className="size-11 min-h-11 min-w-11 shrink-0 rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground sm:size-8 sm:min-h-8 sm:min-w-8"
                   >
                     <X className="size-4" />
                   </Button>

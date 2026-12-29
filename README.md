@@ -6,7 +6,7 @@ Cogni is a single native **Cloudflare Worker** built with **TanStack Start**, **
 
 ## Brand & UI
 
-Cogni uses an original identity: midnight ink (`#121A36`), cobalt signal (`#2F4BFF`), apricot warmth (`#FF8A4C`), and cool porcelain surfaces (`#F7F8FC` / `#EEF1F8`). The original **Spark** mascot (`src/components/brand/cogni-mascot.tsx`) is an apricot four-point thought spark with cobalt eyes and a tiny orbiting satellite. Landing, sign-in, onboarding, widget, and dashboard surfaces share the same flat, borderless, shadow-free tonal system.
+Cogni uses an original identity: midnight ink (`#121A36`), cobalt signal (`#2F4BFF`), apricot warmth (`#FF8A4C`), and pure white surfaces (`#FFFFFF`) with neutral gray controls (`#F4F4F4`). The original **Spark** mascot (`src/components/brand/cogni-mascot.tsx`) is an apricot four-point thought spark with cobalt eyes and a tiny orbiting satellite. Landing, sign-in, onboarding, widget, and dashboard surfaces share the same flat, borderless, shadow-free tonal system.
 
 ## Product Surfaces
 
@@ -65,7 +65,7 @@ RESEND_WEBHOOK_SECRET=...
 INGESTION_SHARED_SECRET=...
 ```
 
-`CLOUDFLARE_API_TOKEN` needs Browser Rendering permission for the onboarding crawler. `COMPOSIO_CONSUMER_API_KEY` is the Composio dashboard consumer API key used to sync contact-form leads into Cairn CRM through the Composio MCP endpoint. In development, email/password auth is enabled by default; production is locked to Google OAuth and the admin/invite allowlist. Register `http://localhost:3000/api/auth/callback/google` (dev) and `https://cogni.falakgala.dev/api/auth/callback/google` (production) as authorized redirect URIs on the Google OAuth client.
+`CLOUDFLARE_API_TOKEN` needs Browser Rendering permission for the onboarding crawler. `COMPOSIO_CONSUMER_API_KEY` is the Composio dashboard consumer API key used to sync contact-form leads into Cairn CRM through the Composio MCP endpoint. In development, email/password auth is enabled by default; production is locked to Google OAuth and the admin/invite allowlist. Register `http://localhost:3000/api/auth/callback/google` (dev) and `https://cogni.morrowoodstudio.dev/api/auth/callback/google` (production) as authorized redirect URIs on the Google OAuth client.
 
 AI chat uses `OPENAI_API_KEY` (primary `gpt-6-luna` with prompt caching) and `OPENROUTER_API_KEY` (`openrouter/free` fallback).
 
@@ -97,7 +97,7 @@ Secrets live on the `cogni` Worker and are referenced by `cloudflare.config.ts`;
 ## Embed Script
 
 ```html
-<script src="https://cogni.falakgala.dev/loader.js" data-key="PUBLIC_KEY" async></script>
+<script src="https://cogni.morrowoodstudio.dev/loader.js" data-key="PUBLIC_KEY" async></script>
 ```
 
 The loader mounts only a closed Shadow DOM launcher; the chat UI loads lazily inside a same-origin iframe. Domains must be authorized in Agent Studio and the widget published before the snippet loads.

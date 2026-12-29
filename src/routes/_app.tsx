@@ -314,7 +314,7 @@ function AppShellLayout() {
                   >
                     <Search className="size-4" />
                     <span>Search</span>
-                    <kbd className="ml-auto hidden rounded-md bg-background px-1.5 py-0.5 font-sans text-[10px] font-medium text-muted-foreground group-data-[collapsible=icon]:hidden md:inline-block">
+                    <kbd className="ml-auto hidden rounded-md bg-muted px-1.5 py-0.5 font-sans text-[10px] font-medium text-muted-foreground group-data-[collapsible=icon]:hidden md:inline-block">
                       ⌘K
                     </kbd>
                   </SidebarMenuButton>
@@ -402,7 +402,7 @@ function AppShellLayout() {
                       onClick={() => void navigate({ to: "/onboarding", search: { new: true } })}
                       className="min-h-10 gap-2.5 rounded-xl px-2.5"
                     >
-                      <CogniMascot size={16} mood="idle" trackCursor={false} />
+                      <CogniMascot size={22} mood="idle" trackCursor={false} />
                       Set up a workspace
                     </DropdownMenuItem>
                   </DropdownMenuGroup>
@@ -490,7 +490,7 @@ function AppShellLayout() {
                         onClick={() => void handleNotificationClick(item.id, item.type)}
                         className={cn(
                           "flex min-h-11 w-full flex-col items-start gap-0.5 rounded-xl px-2.5 py-2 text-left transition-colors duration-150 ease-out hover:bg-muted",
-                          !item.readAt && "bg-surface-subtle",
+                          !item.readAt && "bg-muted",
                         )}
                       >
                         <span className="flex w-full items-center gap-2">

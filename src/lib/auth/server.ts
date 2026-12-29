@@ -101,7 +101,7 @@ function createAuth() {
 
   return betterAuth({
     appName: "Cogni",
-    baseURL: env.BETTER_AUTH_URL || "https://cogni.falakgala.dev",
+    baseURL: env.BETTER_AUTH_URL || "https://cogni.morrowoodstudio.dev",
     secret: env.BETTER_AUTH_SECRET || "cogni-build-fixture-secret-not-for-runtime-2026",
     database: drizzleAdapter(db, {
       provider: "sqlite",

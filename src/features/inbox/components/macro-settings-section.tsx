@@ -58,16 +58,16 @@ const EMPTY_FORM: MacroFormState = {
 };
 
 const FIELD_CLASS =
-  "h-11 min-h-11 w-full rounded-lg border-0 bg-background px-3 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-70 sm:text-sm";
+  "h-11 min-h-11 w-full rounded-lg border-0 bg-muted px-3 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-70 sm:text-sm";
 const TEXTAREA_CLASS =
-  "chat-scrollbar min-h-20 w-full resize-y rounded-lg border-0 bg-background px-3 py-2.5 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring sm:text-sm";
+  "chat-scrollbar min-h-20 w-full resize-y rounded-lg border-0 bg-muted px-3 py-2.5 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring sm:text-sm";
 const SELECT_TRIGGER_CLASS =
-  "h-11 w-full min-w-0 rounded-lg border-0 bg-background px-3 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=default]:h-11 sm:text-sm";
+  "h-11 w-full min-w-0 rounded-lg border-0 bg-muted px-3 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=default]:h-11 sm:text-sm";
 const LABEL_CLASS = "mb-1.5 block text-xs font-medium text-muted-foreground";
 const TOGGLE_CLASS =
   "min-h-11 rounded-full px-3 text-xs font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8";
 const ICON_BUTTON_CLASS =
-  "flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-background hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50 sm:size-9";
+  "flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50 sm:size-9";
 
 const PRIORITY_OPTIONS = [
   { value: "", label: "No change" },
@@ -371,7 +371,7 @@ export function MacroSettingsSection() {
                   TOGGLE_CLASS,
                   form.assignSelf
                     ? "bg-accent text-foreground hover:bg-accent"
-                    : "bg-background text-muted-foreground hover:bg-background hover:text-foreground",
+                    : "bg-muted text-muted-foreground hover:bg-accent hover:text-foreground",
                 )}
               >
                 Assign to me
@@ -385,7 +385,7 @@ export function MacroSettingsSection() {
                   TOGGLE_CLASS,
                   form.close
                     ? "bg-accent text-foreground hover:bg-accent"
-                    : "bg-background text-muted-foreground hover:bg-background hover:text-foreground",
+                    : "bg-muted text-muted-foreground hover:bg-accent hover:text-foreground",
                 )}
               >
                 Close conversation
@@ -399,7 +399,7 @@ export function MacroSettingsSection() {
                   TOGGLE_CLASS,
                   form.pauseAi
                     ? "bg-accent text-foreground hover:bg-accent"
-                    : "bg-background text-muted-foreground hover:bg-background hover:text-foreground",
+                    : "bg-muted text-muted-foreground hover:bg-accent hover:text-foreground",
                 )}
               >
                 Pause AI
@@ -461,7 +461,7 @@ export function MacroSettingsSection() {
               return (
                 <div
                   key={macro.id}
-                  className="rounded-lg px-2 py-2.5 transition-[background-color] duration-150 ease-out hover:bg-background"
+                  className="rounded-lg px-2 py-2.5 transition-[background-color] duration-150 ease-out hover:bg-muted"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">

@@ -574,10 +574,10 @@ export function OnboardingWizard({
       <header className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
         <Link
           to="/"
-          className="inline-flex min-h-11 items-center gap-2.5 rounded-xl text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+          className="inline-flex min-h-12 items-center gap-2.5 rounded-xl text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
         >
-          <CogniMascot size={30} mood="idle" />
-          <span className="text-lg font-semibold tracking-tight">{BRAND.name}</span>
+          <CogniMascot size={42} mood="idle" />
+          <span className="text-xl font-semibold tracking-tight">{BRAND.name}</span>
         </Link>
         <Link
           to="/inbox"
@@ -614,8 +614,8 @@ export function OnboardingWizard({
           )}
         </div>
         <aside className="hidden lg:block">
-          <div className="sticky top-8 space-y-4 rounded-2xl bg-surface-subtle p-5">
-            <CogniMascot size={34} mood="happy" />
+          <div className="sticky top-8 space-y-4 px-1 py-2">
+            <CogniMascot size={44} mood="happy" />
             <p className="text-sm leading-relaxed text-foreground">
               {step === "start"
                 ? "A workspace with an AI agent, shared inbox, knowledge base and dashboard."

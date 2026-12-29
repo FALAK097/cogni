@@ -91,7 +91,7 @@ export function KnowledgeGaps({ gaps }: { gaps: KnowledgeGapSummary }) {
           Knowledge gaps
         </h2>
         <div
-          className="-mx-1 flex items-center gap-0.5 overflow-x-auto rounded-full bg-background p-0.5"
+          className="-mx-1 flex items-center gap-0.5 overflow-x-auto rounded-full bg-muted p-0.5"
           role="tablist"
           aria-label="Knowledge gap status"
         >
@@ -108,8 +108,8 @@ export function KnowledgeGaps({ gaps }: { gaps: KnowledgeGapSummary }) {
                 className={cn(
                   "min-h-11 shrink-0 rounded-full px-3 text-xs font-medium sm:min-h-8",
                   active
-                    ? "bg-secondary text-foreground hover:bg-secondary"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                    ? "bg-background text-foreground hover:bg-background"
+                    : "text-muted-foreground hover:bg-accent hover:text-foreground",
                 )}
               >
                 {entry.label} {tabCount(gaps, entry.value)}
@@ -140,7 +140,7 @@ export function KnowledgeGaps({ gaps }: { gaps: KnowledgeGapSummary }) {
             return (
               <li
                 key={gap.question}
-                className="flex flex-col gap-2.5 rounded-lg px-2 py-3 transition-[background-color] duration-150 ease-out hover:bg-background sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+                className="flex flex-col gap-2.5 rounded-lg px-2 py-3 transition-[background-color] duration-150 ease-out hover:bg-muted sm:flex-row sm:items-center sm:justify-between sm:gap-4"
               >
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium break-words text-foreground">{gap.question}</p>
@@ -178,7 +178,7 @@ export function KnowledgeGaps({ gaps }: { gaps: KnowledgeGapSummary }) {
                         variant="ghost"
                         disabled={actionsDisabled}
                         onClick={() => handleStatus(gap, "RESOLVED")}
-                        className="min-h-11 px-3 text-xs font-medium text-foreground hover:bg-background sm:min-h-9"
+                        className="min-h-11 px-3 text-xs font-medium text-foreground hover:bg-muted sm:min-h-9"
                       >
                         {busy && <Loader2 className="size-3.5 animate-spin" />}
                         Resolve
@@ -188,7 +188,7 @@ export function KnowledgeGaps({ gaps }: { gaps: KnowledgeGapSummary }) {
                         variant="ghost"
                         disabled={actionsDisabled}
                         onClick={() => handleStatus(gap, "IGNORED")}
-                        className="min-h-11 px-3 text-xs font-medium text-muted-foreground hover:bg-background hover:text-foreground sm:min-h-9"
+                        className="min-h-11 px-3 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground sm:min-h-9"
                       >
                         Ignore
                       </Button>
@@ -199,7 +199,7 @@ export function KnowledgeGaps({ gaps }: { gaps: KnowledgeGapSummary }) {
                       variant="ghost"
                       disabled={actionsDisabled}
                       onClick={() => handleStatus(gap, "OPEN")}
-                      className="min-h-11 px-3 text-xs font-medium text-foreground hover:bg-background sm:min-h-9"
+                      className="min-h-11 px-3 text-xs font-medium text-foreground hover:bg-muted sm:min-h-9"
                     >
                       {busy && <Loader2 className="size-3.5 animate-spin" />}
                       Reopen

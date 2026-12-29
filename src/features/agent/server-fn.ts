@@ -79,7 +79,7 @@ async function requireAgentOwner() {
 function resolveAppHost(): string {
   const workerEnv = readWorkerEnv() as { APP_ROOT_DOMAIN?: unknown } | undefined;
   const raw = workerEnv?.APP_ROOT_DOMAIN;
-  const host = typeof raw === "string" && raw.trim() ? raw.trim() : "cogni.falakgala.dev";
+  const host = typeof raw === "string" && raw.trim() ? raw.trim() : "cogni.morrowoodstudio.dev";
   return host.toLowerCase();
 }
 

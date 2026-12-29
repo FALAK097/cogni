@@ -199,7 +199,7 @@ export function WebhooksSection({
               placeholder="https://example.com/webhooks/cogni"
               value={url}
               onChange={(event) => setUrl(event.target.value)}
-              className="h-11 min-h-11 w-full rounded-xl bg-background px-3.5 text-base sm:h-10 sm:min-h-10 sm:text-sm"
+              className="h-11 min-h-11 w-full rounded-xl bg-muted px-3.5 text-base sm:h-10 sm:min-h-10 sm:text-sm"
             />
           </div>
           <fieldset className="m-0 min-w-0 border-0 p-0">
@@ -217,8 +217,8 @@ export function WebhooksSection({
                     className={cn(
                       "inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-xs font-medium sm:min-h-9",
                       selected
-                        ? "bg-background text-foreground hover:bg-background"
-                        : "text-muted-foreground hover:bg-background/60 hover:text-foreground",
+                        ? "bg-accent text-foreground hover:bg-accent"
+                        : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
                     )}
                   >
                     {selected && <Check className="size-3.5" />}
@@ -236,7 +236,7 @@ export function WebhooksSection({
                 setFormOpen(false);
                 setUrl("");
               }}
-              className="min-h-11 px-3 text-xs font-medium text-muted-foreground hover:bg-background hover:text-foreground sm:min-h-9"
+              className="min-h-11 px-3 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground sm:min-h-9"
             >
               Cancel
             </Button>
@@ -261,7 +261,7 @@ export function WebhooksSection({
                 type="button"
                 variant="ghost"
                 onClick={() => void handleCopySecret(newSecret.secret)}
-                className="min-h-11 gap-1.5 bg-background px-3 text-xs font-medium text-foreground hover:bg-muted sm:min-h-9"
+                className="min-h-11 gap-1.5 bg-muted px-3 text-xs font-medium text-foreground hover:bg-accent sm:min-h-9"
               >
                 <Copy className="size-3.5" />
                 Copy
@@ -272,7 +272,7 @@ export function WebhooksSection({
                 size="icon"
                 aria-label="Dismiss signing secret"
                 onClick={() => setNewSecret(null)}
-                className="size-11 text-muted-foreground hover:bg-background hover:text-foreground sm:size-9"
+                className="size-11 text-muted-foreground hover:bg-muted hover:text-foreground sm:size-9"
               >
                 <X className="size-4" />
               </Button>
@@ -316,7 +316,7 @@ export function WebhooksSection({
             return (
               <div
                 key={webhook.id}
-                className="flex flex-col gap-2.5 rounded-2xl px-3 py-3 transition-[background-color] duration-150 ease-out hover:bg-surface-subtle sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-2.5 rounded-2xl px-3 py-3 transition-[background-color] duration-150 ease-out hover:bg-muted sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="min-w-0 flex-1 space-y-1.5">
                   <div className="truncate text-sm font-medium text-foreground" title={webhook.url}>
@@ -365,7 +365,7 @@ export function WebhooksSection({
                     variant="ghost"
                     disabled={!isOwner || anyPending}
                     onClick={() => testMutation.mutate(webhook.id)}
-                    className="min-h-11 gap-1.5 px-2.5 text-xs font-medium text-muted-foreground hover:bg-background hover:text-foreground sm:min-h-9"
+                    className="min-h-11 gap-1.5 px-2.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground sm:min-h-9"
                   >
                     {isTesting ? (
                       <Loader2 className="size-3.5 animate-spin" />
@@ -381,7 +381,7 @@ export function WebhooksSection({
                     aria-label={`Delete webhook ${webhook.url}`}
                     disabled={!isOwner || anyPending}
                     onClick={() => setConfirmDelete(webhook)}
-                    className="size-11 text-muted-foreground hover:bg-background hover:text-destructive sm:size-9"
+                    className="size-11 text-muted-foreground hover:bg-muted hover:text-destructive sm:size-9"
                   >
                     {isDeleting ? (
                       <Loader2 className="size-4 animate-spin" />

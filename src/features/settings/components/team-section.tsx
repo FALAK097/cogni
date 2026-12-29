@@ -34,7 +34,7 @@ import {
 import { cn } from "@/lib/utils";
 
 const INPUT_CLASS =
-  "h-11 min-h-11 w-full rounded-lg bg-background px-3 text-base text-foreground placeholder:text-muted-foreground sm:text-sm";
+  "h-11 min-h-11 w-full rounded-lg bg-muted px-3 text-base text-foreground placeholder:text-muted-foreground sm:text-sm";
 const ROLE_OPTIONS = [
   { value: "MEMBER", label: "Member" },
   { value: "OWNER", label: "Owner" },
@@ -157,7 +157,7 @@ export function TeamSection({ data }: { data: WorkspaceSettingsData }) {
             return (
               <div
                 key={member.id}
-                className="flex flex-col gap-2 rounded-lg px-2 py-2.5 transition-[background-color] duration-150 ease-out hover:bg-background sm:flex-row sm:items-center sm:justify-between sm:gap-3"
+                className="flex flex-col gap-2 rounded-lg px-2 py-2.5 transition-[background-color] duration-150 ease-out hover:bg-muted sm:flex-row sm:items-center sm:justify-between sm:gap-3"
               >
                 <div className="flex min-w-0 items-center gap-3">
                   <ClientAvatar
@@ -196,7 +196,7 @@ export function TeamSection({ data }: { data: WorkspaceSettingsData }) {
                         <SelectTrigger
                           aria-label={`Role for ${member.name}`}
                           size="sm"
-                          className="h-11 min-w-28 rounded-lg border-0 bg-background px-3 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=sm]:h-11 sm:h-9 sm:text-xs"
+                          className="h-11 min-w-28 rounded-lg border-0 bg-muted px-3 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=sm]:h-11 sm:h-9 sm:text-xs"
                         >
                           <SelectValue />
                         </SelectTrigger>
@@ -215,7 +215,7 @@ export function TeamSection({ data }: { data: WorkspaceSettingsData }) {
                           size="icon"
                           aria-label={`Remove ${member.name}`}
                           onClick={() => setMemberToRemove(member)}
-                          className="size-11 text-muted-foreground hover:bg-background hover:text-destructive sm:size-9"
+                          className="size-11 text-muted-foreground hover:bg-muted hover:text-destructive sm:size-9"
                         >
                           <Trash2 className="size-4" />
                         </Button>
@@ -253,7 +253,7 @@ export function TeamSection({ data }: { data: WorkspaceSettingsData }) {
               >
                 <SelectTrigger
                   aria-label="Invite role"
-                  className="h-11 w-full min-w-0 rounded-lg border-0 bg-background px-3 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=default]:h-11 sm:w-32 sm:text-sm"
+                  className="h-11 w-full min-w-0 rounded-lg border-0 bg-muted px-3 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=default]:h-11 sm:w-32 sm:text-sm"
                 >
                   <SelectValue />
                 </SelectTrigger>
@@ -280,7 +280,7 @@ export function TeamSection({ data }: { data: WorkspaceSettingsData }) {
             </form>
 
             {createdInvite && (
-              <div className="mt-2 flex flex-col gap-2 rounded-lg bg-background px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+              <div className="mt-2 flex flex-col gap-2 rounded-lg bg-muted px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                 <div className="min-w-0">
                   <div className="text-[11px] font-medium text-muted-foreground">
                     Invite link for {createdInvite.email}
@@ -294,7 +294,7 @@ export function TeamSection({ data }: { data: WorkspaceSettingsData }) {
                     type="button"
                     variant="ghost"
                     onClick={() => void copyUrl(createdInvite.url)}
-                    className="min-h-11 gap-1.5 bg-muted px-3 text-xs font-medium text-foreground hover:bg-background sm:min-h-9"
+                    className="min-h-11 gap-1.5 bg-background px-3 text-xs font-medium text-foreground hover:bg-accent sm:min-h-9"
                   >
                     <Copy className="size-3.5" />
                     Copy link
@@ -304,7 +304,7 @@ export function TeamSection({ data }: { data: WorkspaceSettingsData }) {
                     variant="ghost"
                     aria-label="Dismiss invite link"
                     onClick={() => setCreatedInvite(null)}
-                    className="min-h-11 px-2.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground sm:min-h-9"
+                    className="min-h-11 px-2.5 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-foreground sm:min-h-9"
                   >
                     Dismiss
                   </Button>
@@ -323,7 +323,7 @@ export function TeamSection({ data }: { data: WorkspaceSettingsData }) {
               {data.invites.map((invite) => (
                 <div
                   key={invite.id}
-                  className="flex flex-col gap-2 rounded-lg px-2 py-2.5 transition-[background-color] duration-150 ease-out hover:bg-background sm:flex-row sm:items-center sm:justify-between sm:gap-3"
+                  className="flex flex-col gap-2 rounded-lg px-2 py-2.5 transition-[background-color] duration-150 ease-out hover:bg-muted sm:flex-row sm:items-center sm:justify-between sm:gap-3"
                 >
                   <div className="min-w-0">
                     <div className="truncate text-sm font-medium text-foreground">

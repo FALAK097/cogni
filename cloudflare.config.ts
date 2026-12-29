@@ -12,7 +12,7 @@ export default defineConfig(({ mode }) => {
       compatibilityFlags: ["nodejs_compat"],
       limits: { cpuMs: 10_000 },
       observability: { enabled: true },
-      domains: isDev ? undefined : ["cogni.falakgala.dev"],
+      domains: isDev ? undefined : ["cogni.morrowoodstudio.dev"],
       exports: {
         DOQueueHandler: exports.durableObject({ state: "deleted" }),
         DOShardedTagCache: exports.durableObject({ state: "deleted" }),
@@ -55,9 +55,9 @@ export default defineConfig(({ mode }) => {
         }),
         ENV: bindings.text(isDev ? "development" : "production"),
         BETTER_AUTH_URL: bindings.text(
-          isDev ? "http://127.0.0.1:3000" : "https://cogni.falakgala.dev",
+          isDev ? "http://127.0.0.1:3000" : "https://cogni.morrowoodstudio.dev",
         ),
-        APP_ROOT_DOMAIN: bindings.text("cogni.falakgala.dev"),
+        APP_ROOT_DOMAIN: bindings.text("cogni.morrowoodstudio.dev"),
         ADMIN_ALLOWLIST_EMAILS: bindings.text("galafalak09@gmail.com"),
         ALLOW_INVITED_CLIENT_LOGIN: bindings.text(isDev ? "true" : "false"),
         OPENROUTER_FREE_MODEL: bindings.text("openrouter/free"),

@@ -33,7 +33,7 @@ function RangeControl({
   return (
     <fieldset
       aria-label="Date range"
-      className="m-0 inline-flex min-w-0 items-center gap-0.5 rounded-full bg-surface-subtle p-0.5"
+      className="m-0 inline-flex min-w-0 items-center gap-0.5 rounded-full bg-muted p-0.5"
     >
       {INSIGHTS_RANGES.map((range) => {
         const active = value === range;
@@ -49,7 +49,7 @@ function RangeControl({
               "min-h-11 rounded-full px-3 text-xs font-medium sm:min-h-8",
               active
                 ? "bg-background text-foreground hover:bg-background"
-                : "text-muted-foreground hover:bg-background/60 hover:text-foreground",
+                : "text-muted-foreground hover:bg-accent hover:text-foreground",
             )}
           >
             {range}D

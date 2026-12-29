@@ -24,11 +24,11 @@ import { TRADE_VERTICALS, type TradeVertical } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
 const FIELD_CLASS =
-  "h-11 min-h-11 w-full rounded-lg bg-background px-3 text-base text-foreground placeholder:text-muted-foreground sm:h-10 sm:min-h-10 sm:text-sm";
+  "h-11 min-h-11 w-full rounded-lg bg-muted px-3 text-base text-foreground placeholder:text-muted-foreground sm:h-10 sm:min-h-10 sm:text-sm";
 const TEXTAREA_CLASS =
-  "min-h-16 w-full rounded-lg bg-background px-3 py-2.5 text-base text-foreground placeholder:text-muted-foreground sm:min-h-20 sm:text-sm";
+  "min-h-16 w-full rounded-lg bg-muted px-3 py-2.5 text-base text-foreground placeholder:text-muted-foreground sm:min-h-20 sm:text-sm";
 const SELECT_TRIGGER_CLASS =
-  "h-11 w-full min-w-0 rounded-lg bg-background px-3 text-base data-[size=default]:h-11 sm:h-10 sm:text-sm";
+  "h-11 w-full min-w-0 rounded-lg bg-muted px-3 text-base data-[size=default]:h-11 sm:h-10 sm:text-sm";
 const LABEL_CLASS = "mb-1.5 text-xs font-medium text-muted-foreground";
 
 const TRADE_OPTIONS = TRADE_VERTICALS.map((value) => ({
@@ -332,7 +332,7 @@ export function WorkspaceProfileSection({
                         "min-h-11 min-w-11 rounded-lg px-3 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10",
                         selected
                           ? "bg-accent text-foreground hover:bg-accent"
-                          : "bg-background text-muted-foreground hover:bg-background hover:text-foreground",
+                          : "bg-muted text-muted-foreground hover:bg-muted hover:text-foreground",
                       )}
                     >
                       {day.label}

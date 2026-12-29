@@ -60,7 +60,7 @@ export function AccountSection({
             variant="secondary"
             disabled={signingOut}
             onClick={() => void handleSignOut()}
-            className="min-h-11 gap-2 self-start bg-background px-4 text-sm text-foreground hover:bg-background hover:text-destructive sm:min-h-10 sm:self-auto"
+            className="min-h-11 gap-2 self-start bg-muted px-4 text-sm text-foreground hover:bg-accent hover:text-destructive sm:min-h-10 sm:self-auto"
           >
             {signingOut ? (
               <Loader2 className="size-4 animate-spin" />

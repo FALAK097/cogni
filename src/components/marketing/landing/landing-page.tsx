@@ -32,7 +32,7 @@ const INTEGRATION_LOGOS = [
   { src: "/assets/icons/slack.svg", name: "Slack" },
   { src: "/assets/icons/gmail.svg", name: "Gmail" },
   { src: "/assets/icons/google-calendar.svg", name: "Google Calendar" },
-  { src: "/assets/icons/hubspot.png", name: "HubSpot" },
+  { src: "/assets/icons/hubspot.svg", name: "HubSpot" },
   { src: "/assets/icons/whatsapp.svg", name: "WhatsApp" },
   { src: "/assets/icons/discord.svg", name: "Discord" },
   { src: "/assets/icons/resend-dark.svg", name: "Resend" },
@@ -77,8 +77,8 @@ function Logo({ className }: { className?: string }) {
         className,
       )}
     >
-      <CogniMascot size={30} mood="happy" />
-      <span className="text-lg font-semibold tracking-[-0.025em]">{BRAND.name}</span>
+      <CogniMascot size={42} mood="happy" />
+      <span className="text-2xl font-semibold tracking-[-0.03em]">{BRAND.name}</span>
     </Link>
   );
 }
@@ -148,7 +148,7 @@ function LandingNav() {
                 key={link.href}
                 href={link.href}
                 onClick={() => setMenuOpen(false)}
-                className="inline-flex min-h-12 items-center rounded-xl px-4 text-base font-medium text-foreground hover:bg-surface-subtle"
+                className="inline-flex min-h-12 items-center rounded-xl px-4 text-base font-medium text-foreground hover:bg-muted"
               >
                 {link.label}
               </a>
@@ -165,7 +165,7 @@ function LandingNav() {
             <Link
               to="/sign-in"
               onClick={() => setMenuOpen(false)}
-              className="inline-flex h-12 items-center justify-center rounded-xl bg-surface-subtle text-sm font-medium text-foreground"
+              className="inline-flex h-12 items-center justify-center rounded-xl bg-muted text-sm font-medium text-foreground"
             >
               Sign in
             </Link>
@@ -178,21 +178,13 @@ function LandingNav() {
 
 function BrowserFrame({ src, alt, className }: { src: string; alt: string; className?: string }) {
   return (
-    <div className={cn("rounded-2xl bg-surface-subtle p-2 sm:p-3", className)}>
-      <div className="flex items-center gap-1.5 px-2 py-1.5">
-        <span className="size-2 rounded-full bg-muted-foreground/25" />
-        <span className="size-2 rounded-full bg-muted-foreground/25" />
-        <span className="size-2 rounded-full bg-muted-foreground/25" />
-        <span className="ml-2 h-5 flex-1 rounded-md bg-background/70" />
-      </div>
-      <img
-        src={src}
-        alt={alt}
-        loading="lazy"
-        decoding="async"
-        className="h-auto w-full rounded-xl object-cover"
-      />
-    </div>
+    <img
+      src={src}
+      alt={alt}
+      loading="lazy"
+      decoding="async"
+      className={cn("h-auto w-full object-contain", className)}
+    />
   );
 }
 
@@ -259,7 +251,7 @@ function Hero() {
             </Link>
             <a
               href="#agent"
-              className="inline-flex h-12 items-center justify-center rounded-full bg-surface-subtle px-6 text-sm font-medium text-foreground transition-colors duration-150 ease-out hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+              className="inline-flex h-12 items-center justify-center rounded-full bg-muted px-6 text-sm font-medium text-foreground transition-colors duration-150 ease-out hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
             >
               Explore the product
             </a>
@@ -281,7 +273,6 @@ function Hero() {
         </div>
 
         <div className="relative">
-          <div className="absolute -inset-x-6 -inset-y-8 -z-0 rounded-[2.5rem] bg-surface-subtle" />
           <BrowserFrame
             src="/assets/product/inbox.png"
             alt="Cogni shared inbox with conversations, customer details and AI handoff controls"
@@ -295,7 +286,7 @@ function Hero() {
 
 function ShiftSection() {
   return (
-    <section className="bg-surface-subtle py-14 sm:py-16">
+    <section className="bg-background py-14 sm:py-16">
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <div className="grid gap-8 pb-12 sm:grid-cols-3 sm:gap-10">
           {[
@@ -333,7 +324,7 @@ function ShiftSection() {
                 width={26}
                 height={26}
                 loading="lazy"
-                className="h-6 w-auto opacity-80"
+                className="h-7 w-auto opacity-90"
               />
             ))}
           </div>
@@ -382,7 +373,7 @@ function AgentSection() {
 
 function InboxSection() {
   return (
-    <section id="inbox" className="scroll-mt-20 bg-surface-subtle py-16 sm:py-24">
+    <section id="inbox" className="scroll-mt-20 bg-background py-16 sm:py-24">
       <div className="mx-auto grid max-w-[1200px] items-center gap-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16 lg:px-8">
         <BrowserFrame
           src="/assets/product/inbox.png"
@@ -448,7 +439,7 @@ function KnowledgeSection() {
 
 function InsightsSection() {
   return (
-    <section id="insights" className="scroll-mt-20 bg-surface-subtle py-16 sm:py-24">
+    <section id="insights" className="scroll-mt-20 bg-background py-16 sm:py-24">
       <div className="mx-auto grid max-w-[1200px] items-center gap-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16 lg:px-8">
         <BrowserFrame
           src="/assets/product/insights.png"
@@ -511,7 +502,7 @@ function WidgetSection() {
 
 function IntegrationsSection() {
   return (
-    <section id="integrations" className="scroll-mt-20 bg-surface-subtle py-16 sm:py-24">
+    <section id="integrations" className="scroll-mt-20 bg-background py-16 sm:py-24">
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-16">
           <div>
@@ -519,26 +510,22 @@ function IntegrationsSection() {
               title="Connect the tools you already use."
               body="Turn on Composio integrations, connect accounts and control which actions the agent can run automatically or with approval."
             />
-            <div className="mt-8 grid grid-cols-4 gap-3 sm:grid-cols-5">
+            <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-4">
               {[
                 ...INTEGRATION_LOGOS,
                 { src: "/assets/icons/cal-com.svg", name: "Cal.com" },
                 { src: "/assets/icons/microsoft-teams.svg", name: "Microsoft Teams" },
               ].map((logo) => (
-                <div
+                <img
                   key={logo.name}
+                  src={logo.src}
+                  alt={logo.name}
                   title={logo.name}
-                  className="flex size-12 items-center justify-center rounded-xl bg-background"
-                >
-                  <img
-                    src={logo.src}
-                    alt={logo.name}
-                    width={24}
-                    height={24}
-                    loading="lazy"
-                    className="h-6 w-6 object-contain"
-                  />
-                </div>
+                  width={28}
+                  height={28}
+                  loading="lazy"
+                  className="h-7 w-auto max-w-20 object-contain"
+                />
               ))}
             </div>
             <Link
@@ -609,13 +596,13 @@ function SecuritySection() {
 
 function FaqSection() {
   return (
-    <section id="faq" className="scroll-mt-20 bg-surface-subtle py-16 sm:py-24">
+    <section id="faq" className="scroll-mt-20 bg-background py-16 sm:py-24">
       <div className="mx-auto grid max-w-[1200px] gap-12 px-4 sm:px-6 lg:grid-cols-[0.75fr_1.25fr] lg:gap-16 lg:px-8">
         <SectionHeading title="Questions, answered." />
         <div className="space-y-1">
           {FAQS.map((faq) => (
             <details key={faq.question} className="group py-1">
-              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 rounded-xl px-3 text-left text-sm font-semibold text-foreground transition-colors duration-150 ease-out hover:bg-background group-open:bg-background">
+              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 rounded-xl px-3 text-left text-sm font-semibold text-foreground transition-colors duration-150 ease-out hover:bg-muted group-open:bg-muted">
                 {faq.question}
                 <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 ease-out group-open:rotate-180" />
               </summary>
@@ -633,9 +620,9 @@ function FaqSection() {
 function ClosingCta() {
   return (
     <section className="bg-background px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
-      <div className="mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-8 rounded-3xl bg-surface-subtle px-6 py-12 sm:px-10 sm:py-14 lg:flex-row lg:items-center lg:px-14">
+      <div className="mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-8 py-8 lg:flex-row lg:items-center">
         <div className="flex min-w-0 items-start gap-4">
-          <CogniMascot size={48} mood="happy" />
+          <CogniMascot size={56} mood="happy" />
           <div>
             <h2 className="max-w-xl text-3xl leading-[1.05] font-semibold tracking-[-0.04em] text-foreground sm:text-4xl">
               Put your front desk to work.
@@ -656,7 +643,7 @@ function ClosingCta() {
           </Link>
           <Link
             to="/sign-in"
-            className="inline-flex h-12 items-center justify-center rounded-full bg-background px-6 text-sm font-medium text-foreground transition-colors duration-150 ease-out hover:bg-muted"
+            className="inline-flex h-12 items-center justify-center rounded-full bg-muted px-6 text-sm font-medium text-foreground transition-colors duration-150 ease-out hover:bg-accent"
           >
             Sign in
           </Link>

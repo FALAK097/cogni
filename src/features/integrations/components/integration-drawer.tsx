@@ -116,7 +116,7 @@ export function IntegrationDrawer({
       >
         <SheetHeader className="flex-row items-start justify-between gap-4 px-6 pt-6 pb-4 text-left">
           <div className="flex min-w-0 items-start gap-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-surface-subtle">
+            <span className="flex size-10 shrink-0 items-center justify-center">
               {icon.kind === "image" ? (
                 <img
                   src={icon.src}
@@ -245,7 +245,7 @@ export function IntegrationDrawer({
                             "inline-flex min-h-8 items-center rounded-lg px-2 text-[11px] font-semibold",
                             tool.executionMode === "AUTO"
                               ? "bg-accent text-foreground"
-                              : "bg-surface-subtle text-muted-foreground",
+                              : "bg-muted text-muted-foreground",
                           )}
                         >
                           {tool.executionMode === "AUTO" ? "Auto" : "Approval"}

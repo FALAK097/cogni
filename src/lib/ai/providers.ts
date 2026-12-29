@@ -23,7 +23,7 @@ function getOpenRouterProvider() {
     baseURL: "https://openrouter.ai/api/v1",
     apiKey: env.OPENROUTER_API_KEY,
     headers: {
-      "HTTP-Referer": env.BETTER_AUTH_URL || "https://cogni.falakgala.dev",
+      "HTTP-Referer": env.BETTER_AUTH_URL || "https://cogni.morrowoodstudio.dev",
       "X-Title": "Cogni",
     },
   });
