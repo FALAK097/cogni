@@ -6,6 +6,7 @@ import {
   createComposioClient,
   getComposioProviderKeyBySlug,
   getComposioToolkitSlug,
+  getIntegrationProviderCandidates,
   parseComposioIntegrationConfig,
 } from "@/features/integrations/server/composio-connections";
 import { requireDashboardContext } from "@/lib/auth/dashboard-context";
@@ -56,8 +57,11 @@ export const Route = createFileRoute("/api/integrations/callback")({
 
         try {
           const record = await db.query.integration.findFirst({
-            where: (fields, { and: andOp, eq: eqOp }) =>
-              andOp(eqOp(fields.workspaceId, workspace.id), eqOp(fields.provider, provider)),
+            where: (fields, { and: andOp, eq: eqOp, inArray: inArrayOp }) =>
+              andOp(
+                eqOp(fields.workspaceId, workspace.id),
+                inArrayOp(fields.provider, getIntegrationProviderCandidates(provider)),
+              ),
           });
           if (!record?.connectedAccountId) {
             return redirectTo(origin, "missing", slug);

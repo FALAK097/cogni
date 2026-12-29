@@ -37,6 +37,16 @@ export async function assertPublicWidgetAccess(
     return { error: Response.json({ error: "Widget is unavailable." }, { status: 404 }) };
   }
 
+  if (!options?.preview) {
+    const workspaceRow = await db.query.workspace.findFirst({
+      where: (fields, { eq }) => eq(fields.id, widget.workspaceId),
+      columns: { status: true },
+    });
+    if (!workspaceRow || workspaceRow.status !== "LIVE") {
+      return { error: Response.json({ error: "Widget is unavailable." }, { status: 404 }) };
+    }
+  }
+
   const publishedConfig = options?.preview ? null : await getPublishedWidgetConfig(db, widget);
   if (!options?.preview && !publishedConfig) {
     return { error: Response.json({ error: "Widget is unavailable." }, { status: 404 }) };
@@ -131,7 +141,7 @@ export async function getAuthorizedVisitorSession(db: Db, publicKey: string, tok
       widget: {
         with: {
           workspace: {
-            columns: { id: true, name: true },
+            columns: { id: true, name: true, status: true },
           },
         },
       },
@@ -143,6 +153,7 @@ export async function getAuthorizedVisitorSession(db: Db, publicKey: string, tok
     session.widget &&
     session.widget.publicKey === publicKey &&
     session.widget.isEnabled &&
+    session.widget.workspace?.status === "LIVE" &&
     (await getPublishedWidgetConfig(db, session.widget)) !== null
   ) {
     return session;

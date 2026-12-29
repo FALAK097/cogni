@@ -76,4 +76,11 @@ function getUploadStorage() {
   return env.UPLOAD_STORAGE ?? (env.ENV === "production" || isWorkersRuntime() ? "r2" : "local");
 }
 
+export {
+  parseAttachmentPath,
+  resignAttachmentFileUrl,
+  signStorageKey,
+  signedAttachmentPath,
+  verifyStorageKeySignature,
+} from "@/lib/storage/signed";
 export { isAllowedUpload, isAllowedKnowledgeUpload, uploadPublicPath };

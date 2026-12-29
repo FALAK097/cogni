@@ -14,6 +14,7 @@ import { validateEmbedOrigin } from "@/features/widget/server/widget-service";
 import { getRequestOrigin, widgetPreflightResponse } from "@/features/widget/server/widget-utils";
 import { getDb } from "@/lib/db/client";
 import { contact, conversation, visitorSession } from "@/lib/db/schema";
+import { checkRateLimits, getTrustedClientIp } from "@/lib/rate-limit/shared";
 import { emitDomainEvent } from "@/lib/events/domain-events";
 import { logError } from "@/lib/logging/logger";
 import { notifyWorkspaceMembers } from "@/lib/notifications/create-notification";
@@ -147,6 +148,27 @@ export const Route = createFileRoute("/api/widget/$publicKey/lead-capture")({
     handlers: {
       OPTIONS: async ({ request }) => widgetPreflightResponse(request),
       POST: async ({ request, params }) => {
+        const clientIp = getTrustedClientIp(request.headers);
+        const rate = await checkRateLimits([
+          { key: `widget-lead-capture:ip:${clientIp}`, limit: 15, windowMs: 60_000 },
+          { key: `widget-lead-capture:key:${params.publicKey}`, limit: 60, windowMs: 60_000 },
+        ]);
+        if (!rate.allowed) {
+          if (rate.unavailable) {
+            return Response.json(
+              { error: "Rate limiting is temporarily unavailable." },
+              { status: 503, headers: { "Retry-After": "5" } },
+            );
+          }
+          return Response.json(
+            { error: "Too many requests. Wait a moment before trying again." },
+            {
+              status: 429,
+              headers: { "Retry-After": String(Math.max(1, Math.ceil(rate.retryAfterMs / 1_000))) },
+            },
+          );
+        }
+
         let raw: unknown;
         try {
           raw = await request.json();

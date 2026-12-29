@@ -19,7 +19,7 @@ import {
   listWorkspaceLabels,
   markConversationRead,
 } from "../server-fn";
-import type { InboxBulkAction, InboxFilter } from "../types";
+import type { InboxBulkAction, InboxChannel, InboxFilter, InboxSavedView } from "../types";
 import { ConversationThread } from "./conversation-thread";
 import { InboxList } from "./inbox-list";
 import { Inspector } from "./inspector";
@@ -29,18 +29,26 @@ export function InboxPage({
   selectedId,
   filter,
   label,
+  assignee,
+  channel,
   onSelectConversation,
   onFilterChange,
   onLabelChange,
+  onAssigneeChange,
+  onChannelChange,
   onApplyView,
 }: {
   selectedId: string | null;
   filter: InboxFilter;
   label: string | null;
+  assignee: string | null;
+  channel: InboxChannel | null;
   onSelectConversation: (id: string | null) => void;
   onFilterChange: (filter: InboxFilter) => void;
   onLabelChange: (label: string | null) => void;
-  onApplyView: (filter: InboxFilter, label: string | null) => void;
+  onAssigneeChange: (assignee: string | null) => void;
+  onChannelChange: (channel: InboxChannel | null) => void;
+  onApplyView: (view: InboxSavedView) => void;
 }) {
   const queryClient = useQueryClient();
   const [searchInput, setSearchInput] = useState("");
@@ -59,12 +67,14 @@ export function InboxPage({
   }, [searchInput]);
 
   const listQuery = useInfiniteQuery({
-    queryKey: inboxKeys.list(filter, debouncedSearch, label ?? ""),
+    queryKey: inboxKeys.list(filter, debouncedSearch, label ?? "", assignee ?? "", channel ?? ""),
     queryFn: ({ pageParam }) =>
       getInboxData({
         data: {
           filter,
           label: label ?? undefined,
+          assignee: assignee ?? undefined,
+          channel: channel ?? undefined,
           search: debouncedSearch || undefined,
           cursor: pageParam ?? undefined,
         },
@@ -90,7 +100,13 @@ export function InboxPage({
   const createViewMutation = useMutation({
     mutationFn: (name: string) =>
       createInboxView({
-        data: { name, filter, label: label ?? undefined },
+        data: {
+          name,
+          filter,
+          label: label ?? undefined,
+          assigneeFilter: assignee ?? "all",
+          channel: channel ?? undefined,
+        },
       }),
     onSuccess: async () => {
       toast.success("View saved.");
@@ -324,10 +340,22 @@ export function InboxPage({
     onLabelChange(nextLabel);
   }
 
-  function handleApplyView(nextFilter: InboxFilter, nextLabel: string | null) {
+  function handleAssigneeChange(nextAssignee: string | null) {
     setSelectedIds(new Set());
     setSelectionMode(false);
-    onApplyView(nextFilter, nextLabel);
+    onAssigneeChange(nextAssignee);
+  }
+
+  function handleChannelChange(nextChannel: InboxChannel | null) {
+    setSelectedIds(new Set());
+    setSelectionMode(false);
+    onChannelChange(nextChannel);
+  }
+
+  function handleApplyView(view: InboxSavedView) {
+    setSelectedIds(new Set());
+    setSelectionMode(false);
+    onApplyView(view);
   }
 
   function handleSearchChange(value: string) {
@@ -358,6 +386,10 @@ export function InboxPage({
           label={label}
           labels={labelsQuery.data ?? []}
           onLabelChange={handleLabelChange}
+          assignee={assignee}
+          onAssigneeChange={handleAssigneeChange}
+          channel={channel}
+          onChannelChange={handleChannelChange}
           views={viewsQuery.data ?? []}
           onApplyView={handleApplyView}
           onCreateView={handleCreateView}

@@ -14,6 +14,8 @@ export type OnboardingProgressState = {
   chunksIndexed: number;
   qaPairsCreated: number;
   demoSlug: string | null;
+  warnings?: string[];
+  filesIndexed?: number;
 };
 
 export type OnboardingRunSummary = {

@@ -7,11 +7,9 @@ import {
   ArrowLeft,
   Bot,
   CheckCircle,
-  ChevronDown,
   MoreHorizontal,
   RotateCcw,
   Sliders,
-  User,
   UserCheck,
 } from "@/components/icons";
 import {
@@ -47,7 +45,6 @@ import { applyMacro, updateConversation, updateConversationLabel } from "../serv
 import type { InboxConversationDetail } from "../types";
 import { Composer } from "./composer";
 import { Inspector } from "./inspector";
-import { LabelAddControl } from "./label-add-control";
 import { MessageTimeline } from "./message-timeline";
 import { PendingApprovals } from "./pending-approvals";
 import { Pill } from "./ui";
@@ -60,6 +57,11 @@ type ConversationAction =
   | "assign"
   | "snooze"
   | "unsnooze";
+
+const ACTION_BUTTON_CLASS =
+  "inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-xs font-medium transition-[background-color,transform,opacity] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50 md:min-h-8";
+
+const MENU_ITEM_CLASS = "min-h-11 md:min-h-10";
 
 export function ConversationThread({
   detail,
@@ -167,10 +169,21 @@ export function ConversationThread({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [actionMutation, isClosed]);
 
+  const tradeLabel =
+    TRADE_LABELS[detail.workspace.tradeVertical] ?? formatEnumLabel(detail.workspace.tradeVertical);
+  const showPriority = detail.priority !== "NORMAL";
+  const hasContextRow =
+    showPriority ||
+    detail.status === "ESCALATED" ||
+    (detail.aiPaused && !isClosed) ||
+    isClosed ||
+    isSnoozed ||
+    detail.labels.length > 0;
+
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col">
       <header className="shrink-0 bg-background px-3 pt-2.5 pb-2.5 md:px-6 md:pt-3.5">
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
+        <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={onBack}
@@ -189,7 +202,7 @@ export function ConversationThread({
             shape="circle"
           />
 
-          <div className="min-w-[7rem] flex-1">
+          <div className="min-w-0 flex-1">
             <h2 className="truncate font-display text-[15px] font-semibold tracking-tight text-foreground">
               {detail.contact.name}
             </h2>
@@ -198,213 +211,207 @@ export function ConversationThread({
             </p>
           </div>
 
-          <div className="ml-auto flex shrink-0 items-center gap-1">
-            {!isClosed &&
-              (detail.aiPaused ? (
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
                 <button
                   type="button"
-                  disabled={actionMutation.isPending}
-                  onClick={() => actionMutation.mutate({ action: "resume_ai" })}
-                  aria-label="Resume AI"
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full bg-primary px-3 text-xs font-medium text-primary-foreground transition-[background-color,transform,opacity] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50 md:min-h-8 md:min-w-0"
+                  aria-label="More actions"
+                  title="More actions"
+                  className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full bg-muted text-foreground transition-[background-color,transform,opacity] duration-150 ease-out hover:bg-accent active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50 md:min-h-8 md:min-w-8"
                 >
-                  <Bot className="size-4" aria-hidden="true" />
-                  <span className="hidden 2xl:inline">Resume AI</span>
+                  <MoreHorizontal className="size-4" aria-hidden="true" />
                 </button>
-              ) : (
-                <button
-                  type="button"
-                  disabled={actionMutation.isPending}
-                  onClick={() => actionMutation.mutate({ action: "take_over" })}
-                  aria-label="Take over"
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full bg-muted px-3 text-xs font-medium text-foreground transition-[background-color,transform,opacity] duration-150 ease-out hover:bg-accent active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50 md:min-h-8 md:min-w-0"
+              }
+            />
+            <DropdownMenuContent align="end" className="w-64 border-0 bg-muted p-1.5">
+              <DropdownMenuLabel className="px-3 py-1.5 text-[11px] font-semibold text-muted-foreground">
+                Assign
+              </DropdownMenuLabel>
+              <DropdownMenuItem
+                disabled={actionMutation.isPending}
+                className={MENU_ITEM_CLASS}
+                onClick={() => actionMutation.mutate({ action: "assign", memberId: null })}
+              >
+                <span
+                  className={cn(
+                    "min-w-0 flex-1 truncate",
+                    detail.assignedMemberId === null && "font-semibold",
+                  )}
                 >
-                  <UserCheck className="size-4" aria-hidden="true" />
-                  <span className="hidden 2xl:inline">Take over</span>
-                </button>
-              ))}
-
-            <button
-              type="button"
-              disabled={actionMutation.isPending}
-              onClick={() => actionMutation.mutate({ action: isClosed ? "reopen" : "close" })}
-              aria-label={isClosed ? "Reopen conversation" : "Close conversation"}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full bg-muted px-3 text-xs font-medium text-foreground transition-[background-color,transform,opacity] duration-150 ease-out hover:bg-accent active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50 md:min-h-8 md:min-w-0"
-            >
-              {isClosed ? (
-                <RotateCcw className="size-4" aria-hidden="true" />
-              ) : (
-                <CheckCircle className="size-4" aria-hidden="true" />
-              )}
-              <span className="hidden 2xl:inline">{isClosed ? "Reopen" : "Close"}</span>
-            </button>
-
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <button
-                    type="button"
-                    aria-label={`Assignee: ${detail.assignee?.name ?? "Unassigned"}`}
-                    className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full bg-muted px-3 text-xs font-medium text-foreground transition-[background-color,transform,opacity] duration-150 ease-out hover:bg-accent active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50 md:min-h-8 md:min-w-0"
-                  >
-                    <User className="size-4" aria-hidden="true" />
-                    <span className="hidden max-w-24 truncate 2xl:inline">
-                      {detail.assignee?.name ?? "Unassigned"}
-                    </span>
-                    <ChevronDown className="size-3.5" aria-hidden="true" />
-                  </button>
-                }
-              />
-              <DropdownMenuContent align="end" className="w-56 border-0 bg-muted ">
+                  Unassigned
+                </span>
+              </DropdownMenuItem>
+              {detail.members.map((member) => (
                 <DropdownMenuItem
+                  key={member.id}
                   disabled={actionMutation.isPending}
-                  className="min-h-11 md:min-h-10"
-                  onClick={() => actionMutation.mutate({ action: "assign", memberId: null })}
+                  className={MENU_ITEM_CLASS}
+                  onClick={() => actionMutation.mutate({ action: "assign", memberId: member.id })}
                 >
                   <span
                     className={cn(
                       "min-w-0 flex-1 truncate",
-                      detail.assignedMemberId === null && "font-semibold",
+                      detail.assignedMemberId === member.id && "font-semibold",
                     )}
                   >
-                    Unassigned
+                    {member.name}
+                  </span>
+                  <span className="text-[11px] text-muted-foreground">
+                    {formatEnumLabel(member.role)}
                   </span>
                 </DropdownMenuItem>
-                <DropdownMenuSeparator className="bg-accent" />
-                {detail.members.map((member) => (
-                  <DropdownMenuItem
-                    key={member.id}
-                    disabled={actionMutation.isPending}
-                    className="min-h-11 md:min-h-10"
-                    onClick={() => actionMutation.mutate({ action: "assign", memberId: member.id })}
-                  >
-                    <span
-                      className={cn(
-                        "min-w-0 flex-1 truncate",
-                        detail.assignedMemberId === member.id && "font-semibold",
-                      )}
+              ))}
+
+              <DropdownMenuSeparator className="bg-accent" />
+              <DropdownMenuLabel className="px-3 py-1.5 text-[11px] font-semibold text-muted-foreground">
+                Snooze
+              </DropdownMenuLabel>
+              {isSnoozed && (
+                <DropdownMenuItem
+                  disabled={actionMutation.isPending}
+                  className={MENU_ITEM_CLASS}
+                  onClick={() => actionMutation.mutate({ action: "unsnooze" })}
+                >
+                  Unsnooze
+                </DropdownMenuItem>
+              )}
+              {SNOOZE_PRESET_OPTIONS.map((option) => (
+                <DropdownMenuItem
+                  key={option.value}
+                  disabled={actionMutation.isPending}
+                  className={MENU_ITEM_CLASS}
+                  onClick={() =>
+                    actionMutation.mutate({ action: "snooze", snoozePreset: option.value })
+                  }
+                >
+                  {option.label}
+                </DropdownMenuItem>
+              ))}
+
+              <DropdownMenuSeparator className="bg-accent" />
+              <DropdownMenuLabel className="px-3 py-1.5 text-[11px] font-semibold text-muted-foreground">
+                Macros
+              </DropdownMenuLabel>
+              {detail.macros.length === 0 ? (
+                <DropdownMenuItem disabled className={MENU_ITEM_CLASS}>
+                  No macros
+                </DropdownMenuItem>
+              ) : (
+                detail.macros.map((macro) => {
+                  const preview =
+                    macro.content.trim() ||
+                    summarizeMacroActions(macro.actions).join(" · ") ||
+                    macro.name;
+                  return (
+                    <DropdownMenuItem
+                      key={macro.id}
+                      disabled={macroMutation.isPending}
+                      className="min-h-11 items-start md:min-h-10"
+                      onClick={() => macroMutation.mutate(macro.id)}
                     >
-                      {member.name}
-                    </span>
-                    <span className="text-[11px] text-muted-foreground">
-                      {formatEnumLabel(member.role)}
-                    </span>
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <button
-                    type="button"
-                    aria-label="More actions"
-                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-muted text-foreground transition-[background-color,transform,opacity] duration-150 ease-out hover:bg-accent active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50 md:min-h-8 md:min-w-8"
-                  >
-                    <MoreHorizontal className="size-4" aria-hidden="true" />
-                  </button>
-                }
-              />
-              <DropdownMenuContent align="end" className="w-64 border-0 bg-muted p-1.5 ">
-                <DropdownMenuLabel className="px-3 py-1.5 text-[11px] font-semibold text-muted-foreground">
-                  Macros
-                </DropdownMenuLabel>
-                {detail.macros.length === 0 ? (
-                  <DropdownMenuItem disabled className="min-h-11 md:min-h-10">
-                    No macros
-                  </DropdownMenuItem>
-                ) : (
-                  detail.macros.map((macro) => {
-                    const preview =
-                      macro.content.trim() ||
-                      summarizeMacroActions(macro.actions).join(" · ") ||
-                      macro.name;
-                    return (
-                      <DropdownMenuItem
-                        key={macro.id}
-                        disabled={macroMutation.isPending}
-                        className="min-h-11 items-start md:min-h-10"
-                        onClick={() => macroMutation.mutate(macro.id)}
-                      >
-                        <span className="flex min-w-0 flex-1 flex-col text-left">
-                          <span className="truncate text-sm font-medium">{macro.name}</span>
-                          <span className="truncate text-[11px] font-normal text-muted-foreground">
-                            {preview}
-                          </span>
+                      <span className="flex min-w-0 flex-1 flex-col text-left">
+                        <span className="truncate text-sm font-medium">{macro.name}</span>
+                        <span className="truncate text-[11px] font-normal text-muted-foreground">
+                          {preview}
                         </span>
-                      </DropdownMenuItem>
-                    );
-                  })
-                )}
+                      </span>
+                    </DropdownMenuItem>
+                  );
+                })
+              )}
 
-                <DropdownMenuSeparator className="bg-accent" />
-                <DropdownMenuLabel className="px-3 py-1.5 text-[11px] font-semibold text-muted-foreground">
-                  Snooze
-                </DropdownMenuLabel>
-                {isSnoozed && (
-                  <DropdownMenuItem
-                    disabled={actionMutation.isPending}
-                    className="min-h-11 md:min-h-10"
-                    onClick={() => actionMutation.mutate({ action: "unsnooze" })}
-                  >
-                    Unsnooze
-                  </DropdownMenuItem>
-                )}
-                {SNOOZE_PRESET_OPTIONS.map((option) => (
-                  <DropdownMenuItem
-                    key={option.value}
-                    disabled={actionMutation.isPending}
-                    className="min-h-11 md:min-h-10"
-                    onClick={() =>
-                      actionMutation.mutate({ action: "snooze", snoozePreset: option.value })
-                    }
-                  >
-                    {option.label}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-            <button
-              type="button"
-              aria-label="Conversation details"
-              onClick={() => setDetailsOpen(true)}
-              className="flex size-11 shrink-0 items-center justify-center rounded-full bg-muted text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-accent active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none xl:hidden"
-            >
-              <Sliders className="size-4" aria-hidden="true" />
-            </button>
-          </div>
+              <DropdownMenuSeparator className="bg-accent xl:hidden" />
+              <DropdownMenuItem
+                className={cn(MENU_ITEM_CLASS, "gap-2 xl:hidden")}
+                onClick={() => setDetailsOpen(true)}
+              >
+                <Sliders className="size-4" aria-hidden="true" />
+                Conversation details
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
 
         <div className="mt-2 flex flex-wrap items-center gap-1.5 md:pl-[46px]">
+          {!isClosed &&
+            (detail.aiPaused ? (
+              <button
+                type="button"
+                disabled={actionMutation.isPending}
+                onClick={() => actionMutation.mutate({ action: "resume_ai" })}
+                aria-label="Resume AI"
+                className={cn(
+                  ACTION_BUTTON_CLASS,
+                  "bg-primary text-primary-foreground hover:bg-primary-hover",
+                )}
+              >
+                <Bot className="size-4" aria-hidden="true" />
+                Resume AI
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={actionMutation.isPending}
+                onClick={() => actionMutation.mutate({ action: "take_over" })}
+                aria-label="Take over conversation"
+                className={cn(ACTION_BUTTON_CLASS, "bg-muted text-foreground hover:bg-accent")}
+              >
+                <UserCheck className="size-4" aria-hidden="true" />
+                Take over
+              </button>
+            ))}
+
+          <button
+            type="button"
+            disabled={actionMutation.isPending}
+            onClick={() => actionMutation.mutate({ action: isClosed ? "reopen" : "close" })}
+            aria-label={isClosed ? "Reopen conversation" : "Close conversation"}
+            className={cn(ACTION_BUTTON_CLASS, "bg-muted text-foreground hover:bg-accent")}
+          >
+            {isClosed ? (
+              <RotateCcw className="size-4" aria-hidden="true" />
+            ) : (
+              <CheckCircle className="size-4" aria-hidden="true" />
+            )}
+            {isClosed ? "Reopen" : "Close"}
+          </button>
+        </div>
+
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 md:pl-[46px]">
           <span className="text-[11px] font-medium text-muted-foreground">
-            {getConversationChannelLabel(detail.channel)} ·{" "}
-            {TRADE_LABELS[detail.workspace.tradeVertical] ??
-              formatEnumLabel(detail.workspace.tradeVertical)}
+            {getConversationChannelLabel(detail.channel)} · {tradeLabel} ·{" "}
+            {detail.assignee?.name ?? "Unassigned"}
           </span>
-          <Pill tone={getUrgencyTone(detail.priority)}>{formatEnumLabel(detail.priority)}</Pill>
-          {detail.status === "ESCALATED" && <Pill tone="tag">Escalated</Pill>}
-          {detail.aiPaused && !isClosed && <Pill tone="tag">AI paused</Pill>}
-          {isClosed && <Pill tone="muted">Closed</Pill>}
-          {isSnoozed && (
-            <Pill tone="tag">
-              Snoozed until {formatSnoozeUntil(detail.snoozedUntil, detail.workspace.timezone)}
-            </Pill>
+          {hasContextRow && (
+            <>
+              {showPriority && (
+                <Pill tone={getUrgencyTone(detail.priority)}>
+                  {formatEnumLabel(detail.priority)}
+                </Pill>
+              )}
+              {detail.status === "ESCALATED" && <Pill tone="tag">Escalated</Pill>}
+              {detail.aiPaused && !isClosed && <Pill tone="tag">AI paused</Pill>}
+              {isClosed && <Pill tone="muted">Closed</Pill>}
+              {isSnoozed && (
+                <Pill tone="tag">
+                  Snoozed until {formatSnoozeUntil(detail.snoozedUntil, detail.workspace.timezone)}
+                </Pill>
+              )}
+              {detail.labels.map((label) => (
+                <Pill
+                  key={label}
+                  tone="accent"
+                  onRemove={() => {
+                    if (!labelMutation.isPending) labelMutation.mutate({ label, action: "remove" });
+                  }}
+                  removeLabel={`Remove ${label} label`}
+                >
+                  {label}
+                </Pill>
+              ))}
+            </>
           )}
-          {detail.labels.map((label) => (
-            <Pill
-              key={label}
-              tone="accent"
-              onRemove={() => {
-                if (!labelMutation.isPending) labelMutation.mutate({ label, action: "remove" });
-              }}
-              removeLabel={`Remove ${label} label`}
-            >
-              {label}
-            </Pill>
-          ))}
-          <LabelAddControl conversationId={detail.id} existingLabels={detail.labels} />
         </div>
       </header>
 

@@ -117,8 +117,11 @@ export function formatLocalTime(timezone: string | null | undefined): string | n
   }
 }
 
+const ATTACHMENT_PATH_PREFIX = "/api/files/";
+
 export function safeHttpUrl(value: string | null | undefined): string | null {
   if (!value) return null;
+  if (value.startsWith(ATTACHMENT_PATH_PREFIX) && !value.includes("\\")) return value;
   try {
     const url = new URL(value);
     if (url.protocol !== "http:" && url.protocol !== "https:") return null;

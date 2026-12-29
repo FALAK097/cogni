@@ -46,9 +46,16 @@ const PROVIDER_LABEL: Record<string, string> = {
   RESEND: "Resend",
   GMAIL: "Gmail",
   GOOGLE_CALENDAR: "Google Calendar",
+  GOOGLE_SHEETS: "Google Sheets",
   SLACK: "Slack",
   WHATSAPP: "WhatsApp",
   DISCORD: "Discord",
+  HUBSPOT: "HubSpot",
+  NOTION: "Notion",
+  AIRTABLE: "Airtable",
+  LINEAR: "Linear",
+  TYPEFORM: "Typeform",
+  CAL: "Cal.com",
 };
 
 function providerLabel(provider: string): string {

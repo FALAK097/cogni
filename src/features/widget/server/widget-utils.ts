@@ -1,6 +1,7 @@
 import type { TextStreamPart, ToolSet } from "ai";
 
 import type { MessageJson } from "@/features/conversations/server/conversation-service";
+import { resignAttachmentFileUrl } from "@/lib/storage/index";
 
 export type WidgetHistoryMessage = {
   id: string;
@@ -16,10 +17,29 @@ export type WidgetHistoryMessage = {
   createdAt?: string;
 };
 
+function resignAttachmentMetadata(metadata: Record<string, unknown> | undefined) {
+  if (!metadata || !Array.isArray(metadata.documents)) return metadata;
+  let changed = false;
+  const documents = metadata.documents.map((entry) => {
+    if (!entry || typeof entry !== "object") return entry;
+    const document = entry as Record<string, unknown>;
+    if (typeof document.fileUrl !== "string" || !document.fileUrl.startsWith("/api/files/")) {
+      return entry;
+    }
+    const fileUrl = resignAttachmentFileUrl(document.fileUrl);
+    if (fileUrl === document.fileUrl) return entry;
+    changed = true;
+    return { ...document, fileUrl };
+  });
+  if (!changed) return metadata;
+  return { ...metadata, documents };
+}
+
 export function toWidgetHistoryMessages(messages: MessageJson[]): WidgetHistoryMessage[] {
   return messages
     .filter((message) => message.visibility === "PUBLIC" || !message.visibility)
     .map((message) => {
+      const metadata = resignAttachmentMetadata(message.metadata);
       return {
         id: message.id,
         role: message.authorType === "VISITOR" ? "user" : "assistant",
@@ -35,7 +55,7 @@ export function toWidgetHistoryMessages(messages: MessageJson[]): WidgetHistoryM
         ...(message.citations ? { citations: message.citations } : {}),
         ...(message.feedback ? { feedback: message.feedback } : {}),
         ...(message.feedbackReason ? { feedbackReason: message.feedbackReason } : {}),
-        ...(message.metadata ? { metadata: message.metadata } : {}),
+        ...(metadata ? { metadata } : {}),
       };
     });
 }

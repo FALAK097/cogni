@@ -11,7 +11,8 @@ import { validateEmbedOrigin } from "@/features/widget/server/widget-service";
 import { getRequestOrigin, widgetPreflightResponse } from "@/features/widget/server/widget-utils";
 import { getDb } from "@/lib/db/client";
 import { attachment } from "@/lib/db/schema";
-import { saveObject, uploadPublicPath } from "@/lib/storage/index";
+import { checkRateLimits, getTrustedClientIp } from "@/lib/rate-limit/shared";
+import { saveObject, signedAttachmentPath } from "@/lib/storage/index";
 
 const allowedMimeTypes = new Set([
   "image/jpeg",
@@ -75,6 +76,27 @@ export const Route = createFileRoute("/api/widget/$publicKey/upload")({
     handlers: {
       OPTIONS: async ({ request }) => widgetPreflightResponse(request),
       POST: async ({ request, params }) => {
+        const clientIp = getTrustedClientIp(request.headers);
+        const rate = await checkRateLimits([
+          { key: `widget-upload:ip:${clientIp}`, limit: 30, windowMs: 60_000 },
+          { key: `widget-upload:key:${params.publicKey}`, limit: 120, windowMs: 60_000 },
+        ]);
+        if (!rate.allowed) {
+          if (rate.unavailable) {
+            return Response.json(
+              { error: "Rate limiting is temporarily unavailable." },
+              { status: 503, headers: { "Retry-After": "5" } },
+            );
+          }
+          return Response.json(
+            { error: "Too many uploads. Wait a moment before trying again." },
+            {
+              status: 429,
+              headers: { "Retry-After": String(Math.max(1, Math.ceil(rate.retryAfterMs / 1_000))) },
+            },
+          );
+        }
+
         if (isOversizedUploadRequest(request.headers.get("content-length"))) {
           return Response.json({ error: "This upload exceeds the allowed size." }, { status: 413 });
         }
@@ -150,7 +172,7 @@ export const Route = createFileRoute("/api/widget/$publicKey/upload")({
             conversationId: activeConversation.id,
           });
 
-          const url = uploadPublicPath(saved.storageKey);
+          const url = signedAttachmentPath(saved.storageKey);
           await appendConversationMessage({
             db,
             workspaceId: access.widget.workspaceId,

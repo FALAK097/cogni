@@ -1,4 +1,4 @@
-import { useRef, type ChangeEvent, type FormEvent } from "react";
+import { useRef, useState, type ChangeEvent, type DragEvent, type FormEvent } from "react";
 
 import { CogniMascot } from "@/components/brand/cogni-mascot";
 import { FileText, FileUp, Loader2, Sparkles, X } from "@/components/icons";
@@ -12,7 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { MAX_DOCUMENTS } from "@/features/onboarding-flow/client-utils";
+import { MAX_DOCUMENTS, MAX_DOCUMENT_BYTES } from "@/features/onboarding-flow/client-utils";
 import { TRADE_OPTIONS } from "@/features/onboarding-flow/constants";
 import type { OnboardingUploadFile } from "@/features/onboarding-flow/types";
 import type { TradeVertical } from "@/lib/brand";
@@ -28,6 +28,8 @@ export type StartFormValues = {
 const fieldControlClass =
   "h-12 min-h-12 w-full rounded-xl bg-muted px-3.5 text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/40 sm:h-11 sm:min-h-11 sm:text-sm";
 
+const fieldErrorClass = "rounded-xl bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive";
+
 export function StartStep({
   form,
   onWebsiteUrlChange,
@@ -39,6 +41,8 @@ export function StartStep({
   isSubmitting,
   isReadingFiles,
   error,
+  websiteError,
+  uploadErrors,
 }: {
   form: StartFormValues;
   onWebsiteUrlChange: (value: string) => void;
@@ -50,8 +54,11 @@ export function StartStep({
   isSubmitting: boolean;
   isReadingFiles: boolean;
   error: string | null;
+  websiteError: string | null;
+  uploadErrors: string[];
 }) {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isDragging, setIsDragging] = useState(false);
 
   function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.target.files ?? []);
@@ -67,6 +74,27 @@ export function StartStep({
   const documentsFull = form.uploads.length >= MAX_DOCUMENTS;
   const busy = isSubmitting || isReadingFiles;
 
+  function handleDragOver(event: DragEvent<HTMLDivElement>) {
+    if (busy || documentsFull) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "copy";
+    setIsDragging(true);
+  }
+
+  function handleDragLeave(event: DragEvent<HTMLDivElement>) {
+    const next = event.relatedTarget;
+    if (next && event.currentTarget.contains(next as Node)) return;
+    setIsDragging(false);
+  }
+
+  function handleDrop(event: DragEvent<HTMLDivElement>) {
+    event.preventDefault();
+    setIsDragging(false);
+    if (busy || documentsFull) return;
+    const files = Array.from(event.dataTransfer.files ?? []);
+    if (files.length > 0) onFilesSelected(files);
+  }
+
   return (
     <section aria-labelledby="onboarding-start-heading">
       <div className="flex items-center gap-3.5">
@@ -79,7 +107,7 @@ export function StartStep({
         </h1>
       </div>
 
-      <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+      <form onSubmit={handleSubmit} className="mt-8 space-y-5" aria-busy={busy}>
         <div className="space-y-1.5">
           <Label htmlFor="onboarding-website" className="text-sm font-medium text-foreground">
             Business website
@@ -94,11 +122,17 @@ export function StartStep({
             placeholder="yourcompany.com"
             value={form.websiteUrl}
             disabled={isSubmitting}
-            aria-invalid={error ? true : undefined}
-            aria-describedby={error ? "onboarding-start-error" : undefined}
+            aria-required="true"
+            aria-invalid={websiteError ? true : undefined}
+            aria-describedby={websiteError ? "onboarding-website-error" : undefined}
             onChange={(event) => onWebsiteUrlChange(event.target.value)}
             className={fieldControlClass}
           />
+          {websiteError && (
+            <p id="onboarding-website-error" role="alert" className={fieldErrorClass}>
+              {websiteError}
+            </p>
+          )}
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -139,7 +173,7 @@ export function StartStep({
               >
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="rounded-2xl bg-muted ">
+              <SelectContent className="rounded-2xl bg-muted">
                 {TRADE_OPTIONS.map((option) => (
                   <SelectItem
                     key={option.value}
@@ -154,76 +188,106 @@ export function StartStep({
           </div>
         </div>
 
-        <fieldset className="m-0 min-w-0 space-y-3 border-0 p-0">
-          <legend className="mb-1 text-sm font-medium text-foreground">
-            Documents
-            {form.uploads.length > 0 && (
-              <span className="text-muted-foreground tabular-nums">
-                {" "}
-                · {form.uploads.length}/{MAX_DOCUMENTS}
-              </span>
-            )}
-          </legend>
-          <input
-            ref={fileInputRef}
-            type="file"
-            multiple
-            disabled={busy}
-            accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
-            className="hidden"
-            onChange={handleFileChange}
-          />
-          <Button
-            type="button"
-            variant="secondary"
-            disabled={busy || documentsFull}
-            onClick={() => fileInputRef.current?.click()}
-            className="min-h-11 gap-2 rounded-xl px-4 text-sm"
-          >
-            {isReadingFiles ? (
-              <Loader2 className="size-4 animate-spin" />
-            ) : (
-              <FileUp className="size-4" />
-            )}
-            {isReadingFiles ? "Reading documents…" : "Add documents"}
-          </Button>
-
-          {form.uploads.length > 0 && (
-            <ul className="space-y-1.5">
-              {form.uploads.map((file) => (
-                <li
-                  key={file.id}
-                  className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-muted pr-0.5 pl-3.5 sm:min-h-10"
-                >
-                  <span className="flex min-w-0 items-center gap-2">
-                    <FileText className="size-4 shrink-0 text-muted-foreground" />
-                    <span className="truncate text-sm font-medium text-foreground">
-                      {file.name}
-                    </span>
-                  </span>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label={`Remove ${file.name}`}
-                    disabled={isSubmitting}
-                    onClick={() => onRemoveUpload(file.id)}
-                    className="size-11 min-h-11 min-w-11 shrink-0 rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground sm:size-8 sm:min-h-8 sm:min-w-8"
-                  >
-                    <X className="size-4" />
-                  </Button>
-                </li>
-              ))}
-            </ul>
+        <div
+          className={cn(
+            "-mx-2 rounded-2xl p-2 transition-[background-color] duration-150 ease-out",
+            isDragging && "bg-accent",
           )}
-        </fieldset>
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
+          onDrop={handleDrop}
+        >
+          <fieldset className="m-0 min-w-0 space-y-3 border-0 p-0">
+            <legend className="mb-1 px-0 text-sm font-medium text-foreground">
+              Documents
+              {form.uploads.length > 0 && (
+                <span className="text-muted-foreground tabular-nums">
+                  {" "}
+                  · {form.uploads.length}/{MAX_DOCUMENTS}
+                </span>
+              )}
+            </legend>
+            <p id="onboarding-documents-limits" className="text-xs text-muted-foreground">
+              PDF, DOCX or TXT · up to {MAX_DOCUMENTS} files ·{" "}
+              {Math.round(MAX_DOCUMENT_BYTES / (1024 * 1024))} MB each
+            </p>
+            <input
+              ref={fileInputRef}
+              type="file"
+              multiple
+              disabled={busy}
+              accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
+              className="hidden"
+              onChange={handleFileChange}
+            />
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={busy || documentsFull}
+              aria-describedby="onboarding-documents-limits"
+              onClick={() => fileInputRef.current?.click()}
+              className="min-h-11 gap-2 rounded-xl px-4 text-sm"
+            >
+              {isReadingFiles ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : (
+                <FileUp className="size-4" />
+              )}
+              {isReadingFiles
+                ? "Reading documents…"
+                : isDragging
+                  ? "Drop to add documents"
+                  : "Add documents"}
+            </Button>
+
+            {uploadErrors.length > 0 && (
+              <div
+                id="onboarding-upload-error"
+                role="alert"
+                className="space-y-1 rounded-xl bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
+              >
+                {uploadErrors.map((message, index) => (
+                  <p key={`${message}-${index}`}>{message}</p>
+                ))}
+              </div>
+            )}
+
+            {form.uploads.length > 0 && (
+              <ul className="space-y-1.5">
+                {form.uploads.map((file) => (
+                  <li
+                    key={file.id}
+                    className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-muted pr-0.5 pl-3.5 sm:min-h-10"
+                  >
+                    <span className="flex min-w-0 items-center gap-2">
+                      <FileText className="size-4 shrink-0 text-muted-foreground" />
+                      <span className="min-w-0 truncate text-sm font-medium text-foreground">
+                        {file.name}
+                      </span>
+                      <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                        {Math.max(1, Math.round(file.size / 1024))} KB
+                      </span>
+                    </span>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Remove ${file.name}`}
+                      disabled={isSubmitting}
+                      onClick={() => onRemoveUpload(file.id)}
+                      className="size-11 min-h-11 min-w-11 shrink-0 rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground sm:size-8 sm:min-h-8 sm:min-w-8"
+                    >
+                      <X className="size-4" />
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </fieldset>
+        </div>
 
         {error && (
-          <p
-            id="onboarding-start-error"
-            role="alert"
-            className="rounded-xl bg-destructive/10 px-3.5 py-3 text-sm text-destructive"
-          >
+          <p id="onboarding-start-error" role="alert" className={fieldErrorClass}>
             {error}
           </p>
         )}

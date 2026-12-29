@@ -7,7 +7,6 @@ export type ActionExecutionDecision =
   | "RECONCILE_UNKNOWN";
 
 function hasProviderIdempotency(provider: string, actionType?: string) {
-  if (provider === "RESEND") return true;
   if (provider !== "INTERNAL") return false;
   // Appending a note is an insert, so a lost acknowledgement can duplicate it.
   return actionType !== "conversation.note";

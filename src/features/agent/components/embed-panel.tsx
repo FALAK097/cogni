@@ -13,13 +13,16 @@ export function EmbedPanel({
   currentVersion,
   domains,
   enabled,
+  idPrefix = "",
 }: {
   appHost: string;
   publicKey: string;
   currentVersion: number | null;
   domains: string[];
   enabled: boolean;
+  idPrefix?: string;
 }) {
+  const headingId = `${idPrefix}agent-embed-heading`;
   const domainsCount = domains.length;
   const site = domains.find((domain) => !domain.startsWith("*."));
   const link = site
@@ -77,11 +80,14 @@ export function EmbedPanel({
               : "Waiting for installation";
 
   return (
-    <section aria-labelledby="agent-embed-heading" className="space-y-3">
+    <section aria-labelledby={headingId} className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <h2 id="agent-embed-heading" className="font-display text-sm font-semibold text-foreground">
+        <h3
+          id={headingId}
+          className="font-display text-sm font-semibold tracking-tight text-foreground"
+        >
           Embed
-        </h2>
+        </h3>
         <span className="text-[11px] font-medium text-muted-foreground tabular-nums">
           {currentVersion ? `Published v${currentVersion}` : "Not published"}
         </span>

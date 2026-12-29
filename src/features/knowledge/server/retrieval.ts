@@ -26,6 +26,24 @@ export type KnowledgeContext = {
   revisionNumber: number | null;
   sourceUrl?: string | null;
   sourceKind?: "document" | "qa_pair";
+  sourceType?: string | null;
+};
+
+export type KnowledgeRetrievalLane = "vector" | "fts" | "lexical" | "qa";
+export type KnowledgeRetrievalScoreKind = "rerank" | "rrf" | "lexical";
+export type KnowledgeRetrievalStrategy = "hybrid" | "lexical_fallback" | "none";
+
+export type KnowledgeRetrievalMatch = KnowledgeContext & {
+  matchId: string;
+  sourceType: string;
+  score: number;
+  scoreKind: KnowledgeRetrievalScoreKind;
+  matchLanes: KnowledgeRetrievalLane[];
+};
+
+export type KnowledgeRetrievalResult = {
+  strategy: KnowledgeRetrievalStrategy;
+  matches: KnowledgeRetrievalMatch[];
 };
 
 type SearchKnowledge = typeof searchCloudflareIndex;
@@ -34,6 +52,9 @@ type RankedCandidate = {
   id: string;
   item: KnowledgeContext;
   rrfScore: number;
+  vectorRank?: number;
+  ftsRank?: number;
+  rerankScore?: number;
 };
 
 const RRF_K = 60;
@@ -172,6 +193,7 @@ async function hydrateDocumentChunksByIds(
         documentId: documentTable.id,
         title: documentTable.title,
         sourceUrl: documentTable.sourceUrl,
+        sourceType: documentTable.sourceType,
         content: documentChunkTable.content,
         revisionId: documentRevision.id,
         revisionNumber: documentRevision.revisionNumber,
@@ -203,6 +225,7 @@ async function hydrateDocumentChunksByIds(
         revisionId: row.revisionId ?? null,
         revisionNumber: row.revisionNumber ?? null,
         sourceUrl: row.sourceUrl ?? null,
+        sourceType: row.sourceType,
         sourceKind: "document",
       });
     }
@@ -244,6 +267,7 @@ async function hydrateQaPairsByIds(
         revisionId: null,
         revisionNumber: null,
         sourceUrl: null,
+        sourceType: "QA",
         sourceKind: "qa_pair",
       });
     }
@@ -381,7 +405,10 @@ function fuseWithRrf(
 ): RankedCandidate[] {
   const fused = new Map<string, RankedCandidate>();
 
-  const accumulate = (lane: { id: string; item: KnowledgeContext }[]) => {
+  const accumulate = (
+    lane: { id: string; item: KnowledgeContext }[],
+    laneName: "vector" | "fts",
+  ) => {
     lane.forEach((entry, index) => {
       const rank = index + 1;
       const boost = entry.item.sourceKind === "qa_pair" ? QA_PAIR_RRF_BOOST : 1;
@@ -389,18 +416,21 @@ function fuseWithRrf(
       const existing = fused.get(entry.id);
       if (existing) {
         existing.rrfScore += contribution;
+        if (laneName === "vector") existing.vectorRank = rank;
+        else existing.ftsRank = rank;
       } else {
         fused.set(entry.id, {
           id: entry.id,
           item: entry.item,
           rrfScore: contribution,
+          ...(laneName === "vector" ? { vectorRank: rank } : { ftsRank: rank }),
         });
       }
     });
   };
 
-  accumulate(vectorLane);
-  accumulate(ftsLane);
+  accumulate(vectorLane, "vector");
+  accumulate(ftsLane, "fts");
 
   return [...fused.values()].sort((left, right) => right.rrfScore - left.rrfScore).slice(0, 10);
 }
@@ -409,14 +439,14 @@ async function rerankCandidates(
   query: string,
   candidates: RankedCandidate[],
   safeLimit: number,
-): Promise<KnowledgeContext[]> {
+): Promise<RankedCandidate[]> {
   if (candidates.length <= safeLimit) {
-    return candidates.map((entry) => entry.item);
+    return candidates;
   }
 
   const ai = readWorkerEnv()?.AI;
   if (!ai) {
-    return candidates.slice(0, safeLimit).map((entry) => entry.item);
+    return candidates.slice(0, safeLimit);
   }
 
   try {
@@ -438,10 +468,10 @@ async function rerankCandidates(
 
     const scores = output?.response;
     if (!Array.isArray(scores) || scores.length === 0) {
-      return candidates.slice(0, safeLimit).map((entry) => entry.item);
+      return candidates.slice(0, safeLimit);
     }
 
-    const picked: KnowledgeContext[] = [];
+    const picked: RankedCandidate[] = [];
     const seen = new Set<number>();
     const sorted = [...scores].sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
     for (const entry of sorted) {
@@ -451,7 +481,12 @@ async function rerankCandidates(
       if (seen.has(entry.id)) continue;
       seen.add(entry.id);
       const candidate = candidates[entry.id];
-      if (candidate) picked.push(candidate.item);
+      if (candidate) {
+        picked.push({
+          ...candidate,
+          rerankScore: typeof entry.score === "number" ? entry.score : 0,
+        });
+      }
       if (picked.length >= safeLimit) break;
     }
 
@@ -460,10 +495,27 @@ async function rerankCandidates(
     // Fall back silently to RRF order when reranker is unavailable.
   }
 
-  return candidates.slice(0, safeLimit).map((entry) => entry.item);
+  return candidates.slice(0, safeLimit);
 }
 
-export async function retrieveKnowledgeContextWith({
+function candidateToMatch(candidate: RankedCandidate): KnowledgeRetrievalMatch {
+  const matchLanes: KnowledgeRetrievalLane[] = [];
+  if (candidate.vectorRank !== undefined) matchLanes.push("vector");
+  if (candidate.ftsRank !== undefined) matchLanes.push("fts");
+  const scoreKind: KnowledgeRetrievalScoreKind =
+    candidate.rerankScore !== undefined ? "rerank" : "rrf";
+  return {
+    ...candidate.item,
+    matchId: candidate.id,
+    sourceType:
+      candidate.item.sourceType ?? (candidate.item.sourceKind === "qa_pair" ? "QA" : "SOURCE"),
+    score: scoreKind === "rerank" ? (candidate.rerankScore ?? 0) : candidate.rrfScore,
+    scoreKind,
+    matchLanes,
+  };
+}
+
+export async function retrieveKnowledgeContextDetailedWith({
   db,
   workspaceId,
   query,
@@ -476,9 +528,11 @@ export async function retrieveKnowledgeContextWith({
   query: string;
   limit?: number;
   documentIds?: string[] | null;
-}): Promise<KnowledgeContext[]> {
+}): Promise<KnowledgeRetrievalResult> {
   const normalized = query.trim();
-  if (!normalized || (documentIds && documentIds.length === 0)) return [];
+  if (!normalized || (documentIds && documentIds.length === 0)) {
+    return { strategy: "none", matches: [] };
+  }
 
   const safeLimit = Number.isFinite(limit) ? Math.max(1, Math.min(Math.trunc(limit), 10)) : 4;
   const requestedDocumentIds = documentIds ? [...new Set(documentIds)] : null;
@@ -491,7 +545,11 @@ export async function retrieveKnowledgeContextWith({
 
   if (vectorLane.length > 0 || ftsLane.length > 0) {
     const fused = fuseWithRrf(vectorLane, ftsLane);
-    return rerankCandidates(normalized, fused, safeLimit);
+    const reranked = await rerankCandidates(normalized, fused, safeLimit);
+    return {
+      strategy: "hybrid",
+      matches: reranked.map(candidateToMatch),
+    };
   }
 
   const lexicalTerms = getLexicalSearchTerms(normalized);
@@ -508,9 +566,11 @@ export async function retrieveKnowledgeContextWith({
 
     return db
       .select({
+        chunkId: documentChunkTable.id,
         documentId: documentTable.id,
         title: documentTable.title,
         sourceUrl: documentTable.sourceUrl,
+        sourceType: documentTable.sourceType,
         content: documentChunkTable.content,
         position: documentChunkTable.position,
         score: lexicalScore,
@@ -556,14 +616,19 @@ export async function retrieveKnowledgeContextWith({
         .slice(0, safeLimit)
     : await fetchLexicalMatches(null);
 
-  const results: KnowledgeContext[] = lexicalMatches.map((match) => ({
+  const results: KnowledgeRetrievalMatch[] = lexicalMatches.map((match) => ({
+    matchId: match.chunkId,
     documentId: match.documentId,
     title: match.title,
     content: match.content,
     revisionId: match.revisionId ?? null,
     revisionNumber: match.revisionNumber ?? null,
     sourceUrl: match.sourceUrl ?? null,
+    sourceType: match.sourceType,
     sourceKind: "document",
+    score: Number(match.score) + Number(match.phraseScore) * 0.5,
+    scoreKind: "lexical",
+    matchLanes: ["lexical"],
   }));
 
   if (!requestedSet && results.length < safeLimit) {
@@ -588,19 +653,35 @@ export async function retrieveKnowledgeContextWith({
       .slice(0, safeLimit - results.length);
 
     for (const entry of matchedQa) {
+      const syntheticId = `qa:${entry.row.id}`;
       results.push({
-        documentId: `qa:${entry.row.id}`,
+        matchId: syntheticId,
+        documentId: syntheticId,
         title: entry.row.question,
         content: `Q: ${entry.row.question}\nA: ${entry.row.answer}`,
         revisionId: null,
         revisionNumber: null,
         sourceUrl: null,
+        sourceType: "QA",
         sourceKind: "qa_pair",
+        score: entry.hits,
+        scoreKind: "lexical",
+        matchLanes: ["qa"],
       });
     }
   }
 
-  return results;
+  return {
+    strategy: results.length > 0 ? "lexical_fallback" : "none",
+    matches: results,
+  };
+}
+
+export async function retrieveKnowledgeContextWith(
+  input: Parameters<typeof retrieveKnowledgeContextDetailedWith>[0],
+): Promise<KnowledgeContext[]> {
+  const result = await retrieveKnowledgeContextDetailedWith(input);
+  return result.matches;
 }
 
 export async function retrieveKnowledgeContext(

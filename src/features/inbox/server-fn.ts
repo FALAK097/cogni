@@ -61,6 +61,8 @@ import {
 import { emitDomainEvent } from "@/lib/events/domain-events";
 import { completeWorkflowRun, updateWorkflowStep } from "@/lib/workflows/runner";
 import {
+  INBOX_CHANNELS,
+  isInboxChannel,
   isInboxFilter,
   type InboxConversationDetail,
   type InboxListResponse,
@@ -79,6 +81,7 @@ const inboxFilterSchema = z.enum([
   "closed",
   "snoozed",
 ]);
+const inboxChannelSchema = z.enum(INBOX_CHANNELS);
 const prioritySchema = z.enum(["LOW", "NORMAL", "HIGH", "URGENT"]);
 const snoozePresetSchema = z.enum(["one-hour", "four-hours", "tomorrow-morning", "next-monday"]);
 
@@ -158,6 +161,8 @@ export const getInboxData = createServerFn({ method: "GET" })
       search: z.string().trim().max(200).optional(),
       filter: inboxFilterSchema.optional(),
       label: z.string().trim().max(40).optional(),
+      assignee: z.string().trim().max(128).optional(),
+      channel: z.string().trim().max(40).optional(),
       cursor: z.string().max(512).optional(),
       limit: z.number().int().min(10).max(50).optional(),
     }),
@@ -170,18 +175,29 @@ export const getInboxData = createServerFn({ method: "GET" })
     const cursor = decodeInboxCursor(data.cursor ?? null);
     const search = data.search?.trim() || undefined;
     const label = data.label?.trim().toLowerCase() || undefined;
+    const rawChannel = data.channel?.trim().toUpperCase();
+    const channel = isInboxChannel(rawChannel) ? rawChannel : undefined;
+    const members = await listWorkspaceMembers(db, workspace.id);
+    const rawAssignee = data.assignee?.trim();
+    const assignee =
+      rawAssignee === "unassigned"
+        ? "unassigned"
+        : rawAssignee &&
+            rawAssignee !== "all" &&
+            members.some((member) => member.id === rawAssignee)
+          ? rawAssignee
+          : undefined;
 
-    const [page, members] = await Promise.all([
-      getInboxPage(workspace.id, {
-        query: search,
-        filter: filter === "all" ? undefined : filter,
-        label,
-        membershipId: membership.id,
-        limit,
-        cursor,
-      }),
-      listWorkspaceMembers(db, workspace.id),
-    ]);
+    const page = await getInboxPage(workspace.id, {
+      query: search,
+      filter: filter === "all" ? undefined : filter,
+      channel,
+      assignee,
+      label,
+      membershipId: membership.id,
+      limit,
+      cursor,
+    });
 
     const conversations: InboxListItem[] = page.conversations.map((conversation) => {
       const base = mapConversationToListItem(conversation);
@@ -1460,6 +1476,7 @@ export const createInboxView = createServerFn({ method: "POST" })
       filter: inboxFilterSchema,
       label: z.string().trim().max(40).optional(),
       assigneeFilter: z.string().trim().max(128).optional(),
+      channel: inboxChannelSchema.optional(),
     }),
   )
   .handler(async ({ data }): Promise<InboxSavedView> => {
@@ -1471,7 +1488,7 @@ export const createInboxView = createServerFn({ method: "POST" })
       {
         name: data.name.trim(),
         filter: data.filter,
-        channel: null,
+        channel: data.channel ?? null,
         assigneeFilter: data.assigneeFilter?.trim() || "all",
         labelFilter: label,
       },

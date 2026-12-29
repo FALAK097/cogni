@@ -1,15 +1,16 @@
-import { Link } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent, type RefObject } from "react";
 
 import { ClientAvatar } from "@/components/brand/client-avatar";
 import { CogniMascot } from "@/components/brand/cogni-mascot";
 import {
   CheckCircle,
-  ChevronDown,
   Clock,
+  Filter,
   HelpCircle,
   Loader2,
   MinusCircle,
+  MoreHorizontal,
   Plus,
   RotateCcw,
   Save,
@@ -29,6 +30,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { SNOOZE_PRESET_OPTIONS } from "@/features/conversations/snooze-schedule";
 import { cn } from "@/lib/utils";
 
@@ -36,6 +38,7 @@ import { formatEnumLabel, formatRelativeTime, getUrgencyBadge } from "../format"
 import { MACRO_PRIORITIES } from "../macro-types";
 import type {
   InboxBulkAction,
+  InboxChannel,
   InboxCounts,
   InboxFilter,
   InboxListItem,
@@ -45,20 +48,39 @@ import type {
 import { Pill } from "./ui";
 
 const PRIMARY_FILTERS: Array<{ value: InboxFilter; label: string }> = [
-  { value: "all", label: "All" },
   { value: "open", label: "Open" },
   { value: "unread", label: "Unread" },
   { value: "mine", label: "Mine" },
+  { value: "all", label: "All" },
+];
+
+const SECONDARY_FILTERS: Array<{ value: InboxFilter; label: string }> = [
   { value: "snoozed", label: "Snoozed" },
+  { value: "unassigned", label: "Unassigned" },
+  { value: "closed", label: "Closed" },
+];
+
+const CHANNEL_OPTIONS: Array<{ value: InboxChannel; label: string }> = [
+  { value: "WIDGET", label: "Widget" },
+  { value: "DISCORD", label: "Discord" },
+  { value: "GCHAT", label: "Google Chat" },
+  { value: "SLACK", label: "Slack" },
+  { value: "TEAMS", label: "Teams" },
+  { value: "WHATSAPP", label: "WhatsApp" },
 ];
 
 const ICON_BUTTON_CLASS =
   "flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-accent hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-45 md:size-8";
 
+const CHIP_BUTTON_CLASS =
+  "inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full bg-accent px-2.5 text-xs font-medium text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-muted active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8";
+
 const BULK_BUTTON_CLASS =
   "inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-background px-3 text-xs font-medium text-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-45 md:min-h-8";
 
-const DROPDOWN_CONTENT_CLASS = "w-56 border-0 bg-muted p-1.5 ";
+const DROPDOWN_CONTENT_CLASS = "w-56 border-0 bg-muted p-1.5";
+
+const MENU_ITEM_CLASS = "min-h-11 md:min-h-9";
 
 export type InboxListProps = {
   conversations: InboxListItem[];
@@ -69,8 +91,12 @@ export type InboxListProps = {
   label: string | null;
   labels: string[];
   onLabelChange: (label: string | null) => void;
+  assignee: string | null;
+  onAssigneeChange: (assignee: string | null) => void;
+  channel: InboxChannel | null;
+  onChannelChange: (channel: InboxChannel | null) => void;
   views: InboxSavedView[];
-  onApplyView: (filter: InboxFilter, label: string | null) => void;
+  onApplyView: (view: InboxSavedView) => void;
   onCreateView: (name: string) => Promise<boolean>;
   onDeleteView: (id: string) => void;
   savingView: boolean;
@@ -107,6 +133,10 @@ export function InboxList({
   label,
   labels,
   onLabelChange,
+  assignee,
+  onAssigneeChange,
+  channel,
+  onChannelChange,
   views,
   onApplyView,
   onCreateView,
@@ -135,28 +165,23 @@ export function InboxList({
   onLoadMore,
   className,
 }: InboxListProps) {
-  const [saveOpen, setSaveOpen] = useState(false);
+  const navigate = useNavigate();
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [viewName, setViewName] = useState("");
-  const saveFormRef = useRef<HTMLFormElement>(null);
-  const viewInputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    if (!saveOpen) return;
-    viewInputRef.current?.focus();
-    function handlePointerDown(event: MouseEvent) {
-      if (!saveFormRef.current?.contains(event.target as Node)) {
-        setSaveOpen(false);
-      }
-    }
-    document.addEventListener("mousedown", handlePointerDown);
-    return () => document.removeEventListener("mousedown", handlePointerDown);
-  }, [saveOpen]);
-
-  const tabs = PRIMARY_FILTERS.some((tab) => tab.value === filter)
-    ? PRIMARY_FILTERS
-    : [...PRIMARY_FILTERS, { value: filter, label: formatEnumLabel(filter) }];
   const trimmedSearch = search.trim();
   const labelOptions = label && !labels.includes(label) ? [label, ...labels] : labels;
+  const hasSecondaryFilter = !PRIMARY_FILTERS.some((tab) => tab.value === filter);
+  const hasActiveFilters = Boolean(label || assignee || channel) || hasSecondaryFilter;
+  const assigneeLabel =
+    assignee === "unassigned"
+      ? "Unassigned"
+      : assignee
+        ? (members.find((member) => member.id === assignee)?.name ?? "Assigned")
+        : null;
+  const channelLabel = channel
+    ? (CHANNEL_OPTIONS.find((option) => option.value === channel)?.label ?? channel)
+    : null;
   const allVisibleSelected =
     conversations.length > 0 && conversations.every((item) => selectedIds.has(item.id));
   const someVisibleSelected = conversations.some((item) => selectedIds.has(item.id));
@@ -168,7 +193,6 @@ export function InboxList({
     const saved = await onCreateView(name);
     if (saved) {
       setViewName("");
-      setSaveOpen(false);
     }
   }
 
@@ -189,17 +213,6 @@ export function InboxList({
             </span>
           </div>
           <div className="flex shrink-0 items-center gap-0.5">
-            <Link to="/leads" aria-label="Contacts" title="Contacts" className={ICON_BUTTON_CLASS}>
-              <Users className="size-4" aria-hidden="true" />
-            </Link>
-            <button
-              type="button"
-              aria-label="Keyboard shortcuts"
-              onClick={onOpenShortcuts}
-              className={ICON_BUTTON_CLASS}
-            >
-              <HelpCircle className="size-4" aria-hidden="true" />
-            </button>
             <button
               type="button"
               aria-pressed={selectionMode}
@@ -213,41 +226,358 @@ export function InboxList({
             >
               {selectionMode ? "Done" : "Select"}
             </button>
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <button
+                    type="button"
+                    aria-label="More inbox options"
+                    title="More inbox options"
+                    className={ICON_BUTTON_CLASS}
+                  >
+                    <MoreHorizontal className="size-4" aria-hidden="true" />
+                  </button>
+                }
+              />
+              <DropdownMenuContent align="end" className={DROPDOWN_CONTENT_CLASS}>
+                <DropdownMenuItem
+                  className={cn(MENU_ITEM_CLASS, "gap-2")}
+                  onClick={() => void navigate({ to: "/leads" })}
+                >
+                  <Users className="size-4" aria-hidden="true" />
+                  <span className="min-w-0 flex-1 truncate">Contacts</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  className={cn(MENU_ITEM_CLASS, "gap-2")}
+                  onClick={onOpenShortcuts}
+                >
+                  <HelpCircle className="size-4" aria-hidden="true" />
+                  <span className="min-w-0 flex-1 truncate">Keyboard shortcuts</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
 
-        <div className="relative mt-2.5">
-          <Search
-            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-            aria-hidden="true"
-          />
-          <Input
-            ref={searchInputRef}
-            type="text"
-            inputMode="search"
-            value={search}
-            onChange={(event) => onSearchChange(event.target.value)}
-            placeholder="Search"
-            aria-label="Search conversations"
-            className="h-11 min-h-11 w-full rounded-xl border-0 bg-muted pr-11 pl-9 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring md:h-9 md:min-h-9 md:text-sm"
-          />
-          {search.length > 0 && (
-            <button
-              type="button"
-              aria-label="Clear search"
-              onClick={() => onSearchChange("")}
-              className="absolute top-1/2 right-0 flex size-11 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-accent hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:size-9"
+        <div className="mt-2.5 flex items-center gap-1.5">
+          <div className="relative min-w-0 flex-1">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <Input
+              ref={searchInputRef}
+              type="text"
+              inputMode="search"
+              value={search}
+              onChange={(event) => onSearchChange(event.target.value)}
+              placeholder="Search"
+              aria-label="Search conversations"
+              className="h-11 min-h-11 w-full rounded-xl border-0 bg-muted pr-11 pl-9 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring md:h-9 md:min-h-9 md:text-sm"
+            />
+            {search.length > 0 && (
+              <button
+                type="button"
+                aria-label="Clear search"
+                onClick={() => onSearchChange("")}
+                className="absolute top-1/2 right-0 flex size-11 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-accent hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:size-9"
+              >
+                <X className="size-4" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+          <Popover open={filtersOpen} onOpenChange={setFiltersOpen}>
+            <PopoverTrigger
+              render={
+                <button
+                  type="button"
+                  aria-label="Filters and saved views"
+                  title="Filters and saved views"
+                  className={cn(
+                    "flex size-11 shrink-0 items-center justify-center rounded-xl transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:size-9",
+                    hasActiveFilters
+                      ? "bg-accent text-foreground"
+                      : "bg-muted text-muted-foreground hover:bg-accent hover:text-foreground",
+                  )}
+                >
+                  <Filter className="size-4" aria-hidden="true" />
+                </button>
+              }
+            />
+            <PopoverContent
+              align="start"
+              data-inbox-overlay="true"
+              className="chat-scrollbar max-h-[min(70vh,32rem)] w-72 max-w-[calc(100vw-2rem)] gap-3 overflow-y-auto rounded-xl border-0 bg-muted p-2.5 shadow-none"
             >
-              <X className="size-4" aria-hidden="true" />
-            </button>
-          )}
+              <div className="space-y-1">
+                <p className="px-1 text-[11px] font-semibold text-muted-foreground">More filters</p>
+                <div className="flex flex-wrap gap-1">
+                  {SECONDARY_FILTERS.map((option) => {
+                    const active = filter === option.value;
+                    return (
+                      <button
+                        key={option.value}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => {
+                          onFilterChange(active ? "open" : option.value);
+                          setFiltersOpen(false);
+                        }}
+                        className={cn(
+                          "min-h-11 rounded-full px-3 text-xs font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8",
+                          active
+                            ? "bg-primary font-semibold text-primary-foreground hover:bg-primary-hover"
+                            : "bg-background text-muted-foreground hover:text-foreground",
+                        )}
+                      >
+                        {option.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <p className="px-1 text-[11px] font-semibold text-muted-foreground">Assignee</p>
+                <div className="chat-scrollbar max-h-36 space-y-0.5 overflow-y-auto">
+                  <button
+                    type="button"
+                    aria-pressed={!assignee}
+                    onClick={() => {
+                      onAssigneeChange(null);
+                      setFiltersOpen(false);
+                    }}
+                    className={cn(
+                      "flex min-h-11 w-full items-center rounded-lg px-2.5 text-left text-xs font-medium transition-[background-color,color] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8",
+                      !assignee
+                        ? "bg-background font-semibold text-foreground"
+                        : "text-muted-foreground hover:bg-background hover:text-foreground",
+                    )}
+                  >
+                    <span className="min-w-0 flex-1 truncate">All assignees</span>
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={assignee === "unassigned"}
+                    onClick={() => {
+                      onAssigneeChange("unassigned");
+                      setFiltersOpen(false);
+                    }}
+                    className={cn(
+                      "flex min-h-11 w-full items-center rounded-lg px-2.5 text-left text-xs font-medium transition-[background-color,color] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8",
+                      assignee === "unassigned"
+                        ? "bg-background font-semibold text-foreground"
+                        : "text-muted-foreground hover:bg-background hover:text-foreground",
+                    )}
+                  >
+                    <span className="min-w-0 flex-1 truncate">Unassigned</span>
+                  </button>
+                  {members.map((member) => {
+                    const active = assignee === member.id;
+                    return (
+                      <button
+                        key={member.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => {
+                          onAssigneeChange(member.id);
+                          setFiltersOpen(false);
+                        }}
+                        className={cn(
+                          "flex min-h-11 w-full items-center rounded-lg px-2.5 text-left text-xs font-medium transition-[background-color,color] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8",
+                          active
+                            ? "bg-background font-semibold text-foreground"
+                            : "text-muted-foreground hover:bg-background hover:text-foreground",
+                        )}
+                      >
+                        <span className="min-w-0 flex-1 truncate">{member.name}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <p className="px-1 text-[11px] font-semibold text-muted-foreground">Channel</p>
+                <div className="flex flex-wrap gap-1">
+                  <button
+                    type="button"
+                    aria-pressed={!channel}
+                    onClick={() => {
+                      onChannelChange(null);
+                      setFiltersOpen(false);
+                    }}
+                    className={cn(
+                      "min-h-11 rounded-full px-3 text-xs font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8",
+                      !channel
+                        ? "bg-primary font-semibold text-primary-foreground hover:bg-primary-hover"
+                        : "bg-background text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    All
+                  </button>
+                  {CHANNEL_OPTIONS.map((option) => {
+                    const active = channel === option.value;
+                    return (
+                      <button
+                        key={option.value}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => {
+                          onChannelChange(option.value);
+                          setFiltersOpen(false);
+                        }}
+                        className={cn(
+                          "min-h-11 rounded-full px-3 text-xs font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8",
+                          active
+                            ? "bg-primary font-semibold text-primary-foreground hover:bg-primary-hover"
+                            : "bg-background text-muted-foreground hover:text-foreground",
+                        )}
+                      >
+                        {option.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <p className="px-1 text-[11px] font-semibold text-muted-foreground">Labels</p>
+                <div className="chat-scrollbar max-h-44 space-y-0.5 overflow-y-auto">
+                  <button
+                    type="button"
+                    aria-pressed={!label}
+                    onClick={() => {
+                      onLabelChange(null);
+                      setFiltersOpen(false);
+                    }}
+                    className={cn(
+                      "flex min-h-11 w-full items-center rounded-lg px-2.5 text-left text-xs font-medium transition-[background-color,color] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8",
+                      !label
+                        ? "bg-background font-semibold text-foreground"
+                        : "text-muted-foreground hover:bg-background hover:text-foreground",
+                    )}
+                  >
+                    <span className="min-w-0 flex-1 truncate">All labels</span>
+                  </button>
+                  {labelOptions.map((option) => {
+                    const active = label === option;
+                    return (
+                      <button
+                        key={option}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => {
+                          onLabelChange(option);
+                          setFiltersOpen(false);
+                        }}
+                        className={cn(
+                          "flex min-h-11 w-full items-center rounded-lg px-2.5 text-left text-xs font-medium transition-[background-color,color] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8",
+                          active
+                            ? "bg-background font-semibold text-foreground"
+                            : "text-muted-foreground hover:bg-background hover:text-foreground",
+                        )}
+                      >
+                        <span className="min-w-0 flex-1 truncate">{option}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <p className="px-1 text-[11px] font-semibold text-muted-foreground">Saved views</p>
+                {views.length > 0 && (
+                  <div className="chat-scrollbar max-h-44 space-y-0.5 overflow-y-auto">
+                    {views.map((view) => {
+                      const viewAssignee =
+                        view.assigneeFilter === "all" ? null : view.assigneeFilter;
+                      const active =
+                        view.filter === filter &&
+                        (view.labelFilter ?? null) === (label ?? null) &&
+                        viewAssignee === (assignee ?? null) &&
+                        (view.channel ?? null) === (channel ?? null);
+                      const deleting = deletingViewId === view.id;
+                      return (
+                        <div
+                          key={view.id}
+                          className={cn(
+                            "flex items-center gap-0.5 rounded-lg transition-[background-color] duration-150 ease-out",
+                            active ? "bg-primary text-primary-foreground" : "hover:bg-background",
+                          )}
+                        >
+                          <button
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() => {
+                              onApplyView(view);
+                              setFiltersOpen(false);
+                            }}
+                            className={cn(
+                              "min-h-11 min-w-0 flex-1 truncate rounded-lg px-2.5 text-left text-xs font-medium transition-[color] duration-150 ease-out focus-visible:ring-2 focus-visible:outline-none md:min-h-8",
+                              active
+                                ? "text-primary-foreground focus-visible:ring-background"
+                                : "text-muted-foreground hover:text-foreground focus-visible:ring-ring",
+                            )}
+                          >
+                            {view.name}
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={`Delete view ${view.name}`}
+                            disabled={deleting}
+                            onClick={() => onDeleteView(view.id)}
+                            className={cn(
+                              "flex size-11 shrink-0 items-center justify-center rounded-lg transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:outline-none disabled:opacity-40 md:size-8",
+                              active
+                                ? "text-primary-foreground/80 hover:bg-primary-hover hover:text-primary-foreground focus-visible:ring-background"
+                                : "text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-ring",
+                            )}
+                          >
+                            {deleting ? (
+                              <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                            ) : (
+                              <X className="size-3.5" aria-hidden="true" />
+                            )}
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+                <form onSubmit={handleSaveView} className="flex items-center gap-1.5 pt-0.5">
+                  <Input
+                    type="text"
+                    value={viewName}
+                    maxLength={80}
+                    onChange={(event) => setViewName(event.target.value)}
+                    placeholder="Save current view"
+                    aria-label="Saved view name"
+                    className="h-11 min-h-11 min-w-0 flex-1 rounded-xl border-0 bg-background px-3 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring md:h-9 md:min-h-9 md:text-xs"
+                  />
+                  <button
+                    type="submit"
+                    disabled={!viewName.trim() || savingView}
+                    aria-label="Save view"
+                    className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-[background-color,transform,opacity] duration-150 ease-out hover:bg-primary-hover active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-40 md:size-9"
+                  >
+                    {savingView ? (
+                      <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <Save className="size-3.5" aria-hidden="true" />
+                    )}
+                  </button>
+                </form>
+              </div>
+            </PopoverContent>
+          </Popover>
         </div>
 
         <fieldset
           aria-label="Conversation filter"
-          className="m-0 mt-2.5 flex min-w-0 items-center gap-0.5 overflow-x-auto rounded-xl border-0 bg-muted p-0.5"
+          className="m-0 mt-2.5 grid min-w-0 grid-cols-4 items-center gap-0.5 rounded-xl border-0 bg-muted p-0.5"
         >
-          {tabs.map((tab) => {
+          {PRIMARY_FILTERS.map((tab) => {
             const active = tab.value === filter;
             return (
               <button
@@ -256,7 +586,7 @@ export function InboxList({
                 aria-pressed={active}
                 onClick={() => onFilterChange(tab.value)}
                 className={cn(
-                  "min-h-11 flex-1 shrink-0 rounded-lg px-2.5 text-xs font-medium whitespace-nowrap transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8",
+                  "min-h-11 min-w-0 rounded-lg px-1.5 text-xs font-medium whitespace-nowrap transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8",
                   active
                     ? "bg-primary font-semibold text-primary-foreground hover:bg-primary-hover"
                     : "text-muted-foreground hover:bg-accent hover:text-foreground",
@@ -268,164 +598,52 @@ export function InboxList({
           })}
         </fieldset>
 
-        <div className="mt-2 flex flex-wrap items-center gap-1.5 px-0.5">
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <button
-                  type="button"
-                  aria-label="Filter by label"
-                  className={cn(
-                    "inline-flex min-h-11 max-w-48 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8",
-                    label
-                      ? "bg-accent font-semibold text-foreground"
-                      : "text-muted-foreground hover:bg-accent hover:text-foreground",
-                  )}
-                >
-                  <span className="truncate">{label ?? "All labels"}</span>
-                  <ChevronDown className="size-3.5 shrink-0" aria-hidden="true" />
-                </button>
-              }
-            />
-            <DropdownMenuContent align="start" className={DROPDOWN_CONTENT_CLASS}>
-              <DropdownMenuItem className="min-h-11 md:min-h-9" onClick={() => onLabelChange(null)}>
-                <span className={cn("min-w-0 flex-1 truncate", !label && "font-semibold")}>
-                  All labels
-                </span>
-              </DropdownMenuItem>
-              {labelOptions.length > 0 && <DropdownMenuSeparator className="bg-muted" />}
-              {labelOptions.map((option) => (
-                <DropdownMenuItem
-                  key={option}
-                  className="min-h-11 md:min-h-9"
-                  onClick={() => onLabelChange(option)}
-                >
-                  <span
-                    className={cn("min-w-0 flex-1 truncate", label === option && "font-semibold")}
-                  >
-                    {option}
-                  </span>
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          {label && (
-            <button
-              type="button"
-              aria-label="Clear label filter"
-              onClick={() => onLabelChange(null)}
-              className={cn(ICON_BUTTON_CLASS, "md:size-8")}
-            >
-              <X className="size-3.5" aria-hidden="true" />
-            </button>
-          )}
-
-          <span className="flex-1" />
-
-          {saveOpen ? (
-            <form
-              ref={saveFormRef}
-              onSubmit={handleSaveView}
-              className="inline-flex shrink-0 items-center gap-1"
-            >
-              <Input
-                ref={viewInputRef}
-                type="text"
-                value={viewName}
-                maxLength={80}
-                onChange={(event) => setViewName(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Escape") {
-                    event.preventDefault();
-                    setSaveOpen(false);
-                    setViewName("");
-                  }
-                }}
-                placeholder="View name"
-                aria-label="Saved view name"
-                className="min-h-11 w-28 min-w-0 rounded-xl bg-muted px-2.5 text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8 md:w-36 md:text-xs"
-              />
-              <button
-                type="submit"
-                disabled={!viewName.trim() || savingView}
-                aria-label="Save view"
-                className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-[background-color,transform,opacity] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-40 md:size-8"
-              >
-                {savingView ? (
-                  <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
-                ) : (
-                  <Save className="size-3.5" aria-hidden="true" />
-                )}
-              </button>
+        {hasActiveFilters && (
+          <div className="mt-1.5 flex flex-wrap items-center gap-1.5 px-0.5">
+            {hasSecondaryFilter && (
               <button
                 type="button"
-                aria-label="Cancel saving view"
-                onClick={() => {
-                  setSaveOpen(false);
-                  setViewName("");
-                }}
-                className={cn(ICON_BUTTON_CLASS, "md:size-8")}
+                aria-label={`Clear ${formatEnumLabel(filter)} filter`}
+                onClick={() => onFilterChange("open")}
+                className={CHIP_BUTTON_CLASS}
               >
-                <X className="size-3.5" aria-hidden="true" />
+                <span>{formatEnumLabel(filter)}</span>
+                <X className="size-3 shrink-0" aria-hidden="true" />
               </button>
-            </form>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setSaveOpen(true)}
-              aria-expanded={false}
-              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-accent hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8"
-            >
-              <Save className="size-3.5" aria-hidden="true" />
-              Save view
-            </button>
-          )}
-        </div>
-
-        {views.length > 0 && (
-          <div className="mt-1 flex items-center gap-1 overflow-x-auto px-0.5 pb-1">
-            {views.map((view) => {
-              const active =
-                view.filter === filter && (view.labelFilter ?? null) === (label ?? null);
-              return (
-                <div
-                  key={view.id}
-                  className={cn(
-                    "inline-flex shrink-0 items-center rounded-full transition-[background-color] duration-150 ease-out",
-                    active ? "bg-primary text-primary-foreground" : "bg-muted",
-                  )}
-                >
-                  <button
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => onApplyView(view.filter, view.labelFilter ?? null)}
-                    className={cn(
-                      "min-h-11 rounded-full py-0 pr-1 pl-3 text-xs font-medium transition-[color] duration-150 ease-out focus-visible:ring-2 focus-visible:outline-none md:min-h-8",
-                      active
-                        ? "text-primary-foreground focus-visible:ring-background"
-                        : "text-muted-foreground hover:text-foreground focus-visible:ring-ring",
-                    )}
-                  >
-                    {view.name}
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={`Delete view ${view.name}`}
-                    disabled={deletingViewId === view.id}
-                    onClick={() => onDeleteView(view.id)}
-                    className={cn(
-                      "flex size-11 shrink-0 items-center justify-center rounded-full transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:outline-none disabled:opacity-40 md:size-8",
-                      active
-                        ? "text-primary-foreground/80 hover:bg-primary-hover hover:text-primary-foreground focus-visible:ring-background"
-                        : "text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-ring",
-                    )}
-                  >
-                    <X className="size-3" aria-hidden="true" />
-                  </button>
-                </div>
-              );
-            })}
+            )}
+            {assigneeLabel && (
+              <button
+                type="button"
+                aria-label={`Clear assignee filter ${assigneeLabel}`}
+                onClick={() => onAssigneeChange(null)}
+                className={CHIP_BUTTON_CLASS}
+              >
+                <span className="max-w-32 truncate">{assigneeLabel}</span>
+                <X className="size-3 shrink-0" aria-hidden="true" />
+              </button>
+            )}
+            {channelLabel && (
+              <button
+                type="button"
+                aria-label={`Clear channel filter ${channelLabel}`}
+                onClick={() => onChannelChange(null)}
+                className={CHIP_BUTTON_CLASS}
+              >
+                <span className="max-w-32 truncate">{channelLabel}</span>
+                <X className="size-3 shrink-0" aria-hidden="true" />
+              </button>
+            )}
+            {label && (
+              <button
+                type="button"
+                aria-label={`Clear label filter ${label}`}
+                onClick={() => onLabelChange(null)}
+                className={CHIP_BUTTON_CLASS}
+              >
+                <span className="max-w-32 truncate">{label}</span>
+                <X className="size-3 shrink-0" aria-hidden="true" />
+              </button>
+            )}
           </div>
         )}
       </div>
@@ -614,7 +832,7 @@ function BulkActionBar({
           <DropdownMenuContent align="start" className={DROPDOWN_CONTENT_CLASS}>
             <DropdownMenuItem
               disabled={pending}
-              className="min-h-11 md:min-h-9"
+              className={MENU_ITEM_CLASS}
               onClick={() => runAction({ action: "assign", memberId: null })}
             >
               <span className="min-w-0 flex-1 truncate">Unassigned</span>
@@ -624,7 +842,7 @@ function BulkActionBar({
               <DropdownMenuItem
                 key={member.id}
                 disabled={pending}
-                className="min-h-11 md:min-h-9"
+                className={MENU_ITEM_CLASS}
                 onClick={() => runAction({ action: "assign", memberId: member.id })}
               >
                 <span className="min-w-0 flex-1 truncate">{member.name}</span>
@@ -670,7 +888,7 @@ function BulkActionBar({
               <DropdownMenuItem
                 key={label}
                 disabled={pending}
-                className="min-h-11 md:min-h-9"
+                className={MENU_ITEM_CLASS}
                 onClick={() => runAction({ action: "remove_label", label })}
               >
                 <span className="min-w-0 flex-1 truncate">{label}</span>
@@ -693,12 +911,12 @@ function BulkActionBar({
               </button>
             }
           />
-          <DropdownMenuContent align="start" className="w-52 border-0 bg-muted p-1.5 ">
+          <DropdownMenuContent align="start" className="w-52 border-0 bg-muted p-1.5">
             {SNOOZE_PRESET_OPTIONS.map((option) => (
               <DropdownMenuItem
                 key={option.value}
                 disabled={pending}
-                className="min-h-11 md:min-h-9"
+                className={MENU_ITEM_CLASS}
                 onClick={() => runAction({ action: "snooze", snoozePreset: option.value })}
               >
                 <span className="min-w-0 flex-1 truncate">{option.label}</span>
@@ -721,12 +939,12 @@ function BulkActionBar({
               </button>
             }
           />
-          <DropdownMenuContent align="start" className="w-44 border-0 bg-muted p-1.5 ">
+          <DropdownMenuContent align="start" className="w-44 border-0 bg-muted p-1.5">
             {MACRO_PRIORITIES.map((priority) => (
               <DropdownMenuItem
                 key={priority}
                 disabled={pending}
-                className="min-h-11 md:min-h-9"
+                className={MENU_ITEM_CLASS}
                 onClick={() => runAction({ action: "set_priority", priority })}
               >
                 <span className="min-w-0 flex-1 truncate">{formatEnumLabel(priority)}</span>
@@ -854,6 +1072,11 @@ function ConversationRow({
           >
             {item.contactName}
           </span>
+          {badge && (
+            <Pill tone="tag" className="shrink-0">
+              {badge}
+            </Pill>
+          )}
           <span
             className={cn(
               "shrink-0 text-[11px] tabular-nums",
@@ -863,27 +1086,24 @@ function ConversationRow({
             {formatRelativeTime(item.lastMessageAt)}
           </span>
         </div>
-        <p
-          className={cn(
-            "mt-0.5 truncate text-xs",
-            unread ? "text-foreground/80" : "text-muted-foreground",
-          )}
-        >
-          {item.preview || item.subject}
-        </p>
-        {(badge || unread) && (
-          <div className="mt-1.5 flex min-h-4 items-center gap-1.5">
-            {badge && <Pill tone="tag">{badge}</Pill>}
-            {unread && (
-              <span
-                className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground tabular-nums"
-                aria-label={`${item.unreadCount} unread`}
-              >
-                {item.unreadCount}
-              </span>
+        <div className="mt-0.5 flex items-center gap-2">
+          <p
+            className={cn(
+              "min-w-0 flex-1 truncate text-xs",
+              unread ? "text-foreground/80" : "text-muted-foreground",
             )}
-          </div>
-        )}
+          >
+            {item.preview || item.subject}
+          </p>
+          {unread && (
+            <span
+              className="inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground tabular-nums"
+              aria-label={`${item.unreadCount} unread`}
+            >
+              {item.unreadCount}
+            </span>
+          )}
+        </div>
       </div>
     </>
   );
@@ -896,7 +1116,7 @@ function ConversationRow({
           selected ? "bg-accent" : "hover:bg-muted",
         )}
       >
-        <span className="flex size-11 shrink-0 items-start justify-center pt-1.5 md:pt-1.5">
+        <span className="flex size-11 shrink-0 items-start justify-center pt-1.5">
           <Checkbox
             checked={selected}
             onCheckedChange={() => onToggleSelect(item.id)}

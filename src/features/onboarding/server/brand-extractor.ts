@@ -15,6 +15,7 @@ export type ExtractedBrand = {
   serviceAreas: string[];
   homepageHtml: string;
   homepageMarkdown: string;
+  reachable: boolean;
 };
 
 const BUSINESS_TYPES = new Set([
@@ -121,6 +122,61 @@ function extractCssPrimaryColorCandidates(html: string): string[] {
   return candidates;
 }
 
+function extractStylesheetUrls(html: string, baseUrl: URL): string[] {
+  const urls: string[] = [];
+  const linkPattern = /<link\b[^>]*>/gi;
+  let match: RegExpExecArray | null;
+  while ((match = linkPattern.exec(html))) {
+    const tag = match[0];
+    if (!/rel=["'][^"']*stylesheet/i.test(tag)) continue;
+    const href = tag.match(/href=["']([^"']+)["']/i)?.[1];
+    if (!href) continue;
+    const resolved = resolveSafeAssetUrl(href, baseUrl);
+    if (!resolved) continue;
+    try {
+      const stylesheetUrl = new URL(resolved);
+      if (stylesheetUrl.hostname.toLowerCase() === baseUrl.hostname.toLowerCase()) {
+        urls.push(stylesheetUrl.href);
+      }
+    } catch {
+      continue;
+    }
+    if (urls.length >= 2) break;
+  }
+  return urls;
+}
+
+function decodeBasicHtmlEntities(value: string): string {
+  return value
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&nbsp;/gi, " ");
+}
+
+function extractFirstParagraphDescription(html: string): string | null {
+  const body = html
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<nav[\s\S]*?<\/nav>/gi, " ")
+    .replace(/<footer[\s\S]*?<\/footer>/gi, " ");
+  const paragraphs = body.match(/<p\b[^>]*>([\s\S]*?)<\/p>/gi) ?? [];
+  for (const block of paragraphs) {
+    const text = decodeBasicHtmlEntities(
+      block
+        .replace(/<[^>]+>/g, " ")
+        .replace(/\s+/g, " ")
+        .trim(),
+    );
+    if (text.length >= 40 && text.length <= 320) {
+      return text;
+    }
+  }
+  return null;
+}
+
 function extractTitle(html: string): string | null {
   const match = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
   if (!match?.[1]) return null;
@@ -202,6 +258,21 @@ function readJsonLdBusiness(html: string, baseUrl: URL) {
       if (!phone && typeof node.telephone === "string") {
         phone = formatNormalizedPhone(node.telephone);
       }
+      if (!phone && node.contactPoint) {
+        const contactPoints = Array.isArray(node.contactPoint)
+          ? node.contactPoint
+          : [node.contactPoint];
+        for (const entry of contactPoints) {
+          if (
+            entry &&
+            typeof entry === "object" &&
+            typeof (entry as Record<string, unknown>).telephone === "string"
+          ) {
+            phone = formatNormalizedPhone(String((entry as Record<string, unknown>).telephone));
+            if (phone) break;
+          }
+        }
+      }
       if (!logoUrl) {
         if (typeof node.logo === "string") {
           logoUrl = resolveSafeAssetUrl(node.logo, baseUrl);
@@ -269,13 +340,17 @@ export async function extractSiteBrand(websiteUrl: string): Promise<ExtractedBra
     html = "";
   }
 
+  const reachable = html.length > 0;
   const ld = readJsonLdBusiness(html, rootUrl);
   const ogSiteName = extractMetaContent(html, "og:site_name");
   const ogDescription =
     extractMetaContent(html, "og:description") ?? extractMetaContent(html, "description");
   const themeColor = extractMetaContent(html, "theme-color");
   const msTileColor = extractMetaContent(html, "msapplication-TileColor");
-  const cssColors = extractCssPrimaryColorCandidates(html);
+  const cssColors = [
+    ...extractCssPrimaryColorCandidates(html),
+    ...(await loadStylesheetColorCandidates(html, rootUrl)),
+  ];
 
   const logoCandidate =
     ld.logoUrl ??
@@ -287,11 +362,15 @@ export async function extractSiteBrand(websiteUrl: string): Promise<ExtractedBra
 
   const businessName =
     ld.name || ogSiteName || extractTitle(html) || hostnameToBusinessName(rootUrl);
+  const description =
+    ld.description ??
+    (ogDescription ? decodeBasicHtmlEntities(ogDescription) : null) ??
+    extractFirstParagraphDescription(html);
 
   return {
     websiteUrl: rootUrl.href,
     businessName: businessName.slice(0, 120),
-    description: ld.description ?? ogDescription ?? null,
+    description: description ? description.slice(0, 320) : null,
     logoUrl: logoCandidate,
     primaryColor: pickContrastSafeBrandColor([themeColor, msTileColor, ...cssColors]),
     phone,
@@ -299,5 +378,22 @@ export async function extractSiteBrand(websiteUrl: string): Promise<ExtractedBra
     serviceAreas: ld.serviceAreas,
     homepageHtml: html,
     homepageMarkdown: html ? htmlToMarkdown(html) : "",
+    reachable,
   };
+}
+
+async function loadStylesheetColorCandidates(html: string, baseUrl: URL): Promise<string[]> {
+  if (!html) return [];
+  const candidates: string[] = [];
+  for (const stylesheetUrl of extractStylesheetUrls(html, baseUrl)) {
+    try {
+      const css = await fetchPublicText(stylesheetUrl, ["text/css"], 300_000, 6_000);
+      if (!css) continue;
+      candidates.push(...extractCssPrimaryColorCandidates(css));
+      if (candidates.length >= 6) break;
+    } catch {
+      continue;
+    }
+  }
+  return candidates;
 }

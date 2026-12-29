@@ -1,5 +1,13 @@
 import { CogniMascot } from "@/components/brand/cogni-mascot";
-import { AlertCircle, ArrowLeft, Check, Dot, Loader2, RefreshCw } from "@/components/icons";
+import {
+  AlertCircle,
+  AlertTriangle,
+  ArrowLeft,
+  Check,
+  Dot,
+  Loader2,
+  RefreshCw,
+} from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { BUILD_STEPS } from "@/features/onboarding-flow/constants";
 import type { BuildStatus, OnboardingProgressState } from "@/features/onboarding-flow/types";
@@ -21,6 +29,7 @@ export function BuildingStep({
   progress,
   errorMessage,
   actionError,
+  warnings = [],
   isRetrying,
   onRetry,
   onBack,
@@ -29,6 +38,7 @@ export function BuildingStep({
   progress: OnboardingProgressState | null;
   errorMessage: string | null;
   actionError: string | null;
+  warnings?: string[];
   isRetrying: boolean;
   onRetry: () => void;
   onBack: () => void;
@@ -144,6 +154,20 @@ export function BuildingStep({
           </div>
         ))}
       </div>
+
+      {warnings.length > 0 && (
+        <div className="mt-5 rounded-xl bg-muted px-3.5 py-3">
+          <p className="flex items-center gap-2 text-sm font-medium text-foreground">
+            <AlertTriangle className="size-4 shrink-0 text-muted-foreground" />
+            Warnings
+          </p>
+          <ul className="mt-2 space-y-1 pl-6 text-sm leading-relaxed text-muted-foreground">
+            {warnings.map((warning, index) => (
+              <li key={`${warning}-${index}`}>{warning}</li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {!isFailed && actionError && (
         <p

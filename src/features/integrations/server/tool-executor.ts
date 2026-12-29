@@ -1,6 +1,5 @@
 import { Composio } from "@composio/core";
 import { and, eq } from "drizzle-orm";
-import { Resend } from "resend";
 
 import {
   appendConversationMessage,
@@ -8,6 +7,7 @@ import {
   type MessageJson,
 } from "@/features/conversations/server/conversation-service";
 import { changeContactTag } from "@/features/contacts/server/contact-tags";
+import { getIntegrationProviderCandidates } from "@/features/integrations/server/composio-connections";
 import {
   getIntegrationTool,
   parseToolInput,
@@ -165,35 +165,6 @@ async function executeInternalTool({
   throw new Error("Unsupported internal tool.");
 }
 
-async function executeResendTool({
-  db,
-  workspaceId,
-  input,
-  idempotencyKey,
-}: {
-  db: Db;
-  workspaceId: string;
-  input: Record<string, unknown>;
-  idempotencyKey: string;
-}) {
-  if (!env.RESEND_API_KEY || !env.RESEND_FROM_EMAIL) throw new Error("Resend is not configured.");
-  const conversationId = requiredString(input, "conversationId");
-  await requireConversation(db, workspaceId, conversationId);
-  const resend = new Resend(env.RESEND_API_KEY);
-  const response = await resend.emails.send(
-    {
-      from: env.RESEND_FROM_EMAIL,
-      to: requiredString(input, "to"),
-      subject: requiredString(input, "subject"),
-      text: requiredString(input, "text"),
-      replyTo: env.RESEND_REPLY_TO,
-    },
-    { idempotencyKey },
-  );
-  if (response.error || !response.data) throw new Error(response.error?.message ?? "Email failed.");
-  return { providerMessageId: response.data.id };
-}
-
 async function executeComposioTool({
   db,
   workspaceId,
@@ -213,13 +184,28 @@ async function executeComposioTool({
     throw new ActionNotSentError(`Unsupported ${provider} action.`);
   }
   const connection = await db.query.integration.findFirst({
-    where: (fields, { eq, and }) =>
-      and(eq(fields.workspaceId, workspaceId), eq(fields.provider, provider)),
+    where: (fields, { and: andOp, eq: eqOp, inArray: inArrayOp }) =>
+      andOp(
+        eqOp(fields.workspaceId, workspaceId),
+        inArrayOp(fields.provider, getIntegrationProviderCandidates(provider)),
+      ),
   });
   if (!connection?.connectedAccountId || connection.status !== "CONNECTED") {
     throw new ActionNotSentError(`${provider} is not connected.`);
   }
   const composio = new Composio({ apiKey: env.COMPOSIO_API_KEY });
+  const args = toComposioArguments(actionType, input) as Record<string, unknown>;
+  if (actionType === "email.send") {
+    if (!args.from) {
+      if (!env.RESEND_FROM_EMAIL) {
+        throw new ActionNotSentError(
+          "Resend needs a sender address. Add a from address or configure RESEND_FROM_EMAIL.",
+        );
+      }
+      args.from = env.RESEND_FROM_EMAIL;
+    }
+    if (!args.reply_to && env.RESEND_REPLY_TO) args.reply_to = env.RESEND_REPLY_TO;
+  }
   try {
     const result = await composio.tools.execute(
       tool.composioToolSlug,
@@ -228,20 +214,26 @@ async function executeComposioTool({
         connectedAccountId: connection.connectedAccountId,
         version: connection.toolkitVersion ?? "latest",
         dangerouslySkipVersionCheck: connection.toolkitVersion === null,
-        arguments: toComposioArguments(actionType, input),
+        arguments: args,
       },
       { signal: AbortSignal.timeout(20_000) },
     );
     if (!result.successful) {
-      // A failure envelope for a create does not guarantee the upstream event was
-      // not committed, so the outcome is unknown and must not be retried blindly.
-      if (actionType === "calendar.create") throw new ActionOutcomeUnknownError();
+      // A failure envelope for a mutating call does not guarantee the upstream
+      // change was not committed, so the outcome is unknown and must not be
+      // retried blindly.
+      if (tool.mutatesExternalState) throw new ActionOutcomeUnknownError();
       throw new ActionNotSentError(result.error ?? `${provider} action failed.`);
     }
     return result;
   } catch (error) {
-    if (error instanceof ActionNotSentError) throw error;
-    throw new ActionOutcomeUnknownError();
+    if (error instanceof ActionNotSentError || error instanceof ActionOutcomeUnknownError) {
+      throw error;
+    }
+    if (tool.mutatesExternalState) throw new ActionOutcomeUnknownError();
+    throw new ActionNotSentError(
+      error instanceof Error ? error.message : `${provider} action failed.`,
+    );
   }
 }
 
@@ -345,6 +337,19 @@ export async function executeApprovedTool({
     throw new ActionOutcomeUnknownError();
   }
 
+  const policy = await db.query.integrationToolPolicy.findFirst({
+    where: (fields, { and: andOp, eq: eqOp }) =>
+      andOp(
+        eqOp(fields.workspaceId, workspaceId),
+        eqOp(fields.provider, parsed.tool.provider),
+        eqOp(fields.toolName, parsed.tool.actionType),
+      ),
+    columns: { enabled: true },
+  });
+  if (policy && !policy.enabled) {
+    throw new Error("This action is disabled for this workspace.");
+  }
+
   const now = new Date().toISOString();
   const [action] = existing
     ? await db
@@ -379,22 +384,20 @@ export async function executeApprovedTool({
     const result =
       parsed.tool.provider === "INTERNAL"
         ? await executeInternalTool({ db, workspaceId, actionType, input: parsed.input })
-        : parsed.tool.provider === "RESEND"
-          ? await executeResendTool({ db, workspaceId, input: parsed.input, idempotencyKey })
-          : parsed.tool.provider === "GOOGLE_CALENDAR"
-            ? await executeCalendarTool({
-                db,
-                workspaceId,
-                actionType: parsed.tool.actionType,
-                input: parsed.input,
-              })
-            : await executeComposioTool({
-                db,
-                workspaceId,
-                provider: parsed.tool.provider,
-                actionType: parsed.tool.actionType,
-                input: parsed.input,
-              });
+        : parsed.tool.provider === "GOOGLE_CALENDAR"
+          ? await executeCalendarTool({
+              db,
+              workspaceId,
+              actionType: parsed.tool.actionType,
+              input: parsed.input,
+            })
+          : await executeComposioTool({
+              db,
+              workspaceId,
+              provider: parsed.tool.provider,
+              actionType: parsed.tool.actionType,
+              input: parsed.input,
+            });
     const [completed] = await db
       .update(integrationAction)
       .set({

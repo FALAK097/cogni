@@ -11,6 +11,18 @@ export type CrawledPage = {
   markdown: string;
 };
 
+export type CrawlProgressInfo = {
+  pagesCrawled: number;
+  pagesFailed: number;
+};
+
+export type CrawlReport = {
+  pages: CrawledPage[];
+  attempted: number;
+  failed: number;
+  warnings: string[];
+};
+
 const IGNORED_EXTENSIONS = new Set([
   ".7z",
   ".avi",
@@ -44,7 +56,7 @@ const IGNORED_EXTENSIONS = new Set([
 ]);
 
 const SKIP_PATH_PATTERN =
-  /\/(wp-admin|wp-login|wp-json|cart|checkout|my-account|account|login|signup|signin|feed|tag|author|search)\b/i;
+  /\/(wp-admin|wp-login|wp-json|wp-content|wp-includes|cdn-cgi|xmlrpc|cart|checkout|my-account|account|login|signup|signin|feed|tag|author|search)\b/i;
 
 const PRIORITY_KEYWORDS = [
   "service",
@@ -72,6 +84,17 @@ const PRIORITY_KEYWORDS = [
   "emergency",
 ];
 
+function hostKey(hostname: string): string {
+  return hostname
+    .toLowerCase()
+    .replace(/^www\./, "")
+    .replace(/\.$/, "");
+}
+
+function isSameSite(hostname: string, root: URL): boolean {
+  return hostKey(hostname) === hostKey(root.hostname);
+}
+
 function normalizeUrl(raw: string): string | null {
   try {
     const url = new URL(raw);
@@ -84,7 +107,7 @@ function normalizeUrl(raw: string): string | null {
     ) {
       url.port = "";
     }
-    const cleanPath = url.pathname.replace(/\/+$/, "") || "/";
+    const cleanPath = url.pathname.replace(/\/{2,}/g, "/").replace(/\/+$/, "") || "/";
     url.pathname = cleanPath;
     return url.href;
   } catch {
@@ -95,8 +118,9 @@ function normalizeUrl(raw: string): string | null {
 function shouldCrawlCandidate(candidateUrl: string, root: URL): boolean {
   try {
     const parsed = new URL(candidateUrl);
-    if (parsed.hostname.toLowerCase() !== root.hostname.toLowerCase()) return false;
+    if (!isSameSite(parsed.hostname, root)) return false;
     const pathname = parsed.pathname.toLowerCase();
+    if (pathname.length > 300) return false;
     if (SKIP_PATH_PATTERN.test(pathname)) return false;
     const ext = pathname.match(/\.[a-z0-9]+$/)?.[0];
     if (ext && IGNORED_EXTENSIONS.has(ext)) return false;
@@ -114,8 +138,12 @@ function scoreCandidateUrl(url: string): number {
       score += 5;
     }
   }
-  const depth = new URL(url).pathname.split("/").filter(Boolean).length;
-  score -= depth;
+  try {
+    const depth = new URL(url).pathname.split("/").filter(Boolean).length;
+    score -= depth;
+  } catch {
+    score -= 1;
+  }
   return score;
 }
 
@@ -149,31 +177,72 @@ function extractXmlLocs(xml: string): string[] {
   return locs;
 }
 
-function extractInternalLinks(html: string, root: URL): string[] {
-  const urls: string[] = [];
-  const pattern = /<a\b[^>]+href=["']([^"'#]+)["']/gi;
+function extractCanonicalUrl(html: string, pageUrl: string): string | null {
+  const patterns = [
+    /<link[^>]+rel=["'][^"']*canonical[^"']*["'][^>]+href=["']([^"']+)["']/i,
+    /<link[^>]+href=["']([^"']+)["'][^>]+rel=["'][^"']*canonical[^"']*["']/i,
+  ];
+  for (const pattern of patterns) {
+    const match = html.match(pattern);
+    const raw = match?.[1]?.trim();
+    if (!raw) continue;
+    try {
+      const normalized = normalizeUrl(new URL(raw, pageUrl).href);
+      if (normalized) return normalized;
+    } catch {
+      continue;
+    }
+  }
+  return null;
+}
+
+function extractBaseHref(html: string, pageUrl: string): URL {
+  try {
+    const match = html.match(/<base\b[^>]+href=["']([^"']+)["']/i);
+    if (match?.[1]) {
+      const resolved = new URL(match[1], pageUrl);
+      if (resolved.protocol === "http:" || resolved.protocol === "https:") {
+        return resolved;
+      }
+    }
+  } catch {
+    // Fall back to the page URL.
+  }
+  try {
+    return new URL(pageUrl);
+  } catch {
+    throw new Error("Invalid page URL while extracting links.");
+  }
+}
+
+function extractInternalLinks(html: string, root: URL, pageUrl = root.href): string[] {
+  const baseUrl = extractBaseHref(html, pageUrl);
+  const found = new Set<string>();
+  const pattern = /<a\b[^>]*?\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi;
   let match: RegExpExecArray | null;
   while ((match = pattern.exec(html))) {
-    const href = match[1]?.trim();
+    const rawHref = (match[1] ?? match[2] ?? match[3] ?? "").trim().replace(/&amp;/gi, "&");
+    if (!rawHref || rawHref.startsWith("#")) continue;
+    const lower = rawHref.toLowerCase();
     if (
-      !href ||
-      href.startsWith("mailto:") ||
-      href.startsWith("tel:") ||
-      href.startsWith("javascript:")
+      lower.startsWith("mailto:") ||
+      lower.startsWith("tel:") ||
+      lower.startsWith("javascript:") ||
+      lower.startsWith("data:")
     ) {
       continue;
     }
     try {
-      const resolved = new URL(href, root);
+      const resolved = new URL(rawHref, baseUrl);
       const normalized = normalizeUrl(resolved.href);
       if (normalized && shouldCrawlCandidate(normalized, root)) {
-        urls.push(normalized);
+        found.add(normalized);
       }
     } catch {
       continue;
     }
   }
-  return urls;
+  return [...found];
 }
 
 async function crawlViaCloudflareBrowserRendering(
@@ -218,7 +287,7 @@ async function crawlViaCloudflareBrowserRendering(
           : null;
     if (!jobId) return [];
 
-    for (let attempt = 0; attempt < 8; attempt += 1) {
+    for (let attempt = 0; attempt < 10; attempt += 1) {
       await new Promise((resolve) => setTimeout(resolve, 2_500));
       const pollRes = await fetch(`${endpoint}/${jobId}`, {
         headers: { Authorization: `Bearer ${apiToken}` },
@@ -238,19 +307,28 @@ async function crawlViaCloudflareBrowserRendering(
       const status = pollJson.result?.status;
       if (status === "completed" || status === "cancelled_due_to_timeout" || status === "errored") {
         const records = pollJson.result?.records ?? [];
-        return records
-          .filter(
-            (r) =>
-              r.status === "completed" &&
-              typeof r.markdown === "string" &&
-              r.markdown.trim().length > 80,
-          )
-          .map((r) => ({
-            url: r.url ?? rootUrl.href,
-            title: (r.metadata?.title ?? extractHtmlTitle("", r.url ?? rootUrl.href)).slice(0, 140),
-            markdown: (r.markdown ?? "").trim(),
-          }))
-          .slice(0, maxPages);
+        const seenUrls = new Set<string>();
+        const seenHashes = new Set<string>();
+        const pages: CrawledPage[] = [];
+        for (const record of records) {
+          if (record.status !== "completed") continue;
+          const markdown = record.markdown?.trim();
+          if (!markdown || markdown.length <= 80) continue;
+          const url = normalizeUrl(record.url ?? rootUrl.href) ?? rootUrl.href;
+          if (!shouldCrawlCandidate(url, rootUrl)) continue;
+          if (seenUrls.has(url)) continue;
+          const hash = createHash("sha256").update(markdown).digest("hex");
+          if (seenHashes.has(hash)) continue;
+          seenUrls.add(url);
+          seenHashes.add(hash);
+          pages.push({
+            url,
+            title: (record.metadata?.title ?? extractHtmlTitle("", url)).slice(0, 140),
+            markdown,
+          });
+          if (pages.length >= maxPages) break;
+        }
+        return pages;
       }
     }
     return [];
@@ -285,7 +363,7 @@ async function scrapeFallbackProviders(rootUrl: URL): Promise<CrawledPage[]> {
         if (md && md.length > 80) {
           return [
             {
-              url: rootUrl.href,
+              url: normalizeUrl(rootUrl.href) ?? rootUrl.href,
               title: (payload.data?.metadata?.title ?? rootUrl.hostname).slice(0, 140),
               markdown: md,
             },
@@ -317,7 +395,7 @@ async function scrapeFallbackProviders(rootUrl: URL): Promise<CrawledPage[]> {
         if (md.length > 80) {
           return [
             {
-              url: rootUrl.href,
+              url: normalizeUrl(rootUrl.href) ?? rootUrl.href,
               title: (payload.title ?? rootUrl.hostname).slice(0, 140),
               markdown: md,
             },
@@ -336,6 +414,8 @@ async function discoverSitemapUrls(root: URL): Promise<string[]> {
   const sitemapCandidates = new Set<string>([
     new URL("/sitemap.xml", root).href,
     new URL("/sitemap_index.xml", root).href,
+    new URL("/sitemap-index.xml", root).href,
+    new URL("/wp-sitemap.xml", root).href,
   ]);
 
   try {
@@ -352,8 +432,8 @@ async function discoverSitemapUrls(root: URL): Promise<string[]> {
         if (match?.[1]) {
           try {
             const safeSitemap = assertPublicHttpUrl(match[1].trim());
-            if (safeSitemap.hostname.toLowerCase() === root.hostname.toLowerCase()) {
-              sitemapCandidates.add(safeSitemap.href);
+            if (isSameSite(safeSitemap.hostname, root)) {
+              sitemapCandidates.add(normalizeUrl(safeSitemap.href) ?? safeSitemap.href);
             }
           } catch {
             // Skip invalid sitemap URL.
@@ -366,22 +446,32 @@ async function discoverSitemapUrls(root: URL): Promise<string[]> {
   }
 
   const discoveredPages = new Set<string>();
-  const childSitemaps: string[] = [];
+  const childSitemaps = new Set<string>();
+  const fetchedSitemaps = new Set<string>();
 
-  for (const sitemapUrl of [...sitemapCandidates].slice(0, 4)) {
+  const readSitemap = async (sitemapUrl: string) => {
+    if (fetchedSitemaps.has(sitemapUrl) || fetchedSitemaps.size >= 6) return;
+    fetchedSitemaps.add(sitemapUrl);
     try {
       const xml = await fetchPublicText(
         sitemapUrl,
-        ["application/xml", "text/xml", "application/rss+xml"],
+        ["application/xml", "text/xml", "application/rss+xml", "text/plain"],
         400_000,
         8_000,
       );
-      if (!xml) continue;
+      if (!xml) return;
       const isIndex = /<sitemapindex\b/i.test(xml);
       const locs = extractXmlLocs(xml);
       if (isIndex) {
-        for (const loc of locs.slice(0, 3)) {
-          childSitemaps.push(loc);
+        for (const loc of locs.slice(0, 6)) {
+          try {
+            const safeChild = assertPublicHttpUrl(loc.trim());
+            if (isSameSite(safeChild.hostname, root)) {
+              childSitemaps.add(normalizeUrl(safeChild.href) ?? safeChild.href);
+            }
+          } catch {
+            continue;
+          }
         }
       } else {
         for (const loc of locs) {
@@ -392,28 +482,15 @@ async function discoverSitemapUrls(root: URL): Promise<string[]> {
         }
       }
     } catch {
-      continue;
+      return;
     }
-  }
+  };
 
-  for (const childUrl of childSitemaps.slice(0, 3)) {
-    try {
-      const xml = await fetchPublicText(
-        childUrl,
-        ["application/xml", "text/xml", "application/rss+xml"],
-        400_000,
-        8_000,
-      );
-      if (!xml) continue;
-      for (const loc of extractXmlLocs(xml)) {
-        const normalized = normalizeUrl(loc);
-        if (normalized && shouldCrawlCandidate(normalized, root)) {
-          discoveredPages.add(normalized);
-        }
-      }
-    } catch {
-      continue;
-    }
+  for (const sitemapUrl of [...sitemapCandidates].slice(0, 5)) {
+    await readSitemap(sitemapUrl);
+  }
+  for (const childUrl of [...childSitemaps].slice(0, 6)) {
+    await readSitemap(childUrl);
   }
 
   return [...discoveredPages];
@@ -423,10 +500,29 @@ async function crawlDirectSsrfSafe(
   rootUrl: URL,
   maxPages: number,
   homepageHtml?: string,
-): Promise<CrawledPage[]> {
+  onProgress?: (info: CrawlProgressInfo) => void | Promise<void>,
+  initialPages: CrawledPage[] = [],
+): Promise<{ pages: CrawledPage[]; attempted: number; failed: number }> {
   const normalizedRoot = normalizeUrl(rootUrl.href) ?? rootUrl.href;
   const pages: CrawledPage[] = [];
+  const seenUrls = new Set<string>();
+  const seenCanonicals = new Set<string>();
   const seenHashes = new Set<string>();
+
+  for (const page of initialPages) {
+    const normalized = normalizeUrl(page.url) ?? page.url;
+    if (seenUrls.has(normalized)) continue;
+    const hash = createHash("sha256").update(page.markdown).digest("hex");
+    if (seenHashes.has(hash)) continue;
+    seenUrls.add(normalized);
+    seenCanonicals.add(normalized);
+    seenHashes.add(hash);
+    pages.push({ ...page, url: normalized });
+  }
+
+  if (pages.length >= maxPages) {
+    return { pages: pages.slice(0, maxPages), attempted: 0, failed: 0 };
+  }
 
   let initialHtml = homepageHtml ?? "";
   if (!initialHtml) {
@@ -443,89 +539,235 @@ async function crawlDirectSsrfSafe(
     }
   }
 
+  let attempted = 0;
+  let failed = 0;
+
+  const discoveredCandidates = new Set<string>();
+  const attemptedUrls = new Set<string>();
+  const enqueueLinks = (html: string, pageUrl: string) => {
+    for (const link of extractInternalLinks(html, rootUrl, pageUrl)) {
+      if (link === normalizedRoot) continue;
+      if (seenUrls.has(link) || attemptedUrls.has(link)) continue;
+      discoveredCandidates.add(link);
+    }
+  };
+
   if (initialHtml) {
     const markdown = htmlToMarkdown(initialHtml);
     if (markdown.length > 40) {
       const hash = createHash("sha256").update(markdown).digest("hex");
-      seenHashes.add(hash);
-      pages.push({
-        url: normalizedRoot,
-        title: extractHtmlTitle(initialHtml, normalizedRoot),
-        markdown,
-      });
+      if (!seenHashes.has(hash)) {
+        seenHashes.add(hash);
+        if (!seenUrls.has(normalizedRoot)) {
+          seenUrls.add(normalizedRoot);
+          seenCanonicals.add(normalizedRoot);
+          pages.push({
+            url: normalizedRoot,
+            title: extractHtmlTitle(initialHtml, normalizedRoot),
+            markdown,
+          });
+        }
+      }
+    }
+    enqueueLinks(initialHtml, normalizedRoot);
+  }
+
+  const sitemapUrls = await discoverSitemapUrls(rootUrl);
+  for (const sitemapUrl of sitemapUrls) {
+    if (sitemapUrl === normalizedRoot) continue;
+    if (seenUrls.has(sitemapUrl) || attemptedUrls.has(sitemapUrl)) continue;
+    if (shouldCrawlCandidate(sitemapUrl, rootUrl)) {
+      discoveredCandidates.add(sitemapUrl);
     }
   }
 
-  const [sitemapUrls] = await Promise.all([discoverSitemapUrls(rootUrl)]);
-  const internalLinks = initialHtml ? extractInternalLinks(initialHtml, rootUrl) : [];
+  const maxAttempts = Math.max(maxPages * 2, maxPages + 4);
+  let attemptedThisRun = 0;
+  let lastReportedPages = pages.length;
+  let lastReportedFailed = 0;
 
-  const uniqueCandidates = [...new Set([...sitemapUrls, ...internalLinks])].filter(
-    (url) => url !== normalizedRoot && shouldCrawlCandidate(url, rootUrl),
-  );
-  uniqueCandidates.sort((a, b) => scoreCandidateUrl(b) - scoreCandidateUrl(a));
+  while (pages.length < maxPages && attemptedThisRun < maxAttempts) {
+    const remaining = maxAttempts - attemptedThisRun;
+    const nextBatch = [...discoveredCandidates]
+      .filter(
+        (url) =>
+          !seenUrls.has(url) && !attemptedUrls.has(url) && shouldCrawlCandidate(url, rootUrl),
+      )
+      .sort((a, b) => scoreCandidateUrl(b) - scoreCandidateUrl(a))
+      .slice(0, Math.min(4, remaining));
 
-  const targetList = uniqueCandidates.slice(0, Math.max(0, maxPages - pages.length));
-  const batchSize = 4;
+    if (nextBatch.length === 0) break;
 
-  for (let offset = 0; offset < targetList.length; offset += batchSize) {
-    const batch = targetList.slice(offset, offset + batchSize);
+    for (const url of nextBatch) {
+      attemptedUrls.add(url);
+      discoveredCandidates.delete(url);
+      attempted += 1;
+      attemptedThisRun += 1;
+    }
+
     const settled = await Promise.allSettled(
-      batch.map(async (pageUrl) => {
+      nextBatch.map(async (pageUrl) => {
         const html = await fetchPublicText(
           pageUrl,
           ["text/html", "application/xhtml+xml", "text/plain"],
-          800_000,
-          10_000,
+          700_000,
+          8_000,
         );
-        if (!html) return null;
-        const markdown = htmlToMarkdown(html);
-        if (markdown.length < 80) return null;
-        return {
-          url: pageUrl,
-          title: extractHtmlTitle(html, pageUrl),
-          markdown,
-        };
+        return { pageUrl, html };
       }),
     );
 
+    const newlyDiscovered: string[] = [];
+
     for (const outcome of settled) {
-      if (outcome.status !== "fulfilled" || !outcome.value) continue;
-      const hash = createHash("sha256").update(outcome.value.markdown).digest("hex");
+      if (outcome.status !== "fulfilled" || !outcome.value.html) {
+        failed += 1;
+        continue;
+      }
+      const { pageUrl, html } = outcome.value;
+      if (!html) {
+        failed += 1;
+        continue;
+      }
+
+      for (const link of extractInternalLinks(html, rootUrl, pageUrl)) {
+        if (link === normalizedRoot) continue;
+        if (seenUrls.has(link) || attemptedUrls.has(link)) continue;
+        newlyDiscovered.push(link);
+      }
+
+      const markdown = htmlToMarkdown(html);
+      if (markdown.length < 80) continue;
+
+      const canonical = extractCanonicalUrl(html, pageUrl);
+      const canonicalKey =
+        canonical && canonical !== normalizedRoot && shouldCrawlCandidate(canonical, rootUrl)
+          ? canonical
+          : null;
+      if (canonicalKey && seenCanonicals.has(canonicalKey)) continue;
+      if (seenCanonicals.has(pageUrl)) continue;
+
+      const hash = createHash("sha256").update(markdown).digest("hex");
       if (seenHashes.has(hash)) continue;
       seenHashes.add(hash);
-      pages.push(outcome.value);
+      seenUrls.add(pageUrl);
+      seenCanonicals.add(pageUrl);
+      if (canonicalKey) seenCanonicals.add(canonicalKey);
+
+      pages.push({
+        url: pageUrl,
+        title: extractHtmlTitle(html, pageUrl),
+        markdown,
+      });
       if (pages.length >= maxPages) break;
     }
 
-    if (pages.length >= maxPages) break;
+    for (const link of newlyDiscovered) {
+      if (!seenUrls.has(link) && !attemptedUrls.has(link)) {
+        discoveredCandidates.add(link);
+      }
+    }
+
+    if (pages.length !== lastReportedPages || failed !== lastReportedFailed) {
+      lastReportedPages = pages.length;
+      lastReportedFailed = failed;
+      await onProgress?.({ pagesCrawled: Math.min(pages.length, maxPages), pagesFailed: failed });
+    }
   }
 
-  return pages;
+  return { pages: pages.slice(0, maxPages), attempted, failed };
+}
+
+export async function crawlContractorWebsiteWithReport(
+  websiteUrl: string,
+  options?: {
+    maxPages?: number;
+    homepageHtml?: string;
+    onProgress?: (info: CrawlProgressInfo) => void | Promise<void>;
+  },
+): Promise<CrawlReport> {
+  const rootUrl = assertPublicHttpUrl(websiteUrl);
+  const maxPages = options?.maxPages ?? 20;
+  const warnings: string[] = [];
+  let strategy: "cloudflare" | "fallback-provider" | "direct" = "direct";
+  let pages: CrawledPage[] = [];
+  let attempted = 0;
+  let failed = 0;
+
+  const cfPages = await crawlViaCloudflareBrowserRendering(rootUrl, maxPages);
+  if (cfPages.length > 0) {
+    strategy = "cloudflare";
+    if (cfPages.length >= maxPages) {
+      pages = cfPages;
+      attempted = cfPages.length;
+    } else {
+      const direct = await crawlDirectSsrfSafe(
+        rootUrl,
+        maxPages,
+        options?.homepageHtml,
+        options?.onProgress,
+        cfPages,
+      );
+      pages = direct.pages;
+      attempted = cfPages.length + direct.attempted;
+      failed = direct.failed;
+    }
+  } else {
+    const fallbackPages = await scrapeFallbackProviders(rootUrl);
+    if (fallbackPages.length > 0) {
+      strategy = "fallback-provider";
+      const direct = await crawlDirectSsrfSafe(
+        rootUrl,
+        maxPages,
+        options?.homepageHtml,
+        options?.onProgress,
+        fallbackPages,
+      );
+      pages = direct.pages;
+      attempted = fallbackPages.length + direct.attempted;
+      failed = direct.failed;
+    } else {
+      strategy = "direct";
+      const direct = await crawlDirectSsrfSafe(
+        rootUrl,
+        maxPages,
+        options?.homepageHtml,
+        options?.onProgress,
+      );
+      pages = direct.pages;
+      attempted = direct.attempted;
+      failed = direct.failed;
+    }
+  }
+
+  if (pages.length === 0) {
+    warnings.push("We couldn't read pages from this website. Make sure it's publicly accessible.");
+  } else if (failed > 0) {
+    warnings.push(
+      `${failed} page${failed === 1 ? "" : "s"} couldn't be loaded and ${
+        failed === 1 ? "was" : "were"
+      } skipped.`,
+    );
+  }
+
+  logInfo("onboarding.crawl.completed", {
+    strategy,
+    pages: pages.length,
+    attempted,
+    failed,
+  });
+
+  return { pages: pages.slice(0, maxPages), attempted, failed, warnings };
 }
 
 export async function crawlContractorWebsite(
   websiteUrl: string,
-  options?: { maxPages?: number; homepageHtml?: string },
+  options?: {
+    maxPages?: number;
+    homepageHtml?: string;
+    onProgress?: (info: CrawlProgressInfo) => void | Promise<void>;
+  },
 ): Promise<CrawledPage[]> {
-  const rootUrl = assertPublicHttpUrl(websiteUrl);
-  const maxPages = options?.maxPages ?? 12;
-
-  const cfPages = await crawlViaCloudflareBrowserRendering(rootUrl, Math.max(maxPages, 20));
-  if (cfPages.length > 0) {
-    logInfo("onboarding.crawl.completed", { strategy: "cloudflare", pages: cfPages.length });
-    return cfPages;
-  }
-
-  const fallbackPages = await scrapeFallbackProviders(rootUrl);
-  if (fallbackPages.length > 0) {
-    logInfo("onboarding.crawl.completed", {
-      strategy: "fallback-provider",
-      pages: fallbackPages.length,
-    });
-    return fallbackPages;
-  }
-
-  const directPages = await crawlDirectSsrfSafe(rootUrl, maxPages, options?.homepageHtml);
-  logInfo("onboarding.crawl.completed", { strategy: "direct", pages: directPages.length });
-  return directPages;
+  const report = await crawlContractorWebsiteWithReport(websiteUrl, options);
+  return report.pages;
 }

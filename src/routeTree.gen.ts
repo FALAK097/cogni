@@ -22,6 +22,7 @@ import { Route as AppIntegrationsRouteImport } from './routes/_app/integrations'
 import { Route as AppKnowledgeRouteImport } from './routes/_app/knowledge'
 import { Route as AppLeadsRouteImport } from './routes/_app/leads'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
+import { Route as ApiMcpRouteImport } from './routes/api/mcp'
 import { Route as EmbedPublicKeyRouteImport } from './routes/embed.$publicKey'
 import { Route as InviteTokenRouteImport } from './routes/invite.$token'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
@@ -98,6 +99,11 @@ const AppSettingsRoute = AppSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
   getParentRoute: () => AppRoute,
+} as any)
+const ApiMcpRoute = ApiMcpRouteImport.update({
+  id: '/api/mcp',
+  path: '/api/mcp',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const EmbedPublicKeyRoute = EmbedPublicKeyRouteImport.update({
   id: '/embed/$publicKey',
@@ -178,6 +184,7 @@ export interface FileRoutesByFullPath {
   '/knowledge': typeof AppKnowledgeRoute
   '/leads': typeof AppLeadsRoute
   '/settings': typeof AppSettingsRoute
+  '/api/mcp': typeof ApiMcpRoute
   '/embed/$publicKey': typeof EmbedPublicKeyRoute
   '/invite/$token': typeof InviteTokenRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -204,6 +211,7 @@ export interface FileRoutesByTo {
   '/knowledge': typeof AppKnowledgeRoute
   '/leads': typeof AppLeadsRoute
   '/settings': typeof AppSettingsRoute
+  '/api/mcp': typeof ApiMcpRoute
   '/embed/$publicKey': typeof EmbedPublicKeyRoute
   '/invite/$token': typeof InviteTokenRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -232,6 +240,7 @@ export interface FileRoutesById {
   '/_app/knowledge': typeof AppKnowledgeRoute
   '/_app/leads': typeof AppLeadsRoute
   '/_app/settings': typeof AppSettingsRoute
+  '/api/mcp': typeof ApiMcpRoute
   '/embed/$publicKey': typeof EmbedPublicKeyRoute
   '/invite/$token': typeof InviteTokenRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -260,6 +269,7 @@ export interface FileRouteTypes {
     | '/knowledge'
     | '/leads'
     | '/settings'
+    | '/api/mcp'
     | '/embed/$publicKey'
     | '/invite/$token'
     | '/api/auth/$'
@@ -286,6 +296,7 @@ export interface FileRouteTypes {
     | '/knowledge'
     | '/leads'
     | '/settings'
+    | '/api/mcp'
     | '/embed/$publicKey'
     | '/invite/$token'
     | '/api/auth/$'
@@ -313,6 +324,7 @@ export interface FileRouteTypes {
     | '/_app/knowledge'
     | '/_app/leads'
     | '/_app/settings'
+    | '/api/mcp'
     | '/embed/$publicKey'
     | '/invite/$token'
     | '/api/auth/$'
@@ -334,6 +346,7 @@ export interface RootRouteChildren {
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   SignInRoute: typeof SignInRoute
   TermsRoute: typeof TermsRoute
+  ApiMcpRoute: typeof ApiMcpRoute
   EmbedPublicKeyRoute: typeof EmbedPublicKeyRoute
   InviteTokenRoute: typeof InviteTokenRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
@@ -440,6 +453,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/settings'
       preLoaderRoute: typeof AppSettingsRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/api/mcp': {
+      id: '/api/mcp'
+      path: '/api/mcp'
+      fullPath: '/api/mcp'
+      preLoaderRoute: typeof ApiMcpRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/embed/$publicKey': {
       id: '/embed/$publicKey'
@@ -557,6 +577,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   SignInRoute: SignInRoute,
   TermsRoute: TermsRoute,
+  ApiMcpRoute: ApiMcpRoute,
   EmbedPublicKeyRoute: EmbedPublicKeyRoute,
   InviteTokenRoute: InviteTokenRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,

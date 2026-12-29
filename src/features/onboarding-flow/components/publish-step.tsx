@@ -18,6 +18,7 @@ export function PublishStep({
   domainDraft,
   domainError,
   isAddingDomain,
+  suggestedDomain,
   onDomainDraftChange,
   onAddDomain,
   onRetry,
@@ -28,8 +29,9 @@ export function PublishStep({
   domainDraft: string;
   domainError: string | null;
   isAddingDomain: boolean;
+  suggestedDomain: string | null;
   onDomainDraftChange: (value: string) => void;
-  onAddDomain: () => void;
+  onAddDomain: (value?: string) => void;
   onRetry: () => void;
 }) {
   if (error) {
@@ -60,7 +62,7 @@ export function PublishStep({
               "min-h-11 w-full justify-center rounded-xl px-4 text-sm sm:w-auto",
             )}
           >
-            Open Widget
+            Open agent
           </Link>
           <Button
             type="button"
@@ -79,6 +81,8 @@ export function PublishStep({
     const version = studio.publication.current?.version ?? null;
     const domains = studio.widget.authorizedDomains;
     const snippet = `<script src="https://${studio.appHost}/loader.js" data-key="${studio.publicKey}" async></script>`;
+    const suggestedMissing =
+      suggestedDomain && !domains.includes(suggestedDomain) ? suggestedDomain : null;
 
     return (
       <section aria-labelledby="onboarding-publish-heading">
@@ -144,6 +148,23 @@ export function PublishStep({
               </p>
             )}
 
+            {suggestedMissing && (
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={isAddingDomain}
+                onClick={() => onAddDomain(suggestedMissing)}
+                className="min-h-11 gap-1.5 rounded-xl px-4 text-sm font-medium"
+              >
+                {isAddingDomain ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : (
+                  <Plus className="size-4" />
+                )}
+                Add {suggestedMissing}
+              </Button>
+            )}
+
             <form
               onSubmit={(event) => {
                 event.preventDefault();
@@ -159,6 +180,8 @@ export function PublishStep({
                 type="text"
                 value={domainDraft}
                 disabled={isAddingDomain}
+                aria-invalid={domainError ? true : undefined}
+                aria-describedby={domainError ? "onboarding-domain-error" : undefined}
                 onChange={(event) => onDomainDraftChange(event.target.value)}
                 placeholder="yourcompany.com"
                 spellCheck={false}
@@ -183,6 +206,7 @@ export function PublishStep({
 
             {domainError && (
               <p
+                id="onboarding-domain-error"
                 role="alert"
                 className="rounded-xl bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
               >
@@ -210,7 +234,7 @@ export function PublishStep({
               )}
             >
               <Sliders className="size-4" />
-              Open Widget
+              Open agent
             </Link>
           </div>
         </div>

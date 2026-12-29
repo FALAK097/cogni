@@ -271,20 +271,23 @@ function DetailsTab({ detail }: { detail: InboxConversationDetail }) {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1 pt-1">
-          {detail.labels.map((label) => (
-            <Pill
-              key={label}
-              tone="muted"
-              onRemove={() => {
-                if (!labelMutation.isPending) labelMutation.mutate(label);
-              }}
-              removeLabel={`Remove ${label} label`}
-            >
-              {label}
-            </Pill>
-          ))}
-          <LabelAddControl conversationId={detail.id} existingLabels={detail.labels} />
+        <div className="space-y-1.5 pt-1">
+          <div className="text-xs text-muted-foreground">Labels</div>
+          <div className="flex flex-wrap items-center gap-1">
+            {detail.labels.map((label) => (
+              <Pill
+                key={label}
+                tone="muted"
+                onRemove={() => {
+                  if (!labelMutation.isPending) labelMutation.mutate(label);
+                }}
+                removeLabel={`Remove ${label} label`}
+              >
+                {label}
+              </Pill>
+            ))}
+            <LabelAddControl conversationId={detail.id} existingLabels={detail.labels} />
+          </div>
         </div>
 
         {ticket && (

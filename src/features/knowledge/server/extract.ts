@@ -69,30 +69,56 @@ export async function extractDocumentContent({
       15_000,
     );
     if (html === null) {
-      throw new Error("Could not fetch the URL.");
+      throw new Error("Could not fetch this URL. Check that it is public and returns HTML.");
     }
-    return { text: htmlToMarkdown(html), warning: null };
+    const markdown = htmlToMarkdown(html);
+    if (!markdown.trim()) {
+      throw new Error("No readable text found at this URL.");
+    }
+    return { text: markdown, warning: null };
   }
 
   if (!storageKey) {
     throw new Error("Missing uploaded file.");
   }
 
-  const bytes = await readObject(storageKey);
+  let bytes: Buffer;
+  try {
+    bytes = await readObject(storageKey);
+  } catch {
+    throw new Error("Could not read the uploaded file. Try uploading it again.");
+  }
   const text = bytes.toString("utf8");
 
   if (sourceType === "TXT" || mimeType === "text/plain") {
+    if (!text.trim()) throw new Error("No readable text found in this file.");
     return { text, warning: null };
   }
 
   if (sourceType === "PDF") {
-    return { text: await extractPdfText(bytes), warning: null };
+    let extracted: string;
+    try {
+      extracted = await extractPdfText(bytes);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "";
+      if (message.includes("PDF exceeds")) throw error;
+      throw new Error("Could not extract text from this PDF. It may be scanned or damaged.");
+    }
+    if (!extracted.trim()) throw new Error("No readable text found in this PDF.");
+    return { text: extracted, warning: null };
   }
 
   if (sourceType === "DOCX") {
-    const mammoth = await import("mammoth");
-    const parsed = await mammoth.extractRawText({ buffer: bytes });
-    return { text: parsed.value.trim(), warning: null };
+    let extracted: string;
+    try {
+      const mammoth = await import("mammoth");
+      const parsed = await mammoth.extractRawText({ buffer: bytes });
+      extracted = parsed.value.trim();
+    } catch {
+      throw new Error("Could not extract text from this DOCX file.");
+    }
+    if (!extracted) throw new Error("No readable text found in this DOCX file.");
+    return { text: extracted, warning: null };
   }
 
   throw new Error("Unsupported document type.");

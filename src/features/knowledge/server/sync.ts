@@ -2,9 +2,9 @@ import { randomUUID } from "node:crypto";
 import { and, eq, inArray, isNotNull, lte } from "drizzle-orm";
 
 import { refreshLeaseUntil } from "@/features/knowledge/processing";
-import { chunkMarkdownDocument, htmlToMarkdown } from "@/features/knowledge/server/chunk";
+import { chunkMarkdownDocument } from "@/features/knowledge/server/chunk";
+import { extractDocumentContent } from "@/features/knowledge/server/extract";
 import { syncDocumentHybridIndex } from "@/features/knowledge/server/hybrid-index";
-import { fetchPublicText } from "@/features/knowledge/server/safe-fetch";
 import { hashSourceContent } from "@/features/knowledge/server/source-revisions";
 import type { Db } from "@/lib/db/client";
 import {
@@ -36,7 +36,7 @@ export async function runSourceSync({
           and(
             eq(documentTable.workspaceId, workspaceId),
             eq(documentTable.id, documentId),
-            eq(documentTable.sourceType, "URL"),
+            inArray(documentTable.sourceType, ["URL", "SITEMAP"]),
             inArray(documentTable.status, ["READY", "FAILED"]),
           ),
         )
@@ -47,7 +47,7 @@ export async function runSourceSync({
         .where(
           and(
             eq(documentTable.workspaceId, workspaceId),
-            eq(documentTable.sourceType, "URL"),
+            inArray(documentTable.sourceType, ["URL", "SITEMAP"]),
             inArray(documentTable.status, ["READY", "FAILED"]),
             isNotNull(documentTable.syncIntervalHours),
             lte(documentTable.nextSyncAt, nowIso),
@@ -66,7 +66,10 @@ export async function runSourceSync({
     }
 
     const intervalHours = doc.syncIntervalHours ?? DEFAULT_SYNC_INTERVAL_HOURS;
-    const nextSyncIso = new Date(now.getTime() + intervalHours * 60 * 60 * 1_000).toISOString();
+    const nextSyncIso =
+      doc.syncIntervalHours !== null || doc.sourceType === "URL"
+        ? new Date(now.getTime() + intervalHours * 60 * 60 * 1_000).toISOString()
+        : null;
     const claimUpdatedAt = refreshLeaseUntil(now.getTime());
     const ownedLeaseWhere = and(
       eq(documentTable.id, doc.id),
@@ -93,18 +96,11 @@ export async function runSourceSync({
     let ownedProcessingWhere: ReturnType<typeof and> | null = null;
 
     try {
-      const html = await fetchPublicText(
-        doc.sourceUrl,
-        ["text/html", "text/plain", "application/xhtml+xml"],
-        1_000_000,
-        12_000,
-      );
-      if (!html) {
-        throw new Error("Could not fetch URL during sync.");
-      }
-
-      const markdown = htmlToMarkdown(html);
-      if (markdown.length < 20) {
+      const { text: markdown, warning } = await extractDocumentContent({
+        sourceType: doc.sourceType,
+        sourceUrl: doc.sourceUrl,
+      });
+      if (markdown.trim().length < 20) {
         throw new Error("No extractable content returned during sync.");
       }
 
@@ -132,7 +128,7 @@ export async function runSourceSync({
             status: doc.status,
             lastSyncedAt: nowIso,
             nextSyncAt: nextSyncIso,
-            errorMessage: null,
+            errorMessage: warning ?? null,
             updatedAt: new Date().toISOString(),
           })
           .where(ownedLeaseWhere)
@@ -239,7 +235,7 @@ export async function runSourceSync({
         .update(documentTable)
         .set({
           status: "READY",
-          errorMessage: null,
+          errorMessage: warning ?? null,
           lastSyncedAt: nowIso,
           nextSyncAt: nextSyncIso,
           updatedAt: new Date().toISOString(),

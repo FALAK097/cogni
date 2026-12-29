@@ -43,11 +43,16 @@ function inferVerticalDeterministically(text: string): TradeVertical {
   return "GENERAL_SERVICE";
 }
 
-function buildDeterministicFallback(brand: ExtractedBrand, pages: CrawledPage[]): SynthesizedAgent {
+function buildDeterministicFallback(
+  brand: ExtractedBrand,
+  pages: CrawledPage[],
+  uploadedTexts: { title: string; text: string }[] = [],
+): SynthesizedAgent {
   const combinedText = [
     brand.businessName,
     brand.description ?? "",
     ...pages.slice(0, 5).map((p) => `${p.title} ${p.markdown.slice(0, 600)}`),
+    ...uploadedTexts.slice(0, 3).map((doc) => `${doc.title} ${doc.text.slice(0, 600)}`),
   ].join(" ");
   const vertical = inferVerticalDeterministically(combinedText);
   const name = brand.businessName || "Your Service Team";
@@ -177,7 +182,7 @@ export async function synthesizeContractorAgent({
   try {
     models = getPrimaryAndFallbackModels("OPENAI", DEFAULT_OPENAI_MODEL);
   } catch {
-    return buildDeterministicFallback(brand, pages);
+    return buildDeterministicFallback(brand, pages, uploadedTexts);
   }
 
   const candidates = [models.primary, ...(models.fallback ? [models.fallback] : [])];
@@ -200,5 +205,5 @@ export async function synthesizeContractorAgent({
     }
   }
 
-  return buildDeterministicFallback(brand, pages);
+  return buildDeterministicFallback(brand, pages, uploadedTexts);
 }

@@ -330,6 +330,7 @@ export function Composer({
             <button
               type="button"
               disabled={draftMutation.isPending || sendMutation.isPending}
+              aria-busy={draftMutation.isPending}
               onClick={() => draftMutation.mutate()}
               className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-muted-foreground transition-[background-color,color,transform,opacity] duration-150 ease-out hover:bg-accent hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-60 md:min-h-8"
             >
@@ -338,7 +339,7 @@ export function Composer({
               ) : (
                 <Sparkles className="size-3.5" aria-hidden="true" />
               )}
-              {draftMutation.isPending ? "Drafting" : "Draft reply"}
+              {draftMutation.isPending ? "Drafting…" : "Draft reply"}
             </button>
           </div>
         </div>
@@ -393,6 +394,7 @@ export function Composer({
           <button
             type="button"
             disabled={!text.trim() || sendMutation.isPending}
+            aria-busy={sendMutation.isPending}
             onClick={submit}
             aria-label={mode === "reply" ? "Send reply" : "Add internal note"}
             className={cn(

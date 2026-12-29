@@ -2,9 +2,10 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 
-import { MessageSquare, User, UserCog, Users, Zap, type Hugeicon } from "@/components/icons";
+import { Code, MessageSquare, User, UserCog, Users, Zap, type Hugeicon } from "@/components/icons";
 import { AutomationSettingsSection } from "@/features/automations/components/automation-settings-section";
 import { MacroSettingsSection } from "@/features/inbox/components/macro-settings-section";
+import { McpSettingsSection } from "@/features/mcp/components/mcp-settings-section";
 import { AccountSection } from "@/features/settings/components/account-section";
 import { TeamSection } from "@/features/settings/components/team-section";
 import { WorkspaceProfileSection } from "@/features/settings/components/workspace-profile-section";
@@ -16,13 +17,14 @@ export const Route = createFileRoute("/_app/settings")({
   component: SettingsPage,
 });
 
-type SettingsSectionId = "profile" | "members" | "macros" | "automations" | "account";
+type SettingsSectionId = "profile" | "members" | "macros" | "automations" | "mcp" | "account";
 
 const SECTIONS: { id: SettingsSectionId; label: string; icon: Hugeicon }[] = [
   { id: "profile", label: "Profile & workspace", icon: UserCog },
   { id: "members", label: "Members", icon: Users },
   { id: "macros", label: "Macros", icon: MessageSquare },
   { id: "automations", label: "Automations", icon: Zap },
+  { id: "mcp", label: "MCP", icon: Code },
   { id: "account", label: "Account", icon: User },
 ];
 
@@ -78,6 +80,7 @@ function SettingsPage() {
           {active === "members" && <TeamSection data={data} />}
           {active === "macros" && <MacroSettingsSection />}
           {active === "automations" && <AutomationSettingsSection />}
+          {active === "mcp" && <McpSettingsSection />}
           {active === "account" && <AccountSection currentUser={data.currentUser} />}
         </div>
       </div>

@@ -16,6 +16,7 @@ import {
   IntegrationGrid,
   integrationDescription,
   integrationGroup,
+  integrationProvider,
 } from "@/features/integrations/components/integration-grid";
 import { IntegrationDrawer } from "@/features/integrations/components/integration-drawer";
 import { RecentActionsSection } from "@/features/integrations/components/recent-actions-section";
@@ -34,9 +35,9 @@ const CALLBACK_RESULTS: Record<string, { kind: "success" | "error"; message: str
 const GROUP_ORDER = [
   "Communication",
   "Scheduling",
-  "Forms & data",
   "CRM & sales",
-  "Field service",
+  "Forms & data",
+  "Issues & projects",
   "Other",
 ];
 
@@ -97,14 +98,22 @@ export function IntegrationsPage({
     () =>
       overview.packs.filter((pack) => {
         if (!normalizedSearch) return true;
+        const provider = integrationProvider(pack.slug);
+        const actionLabels =
+          provider && policiesData
+            ? policiesData.tools
+                .filter((tool) => tool.provider === provider)
+                .map((tool) => `${tool.label} ${tool.description}`)
+                .join(" ")
+            : "";
         return `${pack.name} ${pack.slug} ${integrationGroup(pack.slug)} ${integrationDescription(
           pack.slug,
           pack.name,
-        )}`
+        )} ${actionLabels}`
           .toLowerCase()
           .includes(normalizedSearch);
       }),
-    [normalizedSearch, overview.packs],
+    [normalizedSearch, overview.packs, policiesData],
   );
   const grouped = GROUP_ORDER.map((group) => ({
     group,
@@ -162,7 +171,7 @@ export function IntegrationsPage({
       )}
       {!overview.isOwner && (
         <p className="mt-2 text-sm text-muted-foreground">
-          Only workspace owners can connect apps.
+          Only workspace owners can connect or manage apps.
         </p>
       )}
 
@@ -183,6 +192,7 @@ export function IntegrationsPage({
                   packs={entry.packs}
                   configured={overview.configured}
                   isOwner={overview.isOwner}
+                  tools={policiesData.tools}
                   onSelect={openPack}
                 />
               </section>

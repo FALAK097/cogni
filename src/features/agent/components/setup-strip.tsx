@@ -5,7 +5,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const stepClass =
-  "min-h-11 h-auto gap-1.5 rounded-xl px-2.5 text-xs font-medium sm:min-h-9 sm:px-3";
+  "inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition-[background-color,color,transform] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 sm:min-h-9";
 
 export function SetupStrip({
   readySourceCount,
@@ -40,16 +40,13 @@ export function SetupStrip({
   const publishedComplete = published && !hasUnpublishedChanges;
 
   return (
-    <section
-      aria-label="Setup progress"
-      className="mt-4 flex flex-wrap items-center gap-0.5 rounded-2xl bg-muted p-1.5"
-    >
+    <section aria-label="Setup progress" className="mt-1 flex flex-wrap items-center gap-x-1">
       <Link
         to="/knowledge"
         className={cn(
           buttonVariants({ variant: "ghost", size: "sm" }),
           stepClass,
-          "hover:bg-background",
+          "hover:bg-muted",
           knowledgeComplete ? "text-foreground" : "text-muted-foreground hover:text-foreground",
         )}
       >
@@ -62,7 +59,7 @@ export function SetupStrip({
       </Link>
 
       {publishedComplete ? (
-        <span className={cn("inline-flex items-center text-foreground", stepClass)}>
+        <span className={cn(stepClass, "text-foreground")}>
           <Check className="size-3.5 text-primary" />
           {publishedVersion ? `Published v${publishedVersion}` : "Published"}
         </span>
@@ -75,14 +72,14 @@ export function SetupStrip({
           onClick={onPublish}
           className={cn(
             stepClass,
-            "text-muted-foreground hover:bg-background hover:text-foreground",
-            knowledgeComplete &&
-              hasEmbedDomain &&
-              "bg-primary text-primary-foreground hover:bg-primary-hover",
+            "hover:bg-muted",
+            knowledgeComplete && hasEmbedDomain
+              ? "text-primary hover:text-primary"
+              : "text-muted-foreground hover:text-foreground",
           )}
         >
           {publishing ? (
-            <Loader2 className="size-3.5 animate-spin" />
+            <Loader2 className="size-3.5 animate-spin motion-reduce:animate-none" />
           ) : (
             <Dot className="size-3.5" />
           )}
@@ -97,7 +94,7 @@ export function SetupStrip({
         onClick={onOpenDomains}
         className={cn(
           stepClass,
-          "hover:bg-background",
+          "hover:bg-muted",
           hasEmbedDomain ? "text-foreground" : "text-muted-foreground hover:text-foreground",
         )}
       >
@@ -110,7 +107,7 @@ export function SetupStrip({
       </Button>
 
       {isLive ? (
-        <span className={cn("inline-flex items-center text-foreground", stepClass)}>
+        <span className={cn(stepClass, "text-foreground")}>
           <Check className="size-3.5 text-primary" />
           Live
         </span>
@@ -121,13 +118,17 @@ export function SetupStrip({
           size="sm"
           disabled={goingLive}
           onClick={onGoLive}
-          className={cn(stepClass, "bg-background text-foreground hover:bg-accent")}
+          className={cn(stepClass, "text-foreground hover:bg-muted")}
         >
-          {goingLive ? <Loader2 className="size-3.5 animate-spin" /> : <Dot className="size-3.5" />}
+          {goingLive ? (
+            <Loader2 className="size-3.5 animate-spin motion-reduce:animate-none" />
+          ) : (
+            <Dot className="size-3.5" />
+          )}
           Activate workspace
         </Button>
       ) : (
-        <span className={cn("inline-flex items-center text-muted-foreground", stepClass)}>
+        <span className={cn(stepClass, "text-muted-foreground")}>
           <Dot className="size-3.5" />
           Live
         </span>

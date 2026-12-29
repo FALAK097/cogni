@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -18,12 +18,16 @@ import {
   type AgentStudioData,
 } from "@/features/agent/server-fn";
 import { buildAgentSettingsPayload, formFromWidget } from "@/features/agent/form-types";
+import type { AgentSettingsFieldKey } from "@/features/agent/settings-fields";
+import { listWorkspaceKnowledge } from "@/features/knowledge/server-fn";
 import { switchActiveWorkspace } from "@/features/auth/server-fn";
 import {
   MAX_DOCUMENTS,
   MAX_DOCUMENT_BYTES,
+  domainFromWebsiteUrl,
   readFileAsBase64,
   resolveDocumentMimeType,
+  validateWebsiteUrl,
 } from "@/features/onboarding-flow/client-utils";
 import { BuildingStep } from "@/features/onboarding-flow/components/building-step";
 import { OnboardingStepper } from "@/features/onboarding-flow/components/onboarding-stepper";
@@ -48,9 +52,20 @@ type InitialWizardState = {
   job: BuildJob | null;
 };
 
+type ReviewKnowledge = Awaited<ReturnType<typeof listWorkspaceKnowledge>>;
+
+const EMPTY_PROMPTS = ["", "", "", ""];
+
 function mapRunStatus(status: string): BuildStatus {
   if (status === "COMPLETED") return "COMPLETED";
-  if (status === "FAILED") return "FAILED";
+  if (
+    status === "FAILED" ||
+    status === "ERROR" ||
+    status === "TERMINATED" ||
+    status === "CANCELLED"
+  ) {
+    return "FAILED";
+  }
   if (status === "QUEUED") return "QUEUED";
   return "RUNNING";
 }
@@ -113,17 +128,25 @@ export function OnboardingWizard({
   const [uploads, setUploads] = useState<OnboardingUploadFile[]>([]);
   const [isCreating, setIsCreating] = useState(false);
   const [isReadingFiles, setIsReadingFiles] = useState(false);
+  const creatingRef = useRef(false);
   const readingFilesRef = useRef(false);
   const [startError, setStartError] = useState<string | null>(null);
+  const [websiteError, setWebsiteError] = useState<string | null>(null);
+  const [uploadErrors, setUploadErrors] = useState<string[]>([]);
 
   const [isRetrying, setIsRetrying] = useState(false);
   const [buildActionError, setBuildActionError] = useState<string | null>(null);
 
   const [studio, setStudio] = useState<AgentStudioData | null>(null);
-  const [studioLoading, setStudioLoading] = useState(initial.step === "ready");
+  const [knowledge, setKnowledge] = useState<ReviewKnowledge | null>(null);
+  const [reviewLoading, setReviewLoading] = useState(initial.step === "ready");
+  const [reviewLoadError, setReviewLoadError] = useState<string | null>(null);
   const [displayName, setDisplayName] = useState("");
+  const [welcomeMessage, setWelcomeMessage] = useState("");
+  const [starterPrompts, setStarterPrompts] = useState<string[]>(EMPTY_PROMPTS);
   const [readyError, setReadyError] = useState<string | null>(null);
-  const displayNameTouchedRef = useRef(false);
+  const reviewTouchedRef = useRef(false);
+  const starterPromptsTouchedRef = useRef(false);
 
   const [publishStage, setPublishStage] = useState<PublishStage>("prepare");
   const [publishError, setPublishError] = useState<string | null>(null);
@@ -155,14 +178,7 @@ export function OnboardingWizard({
         });
         if (cancelled) return;
         failures = 0;
-        const nextStatus: BuildStatus =
-          res.status === "COMPLETED"
-            ? "COMPLETED"
-            : res.status === "FAILED"
-              ? "FAILED"
-              : res.status === "QUEUED"
-                ? "QUEUED"
-                : "RUNNING";
+        const nextStatus = mapRunStatus(res.status);
         setJob((prev) =>
           prev && prev.workflowRunId === activeJobId
             ? {
@@ -175,7 +191,8 @@ export function OnboardingWizard({
             : prev,
         );
         if (nextStatus === "COMPLETED") {
-          setStudioLoading(true);
+          setReviewLoading(true);
+          setReviewLoadError(null);
           setReadyError(null);
           setStep("ready");
         }
@@ -207,6 +224,39 @@ export function OnboardingWizard({
     };
   }, [step, activeJobId, activeJobWorkspaceId, activeJobStatus]);
 
+  const loadReviewData = useCallback(
+    async (targetWorkspaceId: string, shouldApply: () => boolean = () => true) => {
+      try {
+        await switchActiveWorkspace({ data: { workspaceId: targetWorkspaceId } });
+        const [data, knowledgeData] = await Promise.all([
+          getAgentStudioData(),
+          listWorkspaceKnowledge(),
+        ]);
+        if (!shouldApply()) return;
+        setReviewLoadError(null);
+        setReadyError(null);
+        setStudio(data);
+        setKnowledge(knowledgeData);
+        if (!reviewTouchedRef.current) {
+          setDisplayName(data.widget.displayName);
+          setWelcomeMessage(data.widget.welcomeMessage);
+          const prompts =
+            data.widget.starterPrompts.length > 0
+              ? data.widget.starterPrompts
+              : data.widget.suggestions;
+          setStarterPrompts(EMPTY_PROMPTS.map((_, index) => (prompts[index] ?? "").slice(0, 120)));
+          starterPromptsTouchedRef.current = false;
+        }
+      } catch (error) {
+        if (!shouldApply()) return;
+        setReviewLoadError(error instanceof Error ? error.message : "Could not load your agent.");
+      } finally {
+        if (shouldApply()) setReviewLoading(false);
+      }
+    },
+    [],
+  );
+
   useEffect(() => {
     if (step !== "ready" || !workspaceId) return;
     let cancelled = false;
@@ -214,18 +264,30 @@ export function OnboardingWizard({
     void (async () => {
       try {
         await switchActiveWorkspace({ data: { workspaceId } });
-        const data = await getAgentStudioData();
+        const [data, knowledgeData] = await Promise.all([
+          getAgentStudioData(),
+          listWorkspaceKnowledge(),
+        ]);
         if (cancelled) return;
+        setReviewLoadError(null);
         setReadyError(null);
         setStudio(data);
-        if (!displayNameTouchedRef.current) {
+        setKnowledge(knowledgeData);
+        if (!reviewTouchedRef.current) {
           setDisplayName(data.widget.displayName);
+          setWelcomeMessage(data.widget.welcomeMessage);
+          const prompts =
+            data.widget.starterPrompts.length > 0
+              ? data.widget.starterPrompts
+              : data.widget.suggestions;
+          setStarterPrompts(EMPTY_PROMPTS.map((_, index) => (prompts[index] ?? "").slice(0, 120)));
+          starterPromptsTouchedRef.current = false;
         }
       } catch (error) {
         if (cancelled) return;
-        setReadyError(error instanceof Error ? error.message : "Could not load your agent.");
+        setReviewLoadError(error instanceof Error ? error.message : "Could not load your agent.");
       } finally {
-        if (!cancelled) setStudioLoading(false);
+        if (!cancelled) setReviewLoading(false);
       }
     })();
 
@@ -236,27 +298,36 @@ export function OnboardingWizard({
 
   async function handleFilesSelected(files: File[]) {
     if (readingFilesRef.current || files.length === 0) return;
+    setUploadErrors([]);
     const remainingSlots = Math.max(0, MAX_DOCUMENTS - uploads.length);
     if (remainingSlots === 0) {
-      toast.error("You can attach up to 3 documents.");
+      setUploadErrors([`You can attach up to ${MAX_DOCUMENTS} documents.`]);
       return;
     }
+    const errors: string[] = [];
     if (files.length > remainingSlots) {
-      toast.error("You can attach up to 3 documents.");
+      errors.push(
+        `Only ${remainingSlots} more document${remainingSlots === 1 ? "" : "s"} can be added.`,
+      );
     }
 
     readingFilesRef.current = true;
     setIsReadingFiles(true);
     const next: OnboardingUploadFile[] = [];
+    const maxMb = Math.round(MAX_DOCUMENT_BYTES / (1024 * 1024));
     try {
       for (const file of files.slice(0, remainingSlots)) {
+        if (file.size === 0) {
+          errors.push(`${file.name} is empty.`);
+          continue;
+        }
         if (file.size > MAX_DOCUMENT_BYTES) {
-          toast.error(`${file.name} exceeds 4 MB.`);
+          errors.push(`${file.name} is larger than ${maxMb} MB.`);
           continue;
         }
         const mimeType = resolveDocumentMimeType(file);
         if (!mimeType) {
-          toast.error(`${file.name} is not a supported document.`);
+          errors.push(`${file.name} isn't a PDF, DOCX or TXT file.`);
           continue;
         }
         try {
@@ -269,12 +340,13 @@ export function OnboardingWizard({
             base64,
           });
         } catch {
-          toast.error(`Could not read ${file.name}.`);
+          errors.push(`Could not read ${file.name}.`);
         }
       }
       if (next.length > 0) {
         setUploads((prev) => [...prev, ...next].slice(0, MAX_DOCUMENTS));
       }
+      if (errors.length > 0) setUploadErrors(errors);
     } finally {
       readingFilesRef.current = false;
       setIsReadingFiles(false);
@@ -282,23 +354,27 @@ export function OnboardingWizard({
   }
 
   function handleRemoveUpload(id: string) {
+    setUploadErrors([]);
     setUploads((prev) => prev.filter((file) => file.id !== id));
   }
 
   async function handleCreateAgent() {
-    if (isCreating || isReadingFiles) return;
-    const trimmedUrl = websiteUrl.trim();
-    if (!trimmedUrl) {
-      setStartError("Business website is required.");
+    if (creatingRef.current || isCreating || isReadingFiles) return;
+    const validation = validateWebsiteUrl(websiteUrl);
+    if (!validation.ok) {
+      setWebsiteError(validation.message);
+      setStartError(null);
       return;
     }
 
-    setIsCreating(true);
+    creatingRef.current = true;
+    setWebsiteError(null);
     setStartError(null);
+    setIsCreating(true);
     try {
       const result = await createWorkspaceFromWebsite({
         data: {
-          websiteUrl: trimmedUrl,
+          websiteUrl: validation.url,
           businessName: businessName.trim() || undefined,
           tradeVertical,
           files: uploads.map((file) => ({
@@ -322,22 +398,33 @@ export function OnboardingWizard({
       void navigate({ to: "/onboarding", search: { resume: result.workspaceId }, replace: true });
       setJob(nextJob);
       setUploads([]);
+      setUploadErrors([]);
       setBuildActionError(null);
       setStudio(null);
+      setKnowledge(null);
       setDisplayName("");
+      setWelcomeMessage("");
+      setStarterPrompts(EMPTY_PROMPTS);
       setReadyError(null);
-      displayNameTouchedRef.current = false;
+      setReviewLoadError(null);
+      reviewTouchedRef.current = false;
+      starterPromptsTouchedRef.current = false;
       if (result.mode === "inline") {
-        setStudioLoading(true);
+        setReviewLoading(true);
         setStep("ready");
       } else {
         setStep("building");
       }
     } catch (error) {
-      setStartError(
-        error instanceof Error ? error.message : "Could not start building your agent.",
-      );
+      const message =
+        error instanceof Error ? error.message : "Could not start building your agent.";
+      if (/url|website|domain|http/i.test(message)) {
+        setWebsiteError(message);
+      } else {
+        setStartError(message);
+      }
     } finally {
+      creatingRef.current = false;
       setIsCreating(false);
     }
   }
@@ -366,8 +453,11 @@ export function OnboardingWizard({
         errorMessage: null,
       });
       if (result.mode === "inline") {
-        setStudioLoading(true);
+        setReviewLoading(true);
+        setReviewLoadError(null);
         setReadyError(null);
+        setStudio(null);
+        setKnowledge(null);
         setStep("ready");
       }
     } catch (error) {
@@ -381,11 +471,18 @@ export function OnboardingWizard({
     setJob(null);
     setWorkspaceId(null);
     setStudio(null);
-    setStudioLoading(false);
+    setKnowledge(null);
+    setReviewLoading(false);
+    setReviewLoadError(null);
     setDisplayName("");
-    displayNameTouchedRef.current = false;
+    setWelcomeMessage("");
+    setStarterPrompts(EMPTY_PROMPTS);
+    reviewTouchedRef.current = false;
+    starterPromptsTouchedRef.current = false;
     setBuildActionError(null);
     setStartError(null);
+    setWebsiteError(null);
+    setUploadErrors([]);
     setReadyError(null);
     setIsRetrying(false);
     setIsReadingFiles(false);
@@ -394,10 +491,29 @@ export function OnboardingWizard({
     void navigate({ to: "/onboarding", search: { new: true }, replace: true });
   }
 
-  function handleDisplayNameChange(value: string) {
-    displayNameTouchedRef.current = true;
-    setDisplayName(value);
+  function markReviewTouched() {
+    reviewTouchedRef.current = true;
     if (readyError) setReadyError(null);
+  }
+
+  function handleDisplayNameChange(value: string) {
+    markReviewTouched();
+    setDisplayName(value);
+  }
+
+  function handleWelcomeMessageChange(value: string) {
+    markReviewTouched();
+    setWelcomeMessage(value);
+  }
+
+  function handleStarterPromptChange(index: number, value: string) {
+    markReviewTouched();
+    starterPromptsTouchedRef.current = true;
+    setStarterPrompts((prev) => {
+      const next = EMPTY_PROMPTS.map((_, slot) => prev[slot] ?? "");
+      next[index] = value;
+      return next;
+    });
   }
 
   async function runPublishPipeline() {
@@ -405,17 +521,44 @@ export function OnboardingWizard({
     setPublishError(null);
     setPublishStage("prepare");
 
+    const trimmedName = displayName.trim();
+    const trimmedWelcome = welcomeMessage.trim();
+    const cleanedPrompts = starterPrompts
+      .map((prompt) => prompt.trim())
+      .filter((prompt) => prompt.length > 0)
+      .slice(0, 4);
+
     try {
+      if (!trimmedName) throw new Error("Agent name is required.");
+      if (trimmedName.length > 60) throw new Error("Agent name must be 60 characters or fewer.");
+      if (!trimmedWelcome) throw new Error("Welcome message is required.");
+      if (trimmedWelcome.length > 240) {
+        throw new Error("Welcome message must be 240 characters or fewer.");
+      }
+      if (cleanedPrompts.some((prompt) => prompt.length > 120)) {
+        throw new Error("Starter prompts must be 120 characters or fewer.");
+      }
+
       await switchActiveWorkspace({ data: { workspaceId } });
       let data = await getAgentStudioData();
 
-      const trimmedName = displayName.trim();
-      if (trimmedName && trimmedName !== data.widget.displayName) {
+      const changedFields: AgentSettingsFieldKey[] = [];
+      if (trimmedName !== data.widget.displayName) changedFields.push("displayName");
+      if (trimmedWelcome !== data.widget.welcomeMessage) changedFields.push("welcomeMessage");
+      const promptsChanged = starterPromptsTouchedRef.current;
+      if (promptsChanged) changedFields.push("starterPrompts", "suggestions");
+
+      if (changedFields.length > 0) {
         const form = formFromWidget(data.widget);
         const saved = await saveAgentSettings({
           data: {
-            ...buildAgentSettingsPayload({ ...form, displayName: trimmedName }),
-            changedFields: ["displayName"],
+            ...buildAgentSettingsPayload({
+              ...form,
+              displayName: trimmedName,
+              welcomeMessage: trimmedWelcome,
+              starterPrompts: promptsChanged ? cleanedPrompts : form.starterPrompts,
+            }),
+            changedFields,
           },
         });
         data = {
@@ -459,8 +602,30 @@ export function OnboardingWizard({
 
   function handleContinueToPublish() {
     if (!workspaceId) return;
-    if (studio && !displayName.trim()) {
+    if (!studio) {
+      setReadyError("Agent details are still loading.");
+      return;
+    }
+    const trimmedName = displayName.trim();
+    const trimmedWelcome = welcomeMessage.trim();
+    if (!trimmedName) {
       setReadyError("Agent name is required.");
+      return;
+    }
+    if (trimmedName.length > 60) {
+      setReadyError("Agent name must be 60 characters or fewer.");
+      return;
+    }
+    if (!trimmedWelcome) {
+      setReadyError("Welcome message is required.");
+      return;
+    }
+    if (trimmedWelcome.length > 240) {
+      setReadyError("Welcome message must be 240 characters or fewer.");
+      return;
+    }
+    if (starterPrompts.some((prompt) => prompt.trim().length > 120)) {
+      setReadyError("Starter prompts must be 120 characters or fewer.");
       return;
     }
     setReadyError(null);
@@ -475,14 +640,29 @@ export function OnboardingWizard({
     if (domainError) setDomainError(null);
   }
 
-  async function handleAddDomain() {
-    if (!workspaceId || !studio || isAddingDomain || !domainDraft.trim()) return;
-    const normalized = normalizeHostname(domainDraft);
-    if (!normalized) {
-      setDomainError("Enter a valid domain.");
+  async function handleAddDomain(rawValue?: string) {
+    if (!workspaceId || !studio || isAddingDomain) return;
+    const sourceValue = (rawValue ?? domainDraft).trim();
+    if (!sourceValue) {
+      setDomainError("Enter a domain like yourcompany.com.");
       return;
     }
-    if (studio.widget.authorizedDomains.includes(normalized)) {
+    const normalized = normalizeHostname(sourceValue);
+    if (!normalized) {
+      setDomainError("Enter a valid domain like yourcompany.com.");
+      return;
+    }
+
+    const candidateDomains = [normalized];
+    if (normalized.startsWith("www.")) {
+      const root = normalized.slice(4);
+      if (root) candidateDomains.push(root);
+    } else if (normalized.includes(".") && !/^\d{1,3}(\.\d{1,3}){3}$/.test(normalized)) {
+      candidateDomains.push(`www.${normalized}`);
+    }
+    const existingDomains = new Set(studio.widget.authorizedDomains);
+    const domainsToAdd = candidateDomains.filter((domain) => !existingDomains.has(domain));
+    if (domainsToAdd.length === 0) {
       setDomainError("That domain is already authorized.");
       return;
     }
@@ -495,7 +675,7 @@ export function OnboardingWizard({
       const saved = await saveAgentSettings({
         data: {
           ...buildAgentSettingsPayload(form, {
-            authorizedDomains: [...studio.widget.authorizedDomains, normalized],
+            authorizedDomains: [...studio.widget.authorizedDomains, ...domainsToAdd],
           }),
           changedFields: ["authorizedDomains"],
         },
@@ -522,14 +702,22 @@ export function OnboardingWizard({
 
   const activeWorkspaceRow =
     workspaceId !== null ? flowState.workspaces.find((ws) => ws.id === workspaceId) : undefined;
+  const suggestedDomain = domainFromWebsiteUrl(
+    studio?.workspace.websiteUrl ?? activeWorkspaceRow?.websiteUrl ?? websiteUrl,
+  );
   const stats = {
     sources:
+      knowledge?.totals.sources ??
       studio?.readySourceCount ??
       job?.progress?.pagesCrawled ??
       activeWorkspaceRow?.readySourceCount ??
       0,
-    qaPairs: job?.progress?.qaPairsCreated ?? activeWorkspaceRow?.qaPairCount ?? 0,
-    chunks: job?.progress?.chunksIndexed ?? 0,
+    qaPairs:
+      knowledge?.totals.qaPairs ??
+      job?.progress?.qaPairsCreated ??
+      activeWorkspaceRow?.qaPairCount ??
+      0,
+    chunks: knowledge?.totals.chunks ?? job?.progress?.chunksIndexed ?? 0,
   };
 
   let stepContent: ReactNode;
@@ -540,6 +728,7 @@ export function OnboardingWizard({
         progress={job.progress}
         errorMessage={job.errorMessage}
         actionError={buildActionError}
+        warnings={job.progress?.warnings ?? []}
         isRetrying={isRetrying}
         onRetry={() => void handleRetryBuild()}
         onBack={handleBackToStart}
@@ -550,10 +739,23 @@ export function OnboardingWizard({
       <ReadyStep
         stats={stats}
         displayName={displayName}
-        displayNameLoading={studioLoading && !studio}
+        welcomeMessage={welcomeMessage}
+        starterPrompts={starterPrompts}
+        loading={reviewLoading}
+        loadError={reviewLoadError}
+        onRetryLoad={() => {
+          setReviewLoading(true);
+          setReviewLoadError(null);
+          void loadReviewData(workspaceId);
+        }}
         onDisplayNameChange={handleDisplayNameChange}
+        onWelcomeMessageChange={handleWelcomeMessageChange}
+        onStarterPromptChange={handleStarterPromptChange}
         onContinue={handleContinueToPublish}
         error={readyError}
+        sources={knowledge?.documents ?? []}
+        qaPairs={knowledge?.qaPairs ?? []}
+        warnings={job?.progress?.warnings ?? []}
       />
     );
   } else if (step === "publish" && workspaceId) {
@@ -565,8 +767,9 @@ export function OnboardingWizard({
         domainDraft={domainDraft}
         domainError={domainError}
         isAddingDomain={isAddingDomain}
+        suggestedDomain={suggestedDomain}
         onDomainDraftChange={handleDomainDraftChange}
-        onAddDomain={() => void handleAddDomain()}
+        onAddDomain={(value) => void handleAddDomain(value)}
         onRetry={() => void runPublishPipeline()}
       />
     );
@@ -576,9 +779,13 @@ export function OnboardingWizard({
         form={{ websiteUrl, businessName, tradeVertical, uploads }}
         onWebsiteUrlChange={(value) => {
           setWebsiteUrl(value);
+          if (websiteError) setWebsiteError(null);
           if (startError) setStartError(null);
         }}
-        onBusinessNameChange={setBusinessName}
+        onBusinessNameChange={(value) => {
+          setBusinessName(value);
+          if (startError) setStartError(null);
+        }}
         onTradeChange={setTradeVertical}
         onFilesSelected={(files) => void handleFilesSelected(files)}
         onRemoveUpload={handleRemoveUpload}
@@ -586,6 +793,8 @@ export function OnboardingWizard({
         isSubmitting={isCreating}
         isReadingFiles={isReadingFiles}
         error={startError}
+        websiteError={websiteError}
+        uploadErrors={uploadErrors}
       />
     );
   }
@@ -630,7 +839,7 @@ export function OnboardingWizard({
                 }
               }}
             >
-              Open widget while indexing
+              Open agent while indexing
             </button>
           )}
         </div>

@@ -64,15 +64,33 @@ const TRIGGER_MODE_OPTIONS: readonly { value: VisitorCaptureTriggerMode; label: 
   { value: "ON_INTENT", label: "On intent" },
 ];
 
+export function SectionHeader({
+  id,
+  title,
+  description,
+}: {
+  id: string;
+  title: string;
+  description?: string;
+}) {
+  return (
+    <div className="space-y-1">
+      <h2 id={id} className="font-display text-lg font-semibold tracking-tight text-foreground">
+        {title}
+      </h2>
+      {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
+    </div>
+  );
+}
+
 export function IdentitySection({ form, setForm, canManage }: SectionProps) {
   return (
-    <section aria-labelledby="agent-identity-heading" className="space-y-5">
-      <h2
+    <section aria-labelledby="agent-identity-heading" className="space-y-6">
+      <SectionHeader
         id="agent-identity-heading"
-        className="font-display text-base font-semibold tracking-tight text-foreground"
-      >
-        Identity
-      </h2>
+        title="General"
+        description="Name, greeting, and instructions."
+      />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Display name" htmlFor="agent-display-name">
@@ -102,75 +120,26 @@ export function IdentitySection({ form, setForm, canManage }: SectionProps) {
       <Field label="Welcome message" htmlFor="agent-welcome-message">
         <Textarea
           id="agent-welcome-message"
-          rows={2}
+          rows={3}
           value={form.welcomeMessage}
           disabled={!canManage}
           onChange={(event) => setForm((prev) => ({ ...prev, welcomeMessage: event.target.value }))}
           placeholder="Hi! How can we help?"
-          className={tonalTextareaClass}
+          className={cn(tonalTextareaClass, "min-h-20")}
         />
       </Field>
 
       <Field label="Instructions" htmlFor="agent-instructions">
         <Textarea
           id="agent-instructions"
-          rows={4}
+          rows={7}
           value={form.instructions}
           disabled={!canManage}
           onChange={(event) => setForm((prev) => ({ ...prev, instructions: event.target.value }))}
           placeholder="Answer clearly and only use information you know is reliable."
-          className={tonalTextareaClass}
+          className={cn(tonalTextareaClass, "min-h-40")}
         />
       </Field>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Escalation keywords" htmlFor="agent-escalation-keywords">
-          <Input
-            id="agent-escalation-keywords"
-            value={form.escalationKeywords}
-            disabled={!canManage}
-            onChange={(event) =>
-              setForm((prev) => ({ ...prev, escalationKeywords: event.target.value }))
-            }
-            placeholder="human, agent, person"
-            className={tonalInputClass}
-          />
-        </Field>
-
-        <div className="grid grid-cols-[minmax(0,1fr)_5rem] gap-2">
-          <Field label="Emergency phone" htmlFor="agent-emergency-phone">
-            <Input
-              id="agent-emergency-phone"
-              type="tel"
-              inputMode="tel"
-              value={form.emergencyPhone}
-              disabled={!canManage}
-              onChange={(event) =>
-                setForm((prev) => ({ ...prev, emergencyPhone: event.target.value }))
-              }
-              placeholder="+1 555 010 0100"
-              className={tonalInputClass}
-            />
-          </Field>
-          <Field label="Country" htmlFor="agent-country-code">
-            <Input
-              id="agent-country-code"
-              value={form.defaultCountryCode}
-              disabled={!canManage}
-              maxLength={2}
-              autoCapitalize="characters"
-              onChange={(event) =>
-                setForm((prev) => ({
-                  ...prev,
-                  defaultCountryCode: event.target.value.toUpperCase(),
-                }))
-              }
-              placeholder="US"
-              className={cn(tonalInputClass, "px-2 text-center font-mono uppercase")}
-            />
-          </Field>
-        </div>
-      </div>
 
       <div className="space-y-2">
         <span className="block text-xs font-medium text-muted-foreground">Starter prompts</span>
@@ -200,31 +169,108 @@ export function IdentitySection({ form, setForm, canManage }: SectionProps) {
   );
 }
 
+export function BehaviorSection({ form, setForm, canManage }: SectionProps) {
+  return (
+    <section aria-labelledby="agent-behavior-heading" className="space-y-6">
+      <SectionHeader
+        id="agent-behavior-heading"
+        title="Behavior"
+        description="Escalation keywords and emergency contact."
+      />
+
+      <Field label="Escalation keywords" htmlFor="agent-escalation-keywords">
+        <Input
+          id="agent-escalation-keywords"
+          value={form.escalationKeywords}
+          disabled={!canManage}
+          onChange={(event) =>
+            setForm((prev) => ({ ...prev, escalationKeywords: event.target.value }))
+          }
+          placeholder="human, agent, person"
+          className={tonalInputClass}
+        />
+      </Field>
+
+      <div className="grid grid-cols-[minmax(0,1fr)_5.5rem] gap-3">
+        <Field label="Emergency phone" htmlFor="agent-emergency-phone">
+          <Input
+            id="agent-emergency-phone"
+            type="tel"
+            inputMode="tel"
+            value={form.emergencyPhone}
+            disabled={!canManage}
+            onChange={(event) =>
+              setForm((prev) => ({ ...prev, emergencyPhone: event.target.value }))
+            }
+            placeholder="+1 555 010 0100"
+            className={tonalInputClass}
+          />
+        </Field>
+        <Field label="Country" htmlFor="agent-country-code">
+          <Input
+            id="agent-country-code"
+            value={form.defaultCountryCode}
+            disabled={!canManage}
+            maxLength={2}
+            autoCapitalize="characters"
+            onChange={(event) =>
+              setForm((prev) => ({
+                ...prev,
+                defaultCountryCode: event.target.value.toUpperCase(),
+              }))
+            }
+            placeholder="US"
+            className={cn(tonalInputClass, "px-2 text-center font-mono uppercase")}
+          />
+        </Field>
+      </div>
+    </section>
+  );
+}
+
 export function AppearanceSection({ form, setForm, canManage }: SectionProps) {
   function setColor(key: ColorFieldKey, value: string) {
     setForm((prev) => ({ ...prev, [key]: value }));
   }
 
   return (
-    <section aria-labelledby="agent-appearance-heading" className="space-y-5">
-      <h2
+    <section aria-labelledby="agent-appearance-heading" className="space-y-6">
+      <SectionHeader
         id="agent-appearance-heading"
-        className="font-display text-base font-semibold tracking-tight text-foreground"
-      >
-        Appearance
-      </h2>
+        title="Appearance"
+        description="Colors, avatar, and launcher position."
+      />
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        {AGENT_HEX_FIELDS.map((field) => (
-          <ColorField
-            key={field.key}
-            id={`agent-color-${field.key}`}
-            label={field.label}
-            value={form[field.key]}
-            disabled={!canManage}
-            onChange={(value) => setColor(field.key, value)}
-          />
-        ))}
+      <div className="space-y-3">
+        <h3 className="text-xs font-semibold text-foreground">Theme</h3>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {AGENT_HEX_FIELDS.slice(0, 3).map((field) => (
+            <ColorField
+              key={field.key}
+              id={`agent-color-${field.key}`}
+              label={field.label}
+              value={form[field.key]}
+              disabled={!canManage}
+              onChange={(value) => setColor(field.key, value)}
+            />
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        <h3 className="text-xs font-semibold text-foreground">Chat bubbles</h3>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {AGENT_HEX_FIELDS.slice(3).map((field) => (
+            <ColorField
+              key={field.key}
+              id={`agent-color-${field.key}`}
+              label={field.label}
+              value={form[field.key]}
+              disabled={!canManage}
+              onChange={(value) => setColor(field.key, value)}
+            />
+          ))}
+        </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -262,7 +308,7 @@ export function AppearanceSection({ form, setForm, canManage }: SectionProps) {
         </Field>
       )}
 
-      <div className="flex min-h-11 items-center justify-between gap-3 rounded-xl bg-muted px-3.5">
+      <div className="flex min-h-12 items-center justify-between gap-3 rounded-xl bg-muted px-3.5">
         <Label htmlFor="agent-openui" className="text-sm font-medium text-foreground">
           OpenUI
         </Label>
@@ -319,15 +365,14 @@ export function VisitorIntakeSection({ form, setForm, canManage }: SectionProps)
   }
 
   return (
-    <section aria-labelledby="agent-intake-heading" className="space-y-5">
-      <h2
+    <section aria-labelledby="agent-intake-heading" className="space-y-6">
+      <SectionHeader
         id="agent-intake-heading"
-        className="font-display text-base font-semibold tracking-tight text-foreground"
-      >
-        Visitor intake
-      </h2>
+        title="Visitor intake"
+        description="Lead capture trigger and visitor fields."
+      />
 
-      <div className="flex min-h-11 items-center justify-between gap-3 rounded-xl bg-muted px-3.5">
+      <div className="flex min-h-12 items-center justify-between gap-3 rounded-xl bg-muted px-3.5">
         <Label htmlFor="agent-lead-capture" className="text-sm font-medium text-foreground">
           Lead capture
         </Label>
@@ -389,48 +434,44 @@ export function VisitorIntakeSection({ form, setForm, canManage }: SectionProps)
       )}
 
       <div className="space-y-2">
-        <span className="block text-xs font-medium text-muted-foreground">Fields</span>
-        <div className="space-y-1.5">
+        <h3 className="text-xs font-semibold text-foreground">Visitor fields</h3>
+        <div className="grid grid-cols-[minmax(0,1fr)_4.25rem_4.25rem] items-center gap-2 px-1 text-[11px] font-medium text-muted-foreground">
+          <span>Field</span>
+          <span className="text-center">Enabled</span>
+          <span className="text-center">Required</span>
+        </div>
+        <div className="space-y-0.5">
           {VISITOR_FIELD_KEYS.map((key) => {
             const rule = capture.fields[key];
             const label = VISITOR_FIELD_LABELS[key];
             return (
               <div
                 key={key}
-                className="flex min-h-11 flex-wrap items-center justify-between gap-2 rounded-xl bg-muted px-3.5 py-2 sm:min-h-10"
+                className="grid min-h-11 grid-cols-[minmax(0,1fr)_4.25rem_4.25rem] items-center gap-2 rounded-xl px-1"
               >
-                <span className="text-sm font-medium text-foreground">{label}</span>
-                <div className="flex items-center gap-4">
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                    <Switch
-                      size="sm"
-                      checked={rule.enabled}
-                      disabled={!canManage}
-                      aria-label={`${label} enabled`}
-                      onCheckedChange={(checked) =>
-                        updateFieldRule(key, {
-                          enabled: checked,
-                          required: checked ? rule.required : false,
-                        })
-                      }
-                    />
-                    <span>Enabled</span>
-                  </div>
-                  <div
-                    className={cn(
-                      "flex items-center gap-2 text-xs",
-                      rule.enabled ? "text-muted-foreground" : "text-muted-foreground/50",
-                    )}
-                  >
-                    <Switch
-                      size="sm"
-                      checked={rule.enabled && rule.required}
-                      disabled={!canManage || !rule.enabled}
-                      aria-label={`${label} required`}
-                      onCheckedChange={(checked) => updateFieldRule(key, { required: checked })}
-                    />
-                    <span>Required</span>
-                  </div>
+                <span className="truncate text-sm font-medium text-foreground">{label}</span>
+                <div className="flex justify-center">
+                  <Switch
+                    size="sm"
+                    checked={rule.enabled}
+                    disabled={!canManage}
+                    aria-label={`${label} enabled`}
+                    onCheckedChange={(checked) =>
+                      updateFieldRule(key, {
+                        enabled: checked,
+                        required: checked ? rule.required : false,
+                      })
+                    }
+                  />
+                </div>
+                <div className="flex justify-center">
+                  <Switch
+                    size="sm"
+                    checked={rule.enabled && rule.required}
+                    disabled={!canManage || !rule.enabled}
+                    aria-label={`${label} required`}
+                    onCheckedChange={(checked) => updateFieldRule(key, { required: checked })}
+                  />
                 </div>
               </div>
             );
@@ -438,16 +479,16 @@ export function VisitorIntakeSection({ form, setForm, canManage }: SectionProps)
         </div>
       </div>
 
-      <div className="space-y-2">
+      <div className="space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-medium text-muted-foreground">Custom fields</span>
+          <h3 className="text-xs font-semibold text-foreground">Custom fields</h3>
           <Button
             type="button"
             variant="ghost"
             size="sm"
             disabled={!canManage || capture.customFields.length >= AGENT_MAX_CUSTOM_FIELDS}
             onClick={addCustomField}
-            className="min-h-11 gap-1.5 rounded-lg bg-muted px-2.5 text-xs font-medium text-foreground hover:bg-accent sm:min-h-8"
+            className="min-h-11 gap-1.5 rounded-lg bg-muted px-2.5 text-xs font-medium text-foreground hover:bg-accent sm:min-h-9"
           >
             <Plus className="size-3.5" />
             Add field
@@ -494,7 +535,7 @@ export function VisitorIntakeSection({ form, setForm, canManage }: SectionProps)
                     >
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="rounded-xl bg-muted ">
+                    <SelectContent className="rounded-xl bg-muted">
                       {CUSTOM_FIELD_TYPE_OPTIONS.map((option) => (
                         <SelectItem
                           key={option.value}
@@ -562,27 +603,32 @@ export function DomainsSection({
   onDomainDraftChange,
   onAddDomain,
   onRemoveDomain,
+  idPrefix = "",
 }: Pick<SectionProps, "form" | "canManage"> & {
   domainDraft: string;
   onDomainDraftChange: (value: string) => void;
   onAddDomain: () => void;
   onRemoveDomain: (domain: string) => void;
+  idPrefix?: string;
 }) {
+  const headingId = `${idPrefix}agent-domains-heading`;
+  const inputId = `${idPrefix}agent-domain-input`;
+
   return (
-    <section aria-labelledby="agent-domains-heading" className="space-y-5">
-      <h2
-        id="agent-domains-heading"
-        className="font-display text-base font-semibold tracking-tight text-foreground"
+    <section aria-labelledby={headingId} className="space-y-4">
+      <h3
+        id={headingId}
+        className="font-display text-sm font-semibold tracking-tight text-foreground"
       >
         Domains
-      </h2>
+      </h3>
 
       {form.authorizedDomains.length > 0 && (
         <ul className="space-y-1.5">
           {form.authorizedDomains.map((domain) => (
             <li
               key={domain}
-              className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-muted px-3.5 py-1.5 sm:min-h-10"
+              className="flex min-h-12 items-center justify-between gap-2 rounded-xl bg-muted px-3.5 py-1.5 sm:min-h-10"
             >
               <span className="min-w-0 truncate font-mono text-sm text-foreground">{domain}</span>
               <span className="shrink-0 text-xs text-muted-foreground">
@@ -606,7 +652,7 @@ export function DomainsSection({
 
       <div className="flex flex-col gap-2 sm:flex-row">
         <Input
-          id="agent-domain-input"
+          id={inputId}
           value={domainDraft}
           disabled={!canManage}
           aria-label="Add domain"
@@ -628,7 +674,7 @@ export function DomainsSection({
           variant="secondary"
           disabled={!canManage || !domainDraft.trim()}
           onClick={onAddDomain}
-          className="min-h-11 shrink-0 gap-1.5 rounded-xl px-4 transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] sm:min-h-9 sm:px-3"
+          className="min-h-11 shrink-0 gap-1.5 rounded-xl px-4 transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 sm:min-h-9 sm:px-3"
         >
           <Plus className="size-4" />
           Add

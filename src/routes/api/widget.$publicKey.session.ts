@@ -24,6 +24,7 @@ import {
 import { normalizeHostnameForMatch } from "@/features/widget/domain";
 import { requireDashboardContext } from "@/lib/auth/dashboard-context";
 import { getDb } from "@/lib/db/client";
+import { checkRateLimits, getTrustedClientIp } from "@/lib/rate-limit/shared";
 
 const metadataSchema = z
   .object({
@@ -68,6 +69,27 @@ export const Route = createFileRoute("/api/widget/$publicKey/session")({
     handlers: {
       OPTIONS: async ({ request }) => widgetPreflightResponse(request),
       POST: async ({ request, params }) => {
+        const clientIp = getTrustedClientIp(request.headers);
+        const rate = await checkRateLimits([
+          { key: `widget-session:ip:${clientIp}`, limit: 120, windowMs: 60_000 },
+          { key: `widget-session:key:${params.publicKey}`, limit: 900, windowMs: 60_000 },
+        ]);
+        if (!rate.allowed) {
+          if (rate.unavailable) {
+            return Response.json(
+              { error: "Rate limiting is temporarily unavailable." },
+              { status: 503, headers: { "Retry-After": "5" } },
+            );
+          }
+          return Response.json(
+            { error: "Too many session requests. Wait a moment before trying again." },
+            {
+              status: 429,
+              headers: { "Retry-After": String(Math.max(1, Math.ceil(rate.retryAfterMs / 1_000))) },
+            },
+          );
+        }
+
         let rawBody: unknown;
         try {
           rawBody = await request.json();

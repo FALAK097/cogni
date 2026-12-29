@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { formatDistanceToNow } from "date-fns";
 import { toast } from "sonner";
 
 import { Loader2, Plug, X } from "@/components/icons";
@@ -20,22 +21,22 @@ import {
   disconnectIntegration,
   saveToolPolicy,
   startIntegrationConnect,
+  testIntegrationConnection,
 } from "@/features/integrations/actions/server-fn";
 import type { ToolPolicyItem } from "@/features/integrations/components/tool-policies-section";
 import {
   integrationDescription,
   integrationIcon,
+  integrationProvider,
 } from "@/features/integrations/components/integration-grid";
 import { cn } from "@/lib/utils";
 
-const TOOL_PROVIDER_BY_SLUG: Record<string, string> = {
-  googlecalendar: "GOOGLE_CALENDAR",
-  gmail: "GMAIL",
-  slack: "SLACK",
-  discordbot: "DISCORD",
-  whatsapp: "WHATSAPP",
-  resend: "RESEND",
-};
+function formatLastChecked(value: string | null) {
+  if (!value) return null;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  return `Checked ${formatDistanceToNow(date, { addSuffix: true })}`;
+}
 
 type PolicyInput = {
   provider: string;
@@ -96,14 +97,32 @@ export function IntegrationDrawer({
       toast.error(error instanceof Error ? error.message : "Could not save policy."),
   });
 
+  const testMutation = useMutation({
+    mutationFn: (toolkit: string) => testIntegrationConnection({ data: { toolkit } }),
+    onSuccess: async (result) => {
+      if (result.ok) {
+        toast.success("Connection healthy.");
+      } else if (result.status === "CONNECTING") {
+        toast("Connection is still in progress.");
+      } else {
+        toast.error(result.lastError ?? "Connection check failed.");
+      }
+      await queryClient.invalidateQueries({ queryKey: ["integrations", "overview"] });
+    },
+    onError: (error) =>
+      toast.error(error instanceof Error ? error.message : "Could not test connection."),
+  });
+
   if (!pack) return null;
 
-  const provider = TOOL_PROVIDER_BY_SLUG[pack.slug];
+  const provider = integrationProvider(pack.slug);
   const packTools = provider ? tools.filter((tool) => tool.provider === provider) : [];
   const connected = pack.status === "CONNECTED";
   const connecting = pack.status === "CONNECTING";
   const failed = pack.status === "ERROR";
-  const busy = connectMutation.isPending || disconnectMutation.isPending;
+  const testing = testMutation.isPending;
+  const busy = connectMutation.isPending || disconnectMutation.isPending || testing;
+  const checkedLabel = formatLastChecked(pack.lastHealthCheckAt);
   const icon = integrationIcon(pack.slug);
 
   function togglePolicy(
@@ -161,12 +180,22 @@ export function IntegrationDrawer({
 
         <div className="space-y-7 px-6 pb-8">
           {failed && (
-            <p
+            <div
               role="alert"
               className="rounded-xl bg-destructive/10 px-3.5 py-3 text-sm text-destructive"
             >
-              {pack.lastError ?? "Connection needs attention."}
-            </p>
+              <p>{pack.lastError ?? "Connection needs attention."}</p>
+              {pack.connectedAccountId && (
+                <button
+                  type="button"
+                  disabled={!isOwner || busy}
+                  onClick={() => testMutation.mutate(pack.slug)}
+                  className="mt-2 inline-flex min-h-11 items-center rounded-lg px-2 text-xs font-semibold text-destructive transition-[background-color,opacity,transform] duration-150 ease-out hover:bg-destructive/10 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none motion-reduce:active:scale-100 sm:min-h-9"
+                >
+                  {testing ? "Testing…" : "Test connection"}
+                </button>
+              )}
+            </div>
           )}
           <section aria-labelledby="connected-accounts-heading">
             <h3
@@ -186,6 +215,9 @@ export function IntegrationDrawer({
                       <span className="size-1.5 rounded-full bg-success" aria-hidden="true" />
                       Connected
                     </p>
+                    {checkedLabel && (
+                      <p className="mt-1 text-[11px] text-muted-foreground">{checkedLabel}</p>
+                    )}
                   </div>
                   <button
                     type="button"
@@ -196,6 +228,14 @@ export function IntegrationDrawer({
                     {disconnectMutation.isPending ? "Disconnecting…" : "Disconnect"}
                   </button>
                 </div>
+                <button
+                  type="button"
+                  disabled={!isOwner || busy}
+                  onClick={() => testMutation.mutate(pack.slug)}
+                  className="mt-2 inline-flex min-h-11 items-center rounded-lg px-2 text-xs font-semibold text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-muted active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none motion-reduce:active:scale-100 sm:min-h-9"
+                >
+                  {testing ? "Testing…" : "Test connection"}
+                </button>
               </div>
             ) : (
               <>
@@ -247,6 +287,11 @@ export function IntegrationDrawer({
               </p>
             ) : (
               <div className="mt-2 space-y-0.5">
+                {!connected && (
+                  <p className="px-3 pb-1 text-xs text-muted-foreground">
+                    Connect to let the agent use these actions.
+                  </p>
+                )}
                 {packTools.map((tool) => {
                   const pending =
                     policyMutation.isPending &&

@@ -42,6 +42,7 @@ import {
   knowledgeGapReview,
   qaPair,
   workspaceWebhook,
+  mcpToken,
 } from "./schema";
 
 export const sessionRelations = relations(session, ({ one }) => ({
@@ -60,6 +61,7 @@ export const userRelations = relations(user, ({ many }) => ({
   knowledgeGapReviews: many(knowledgeGapReview),
   widgetPublications: many(widgetPublication),
   decidedApprovals: many(approvalRequest),
+  mcpTokens: many(mcpToken),
 }));
 
 export const accountRelations = relations(account, ({ one }) => ({
@@ -126,6 +128,7 @@ export const workspaceRelations = relations(workspace, ({ many }) => ({
   qaPairs: many(qaPair),
   workspaceWebhooks: many(workspaceWebhook),
   knowledgeGapReviews: many(knowledgeGapReview),
+  mcpTokens: many(mcpToken),
 }));
 
 export const knowledgeGapReviewRelations = relations(knowledgeGapReview, ({ one }) => ({
@@ -560,5 +563,16 @@ export const workspaceWebhookRelations = relations(workspaceWebhook, ({ one }) =
   workspace: one(workspace, {
     fields: [workspaceWebhook.workspaceId],
     references: [workspace.id],
+  }),
+}));
+
+export const mcpTokenRelations = relations(mcpToken, ({ one }) => ({
+  workspace: one(workspace, {
+    fields: [mcpToken.workspaceId],
+    references: [workspace.id],
+  }),
+  createdByUser: one(user, {
+    fields: [mcpToken.createdByUserId],
+    references: [user.id],
   }),
 }));

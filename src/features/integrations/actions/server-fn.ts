@@ -16,6 +16,7 @@ import {
   createComposioClient,
   getComposioProviderKeyBySlug,
   getComposioToolkitSlug,
+  getIntegrationProviderCandidates,
   getOrCreateAuthConfig,
   parseComposioIntegrationConfig,
 } from "@/features/integrations/server/composio-connections";
@@ -46,21 +47,13 @@ const CURATED_PACKS: readonly CuratedPack[] = [
   { slug: "discordbot", name: "Discord", category: "universal" },
   { slug: "whatsapp", name: "WhatsApp", category: "universal" },
   { slug: "googlesheets", name: "Google Sheets", category: "universal" },
-  { slug: "googleforms", name: "Google Forms", category: "universal" },
   { slug: "resend", name: "Resend", category: "universal" },
-  { slug: "loops", name: "Loops", category: "universal" },
   { slug: "hubspot", name: "HubSpot", category: "universal" },
   { slug: "notion", name: "Notion", category: "universal" },
   { slug: "airtable", name: "Airtable", category: "universal" },
   { slug: "linear", name: "Linear", category: "universal" },
   { slug: "typeform", name: "Typeform", category: "universal" },
-  { slug: "tally", name: "Tally", category: "universal" },
-  { slug: "jotform", name: "Jotform", category: "universal" },
-  { slug: "fillout", name: "Fillout", category: "universal" },
   { slug: "cal", name: "Cal.com", category: "universal" },
-  { slug: "jobber", name: "Jobber", category: "field-service" },
-  { slug: "housecall_pro", name: "Housecall Pro", category: "field-service" },
-  { slug: "servicetitan", name: "ServiceTitan", category: "field-service" },
 ];
 
 const TOOLKIT_SLUG_PATTERN = /^[a-z0-9_][a-z0-9._-]{0,99}$/;
@@ -169,6 +162,7 @@ export type IntegrationPackRow = {
   connectedAccountId: string | null;
   connectedAt: string | null;
   lastError: string | null;
+  lastHealthCheckAt: string | null;
 };
 
 export type IntegrationActionRow = {
@@ -220,7 +214,10 @@ export const listIntegrations = createServerFn({ method: "GET" }).handler(async 
   const packs: IntegrationPackRow[] = await Promise.all(
     CURATED_PACKS.map(async (pack) => {
       const resolved = resolveToolkitSlug(pack.slug);
-      const row = rowByProvider.get(resolved.providerKey);
+      const row =
+        getIntegrationProviderCandidates(resolved.providerKey)
+          .map((providerKey) => rowByProvider.get(providerKey))
+          .find((candidate) => candidate !== undefined) ?? null;
       if (!row) {
         return {
           slug: pack.slug,
@@ -233,11 +230,13 @@ export const listIntegrations = createServerFn({ method: "GET" }).handler(async 
           connectedAccountId: null,
           connectedAt: null,
           lastError: null,
+          lastHealthCheckAt: null,
         };
       }
 
       let status = row.status;
       let lastError = row.lastError;
+      let lastHealthCheckAt = row.lastHealthCheckAt;
       const shouldVerify =
         Boolean(composio) &&
         Boolean(row.connectedAccountId) &&
@@ -245,6 +244,8 @@ export const listIntegrations = createServerFn({ method: "GET" }).handler(async 
         status !== "DISCONNECTING";
 
       if (shouldVerify && composio && row.connectedAccountId) {
+        const now = new Date().toISOString();
+        lastHealthCheckAt = now;
         try {
           const account = await composio.connectedAccounts.get(row.connectedAccountId, {
             signal: AbortSignal.timeout(4_000),
@@ -267,21 +268,18 @@ export const listIntegrations = createServerFn({ method: "GET" }).handler(async 
           lastError = "Could not verify the provider connection.";
         }
 
-        if (status !== row.status) {
-          const now = new Date().toISOString();
-          await db
-            .update(integrationTable)
-            .set({
-              status,
-              lastError,
-              lastHealthCheckAt: now,
-              updatedAt: now,
-            })
-            .where(
-              and(eq(integrationTable.id, row.id), eq(integrationTable.workspaceId, workspace.id)),
-            )
-            .catch(() => undefined);
-        }
+        await db
+          .update(integrationTable)
+          .set({
+            status,
+            lastError,
+            lastHealthCheckAt: now,
+            updatedAt: now,
+          })
+          .where(
+            and(eq(integrationTable.id, row.id), eq(integrationTable.workspaceId, workspace.id)),
+          )
+          .catch(() => undefined);
       }
 
       return {
@@ -295,6 +293,7 @@ export const listIntegrations = createServerFn({ method: "GET" }).handler(async 
         connectedAccountId: row.connectedAccountId,
         connectedAt: row.updatedAt,
         lastError,
+        lastHealthCheckAt,
       };
     }),
   );
@@ -346,8 +345,11 @@ export const startIntegrationConnect = createServerFn({ method: "POST" })
     const composio = createComposioClient();
 
     const existing = await db.query.integration.findFirst({
-      where: (fields, { and: andOp, eq: eqOp }) =>
-        andOp(eqOp(fields.workspaceId, workspace.id), eqOp(fields.provider, resolved.providerKey)),
+      where: (fields, { and: andOp, eq: eqOp, inArray: inArrayOp }) =>
+        andOp(
+          eqOp(fields.workspaceId, workspace.id),
+          inArrayOp(fields.provider, getIntegrationProviderCandidates(resolved.providerKey)),
+        ),
     });
     if (existing?.status === "DISCONNECTING") {
       throw new Error("This connection is being removed. Retry shortly.");
@@ -515,8 +517,11 @@ export const disconnectIntegration = createServerFn({ method: "POST" })
 
     const resolved = resolveToolkitSlug(data.toolkit);
     const existing = await db.query.integration.findFirst({
-      where: (fields, { and: andOp, eq: eqOp }) =>
-        andOp(eqOp(fields.workspaceId, workspace.id), eqOp(fields.provider, resolved.providerKey)),
+      where: (fields, { and: andOp, eq: eqOp, inArray: inArrayOp }) =>
+        andOp(
+          eqOp(fields.workspaceId, workspace.id),
+          inArrayOp(fields.provider, getIntegrationProviderCandidates(resolved.providerKey)),
+        ),
     });
     if (!existing) return { ok: true, alreadyDisconnected: true };
 
@@ -553,6 +558,75 @@ export const disconnectIntegration = createServerFn({ method: "POST" })
       );
 
     return { ok: true, alreadyDisconnected: false };
+  });
+
+export const testIntegrationConnection = createServerFn({ method: "POST" })
+  .validator(z.object({ toolkit: z.string().trim().min(1).max(100) }))
+  .handler(async ({ data }) => {
+    const ctx = await requireDashboardContext();
+    const { db, workspace, membership } = ctx;
+    requireOwner(membership.role);
+
+    if (!env.COMPOSIO_API_KEY) {
+      throw new Error("Composio is not configured.");
+    }
+
+    const resolved = resolveToolkitSlug(data.toolkit);
+    const existing = await db.query.integration.findFirst({
+      where: (fields, { and: andOp, eq: eqOp, inArray: inArrayOp }) =>
+        andOp(
+          eqOp(fields.workspaceId, workspace.id),
+          inArrayOp(fields.provider, getIntegrationProviderCandidates(resolved.providerKey)),
+        ),
+    });
+    if (!existing?.connectedAccountId) {
+      throw new Error("Connect this app first.");
+    }
+
+    const composio = createComposioClient();
+    const checkedAt = new Date().toISOString();
+    let status = "ERROR";
+    let lastError: string | null = null;
+    let accountStatus: string | null = null;
+
+    try {
+      const account = await composio.connectedAccounts.get(existing.connectedAccountId, {
+        signal: AbortSignal.timeout(8_000),
+      });
+      accountStatus = account.status;
+      if (account.toolkit.slug !== resolved.toolkit) {
+        status = "ERROR";
+        lastError = "Connected account toolkit does not match this app.";
+      } else if (account.status === "ACTIVE") {
+        status = "CONNECTED";
+        lastError = null;
+      } else if (account.status === "INITIATED" || account.status === "INITIALIZING") {
+        status = "CONNECTING";
+        lastError = null;
+      } else {
+        status = "ERROR";
+        lastError = `Provider connection is ${String(account.status).toLowerCase()}.`;
+      }
+    } catch (error) {
+      status = "ERROR";
+      lastError = isConnectedAccountNotFound(error)
+        ? "Connected account was not found. Reconnect this app."
+        : "Could not verify the provider connection.";
+    }
+
+    await db
+      .update(integrationTable)
+      .set({
+        status,
+        lastError,
+        lastHealthCheckAt: checkedAt,
+        updatedAt: checkedAt,
+      })
+      .where(
+        and(eq(integrationTable.id, existing.id), eq(integrationTable.workspaceId, workspace.id)),
+      );
+
+    return { ok: status === "CONNECTED", status, lastError, checkedAt, accountStatus };
   });
 
 // ---------------------------------------------------------------------------

@@ -6,11 +6,19 @@ import { env } from "@/lib/env/server";
 export const COMPOSIO_TOOLKITS = {
   GMAIL: "gmail",
   GOOGLE_CALENDAR: "googlecalendar",
+  GOOGLE_SHEETS: "googlesheets",
   SLACK: "slack",
   DISCORD: "discordbot",
   GCHAT: "google_chat",
   WHATSAPP: "whatsapp",
   TEAMS: "microsoft_teams",
+  HUBSPOT: "hubspot",
+  NOTION: "notion",
+  AIRTABLE: "airtable",
+  LINEAR: "linear",
+  RESEND: "resend",
+  TYPEFORM: "typeform",
+  CAL: "cal",
 } as const;
 
 export type ComposioProvider = keyof typeof COMPOSIO_TOOLKITS;
@@ -18,11 +26,19 @@ export type ComposioProvider = keyof typeof COMPOSIO_TOOLKITS;
 export const COMPOSIO_PROVIDER_SLUGS: Record<ComposioProvider, string> = {
   GMAIL: "gmail",
   GOOGLE_CALENDAR: "google-calendar",
+  GOOGLE_SHEETS: "google-sheets",
   SLACK: "slack",
   DISCORD: "discord",
   GCHAT: "google-chat",
   WHATSAPP: "whatsapp",
   TEAMS: "microsoft-teams",
+  HUBSPOT: "hubspot",
+  NOTION: "notion",
+  AIRTABLE: "airtable",
+  LINEAR: "linear",
+  RESEND: "resend",
+  TYPEFORM: "typeform",
+  CAL: "cal",
 };
 
 export const COMPOSIO_PROVIDER_PREFIX = "COMPOSIO:";
@@ -98,6 +114,18 @@ export function getComposioIntegrationSlug(provider: string): string | null {
   return toolkitSlug ? `${COMPOSIO_CATALOG_SLUG_PREFIX}${toolkitSlug}` : null;
 }
 
+/**
+ * Older rows stored generic toolkits as `COMPOSIO:<toolkit>`. Lookups include
+ * both keys so existing connections keep resolving after a provider becomes
+ * a first-class curated integration.
+ */
+export function getIntegrationProviderCandidates(provider: string): string[] {
+  const toolkit = getComposioToolkitSlug(provider);
+  if (!toolkit) return [provider];
+  const legacy = `${COMPOSIO_PROVIDER_PREFIX}${toolkit}`;
+  return legacy === provider ? [provider] : [provider, legacy];
+}
+
 export function createComposioClient() {
   if (!env.COMPOSIO_API_KEY) {
     throw new Error("Composio is not configured. Add COMPOSIO_API_KEY to the server environment.");
@@ -107,10 +135,9 @@ export function createComposioClient() {
 
 export async function getOrCreateAuthConfig(composio: Composio, toolkit: string) {
   const usesCustomGoogleAuth = toolkit === COMPOSIO_TOOLKITS.GCHAT;
-  const usesCustomDiscordBotAuth = toolkit === COMPOSIO_TOOLKITS.DISCORD;
   const existing = await composio.authConfigs.list({
     toolkit,
-    isComposioManaged: !usesCustomGoogleAuth && !usesCustomDiscordBotAuth,
+    isComposioManaged: !usesCustomGoogleAuth,
     showDisabled: false,
     limit: 1,
   });

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { and, eq, gte, inArray } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 
 import { chunkMarkdownDocument } from "@/features/knowledge/server/chunk";
 import { extractDocumentContent } from "@/features/knowledge/server/extract";
@@ -10,7 +10,7 @@ import {
 import { hashSourceContent } from "@/features/knowledge/server/source-revisions";
 import { synthesizeContractorAgent } from "@/features/onboarding/server/agent-synthesizer";
 import { extractSiteBrand } from "@/features/onboarding/server/brand-extractor";
-import { crawlContractorWebsite } from "@/features/onboarding/server/site-crawler";
+import { crawlContractorWebsiteWithReport } from "@/features/onboarding/server/site-crawler";
 import { DEFAULT_OPENAI_MODEL } from "@/lib/ai/providers";
 import type { Db } from "@/lib/db/client";
 import {
@@ -43,11 +43,14 @@ export type OnboardingProgressState = {
   chunksIndexed: number;
   qaPairsCreated: number;
   demoSlug: string | null;
+  warnings?: string[];
+  filesIndexed?: number;
 };
 
 export type StepRunner = <T>(name: string, fn: () => Promise<T>) => Promise<T>;
 
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1_000;
+const MAX_CRAWL_PAGES = 20;
 
 function inferUploadSourceType(storageKey: string): {
   sourceType: "PDF" | "DOCX" | "TXT";
@@ -117,25 +120,14 @@ export async function executeOnboardingPipeline({
     throw new Error("Workspace not found for onboarding.");
   }
 
-  const [workflowRunRow] = await db
-    .select({ startedAt: workflowRunTable.startedAt })
-    .from(workflowRunTable)
-    .where(
-      and(eq(workflowRunTable.id, workflowRunId), eq(workflowRunTable.workspaceId, workspaceId)),
-    )
-    .limit(1);
-  const runStartedAt = workflowRunRow?.startedAt ?? new Date().toISOString();
+  // Owner edits are preserved across retries and re-onboarding runs. Checking all
+  // workspace history (not just events after this run started) prevents a retry
+  // or rerun from overwriting customizations the owner saved after an earlier run.
   const collectOwnerFields = async (types: string[]) => {
     const rows = await db
       .select({ payload: domainEvent.payload })
       .from(domainEvent)
-      .where(
-        and(
-          eq(domainEvent.workspaceId, workspaceId),
-          inArray(domainEvent.type, types),
-          gte(domainEvent.createdAt, runStartedAt),
-        ),
-      );
+      .where(and(eq(domainEvent.workspaceId, workspaceId), inArray(domainEvent.type, types)));
     const fields = new Set<string>();
     for (const row of rows) {
       try {
@@ -164,13 +156,37 @@ export async function executeOnboardingPipeline({
     chunksIndexed: 0,
     qaPairsCreated: 0,
     demoSlug: existingWorkspace.demoSlug,
+    warnings: [],
+    filesIndexed: 0,
+  };
+
+  const persistRunning = async () => {
+    try {
+      await persistProgress(db, workspaceId, workflowRunId, progress, "RUNNING");
+    } catch {
+      // Progress updates are best-effort and should never fail the build.
+    }
+  };
+
+  const runPipelineStep = async <T>(
+    name: string,
+    label: string,
+    fn: () => Promise<T>,
+  ): Promise<T> => {
+    try {
+      return await runStep(name, fn);
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : "Unexpected error.";
+      const message = detail.startsWith(`${label} failed`) ? detail : `${label} failed: ${detail}`;
+      throw new Error(message);
+    }
   };
 
   try {
     await persistProgress(db, workspaceId, workflowRunId, progress, "RUNNING");
 
     // Step 1: Extract brand
-    const brand = await runStep("extract-brand", async () => {
+    const brand = await runPipelineStep("extract-brand", "Brand scan", async () => {
       const extracted = await extractSiteBrand(websiteUrl);
       const nowIso = new Date().toISOString();
       const ownerEditedWorkspace = await hasOwnerActivity(["workspace.profile_updated"]);
@@ -218,16 +234,29 @@ export async function executeOnboardingPipeline({
       return extracted;
     });
 
+    if (!brand.reachable) {
+      progress.warnings = [
+        ...(progress.warnings ?? []),
+        "We couldn't load the website homepage directly. Continuing with any content we can reach.",
+      ];
+    }
+
     // Step 2: Crawl website + extract optional R2 files
     progress.currentStep = "crawl-site";
     progress.stepIndex = 2;
     progress.label = "Crawling site pages";
     await persistProgress(db, workspaceId, workflowRunId, progress, "RUNNING");
 
-    const crawlResult = await runStep("crawl-site", async () => {
-      const pages = await crawlContractorWebsite(brand.websiteUrl, {
-        maxPages: 12,
+    const crawlResult = await runPipelineStep("crawl-site", "Site crawl", async () => {
+      const report = await crawlContractorWebsiteWithReport(brand.websiteUrl, {
+        maxPages: MAX_CRAWL_PAGES,
         homepageHtml: brand.homepageHtml,
+        onProgress: async (info) => {
+          if (info.pagesCrawled > progress.pagesCrawled) {
+            progress.pagesCrawled = info.pagesCrawled;
+            await persistRunning();
+          }
+        },
       });
 
       const uploadedTexts: {
@@ -237,8 +266,11 @@ export async function executeOnboardingPipeline({
         sourceType: string;
         mimeType: string;
       }[] = [];
+      const uploadWarnings: string[] = [];
+
       for (const storageKey of uploadedFileKeys) {
         if (!storageKey.startsWith(`${workspaceId}/`)) continue;
+        const title = titleFromStorageKey(storageKey);
         const { sourceType, mimeType } = inferUploadSourceType(storageKey);
         try {
           const extracted = await extractDocumentContent({
@@ -246,24 +278,33 @@ export async function executeOnboardingPipeline({
             storageKey,
             mimeType,
           });
-          if (extracted.text.trim()) {
-            uploadedTexts.push({
-              storageKey,
-              title: titleFromStorageKey(storageKey),
-              text: extracted.text.trim(),
-              sourceType,
-              mimeType,
-            });
+          const text = extracted.text.trim();
+          if (!text) {
+            uploadWarnings.push(`${title}: no readable text found.`);
+            continue;
           }
+          uploadedTexts.push({
+            storageKey,
+            title,
+            text,
+            sourceType,
+            mimeType,
+          });
         } catch {
-          // Skip unreadable optional files without breaking onboarding.
+          uploadWarnings.push(`${title}: couldn't be read.`);
         }
       }
 
-      return { pages, uploadedTexts };
+      return {
+        pages: report.pages,
+        uploadedTexts,
+        warnings: [...report.warnings, ...uploadWarnings],
+      };
     });
 
     progress.pagesCrawled = crawlResult.pages.length;
+    progress.filesIndexed = crawlResult.uploadedTexts.length;
+    progress.warnings = [...(progress.warnings ?? []), ...crawlResult.warnings];
 
     // Step 3: Index crawled pages & uploads into D1 chunks + FTS5 + Vectorize
     progress.currentStep = "index-knowledge";
@@ -271,155 +312,214 @@ export async function executeOnboardingPipeline({
     progress.label = "Indexing knowledge";
     await persistProgress(db, workspaceId, workflowRunId, progress, "RUNNING");
 
-    const totalChunksIndexed = await runStep("index-knowledge", async () => {
-      const now = new Date();
-      const nowIso = now.toISOString();
-      const nextSyncIso = new Date(now.getTime() + SEVEN_DAYS_MS).toISOString();
-      let chunkCount = 0;
+    const totalChunksIndexed = await runPipelineStep(
+      "index-knowledge",
+      "Knowledge indexing",
+      async () => {
+        const now = new Date();
+        const nowIso = now.toISOString();
+        const nextSyncIso = new Date(now.getTime() + SEVEN_DAYS_MS).toISOString();
+        let chunkCount = 0;
 
-      const itemsToIndex = [
-        ...crawlResult.pages.map((page) => ({
-          sourceType: "URL" as const,
-          sourceUrl: page.url,
-          storageKey: null as string | null,
-          mimeType: "text/markdown",
-          title: page.title || brand.businessName,
-          content: page.markdown,
-          syncIntervalHours: 168 as number | null,
-        })),
-        ...crawlResult.uploadedTexts.map((upload) => ({
-          sourceType: upload.sourceType,
-          sourceUrl: null as string | null,
-          storageKey: upload.storageKey,
-          mimeType: upload.mimeType,
-          title: upload.title,
-          content: upload.text,
-          syncIntervalHours: null as number | null,
-        })),
-      ];
+        const reportIndexProgress = async () => {
+          if (chunkCount > progress.chunksIndexed) {
+            progress.chunksIndexed = chunkCount;
+            await persistRunning();
+          }
+        };
 
-      for (const item of itemsToIndex) {
-        const chunks = chunkMarkdownDocument(item.content, {
-          title: item.title,
-          sourceUrl: item.sourceUrl,
-        });
-        if (chunks.length === 0) continue;
+        const itemsToIndex = [
+          ...crawlResult.pages.map((page) => ({
+            sourceType: "URL" as const,
+            sourceUrl: page.url,
+            storageKey: null as string | null,
+            mimeType: "text/markdown",
+            title: page.title || brand.businessName,
+            content: page.markdown,
+            syncIntervalHours: 168 as number | null,
+          })),
+          ...crawlResult.uploadedTexts.map((upload) => ({
+            sourceType: upload.sourceType,
+            sourceUrl: null as string | null,
+            storageKey: upload.storageKey,
+            mimeType: upload.mimeType,
+            title: upload.title,
+            content: upload.text,
+            syncIntervalHours: null as number | null,
+          })),
+        ];
 
-        const existingDoc = item.sourceUrl
-          ? await db.query.document.findFirst({
-              where: (fields, { and: andOp, eq: eqOp }) =>
-                andOp(
-                  eqOp(fields.workspaceId, workspaceId),
-                  eqOp(fields.sourceUrl, item.sourceUrl!),
-                ),
-              columns: { id: true },
-            })
-          : undefined;
-
-        const docId = existingDoc?.id ?? randomUUID();
-        if (existingDoc) {
-          await db
-            .update(documentTable)
-            .set({
-              title: item.title,
-              status: "READY",
-              errorMessage: null,
-              syncIntervalHours: item.syncIntervalHours,
-              lastSyncedAt: nowIso,
-              nextSyncAt: item.syncIntervalHours ? nextSyncIso : null,
-              pageCount: 1,
-              updatedAt: nowIso,
-            })
-            .where(and(eq(documentTable.id, docId), eq(documentTable.workspaceId, workspaceId)));
-        } else {
-          await db.insert(documentTable).values({
-            id: docId,
-            workspaceId,
+        for (const item of itemsToIndex) {
+          const chunks = chunkMarkdownDocument(item.content, {
             title: item.title,
-            sourceType: item.sourceType,
             sourceUrl: item.sourceUrl,
-            storageKey: item.storageKey,
-            mimeType: item.mimeType,
+          });
+          if (chunks.length === 0) continue;
+
+          const existingDoc = await db.query.document.findFirst({
+            where: (fields, { and: andOp, eq: eqOp }) =>
+              andOp(
+                eqOp(fields.workspaceId, workspaceId),
+                item.sourceUrl
+                  ? eqOp(fields.sourceUrl, item.sourceUrl)
+                  : eqOp(fields.storageKey, item.storageKey ?? ""),
+              ),
+            columns: { id: true },
+          });
+
+          const docId = existingDoc?.id ?? randomUUID();
+          const existingRevs = existingDoc
+            ? await db
+                .select({
+                  revisionNumber: documentRevision.revisionNumber,
+                  contentSha256: documentRevision.contentSha256,
+                  status: documentRevision.status,
+                })
+                .from(documentRevision)
+                .where(
+                  and(
+                    eq(documentRevision.workspaceId, workspaceId),
+                    eq(documentRevision.documentId, docId),
+                  ),
+                )
+            : [];
+          const existingChunkRows = existingDoc
+            ? await db
+                .select({
+                  id: documentChunkTable.id,
+                  content: documentChunkTable.content,
+                  position: documentChunkTable.position,
+                })
+                .from(documentChunkTable)
+                .where(eq(documentChunkTable.documentId, docId))
+                .orderBy(documentChunkTable.position)
+            : [];
+          const currentRev = existingRevs.find((row) => row.status === "CURRENT");
+          const sha = hashSourceContent(item.content);
+          const unchanged =
+            Boolean(existingDoc) &&
+            currentRev?.contentSha256 === sha &&
+            existingChunkRows.length > 0 &&
+            existingChunkRows.length === chunks.length &&
+            existingChunkRows.every((row, index) => row.content === chunks[index]);
+
+          const docMetadataUpdate = {
+            title: item.title,
             status: "READY",
+            errorMessage: null,
             syncIntervalHours: item.syncIntervalHours,
             lastSyncedAt: nowIso,
             nextSyncAt: item.syncIntervalHours ? nextSyncIso : null,
             pageCount: 1,
-            createdAt: nowIso,
             updatedAt: nowIso,
+          };
+
+          if (unchanged && existingDoc) {
+            await db
+              .update(documentTable)
+              .set(docMetadataUpdate)
+              .where(and(eq(documentTable.id, docId), eq(documentTable.workspaceId, workspaceId)));
+
+            await syncDocumentHybridIndex(db, {
+              workspaceId,
+              documentId: docId,
+              title: item.title,
+              sourceUrl: item.sourceUrl,
+              chunks: existingChunkRows.map((c) => ({ id: c.id, content: c.content })),
+              obsoleteChunkIds: [],
+            });
+
+            chunkCount += existingChunkRows.length;
+            await reportIndexProgress();
+            continue;
+          }
+
+          if (existingDoc) {
+            await db
+              .update(documentTable)
+              .set({
+                ...docMetadataUpdate,
+                sourceType: item.sourceType,
+                mimeType: item.mimeType,
+                storageKey: item.storageKey,
+              })
+              .where(and(eq(documentTable.id, docId), eq(documentTable.workspaceId, workspaceId)));
+          } else {
+            await db.insert(documentTable).values({
+              id: docId,
+              workspaceId,
+              title: item.title,
+              sourceType: item.sourceType,
+              sourceUrl: item.sourceUrl,
+              storageKey: item.storageKey,
+              mimeType: item.mimeType,
+              status: "READY",
+              syncIntervalHours: item.syncIntervalHours,
+              lastSyncedAt: nowIso,
+              nextSyncAt: item.syncIntervalHours ? nextSyncIso : null,
+              pageCount: 1,
+              createdAt: nowIso,
+              updatedAt: nowIso,
+            });
+          }
+
+          const obsoleteChunkIds = existingChunkRows.map((row) => row.id);
+          if (obsoleteChunkIds.length > 0) {
+            await db.delete(documentChunkTable).where(eq(documentChunkTable.documentId, docId));
+          }
+
+          const chunkRows = chunks.map((content, position) => ({
+            id: randomUUID(),
+            documentId: docId,
+            content,
+            position,
+          }));
+
+          for (const batch of chunkArray(chunkRows, 20)) {
+            await db.insert(documentChunkTable).values(batch);
+          }
+
+          await db
+            .update(documentRevision)
+            .set({ status: "SUPERSEDED", retiredAt: nowIso })
+            .where(
+              and(
+                eq(documentRevision.workspaceId, workspaceId),
+                eq(documentRevision.documentId, docId),
+                eq(documentRevision.status, "CURRENT"),
+              ),
+            );
+
+          const maxRev = existingRevs.reduce((max, row) => Math.max(max, row.revisionNumber), 0);
+
+          await db.insert(documentRevision).values({
+            id: randomUUID(),
+            workspaceId,
+            documentId: docId,
+            revisionNumber: maxRev + 1,
+            contentSha256: sha,
+            sourceType: item.sourceType,
+            providerItemKey: `${docId}.md`,
+            status: "CURRENT",
+            createdAt: nowIso,
           });
+
+          await syncDocumentHybridIndex(db, {
+            workspaceId,
+            documentId: docId,
+            title: item.title,
+            sourceUrl: item.sourceUrl,
+            chunks: chunkRows.map((c) => ({ id: c.id, content: c.content })),
+            obsoleteChunkIds,
+          });
+
+          chunkCount += chunkRows.length;
+          await reportIndexProgress();
         }
 
-        const previousChunks = await db
-          .select({ id: documentChunkTable.id })
-          .from(documentChunkTable)
-          .where(eq(documentChunkTable.documentId, docId));
-        const obsoleteChunkIds = previousChunks.map((row) => row.id);
-
-        if (obsoleteChunkIds.length > 0) {
-          await db.delete(documentChunkTable).where(eq(documentChunkTable.documentId, docId));
-        }
-
-        const chunkRows = chunks.map((content, position) => ({
-          id: randomUUID(),
-          documentId: docId,
-          content,
-          position,
-        }));
-
-        for (const batch of chunkArray(chunkRows, 20)) {
-          await db.insert(documentChunkTable).values(batch);
-        }
-
-        const sha = hashSourceContent(item.content);
-        await db
-          .update(documentRevision)
-          .set({ status: "SUPERSEDED", retiredAt: nowIso })
-          .where(
-            and(
-              eq(documentRevision.workspaceId, workspaceId),
-              eq(documentRevision.documentId, docId),
-              eq(documentRevision.status, "CURRENT"),
-            ),
-          );
-
-        const existingRevs = await db
-          .select({ revisionNumber: documentRevision.revisionNumber })
-          .from(documentRevision)
-          .where(
-            and(
-              eq(documentRevision.workspaceId, workspaceId),
-              eq(documentRevision.documentId, docId),
-            ),
-          );
-        const maxRev = existingRevs.reduce((max, row) => Math.max(max, row.revisionNumber), 0);
-
-        await db.insert(documentRevision).values({
-          id: randomUUID(),
-          workspaceId,
-          documentId: docId,
-          revisionNumber: maxRev + 1,
-          contentSha256: sha,
-          sourceType: item.sourceType,
-          providerItemKey: `${docId}.md`,
-          status: "CURRENT",
-          createdAt: nowIso,
-        });
-
-        await syncDocumentHybridIndex(db, {
-          workspaceId,
-          documentId: docId,
-          title: item.title,
-          sourceUrl: item.sourceUrl,
-          chunks: chunkRows.map((c) => ({ id: c.id, content: c.content })),
-          obsoleteChunkIds,
-        });
-
-        chunkCount += chunkRows.length;
-      }
-
-      return chunkCount;
-    });
+        return chunkCount;
+      },
+    );
 
     progress.chunksIndexed = totalChunksIndexed;
 
@@ -429,7 +529,7 @@ export async function executeOnboardingPipeline({
     progress.label = "Configuring agent";
     await persistProgress(db, workspaceId, workflowRunId, progress, "RUNNING");
 
-    const qaPairsCreated = await runStep("synthesize-agent", async () => {
+    const qaPairsCreated = await runPipelineStep("synthesize-agent", "Agent setup", async () => {
       const synthesis = await synthesizeContractorAgent({
         brand,
         pages: crawlResult.pages,
@@ -488,11 +588,44 @@ export async function executeOnboardingPipeline({
       }
 
       const existingQa = await db
-        .select({ id: qaPairTable.id, question: qaPairTable.question, answer: qaPairTable.answer })
+        .select({
+          id: qaPairTable.id,
+          question: qaPairTable.question,
+          answer: qaPairTable.answer,
+          category: qaPairTable.category,
+          enabled: qaPairTable.enabled,
+        })
         .from(qaPairTable)
         .where(eq(qaPairTable.workspaceId, workspaceId));
 
       if (ownerEditedQa) {
+        return existingQa.length;
+      }
+
+      const seenQuestions = new Set<string>();
+      const generatedQaPairs = synthesis.qaPairs
+        .map((qa) => ({
+          question: qa.question.trim(),
+          answer: qa.answer.trim(),
+          category: qa.category.toUpperCase(),
+        }))
+        .filter((qa) => {
+          const key = qa.question.toLowerCase();
+          if (seenQuestions.has(key)) return false;
+          seenQuestions.add(key);
+          return true;
+        });
+
+      const existingKey = existingQa
+        .map((qa) => `${qa.question}\u0000${qa.answer}\u0000${qa.category}\u0000${qa.enabled}`)
+        .sort()
+        .join("\u0001");
+      const generatedKey = generatedQaPairs
+        .map((qa) => `${qa.question}\u0000${qa.answer}\u0000${qa.category}\u0000true`)
+        .sort()
+        .join("\u0001");
+
+      if (existingQa.length > 0 && existingKey === generatedKey) {
         return existingQa.length;
       }
 
@@ -509,14 +642,14 @@ export async function executeOnboardingPipeline({
         await db.delete(qaPairTable).where(eq(qaPairTable.workspaceId, workspaceId));
       }
 
-      for (const qa of synthesis.qaPairs) {
+      for (const qa of generatedQaPairs) {
         const qaId = randomUUID();
         await db.insert(qaPairTable).values({
           id: qaId,
           workspaceId,
           question: qa.question,
           answer: qa.answer,
-          category: qa.category.toUpperCase(),
+          category: qa.category,
           enabled: true,
           createdAt: nowIso,
           updatedAt: nowIso,
@@ -530,7 +663,7 @@ export async function executeOnboardingPipeline({
         });
       }
 
-      return synthesis.qaPairs.length;
+      return generatedQaPairs.length;
     });
 
     progress.qaPairsCreated = qaPairsCreated;
@@ -540,7 +673,7 @@ export async function executeOnboardingPipeline({
     progress.stepIndex = 5;
     progress.label = "Finishing up";
 
-    await runStep("finalize-demo", async () => {
+    await runPipelineStep("finalize-demo", "Finalize", async () => {
       await persistProgress(db, workspaceId, workflowRunId, progress, "COMPLETED", null);
       await emitDomainEvent({
         db,
@@ -551,6 +684,8 @@ export async function executeOnboardingPipeline({
           pagesCrawled: progress.pagesCrawled,
           chunksIndexed: progress.chunksIndexed,
           qaPairsCreated: progress.qaPairsCreated,
+          filesIndexed: progress.filesIndexed ?? 0,
+          warnings: progress.warnings ?? [],
         },
       });
     });

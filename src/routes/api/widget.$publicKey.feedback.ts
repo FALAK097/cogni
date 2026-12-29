@@ -9,6 +9,7 @@ import {
 import { validateEmbedOrigin } from "@/features/widget/server/widget-service";
 import { getRequestOrigin, widgetPreflightResponse } from "@/features/widget/server/widget-utils";
 import { getDb } from "@/lib/db/client";
+import { checkRateLimits, getTrustedClientIp } from "@/lib/rate-limit/shared";
 
 const feedbackSchema = z.object({
   messageId: z.string().min(1).max(120),
@@ -22,6 +23,28 @@ export const Route = createFileRoute("/api/widget/$publicKey/feedback")({
     handlers: {
       OPTIONS: async ({ request }) => widgetPreflightResponse(request),
       POST: async ({ request, params }) => {
+        const { publicKey } = params;
+        const clientIp = getTrustedClientIp(request.headers);
+        const rate = await checkRateLimits([
+          { key: `widget-feedback:ip:${clientIp}`, limit: 30, windowMs: 60_000 },
+          { key: `widget-feedback:key:${publicKey}`, limit: 120, windowMs: 60_000 },
+        ]);
+        if (!rate.allowed) {
+          if (rate.unavailable) {
+            return Response.json(
+              { error: "Rate limiting is temporarily unavailable." },
+              { status: 503, headers: { "Retry-After": "5" } },
+            );
+          }
+          return Response.json(
+            { error: "Too many requests. Wait a moment before trying again." },
+            {
+              status: 429,
+              headers: { "Retry-After": String(Math.max(1, Math.ceil(rate.retryAfterMs / 1_000))) },
+            },
+          );
+        }
+
         let raw: unknown;
         try {
           raw = await request.json();
@@ -33,7 +56,6 @@ export const Route = createFileRoute("/api/widget/$publicKey/feedback")({
           return Response.json({ error: "Invalid feedback payload." }, { status: 400 });
         }
 
-        const { publicKey } = params;
         const body = parsed.data;
         const db = getDb();
         const hostname = request.headers.get("x-widget-hostname") ?? null;

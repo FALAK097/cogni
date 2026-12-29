@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { getAuth } from "@/lib/auth/server";
 import { getDb } from "@/lib/db/client";
-import { readObject } from "@/lib/storage/index";
+import { parseAttachmentPath, readObject, verifyStorageKeySignature } from "@/lib/storage/index";
 
 const contentTypes: Record<string, string> = {
   png: "image/png",
@@ -17,15 +18,10 @@ export const Route = createFileRoute("/api/files/$")({
   server: {
     handlers: {
       GET: async ({ request }) => {
-        const pathname = new URL(request.url).pathname;
-        const prefix = "/api/files/";
-        if (!pathname.startsWith(prefix)) return new Response("Not found", { status: 404 });
-        let storageKey: string;
-        try {
-          storageKey = decodeURIComponent(pathname.slice(prefix.length));
-        } catch {
-          return new Response("Invalid path", { status: 400 });
-        }
+        const url = new URL(request.url);
+        const parsedPath = parseAttachmentPath(url.pathname);
+        if (!parsedPath) return new Response("Invalid path", { status: 400 });
+        const storageKey = parsedPath.storageKey;
         if (
           !storageKey ||
           storageKey.includes("..") ||
@@ -36,11 +32,36 @@ export const Route = createFileRoute("/api/files/$")({
           return new Response("Invalid path", { status: 400 });
         }
 
+        const signature = parsedPath.signature ?? url.searchParams.get("sig");
+        const signedValid = signature ? verifyStorageKeySignature(storageKey, signature) : false;
+
+        let sessionUserId: string | null = null;
+        if (!signedValid) {
+          try {
+            const session = await getAuth().api.getSession({ headers: request.headers });
+            sessionUserId = session?.user.id ?? null;
+          } catch {
+            sessionUserId = null;
+          }
+          if (!sessionUserId) {
+            return new Response("Unauthorized", { status: signature ? 403 : 401 });
+          }
+        }
+
         const db = getDb();
         const record = await db.query.attachment.findFirst({
           where: (fields, { eq: eqOp }) => eqOp(fields.storageKey, storageKey),
         });
         if (!record) return new Response("Not found", { status: 404 });
+
+        if (!signedValid && sessionUserId) {
+          const membership = await db.query.workspaceMember.findFirst({
+            where: (fields, { and, eq: eqOp }) =>
+              and(eqOp(fields.workspaceId, record.workspaceId), eqOp(fields.userId, sessionUserId)),
+            columns: { id: true },
+          });
+          if (!membership) return new Response("Forbidden", { status: 403 });
+        }
 
         try {
           const bytes = await readObject(storageKey);

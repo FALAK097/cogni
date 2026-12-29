@@ -1611,3 +1611,29 @@ export const workspaceWebhook = sqliteTable(
     index("workspace_webhook_workspaceId_enabled_idx").on(table.workspaceId, table.enabled),
   ],
 );
+
+export const mcpToken = sqliteTable(
+  "mcp_token",
+  {
+    id: text().primaryKey().notNull(),
+    workspaceId: text()
+      .notNull()
+      .references(() => workspace.id, { onDelete: "cascade", onUpdate: "cascade" }),
+    name: text().notNull(),
+    tokenHash: text().notNull(),
+    tokenPrefix: text().notNull(),
+    scopes: text().default('["read"]').notNull(),
+    createdByUserId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade", onUpdate: "cascade" }),
+    lastUsedAt: numeric(),
+    expiresAt: numeric(),
+    revokedAt: numeric(),
+    createdAt: timestampString().default(isoNowDefault).notNull(),
+  },
+  (table) => [
+    uniqueIndex("mcp_token_tokenHash_key").on(table.tokenHash),
+    index("mcp_token_workspaceId_revokedAt_idx").on(table.workspaceId, table.revokedAt),
+    index("mcp_token_createdByUserId_idx").on(table.createdByUserId),
+  ],
+);

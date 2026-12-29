@@ -22,6 +22,13 @@
       "when": 1798388726089,
       "tag": "0002_cogni_chatwoot_parity",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1798526833280,
+      "tag": "0003_mcp_tokens",
+      "breakpoints": true
     }
   ]
 }

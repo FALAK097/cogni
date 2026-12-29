@@ -69,11 +69,15 @@ export function PlaygroundPanel({
   widget,
   workspace,
   hasUnpublishedChanges,
+  publishedVersion,
+  className,
 }: {
   publicKey: string;
   widget: AgentFormState;
   workspace: { name: string; slug: string; logo: string | null };
   hasUnpublishedChanges: boolean;
+  publishedVersion: number | null;
+  className?: string;
 }) {
   const [styled, setStyled] = useState(true);
   const [sessionId, setSessionId] = useState<string | null>(null);
@@ -296,245 +300,257 @@ export function PlaygroundPanel({
       : null
     : workspace.logo;
   const composerDisabled = isStarting || isStreaming || !sessionId;
+  const isDraft = hasUnpublishedChanges || !publishedVersion;
+  const previewStatus = isDraft ? "Draft" : `Published v${publishedVersion}`;
 
   return (
     <section
       aria-labelledby="agent-playground-heading"
-      className="flex flex-col gap-3 rounded-2xl bg-surface-subtle p-4"
+      className={cn("flex min-h-0 flex-col", className)}
     >
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-baseline gap-2">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
           <h2
             id="agent-playground-heading"
             className="font-display text-sm font-semibold text-foreground"
           >
-            Playground
+            Live preview
           </h2>
-          <span className="truncate text-xs text-muted-foreground">{widget.displayName}</span>
+          <p className="mt-0.5 truncate text-xs text-muted-foreground">{widget.displayName}</p>
         </div>
-        {hasUnpublishedChanges && (
-          <span className="shrink-0 rounded-full bg-tag-bg px-2.5 py-0.5 text-[11px] font-medium text-tag-fg">
-            Draft
-          </span>
-        )}
-      </div>
-
-      <fieldset
-        className="inline-flex w-fit gap-0.5 rounded-full bg-muted p-1"
-        aria-label="Preview mode"
-      >
-        {[true, false].map((mode) => (
-          <Button
-            key={String(mode)}
-            type="button"
-            variant="ghost"
-            aria-pressed={styled === mode}
-            onClick={() => setStyled(mode)}
-            className={cn(
-              "min-h-11 rounded-full px-3.5 text-xs font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] sm:min-h-8",
-              styled === mode
-                ? "bg-background text-foreground hover:bg-background"
-                : "text-muted-foreground hover:bg-transparent hover:text-foreground",
-            )}
-          >
-            {mode ? "Widget" : "Chat"}
-          </Button>
-        ))}
-      </fieldset>
-      <div
-        style={
-          styled ? { backgroundColor: widget.backgroundColor, color: widget.textColor } : undefined
-        }
-        ref={scrollRef}
-        role="log"
-        aria-label="Playground conversation"
-        aria-busy={isStreaming || isStarting}
-        className="chat-scrollbar flex max-h-80 min-h-48 flex-col gap-3 overflow-y-auto rounded-xl bg-muted p-2"
-      >
-        {messages.length === 0 ? (
-          <>
-            <div className="flex items-start gap-2.5">
-              <ClientAvatar
-                seed={workspace.slug}
-                imageUrl={avatar}
-                alt={workspace.name}
-                size={24}
-                variant="bauhaus"
-                className="mt-0.5"
-              />
-              <p
-                style={botStyle}
-                className="min-w-0 flex-1 rounded-xl p-2 text-sm leading-relaxed whitespace-pre-wrap text-foreground"
-              >
-                {widget.welcomeMessage}
-              </p>
-            </div>
-
-            {isStarting ? (
-              <ThinkingDots className="pl-8" />
-            ) : (
-              starterPrompts.length > 0 && (
-                <div className="grid gap-1.5 pl-8">
-                  {starterPrompts.map((prompt) => (
-                    <Button
-                      key={prompt}
-                      type="button"
-                      variant="ghost"
-                      disabled={composerDisabled}
-                      onClick={() => void sendMessage(prompt)}
-                      className={cn(
-                        "h-auto min-h-11 justify-start rounded-xl px-3 py-2 text-left text-xs font-medium whitespace-normal text-foreground hover:text-foreground sm:min-h-9",
-                        styled ? "bg-muted hover:bg-accent" : "bg-background hover:bg-accent",
-                      )}
-                    >
-                      {prompt}
-                    </Button>
-                  ))}
-                </div>
-              )
-            )}
-          </>
-        ) : (
-          messages.map((message, index) => {
-            const activeStream =
-              isStreaming && index === messages.length - 1 && message.role === "assistant";
-
-            if (message.role === "user") {
-              return (
-                <div key={message.id} className="flex justify-end">
-                  <div
-                    style={
-                      styled
-                        ? {
-                            backgroundColor: widget.userBubbleColor,
-                            color: widget.userBubbleTextColor,
-                          }
-                        : undefined
-                    }
-                    className={cn(
-                      "max-w-[85%] rounded-2xl rounded-br-md px-3.5 py-2.5 text-sm leading-relaxed break-words whitespace-pre-wrap text-foreground",
-                      styled ? "bg-muted" : "bg-background",
-                    )}
-                  >
-                    {message.body}
-                  </div>
-                </div>
-              );
-            }
-
-            return (
-              <div key={message.id} className="flex items-start gap-2.5">
-                <ClientAvatar
-                  seed={workspace.slug}
-                  imageUrl={avatar}
-                  alt={workspace.name}
-                  size={24}
-                  variant="bauhaus"
-                  className="mt-0.5"
-                />
-                <div
-                  style={botStyle}
-                  className="min-w-0 flex-1 rounded-xl p-2 text-sm leading-relaxed text-foreground"
-                >
-                  {message.body ? (
-                    <>
-                      <Streamdown
-                        mode={activeStream ? "streaming" : "static"}
-                        isAnimating={activeStream}
-                      >
-                        {message.body}
-                      </Streamdown>
-                      {!!message.sources?.length && (
-                        <details className="mt-2 text-xs">
-                          <summary className="min-h-8 cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
-                            Sources ({message.sources.length})
-                          </summary>
-                          <ul>
-                            {[...new Set(message.sources)].map((source) => (
-                              <li key={source}>{source}</li>
-                            ))}
-                          </ul>
-                        </details>
-                      )}
-                    </>
-                  ) : activeStream ? (
-                    <ThinkingDots />
-                  ) : (
-                    <span className="text-muted-foreground">No response.</span>
-                  )}
-                </div>
-              </div>
-            );
-          })
-        )}
-      </div>
-
-      {error && (
-        <div
-          role="alert"
-          className="flex items-center justify-between gap-2 rounded-xl bg-destructive/10 px-3 py-2 text-xs text-destructive"
+        <span
+          className={cn(
+            "inline-flex min-h-6 shrink-0 items-center rounded-full px-2.5 py-0.5 text-[11px] font-medium",
+            isDraft ? "bg-muted text-muted-foreground" : "bg-accent text-foreground",
+          )}
         >
-          <span className="min-w-0 break-words">{error}</span>
-          {!sessionId && !isStarting && (
+          {previewStatus}
+        </span>
+      </div>
+
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+        <fieldset
+          className="inline-flex w-fit gap-0.5 rounded-full bg-muted p-1"
+          aria-label="Preview mode"
+        >
+          {[true, false].map((mode) => (
             <Button
+              key={String(mode)}
               type="button"
               variant="ghost"
-              size="sm"
-              onClick={() => void startSession(null)}
-              className="min-h-11 shrink-0 rounded-lg px-2 font-medium text-foreground hover:bg-destructive/15 sm:min-h-8"
+              aria-pressed={styled === mode}
+              onClick={() => setStyled(mode)}
+              className={cn(
+                "min-h-11 rounded-full px-3.5 text-xs font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 sm:min-h-8",
+                styled === mode
+                  ? "bg-background text-foreground hover:bg-background"
+                  : "text-muted-foreground hover:bg-transparent hover:text-foreground",
+              )}
             >
-              Retry
+              {mode ? "Widget" : "Chat"}
             </Button>
-          )}
-        </div>
-      )}
+          ))}
+        </fieldset>
 
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          void sendMessage(input);
-        }}
-        className="flex items-end gap-2 rounded-xl bg-muted p-1.5 transition-[box-shadow] duration-150 ease-out focus-within:ring-2 focus-within:ring-ring/50"
-      >
-        <Textarea
-          rows={1}
-          value={input}
-          disabled={composerDisabled}
-          onChange={(event) => setInput(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
-              event.preventDefault();
-              void sendMessage(input);
-            }
-          }}
-          placeholder={widget.inputPlaceholder}
-          aria-label="Message"
-          className="max-h-28 min-h-11 w-auto flex-1 resize-none rounded-xl border-0 bg-transparent px-3 py-2.5 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-0 disabled:opacity-50 sm:text-sm md:text-sm"
-        />
-        <Button
-          type="submit"
-          size="icon"
-          style={styled ? { backgroundColor: widget.primaryColor } : undefined}
-          aria-label="Send message"
-          disabled={composerDisabled || !input.trim()}
-          className="size-11 min-h-11 min-w-11 shrink-0 rounded-xl"
-        >
-          <Send className="size-4" />
-        </Button>
-      </form>
-
-      <div className="flex items-center justify-between gap-2">
         <Button
           type="button"
           variant="ghost"
           size="sm"
           disabled={isStreaming || isStarting}
           onClick={handleRestart}
-          className="min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-foreground sm:min-h-9"
+          className="min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground sm:min-h-9"
         >
-          <RotateCcw className={cn("size-3.5", isStarting && "animate-spin")} />
+          <RotateCcw
+            className={cn("size-3.5", isStarting && "animate-spin motion-reduce:animate-none")}
+          />
           Restart
         </Button>
+      </div>
+
+      <div className="mt-3 flex min-h-0 flex-1 flex-col gap-2 rounded-2xl bg-muted p-2">
+        <div
+          style={
+            styled
+              ? { backgroundColor: widget.backgroundColor, color: widget.textColor }
+              : undefined
+          }
+          ref={scrollRef}
+          role="log"
+          aria-label="Preview conversation"
+          aria-busy={isStreaming || isStarting}
+          className="chat-scrollbar flex min-h-[240px] flex-1 flex-col gap-3 overflow-y-auto rounded-xl bg-muted p-3"
+        >
+          {messages.length === 0 ? (
+            <>
+              <div className="flex items-start gap-2.5">
+                <ClientAvatar
+                  seed={workspace.slug}
+                  imageUrl={avatar}
+                  alt={workspace.name}
+                  size={26}
+                  variant="bauhaus"
+                  className="mt-0.5"
+                />
+                <p
+                  style={botStyle}
+                  className="min-w-0 flex-1 rounded-xl px-3 py-2.5 text-sm leading-relaxed break-words whitespace-pre-wrap text-foreground"
+                >
+                  {widget.welcomeMessage}
+                </p>
+              </div>
+
+              {isStarting ? (
+                <ThinkingDots className="pl-9" />
+              ) : (
+                starterPrompts.length > 0 && (
+                  <div className="grid gap-1.5 pl-9">
+                    {starterPrompts.map((prompt) => (
+                      <Button
+                        key={prompt}
+                        type="button"
+                        variant="ghost"
+                        disabled={composerDisabled}
+                        onClick={() => void sendMessage(prompt)}
+                        className={cn(
+                          "h-auto min-h-11 justify-start rounded-xl px-3 py-2 text-left text-xs font-medium whitespace-normal text-foreground hover:text-foreground sm:min-h-9",
+                          styled ? "bg-muted hover:bg-accent" : "bg-background hover:bg-accent",
+                        )}
+                      >
+                        {prompt}
+                      </Button>
+                    ))}
+                  </div>
+                )
+              )}
+            </>
+          ) : (
+            messages.map((message, index) => {
+              const activeStream =
+                isStreaming && index === messages.length - 1 && message.role === "assistant";
+
+              if (message.role === "user") {
+                return (
+                  <div key={message.id} className="flex justify-end">
+                    <div
+                      style={
+                        styled
+                          ? {
+                              backgroundColor: widget.userBubbleColor,
+                              color: widget.userBubbleTextColor,
+                            }
+                          : undefined
+                      }
+                      className={cn(
+                        "max-w-[85%] rounded-2xl rounded-br-md px-3.5 py-2.5 text-sm leading-relaxed break-words whitespace-pre-wrap text-foreground",
+                        styled ? "bg-muted" : "bg-background",
+                      )}
+                    >
+                      {message.body}
+                    </div>
+                  </div>
+                );
+              }
+
+              return (
+                <div key={message.id} className="flex items-start gap-2.5">
+                  <ClientAvatar
+                    seed={workspace.slug}
+                    imageUrl={avatar}
+                    alt={workspace.name}
+                    size={26}
+                    variant="bauhaus"
+                    className="mt-0.5"
+                  />
+                  <div
+                    style={botStyle}
+                    className="min-w-0 flex-1 rounded-xl px-3 py-2.5 text-sm leading-relaxed text-foreground"
+                  >
+                    {message.body ? (
+                      <>
+                        <Streamdown
+                          mode={activeStream ? "streaming" : "static"}
+                          isAnimating={activeStream}
+                        >
+                          {message.body}
+                        </Streamdown>
+                        {!!message.sources?.length && (
+                          <details className="mt-2 text-xs">
+                            <summary className="min-h-8 cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
+                              Sources ({message.sources.length})
+                            </summary>
+                            <ul>
+                              {[...new Set(message.sources)].map((source) => (
+                                <li key={source}>{source}</li>
+                              ))}
+                            </ul>
+                          </details>
+                        )}
+                      </>
+                    ) : activeStream ? (
+                      <ThinkingDots />
+                    ) : (
+                      <span className="text-muted-foreground">No response.</span>
+                    )}
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {error && (
+          <div
+            role="alert"
+            className="flex items-center justify-between gap-2 rounded-xl bg-destructive/10 px-3 py-2 text-xs text-destructive"
+          >
+            <span className="min-w-0 break-words">{error}</span>
+            {!sessionId && !isStarting && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => void startSession(null)}
+                className="min-h-11 shrink-0 rounded-lg px-2 font-medium text-foreground hover:bg-destructive/15 sm:min-h-8"
+              >
+                Retry
+              </Button>
+            )}
+          </div>
+        )}
+
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            void sendMessage(input);
+          }}
+          className="flex items-end gap-2 rounded-xl bg-background p-1.5 transition-[box-shadow] duration-150 ease-out focus-within:ring-2 focus-within:ring-ring/50 motion-reduce:transition-none"
+        >
+          <Textarea
+            rows={1}
+            value={input}
+            disabled={composerDisabled}
+            onChange={(event) => setInput(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+                event.preventDefault();
+                void sendMessage(input);
+              }
+            }}
+            placeholder={widget.inputPlaceholder}
+            aria-label="Message"
+            className="max-h-28 min-h-11 w-auto flex-1 resize-none rounded-xl border-0 bg-transparent px-3 py-2.5 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-0 disabled:opacity-50 sm:text-sm md:text-sm"
+          />
+          <Button
+            type="submit"
+            size="icon"
+            style={styled ? { backgroundColor: widget.primaryColor } : undefined}
+            aria-label="Send message"
+            disabled={composerDisabled || !input.trim()}
+            className="size-11 min-h-11 min-w-11 shrink-0 rounded-xl"
+          >
+            <Send className="size-4" />
+          </Button>
+        </form>
       </div>
     </section>
   );
@@ -543,14 +559,17 @@ export function PlaygroundPanel({
 function ThinkingDots({ className }: { className?: string }) {
   return (
     <output aria-label="Thinking" className={cn("inline-flex items-center gap-1", className)}>
-      <span aria-hidden="true" className="size-1.5 animate-pulse rounded-full bg-current" />
       <span
         aria-hidden="true"
-        className="size-1.5 animate-pulse rounded-full bg-current [animation-delay:120ms]"
+        className="size-1.5 animate-pulse rounded-full bg-current motion-reduce:animate-none"
       />
       <span
         aria-hidden="true"
-        className="size-1.5 animate-pulse rounded-full bg-current [animation-delay:240ms]"
+        className="size-1.5 animate-pulse rounded-full bg-current [animation-delay:120ms] motion-reduce:animate-none"
+      />
+      <span
+        aria-hidden="true"
+        className="size-1.5 animate-pulse rounded-full bg-current [animation-delay:240ms] motion-reduce:animate-none"
       />
     </output>
   );

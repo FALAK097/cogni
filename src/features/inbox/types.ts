@@ -30,6 +30,13 @@ export function isInboxFilter(value: unknown): value is InboxFilter {
   return typeof value === "string" && (INBOX_FILTERS as readonly string[]).includes(value);
 }
 
+export const INBOX_CHANNELS = ["WIDGET", "DISCORD", "GCHAT", "SLACK", "TEAMS", "WHATSAPP"] as const;
+export type InboxChannel = (typeof INBOX_CHANNELS)[number];
+
+export function isInboxChannel(value: unknown): value is InboxChannel {
+  return typeof value === "string" && (INBOX_CHANNELS as readonly string[]).includes(value);
+}
+
 export type InboxCounts = {
   total: number;
   all: number;
