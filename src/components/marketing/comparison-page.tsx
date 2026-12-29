@@ -313,30 +313,31 @@ export function ComparisonIndexPage() {
             covers setup, Spark, knowledge, inbox workflows and where each product fits best.
           </p>
 
-          <div className="mt-12 grid gap-3">
+          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {COMPARISON_COMPETITORS.map((competitor) => (
               <a
                 key={competitor.slug}
                 href={`/compare/${competitor.slug}`}
-                className="group flex items-start justify-between gap-6 rounded-2xl bg-muted/40 px-5 py-5 transition-colors duration-150 ease-out hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 sm:items-center sm:px-6"
+                className="group flex min-h-56 flex-col rounded-[24px] bg-muted/40 p-5 transition-colors duration-150 ease-out hover:bg-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 sm:p-6"
               >
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-lg font-semibold tracking-[-0.02em] text-foreground">
-                      Cogni vs {competitor.name}
-                    </h2>
-                    <span className="rounded-full bg-background px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
-                      {competitor.category}
-                    </span>
-                  </div>
-                  <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-                    {competitor.summary}
-                  </p>
+                <div className="flex items-start justify-between gap-4">
+                  <span className="rounded-full bg-background px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
+                    {competitor.category}
+                  </span>
+                  <ArrowRight
+                    className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:text-foreground"
+                    aria-hidden="true"
+                  />
                 </div>
-                <ArrowRight
-                  className="mt-1 size-4 shrink-0 text-muted-foreground transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:text-foreground sm:mt-0"
-                  aria-hidden="true"
-                />
+                <h2 className="mt-5 text-xl font-semibold tracking-[-0.025em] text-foreground">
+                  Cogni vs {competitor.name}
+                </h2>
+                <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+                  {competitor.summary}
+                </p>
+                <span className="mt-auto pt-5 text-sm font-semibold text-primary">
+                  Compare {competitor.name}
+                </span>
               </a>
             ))}
           </div>

@@ -26,6 +26,11 @@ import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as ApiMcpRouteImport } from './routes/api/mcp'
 import { Route as CompareIndexRouteImport } from './routes/compare.index'
 import { Route as CompareChatwootRouteImport } from './routes/compare.chatwoot'
+import { Route as CompareCrispRouteImport } from './routes/compare.crisp'
+import { Route as CompareFreshdeskRouteImport } from './routes/compare.freshdesk'
+import { Route as CompareFrontRouteImport } from './routes/compare.front'
+import { Route as CompareHelpscoutRouteImport } from './routes/compare.helpscout'
+import { Route as CompareHubspotRouteImport } from './routes/compare.hubspot'
 import { Route as CompareIntercomRouteImport } from './routes/compare.intercom'
 import { Route as CompareTidioRouteImport } from './routes/compare.tidio'
 import { Route as CompareZendeskRouteImport } from './routes/compare.zendesk'
@@ -126,6 +131,31 @@ const CompareChatwootRoute = CompareChatwootRouteImport.update({
   path: '/compare/chatwoot',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CompareCrispRoute = CompareCrispRouteImport.update({
+  id: '/compare/crisp',
+  path: '/compare/crisp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompareFreshdeskRoute = CompareFreshdeskRouteImport.update({
+  id: '/compare/freshdesk',
+  path: '/compare/freshdesk',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompareFrontRoute = CompareFrontRouteImport.update({
+  id: '/compare/front',
+  path: '/compare/front',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompareHelpscoutRoute = CompareHelpscoutRouteImport.update({
+  id: '/compare/helpscout',
+  path: '/compare/helpscout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompareHubspotRoute = CompareHubspotRouteImport.update({
+  id: '/compare/hubspot',
+  path: '/compare/hubspot',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CompareIntercomRoute = CompareIntercomRouteImport.update({
   id: '/compare/intercom',
   path: '/compare/intercom',
@@ -223,6 +253,11 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AppSettingsRoute
   '/api/mcp': typeof ApiMcpRoute
   '/compare/chatwoot': typeof CompareChatwootRoute
+  '/compare/crisp': typeof CompareCrispRoute
+  '/compare/freshdesk': typeof CompareFreshdeskRoute
+  '/compare/front': typeof CompareFrontRoute
+  '/compare/helpscout': typeof CompareHelpscoutRoute
+  '/compare/hubspot': typeof CompareHubspotRoute
   '/compare/intercom': typeof CompareIntercomRoute
   '/compare/tidio': typeof CompareTidioRoute
   '/compare/zendesk': typeof CompareZendeskRoute
@@ -256,6 +291,11 @@ export interface FileRoutesByTo {
   '/settings': typeof AppSettingsRoute
   '/api/mcp': typeof ApiMcpRoute
   '/compare/chatwoot': typeof CompareChatwootRoute
+  '/compare/crisp': typeof CompareCrispRoute
+  '/compare/freshdesk': typeof CompareFreshdeskRoute
+  '/compare/front': typeof CompareFrontRoute
+  '/compare/helpscout': typeof CompareHelpscoutRoute
+  '/compare/hubspot': typeof CompareHubspotRoute
   '/compare/intercom': typeof CompareIntercomRoute
   '/compare/tidio': typeof CompareTidioRoute
   '/compare/zendesk': typeof CompareZendeskRoute
@@ -291,6 +331,11 @@ export interface FileRoutesById {
   '/_app/settings': typeof AppSettingsRoute
   '/api/mcp': typeof ApiMcpRoute
   '/compare/chatwoot': typeof CompareChatwootRoute
+  '/compare/crisp': typeof CompareCrispRoute
+  '/compare/freshdesk': typeof CompareFreshdeskRoute
+  '/compare/front': typeof CompareFrontRoute
+  '/compare/helpscout': typeof CompareHelpscoutRoute
+  '/compare/hubspot': typeof CompareHubspotRoute
   '/compare/intercom': typeof CompareIntercomRoute
   '/compare/tidio': typeof CompareTidioRoute
   '/compare/zendesk': typeof CompareZendeskRoute
@@ -326,6 +371,11 @@ export interface FileRouteTypes {
     | '/settings'
     | '/api/mcp'
     | '/compare/chatwoot'
+    | '/compare/crisp'
+    | '/compare/freshdesk'
+    | '/compare/front'
+    | '/compare/helpscout'
+    | '/compare/hubspot'
     | '/compare/intercom'
     | '/compare/tidio'
     | '/compare/zendesk'
@@ -359,6 +409,11 @@ export interface FileRouteTypes {
     | '/settings'
     | '/api/mcp'
     | '/compare/chatwoot'
+    | '/compare/crisp'
+    | '/compare/freshdesk'
+    | '/compare/front'
+    | '/compare/helpscout'
+    | '/compare/hubspot'
     | '/compare/intercom'
     | '/compare/tidio'
     | '/compare/zendesk'
@@ -393,6 +448,11 @@ export interface FileRouteTypes {
     | '/_app/settings'
     | '/api/mcp'
     | '/compare/chatwoot'
+    | '/compare/crisp'
+    | '/compare/freshdesk'
+    | '/compare/front'
+    | '/compare/helpscout'
+    | '/compare/hubspot'
     | '/compare/intercom'
     | '/compare/tidio'
     | '/compare/zendesk'
@@ -421,6 +481,11 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   ApiMcpRoute: typeof ApiMcpRoute
   CompareChatwootRoute: typeof CompareChatwootRoute
+  CompareCrispRoute: typeof CompareCrispRoute
+  CompareFreshdeskRoute: typeof CompareFreshdeskRoute
+  CompareFrontRoute: typeof CompareFrontRoute
+  CompareHelpscoutRoute: typeof CompareHelpscoutRoute
+  CompareHubspotRoute: typeof CompareHubspotRoute
   CompareIntercomRoute: typeof CompareIntercomRoute
   CompareTidioRoute: typeof CompareTidioRoute
   CompareZendeskRoute: typeof CompareZendeskRoute
@@ -558,6 +623,41 @@ declare module '@tanstack/react-router' {
       path: '/compare/chatwoot'
       fullPath: '/compare/chatwoot'
       preLoaderRoute: typeof CompareChatwootRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compare/crisp': {
+      id: '/compare/crisp'
+      path: '/compare/crisp'
+      fullPath: '/compare/crisp'
+      preLoaderRoute: typeof CompareCrispRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compare/freshdesk': {
+      id: '/compare/freshdesk'
+      path: '/compare/freshdesk'
+      fullPath: '/compare/freshdesk'
+      preLoaderRoute: typeof CompareFreshdeskRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compare/front': {
+      id: '/compare/front'
+      path: '/compare/front'
+      fullPath: '/compare/front'
+      preLoaderRoute: typeof CompareFrontRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compare/helpscout': {
+      id: '/compare/helpscout'
+      path: '/compare/helpscout'
+      fullPath: '/compare/helpscout'
+      preLoaderRoute: typeof CompareHelpscoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compare/hubspot': {
+      id: '/compare/hubspot'
+      path: '/compare/hubspot'
+      fullPath: '/compare/hubspot'
+      preLoaderRoute: typeof CompareHubspotRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/compare/intercom': {
@@ -700,6 +800,11 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   ApiMcpRoute: ApiMcpRoute,
   CompareChatwootRoute: CompareChatwootRoute,
+  CompareCrispRoute: CompareCrispRoute,
+  CompareFreshdeskRoute: CompareFreshdeskRoute,
+  CompareFrontRoute: CompareFrontRoute,
+  CompareHelpscoutRoute: CompareHelpscoutRoute,
+  CompareHubspotRoute: CompareHubspotRoute,
   CompareIntercomRoute: CompareIntercomRoute,
   CompareTidioRoute: CompareTidioRoute,
   CompareZendeskRoute: CompareZendeskRoute,

@@ -5,8 +5,9 @@ import { cn } from "@/lib/utils";
 
 /**
  * A quiet dithered signal field: overlapping ripples of visitor questions
- * converging into one calm support desk. Rendered from Cogni's own theme
- * tokens with cobalt ink and an apricot highlight.
+ * converging into one calm support desk. Flows edge to edge across the hero,
+ * rendered from Cogni's own theme tokens with cobalt ink and an apricot
+ * highlight.
  */
 const FIELD = `
 float field(vec2 uv, vec2 res, float t) {
@@ -19,10 +20,9 @@ float field(vec2 uv, vec2 res, float t) {
   float rings = 0.5 + 0.5 * sin(d1 * 26.0 - t * 0.55);
   rings *= 0.5 + 0.5 * sin(d2 * 22.0 + t * 0.38 + 1.6);
   float drift = fbm(vec2(p.x * 1.7 + t * 0.05, p.y * 1.7 - t * 0.03));
-  float edge = smoothstep(0.0, 0.2, uv.x) * smoothstep(0.0, 0.2, 1.0 - uv.x)
-    * smoothstep(0.0, 0.24, uv.y) * smoothstep(0.0, 0.24, 1.0 - uv.y);
-  float tone = 0.28 + 0.44 * rings + 0.14 * drift;
-  return clamp(tone * edge, 0.0, 0.88);
+  float calm = 0.08 + 0.92 * smoothstep(0.5, 0.95, uv.x);
+  float tone = 0.18 + 0.42 * rings + 0.16 * drift;
+  return clamp(tone * calm, 0.0, 0.86);
 }
 `;
 
@@ -30,7 +30,7 @@ const COLOR_FIELD = `
 vec4 colorField(vec2 uv, vec2 res, float t) {
   float aspect = res.x / res.y;
   vec2 p = vec2(uv.x * aspect, uv.y);
-  float warm = smoothstep(0.48, 1.0, uv.x + 0.18 * sin(p.y * 3.0 + t * 0.25));
+  float warm = smoothstep(0.38, 1.0, uv.x + 0.16 * sin(p.y * 3.0 + t * 0.25));
   return paletteColor(warm);
 }
 `;
@@ -54,7 +54,7 @@ export function SignalDither({ className }: { className?: string }) {
           className="absolute inset-0"
           style={{
             background:
-              "radial-gradient(ellipse at 62% 48%, color-mix(in oklab, var(--primary) 16%, transparent), transparent 68%)",
+              "radial-gradient(ellipse at 72% 42%, color-mix(in oklab, var(--primary) 14%, transparent), transparent 68%)",
           }}
         />
       }

@@ -15,7 +15,16 @@ export type ComparisonFaq = {
 };
 
 export type ComparisonCompetitor = {
-  slug: "chatwoot" | "intercom" | "zendesk" | "tidio";
+  slug:
+    | "chatwoot"
+    | "intercom"
+    | "zendesk"
+    | "tidio"
+    | "freshdesk"
+    | "crisp"
+    | "hubspot"
+    | "helpscout"
+    | "front";
   name: string;
   category: string;
   metaTitle: string;
@@ -438,6 +447,505 @@ export const COMPARISON_COMPETITORS: ComparisonCompetitor[] = [
         question: "Can I try Cogni?",
         answer:
           "Cogni workspaces are invite-only. Get in touch or sign in if you already have an invite, and we can help you see whether it fits your local business.",
+      },
+    ],
+  },
+  {
+    slug: "freshdesk",
+    name: "Freshdesk",
+    category: "Cloud helpdesk and ticketing",
+    metaTitle: "Cogni vs Freshdesk — AI support desk for local businesses",
+    metaDescription:
+      "Compare Cogni and Freshdesk: a website-trained AI support desk for local businesses versus a cloud helpdesk and ticketing platform.",
+    eyebrow: "Cogni vs Freshdesk",
+    title: "Cogni vs Freshdesk for local businesses",
+    description:
+      "Freshdesk is a cloud helpdesk from Freshworks for ticketing, automations and multi-channel support. Cogni is a focused AI support desk that turns a local business website into Spark, a shared inbox and a knowledge base without a ticketing rollout.",
+    summary:
+      "Choose Cogni when you want a website-trained assistant and a calm inbox in one managed product. Choose Freshdesk when you need a full ticketing helpdesk with SLA workflows and a broad app marketplace.",
+    rows: [
+      {
+        label: "Best fit",
+        cogni:
+          "Local service businesses that want a fast, website-trained AI desk with human handoff",
+        competitor: "Support teams that need ticketing, SLAs and multi-channel helpdesk workflows",
+      },
+      {
+        label: "Setup",
+        cogni: "Paste your website; review Spark, sources and starter answers before publishing",
+        competitor: "Configure channels, ticket fields, agents, automation rules and integrations",
+      },
+      {
+        label: "AI assistant",
+        cogni: "Spark is built into onboarding and the inbox, with sources and handoff controls",
+        competitor: "Freddy AI and AI features are available through Freshworks plans and add-ons",
+      },
+      {
+        label: "Shared inbox",
+        cogni: "Included with takeover, assignment, snooze, labels and macros",
+        competitor: "Team inbox and ticketing workspace built for support queues",
+      },
+      {
+        label: "Knowledge base",
+        cogni:
+          "Website pages, documents, Q&A and unanswered-question gaps in one knowledge workspace",
+        competitor: "Knowledge base solutions integrated with Freshdesk tickets and self-service",
+      },
+      {
+        label: "Lead capture & booking",
+        cogni: "Visitor intake, lead details and appointment prompts wired into Spark",
+        competitor: "Forms, workflows and marketplace apps configured for your process",
+      },
+      {
+        label: "Hosting",
+        cogni: "Managed on Cloudflare Workers; invite-only workspaces",
+        competitor: "Managed cloud platform",
+      },
+      {
+        label: "Pricing model",
+        cogni: "Invite-only workspace; contact us for access",
+        competitor: "Tiered per-agent plans (check current vendor pricing)",
+      },
+    ],
+    differences: [
+      {
+        title: "Website to working assistant in one step",
+        body: "Cogni reads your public website and prepares Spark, knowledge sources and starter answers. Freshdesk starts with a helpdesk setup and ticketing configuration.",
+      },
+      {
+        title: "AI and the inbox share one thread",
+        body: "Spark answers, captures lead details and hands off to a teammate inside the same conversation. Your team can pause or resume without moving between tools.",
+      },
+      {
+        title: "Shaped around local service questions",
+        body: "Services, hours, service areas and booking prompts are part of onboarding, instead of extra workflows you have to build from scratch.",
+      },
+    ],
+    cogniBestFor: [
+      "You want a trained website assistant without a ticketing rollout",
+      "You need one calm inbox for Spark and a small team",
+      "You want to publish fast and edit knowledge in plain language",
+    ],
+    competitorBestFor: [
+      "You need SLA-driven ticketing and support queues",
+      "You have a larger support team with dedicated admins",
+      "You need a broad marketplace of helpdesk apps",
+    ],
+    faqs: [
+      {
+        question: "Is Cogni a full Freshdesk replacement?",
+        answer:
+          "For many local businesses, Cogni covers the website assistant, shared inbox, knowledge and handoff needs. Teams that rely on complex ticketing, SLAs and a large app marketplace may prefer Freshdesk.",
+      },
+      {
+        question: "How does Spark learn about our business?",
+        answer:
+          "Cogni crawls your public website pages, extracts services and hours, and creates editable knowledge sources and Q&A pairs. You can add documents and exact answers before publishing.",
+      },
+      {
+        question: "Can we take over from Spark?",
+        answer:
+          "Yes. A teammate can pause Spark, reply directly, assign the thread and resume Spark when ready. Escalation keywords and visitor requests can also trigger handoff.",
+      },
+    ],
+  },
+  {
+    slug: "crisp",
+    name: "Crisp",
+    category: "All-in-one customer messaging platform",
+    metaTitle: "Cogni vs Crisp — AI support desk for local businesses",
+    metaDescription:
+      "Compare Cogni and Crisp: a website-trained AI support desk for local businesses versus an all-in-one customer messaging and helpdesk platform.",
+    eyebrow: "Cogni vs Crisp",
+    title: "Cogni vs Crisp for local businesses",
+    description:
+      "Crisp brings live chat, email, messaging channels and a shared inbox into one customer messaging platform. Cogni is a focused AI support desk built for local businesses that want Spark to answer from their website and hand off to the team in one shared inbox.",
+    summary:
+      "Choose Cogni when local service questions, lead capture and booking prompts are the priority. Choose Crisp when you need a broad messaging suite across many channels and are comfortable configuring chat flows yourself.",
+    rows: [
+      {
+        label: "Best fit",
+        cogni:
+          "Local businesses that want website-trained AI answers, lead capture and a shared inbox",
+        competitor: "Teams that want live chat, messaging channels and a shared inbox in one suite",
+      },
+      {
+        label: "Setup",
+        cogni: "Paste your website; review Spark, sources and starter answers before publishing",
+        competitor:
+          "Install the widget, connect channels and configure chatbox and automation settings",
+      },
+      {
+        label: "AI assistant",
+        cogni: "Spark is built into onboarding and the inbox, with sources and handoff controls",
+        competitor: "Crisp AI features are configured separately through Crisp plans and settings",
+      },
+      {
+        label: "Shared inbox",
+        cogni: "Included with takeover, assignment, snooze, labels and macros",
+        competitor: "Multi-channel inbox for chat, email and messaging conversations",
+      },
+      {
+        label: "Knowledge base",
+        cogni:
+          "Website pages, documents, Q&A and unanswered-question gaps in one knowledge workspace",
+        competitor: "Help center and knowledge content can support chat and AI answers",
+      },
+      {
+        label: "Lead capture & booking",
+        cogni: "Visitor intake, lead details and appointment prompts wired into Spark",
+        competitor: "Chat flows, bots and integrations configured for your workflow",
+      },
+      {
+        label: "Hosting",
+        cogni: "Managed on Cloudflare Workers; invite-only workspaces",
+        competitor: "Managed cloud platform",
+      },
+      {
+        label: "Pricing model",
+        cogni: "Invite-only workspace; contact us for access",
+        competitor: "Tiered plans with messaging and AI options (check current vendor pricing)",
+      },
+    ],
+    differences: [
+      {
+        title: "A finished support desk, not a chat box",
+        body: "Cogni starts with your website content and builds Spark, knowledge sources and starter answers. You review the setup instead of designing chat flows from a blank canvas.",
+      },
+      {
+        title: "Knowledge gaps become fixes",
+        body: "Unanswered questions surface in Cogni so you can add a source or exact answer once and improve the next reply.",
+      },
+      {
+        title: "Local-service onboarding",
+        body: "Cogni focuses onboarding around the services, hours and booking prompts local businesses actually answer every day.",
+      },
+    ],
+    cogniBestFor: [
+      "You want AI grounded in your website with clear source control",
+      "You need lead capture, booking prompts and human handoff in one thread",
+      "You prefer a focused local-business desk over a broad messaging suite",
+    ],
+    competitorBestFor: [
+      "You need live chat across several messaging channels",
+      "You want a broad customer messaging suite with chat flows",
+      "You already manage chat automation and channel setup in-house",
+    ],
+    faqs: [
+      {
+        question: "Is Cogni just live chat?",
+        answer:
+          "No. Cogni includes the website widget, Spark's grounded AI answers, a shared inbox, knowledge management, lead capture and analytics — all built around a trained assistant.",
+      },
+      {
+        question: "How is Spark different from a chat bot?",
+        answer:
+          "Spark is trained from your website, documents and saved Q&A during onboarding, cites sources when answering and works inside the same inbox where your team takes over.",
+      },
+      {
+        question: "Does Cogni support multiple channels?",
+        answer:
+          "Cogni's core experience is the website widget and shared inbox, with integrations for tools like Slack, Gmail, Google Calendar, HubSpot and WhatsApp. Crisp may fit better if omnichannel messaging is your main requirement.",
+      },
+    ],
+  },
+  {
+    slug: "hubspot",
+    name: "HubSpot Service Hub",
+    category: "CRM-connected customer service",
+    metaTitle: "Cogni vs HubSpot Service Hub — AI support desk for local businesses",
+    metaDescription:
+      "Compare Cogni and HubSpot Service Hub: a website-trained AI support desk for local businesses versus a CRM-connected customer service platform.",
+    eyebrow: "Cogni vs HubSpot Service Hub",
+    title: "Cogni vs HubSpot Service Hub for local businesses",
+    description:
+      "HubSpot Service Hub connects support tickets, knowledge and AI features to the HubSpot CRM. Cogni is a focused AI support desk that turns a local business website into Spark, a shared inbox and a knowledge base without a CRM implementation.",
+    summary:
+      "Choose Cogni when you need a fast website-trained assistant and a calm support inbox. Choose HubSpot Service Hub when your team already runs on HubSpot CRM and wants support connected to marketing and sales data.",
+    rows: [
+      {
+        label: "Best fit",
+        cogni:
+          "Local service businesses that want website-trained AI answers and a simple shared inbox",
+        competitor: "Teams already using HubSpot CRM that want support connected to the CRM",
+      },
+      {
+        label: "Setup",
+        cogni: "Paste your website; review Spark, sources and starter answers before publishing",
+        competitor:
+          "Configure Service Hub, CRM properties, pipelines, inboxes and knowledge content",
+      },
+      {
+        label: "AI assistant",
+        cogni: "Spark is built into onboarding and the inbox, with sources and handoff controls",
+        competitor:
+          "HubSpot AI features and agents are available through Service Hub plans and add-ons",
+      },
+      {
+        label: "Shared inbox",
+        cogni: "Included with takeover, assignment, snooze, labels and macros",
+        competitor: "Team inbox and help desk connected to CRM records",
+      },
+      {
+        label: "Knowledge base",
+        cogni:
+          "Website pages, documents, Q&A and unanswered-question gaps in one knowledge workspace",
+        competitor: "Knowledge base and help center connected to HubSpot tools",
+      },
+      {
+        label: "Lead capture & booking",
+        cogni: "Visitor intake, lead details and appointment prompts wired into Spark",
+        competitor: "Forms, workflows, CRM and meetings configured across HubSpot",
+      },
+      {
+        label: "Hosting",
+        cogni: "Managed on Cloudflare Workers; invite-only workspaces",
+        competitor: "Managed cloud platform",
+      },
+      {
+        label: "Pricing model",
+        cogni: "Invite-only workspace; contact us for access",
+        competitor: "Tiered HubSpot plans and seats (check current vendor pricing)",
+      },
+    ],
+    differences: [
+      {
+        title: "No CRM rollout required",
+        body: "Cogni builds Spark, knowledge and starter answers from your public website. You do not need to implement a CRM before answering visitor questions.",
+      },
+      {
+        title: "AI and handoff built for lean teams",
+        body: "Spark answers, captures lead details and hands off in the same thread. Local teams can manage support without learning a large CRM admin surface.",
+      },
+      {
+        title: "One knowledge loop",
+        body: "Unanswered questions in Cogni become knowledge sources and saved answers, so the next reply is better without extra tooling.",
+      },
+    ],
+    cogniBestFor: [
+      "You want a trained website assistant without a CRM project",
+      "You need a fast shared inbox for Spark and a small team",
+      "You handle service questions, lead capture and booking in one conversation",
+    ],
+    competitorBestFor: [
+      "Your business already runs on HubSpot CRM",
+      "You need support tied to marketing, sales and lifecycle data",
+      "You have admins to configure a broader CRM platform",
+    ],
+    faqs: [
+      {
+        question: "Should I use Cogni or HubSpot Service Hub?",
+        answer:
+          "If HubSpot is already the center of your sales and marketing operations, Service Hub can keep support connected to CRM data. If you want a website-trained AI desk and a focused inbox without a CRM implementation, Cogni may be the simpler fit.",
+      },
+      {
+        question: "Does Cogni connect to other tools?",
+        answer:
+          "Yes. Cogni supports integrations such as Gmail, Google Calendar, Slack, HubSpot, Discord, WhatsApp and more, with tool policies and approval controls.",
+      },
+      {
+        question: "Can Spark hand off to a teammate?",
+        answer:
+          "Yes. Teammates can pause Spark, take over the conversation, reply directly and resume automation when ready.",
+      },
+    ],
+  },
+  {
+    slug: "helpscout",
+    name: "Help Scout",
+    category: "Shared inbox and help desk",
+    metaTitle: "Cogni vs Help Scout — AI support desk for local businesses",
+    metaDescription:
+      "Compare Cogni and Help Scout: a website-trained AI support desk for local businesses versus a shared inbox and help desk for support teams.",
+    eyebrow: "Cogni vs Help Scout",
+    title: "Cogni vs Help Scout for local businesses",
+    description:
+      "Help Scout is a shared inbox and help desk built for teams that want simple, human support workflows and docs. Cogni adds Spark, a website-trained AI assistant, directly inside a shared inbox and knowledge base designed for local businesses.",
+    summary:
+      "Choose Cogni when you want AI grounded in your website working inside the inbox from day one. Choose Help Scout when you need a classic shared inbox and docs portal with AI features configured through plans or integrations.",
+    rows: [
+      {
+        label: "Best fit",
+        cogni:
+          "Local businesses that want website-trained AI answers, lead capture and a shared inbox",
+        competitor: "Support teams that want a simple shared inbox and help docs",
+      },
+      {
+        label: "Setup",
+        cogni: "Paste your website; review Spark, sources and starter answers before publishing",
+        competitor: "Connect email/channels, set up inboxes, workflows and docs sites",
+      },
+      {
+        label: "AI assistant",
+        cogni: "Spark is built into onboarding and the inbox, with sources and handoff controls",
+        competitor: "AI features are available through Help Scout plans and integrations",
+      },
+      {
+        label: "Shared inbox",
+        cogni: "Included with takeover, assignment, snooze, labels and macros",
+        competitor: "Shared inboxes with assignments, collision detection and workflows",
+      },
+      {
+        label: "Knowledge base",
+        cogni:
+          "Website pages, documents, Q&A and unanswered-question gaps in one knowledge workspace",
+        competitor: "Docs sites and knowledge content for customer self-service",
+      },
+      {
+        label: "Lead capture & booking",
+        cogni: "Visitor intake, lead details and appointment prompts wired into Spark",
+        competitor: "Forms, chat and integrations configured for your workflow",
+      },
+      {
+        label: "Hosting",
+        cogni: "Managed on Cloudflare Workers; invite-only workspaces",
+        competitor: "Managed cloud platform",
+      },
+      {
+        label: "Pricing model",
+        cogni: "Invite-only workspace; contact us for access",
+        competitor: "Tiered plans with contact and AI options (check current vendor pricing)",
+      },
+    ],
+    differences: [
+      {
+        title: "AI grounded in your site from day one",
+        body: "Cogni crawls your website during onboarding and prepares Spark, knowledge sources and starter answers for review. Help Scout starts with inbox and docs setup.",
+      },
+      {
+        title: "Website widget, AI and knowledge together",
+        body: "Visitors can ask questions on your site, Spark answers from your knowledge and hands off into the same inbox your team uses.",
+      },
+      {
+        title: "Built around local service work",
+        body: "Cogni onboarding and intake focus on services, hours and booking prompts instead of general-purpose ticket workflows.",
+      },
+    ],
+    cogniBestFor: [
+      "You want a website-trained AI assistant without configuring separate tools",
+      "You need visitor lead capture plus shared inbox handoff",
+      "You want knowledge gaps and fixes in one place",
+    ],
+    competitorBestFor: [
+      "You want a classic shared inbox and docs portal",
+      "You mostly handle email support with human agents",
+      "You prefer a broader help desk ecosystem with integrations",
+    ],
+    faqs: [
+      {
+        question: "Is Cogni a help desk or a chatbot?",
+        answer:
+          "Cogni is both a website assistant and a shared support desk: Spark answers grounded in your content, and your team can view, assign and reply to the same conversations.",
+      },
+      {
+        question: "Can I bring my own knowledge?",
+        answer:
+          "Yes. Add website pages, documents, notes and saved Q&A. Spark retrieves from those sources and cites where answers came from.",
+      },
+      {
+        question: "Can Cogni replace Help Scout?",
+        answer:
+          "For local businesses that mainly need website chat, AI answers and shared inbox workflows, yes. Teams needing a broad email help desk or extensive docs portal may prefer Help Scout.",
+      },
+    ],
+  },
+  {
+    slug: "front",
+    name: "Front",
+    category: "Shared inbox and customer operations",
+    metaTitle: "Cogni vs Front — AI support desk for local businesses",
+    metaDescription:
+      "Compare Cogni and Front: a website-trained AI support desk for local businesses versus a shared inbox and customer operations platform.",
+    eyebrow: "Cogni vs Front",
+    title: "Cogni vs Front for local businesses",
+    description:
+      "Front is a shared inbox and customer operations platform for teams that manage high-volume email and messaging collaboration. Cogni is a focused AI support desk that turns a local business website into Spark, a shared inbox and a knowledge base without configuring a broad operations platform.",
+    summary:
+      "Choose Cogni when local website questions, lead capture and AI handoff are the core need. Choose Front when your team needs shared email operations, routing rules and collaboration across a larger organization.",
+    rows: [
+      {
+        label: "Best fit",
+        cogni:
+          "Local businesses that want website-trained AI answers, lead capture and a shared inbox",
+        competitor: "Teams that manage shared email and customer operations at scale",
+      },
+      {
+        label: "Setup",
+        cogni: "Paste your website; review Spark, sources and starter answers before publishing",
+        competitor:
+          "Connect channels, configure inbox rules, assignments and collaboration workflows",
+      },
+      {
+        label: "AI assistant",
+        cogni: "Spark is built into onboarding and the inbox, with sources and handoff controls",
+        competitor: "Front AI and automation features are available through Front plans",
+      },
+      {
+        label: "Shared inbox",
+        cogni: "Included with takeover, assignment, snooze, labels and macros",
+        competitor: "Shared inboxes with rules, assignments and team collaboration",
+      },
+      {
+        label: "Knowledge base",
+        cogni:
+          "Website pages, documents, Q&A and unanswered-question gaps in one knowledge workspace",
+        competitor: "Knowledge base and canned replies configured with Front workflows",
+      },
+      {
+        label: "Lead capture & booking",
+        cogni: "Visitor intake, lead details and appointment prompts wired into Spark",
+        competitor: "Forms, rules and integrations configured for your operations",
+      },
+      {
+        label: "Hosting",
+        cogni: "Managed on Cloudflare Workers; invite-only workspaces",
+        competitor: "Managed cloud platform",
+      },
+      {
+        label: "Pricing model",
+        cogni: "Invite-only workspace; contact us for access",
+        competitor: "Tiered per-seat plans (check current vendor pricing)",
+      },
+    ],
+    differences: [
+      {
+        title: "Website assistant included",
+        body: "Cogni includes the website widget and Spark's trained assistant from onboarding. Front is primarily a shared inbox and operations platform.",
+      },
+      {
+        title: "One short path from question to team",
+        body: "Spark answers on the website, captures lead details and hands off in the same inbox. Your team does not need separate chat and helpdesk tooling.",
+      },
+      {
+        title: "Local-business knowledge loop",
+        body: "Unanswered questions surface as knowledge gaps you can fix once, keeping Spark aligned with your services and policies.",
+      },
+    ],
+    cogniBestFor: [
+      "You want a website-trained AI assistant and shared inbox in one product",
+      "You need lead capture and booking prompts built into visitor conversations",
+      "You want a focused local-business desk without complex inbox rules",
+    ],
+    competitorBestFor: [
+      "You need high-volume shared email and operations workflows",
+      "You have a larger team with complex routing and collaboration rules",
+      "You want a broad customer operations platform with many channels",
+    ],
+    faqs: [
+      {
+        question: "Is Cogni a Front alternative?",
+        answer:
+          "For local businesses focused on website support, AI answers and a shared conversation inbox, yes. Teams that need advanced shared email routing and operations workflows may prefer Front.",
+      },
+      {
+        question: "Does Cogni include a website widget?",
+        answer:
+          "Yes. Cogni includes a customizable website widget, Spark's AI answers, the shared inbox, knowledge management and analytics.",
+      },
+      {
+        question: "Can Spark escalate to a person?",
+        answer:
+          "Yes. Spark can pause when a visitor asks for a human or when a conversation needs review. The thread is available in the shared inbox for takeover.",
       },
     ],
   },
