@@ -7,7 +7,6 @@ import {
   BookOpen,
   Bot,
   Check,
-  ChevronDown,
   Github,
   Globe,
   Inbox,
@@ -21,6 +20,7 @@ import {
 } from "@/components/icons";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { FaqAccordion } from "@/components/marketing/faq-accordion";
 import { ClosingDither } from "@/components/marketing/visuals/closing-dither";
 import { DitherCorners } from "@/components/marketing/visuals/dither-corners";
 import { FooterVisual } from "@/components/marketing/visuals/footer-visual";
@@ -694,19 +694,7 @@ function FaqSection() {
     <section id="faq" className="scroll-mt-20 bg-background py-16 sm:py-24">
       <div className="mx-auto grid max-w-[1200px] gap-12 px-4 sm:px-6 lg:grid-cols-[0.75fr_1.25fr] lg:gap-16 lg:px-8">
         <SectionHeading title="Questions, answered." />
-        <div className="space-y-1">
-          {FAQS.map((faq) => (
-            <details key={faq.question} className="group py-1">
-              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 rounded-xl px-3 text-left text-sm font-semibold text-foreground transition-colors duration-150 ease-out hover:bg-muted group-open:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40">
-                {faq.question}
-                <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 ease-out group-open:rotate-180" />
-              </summary>
-              <p className="px-3 pt-2 pb-4 text-sm leading-relaxed text-muted-foreground">
-                {faq.answer}
-              </p>
-            </details>
-          ))}
-        </div>
+        <FaqAccordion items={FAQS} />
       </div>
     </section>
   );

@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
 
 import { CogniMascot } from "@/components/brand/cogni-mascot";
-import { ArrowRight, Check, ChevronDown, Sparkles } from "@/components/icons";
+import { ArrowRight, Check, Sparkles } from "@/components/icons";
+import { FaqAccordion } from "@/components/marketing/faq-accordion";
 import { ClosingCta, LandingFooter } from "@/components/marketing/landing/landing-page";
 import { SignalDither } from "@/components/marketing/visuals/signal-dither";
 import {
@@ -260,19 +261,7 @@ function ComparisonFaqs({ competitor }: { competitor: ComparisonCompetitor }) {
     <section className="bg-background py-14 sm:py-20">
       <div className="mx-auto grid max-w-[1200px] gap-10 px-4 sm:px-6 lg:grid-cols-[0.75fr_1.25fr] lg:gap-16 lg:px-8">
         <ComparisonHeading title={`${competitor.name} questions, answered.`} />
-        <div className="space-y-1">
-          {competitor.faqs.map((faq) => (
-            <details key={faq.question} className="group py-1">
-              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 rounded-xl px-3 text-left text-sm font-semibold text-foreground transition-colors duration-150 ease-out hover:bg-muted group-open:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40">
-                {faq.question}
-                <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 ease-out group-open:rotate-180" />
-              </summary>
-              <p className="px-3 pt-2 pb-4 text-sm leading-relaxed text-muted-foreground">
-                {faq.answer}
-              </p>
-            </details>
-          ))}
-        </div>
+        <FaqAccordion items={competitor.faqs} />
       </div>
     </section>
   );
