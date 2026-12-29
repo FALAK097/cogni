@@ -35,7 +35,22 @@ import { Route as CompareIntercomRouteImport } from './routes/compare.intercom'
 import { Route as CompareTidioRouteImport } from './routes/compare.tidio'
 import { Route as CompareZendeskRouteImport } from './routes/compare.zendesk'
 import { Route as EmbedPublicKeyRouteImport } from './routes/embed.$publicKey'
+import { Route as FeaturesIndexRouteImport } from './routes/features.index'
+import { Route as FeaturesAiChatWidgetRouteImport } from './routes/features.ai-chat-widget'
+import { Route as FeaturesAiCustomerSupportRouteImport } from './routes/features.ai-customer-support'
+import { Route as FeaturesAnalyticsRouteImport } from './routes/features.analytics'
+import { Route as FeaturesIntegrationsRouteImport } from './routes/features.integrations'
+import { Route as FeaturesKnowledgeBaseRouteImport } from './routes/features.knowledge-base'
+import { Route as FeaturesSharedInboxRouteImport } from './routes/features.shared-inbox'
+import { Route as GuidesIndexRouteImport } from './routes/guides.index'
+import { Route as GuidesAiChatbotForLocalBusinessRouteImport } from './routes/guides.ai-chatbot-for-local-business'
+import { Route as GuidesAiCustomerSupportForLocalBusinessesRouteImport } from './routes/guides.ai-customer-support-for-local-businesses'
 import { Route as InviteTokenRouteImport } from './routes/invite.$token'
+import { Route as UseCasesIndexRouteImport } from './routes/use-cases.index'
+import { Route as UseCasesElectricalRouteImport } from './routes/use-cases.electrical'
+import { Route as UseCasesHvacRouteImport } from './routes/use-cases.hvac'
+import { Route as UseCasesPlumbingRouteImport } from './routes/use-cases.plumbing'
+import { Route as UseCasesRoofingRouteImport } from './routes/use-cases.roofing'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiFilesSplatRouteImport } from './routes/api/files/$'
 import { Route as ApiIntegrationsCallbackRouteImport } from './routes/api/integrations/callback'
@@ -176,9 +191,87 @@ const EmbedPublicKeyRoute = EmbedPublicKeyRouteImport.update({
   path: '/embed/$publicKey',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FeaturesIndexRoute = FeaturesIndexRouteImport.update({
+  id: '/features/',
+  path: '/features/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FeaturesAiChatWidgetRoute = FeaturesAiChatWidgetRouteImport.update({
+  id: '/features/ai-chat-widget',
+  path: '/features/ai-chat-widget',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FeaturesAiCustomerSupportRoute =
+  FeaturesAiCustomerSupportRouteImport.update({
+    id: '/features/ai-customer-support',
+    path: '/features/ai-customer-support',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const FeaturesAnalyticsRoute = FeaturesAnalyticsRouteImport.update({
+  id: '/features/analytics',
+  path: '/features/analytics',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FeaturesIntegrationsRoute = FeaturesIntegrationsRouteImport.update({
+  id: '/features/integrations',
+  path: '/features/integrations',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FeaturesKnowledgeBaseRoute = FeaturesKnowledgeBaseRouteImport.update({
+  id: '/features/knowledge-base',
+  path: '/features/knowledge-base',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FeaturesSharedInboxRoute = FeaturesSharedInboxRouteImport.update({
+  id: '/features/shared-inbox',
+  path: '/features/shared-inbox',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuidesIndexRoute = GuidesIndexRouteImport.update({
+  id: '/guides/',
+  path: '/guides/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuidesAiChatbotForLocalBusinessRoute =
+  GuidesAiChatbotForLocalBusinessRouteImport.update({
+    id: '/guides/ai-chatbot-for-local-business',
+    path: '/guides/ai-chatbot-for-local-business',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const GuidesAiCustomerSupportForLocalBusinessesRoute =
+  GuidesAiCustomerSupportForLocalBusinessesRouteImport.update({
+    id: '/guides/ai-customer-support-for-local-businesses',
+    path: '/guides/ai-customer-support-for-local-businesses',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const InviteTokenRoute = InviteTokenRouteImport.update({
   id: '/invite/$token',
   path: '/invite/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UseCasesIndexRoute = UseCasesIndexRouteImport.update({
+  id: '/use-cases/',
+  path: '/use-cases/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UseCasesElectricalRoute = UseCasesElectricalRouteImport.update({
+  id: '/use-cases/electrical',
+  path: '/use-cases/electrical',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UseCasesHvacRoute = UseCasesHvacRouteImport.update({
+  id: '/use-cases/hvac',
+  path: '/use-cases/hvac',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UseCasesPlumbingRoute = UseCasesPlumbingRouteImport.update({
+  id: '/use-cases/plumbing',
+  path: '/use-cases/plumbing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UseCasesRoofingRoute = UseCasesRoofingRouteImport.update({
+  id: '/use-cases/roofing',
+  path: '/use-cases/roofing',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
@@ -262,8 +355,23 @@ export interface FileRoutesByFullPath {
   '/compare/tidio': typeof CompareTidioRoute
   '/compare/zendesk': typeof CompareZendeskRoute
   '/embed/$publicKey': typeof EmbedPublicKeyRoute
+  '/features/ai-chat-widget': typeof FeaturesAiChatWidgetRoute
+  '/features/ai-customer-support': typeof FeaturesAiCustomerSupportRoute
+  '/features/analytics': typeof FeaturesAnalyticsRoute
+  '/features/integrations': typeof FeaturesIntegrationsRoute
+  '/features/knowledge-base': typeof FeaturesKnowledgeBaseRoute
+  '/features/shared-inbox': typeof FeaturesSharedInboxRoute
+  '/guides/ai-chatbot-for-local-business': typeof GuidesAiChatbotForLocalBusinessRoute
+  '/guides/ai-customer-support-for-local-businesses': typeof GuidesAiCustomerSupportForLocalBusinessesRoute
   '/invite/$token': typeof InviteTokenRoute
+  '/use-cases/electrical': typeof UseCasesElectricalRoute
+  '/use-cases/hvac': typeof UseCasesHvacRoute
+  '/use-cases/plumbing': typeof UseCasesPlumbingRoute
+  '/use-cases/roofing': typeof UseCasesRoofingRoute
   '/compare/': typeof CompareIndexRoute
+  '/features/': typeof FeaturesIndexRoute
+  '/guides/': typeof GuidesIndexRoute
+  '/use-cases/': typeof UseCasesIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/files/$': typeof ApiFilesSplatRoute
   '/api/integrations/callback': typeof ApiIntegrationsCallbackRoute
@@ -300,8 +408,23 @@ export interface FileRoutesByTo {
   '/compare/tidio': typeof CompareTidioRoute
   '/compare/zendesk': typeof CompareZendeskRoute
   '/embed/$publicKey': typeof EmbedPublicKeyRoute
+  '/features/ai-chat-widget': typeof FeaturesAiChatWidgetRoute
+  '/features/ai-customer-support': typeof FeaturesAiCustomerSupportRoute
+  '/features/analytics': typeof FeaturesAnalyticsRoute
+  '/features/integrations': typeof FeaturesIntegrationsRoute
+  '/features/knowledge-base': typeof FeaturesKnowledgeBaseRoute
+  '/features/shared-inbox': typeof FeaturesSharedInboxRoute
+  '/guides/ai-chatbot-for-local-business': typeof GuidesAiChatbotForLocalBusinessRoute
+  '/guides/ai-customer-support-for-local-businesses': typeof GuidesAiCustomerSupportForLocalBusinessesRoute
   '/invite/$token': typeof InviteTokenRoute
+  '/use-cases/electrical': typeof UseCasesElectricalRoute
+  '/use-cases/hvac': typeof UseCasesHvacRoute
+  '/use-cases/plumbing': typeof UseCasesPlumbingRoute
+  '/use-cases/roofing': typeof UseCasesRoofingRoute
   '/compare': typeof CompareIndexRoute
+  '/features': typeof FeaturesIndexRoute
+  '/guides': typeof GuidesIndexRoute
+  '/use-cases': typeof UseCasesIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/files/$': typeof ApiFilesSplatRoute
   '/api/integrations/callback': typeof ApiIntegrationsCallbackRoute
@@ -340,8 +463,23 @@ export interface FileRoutesById {
   '/compare/tidio': typeof CompareTidioRoute
   '/compare/zendesk': typeof CompareZendeskRoute
   '/embed/$publicKey': typeof EmbedPublicKeyRoute
+  '/features/ai-chat-widget': typeof FeaturesAiChatWidgetRoute
+  '/features/ai-customer-support': typeof FeaturesAiCustomerSupportRoute
+  '/features/analytics': typeof FeaturesAnalyticsRoute
+  '/features/integrations': typeof FeaturesIntegrationsRoute
+  '/features/knowledge-base': typeof FeaturesKnowledgeBaseRoute
+  '/features/shared-inbox': typeof FeaturesSharedInboxRoute
+  '/guides/ai-chatbot-for-local-business': typeof GuidesAiChatbotForLocalBusinessRoute
+  '/guides/ai-customer-support-for-local-businesses': typeof GuidesAiCustomerSupportForLocalBusinessesRoute
   '/invite/$token': typeof InviteTokenRoute
+  '/use-cases/electrical': typeof UseCasesElectricalRoute
+  '/use-cases/hvac': typeof UseCasesHvacRoute
+  '/use-cases/plumbing': typeof UseCasesPlumbingRoute
+  '/use-cases/roofing': typeof UseCasesRoofingRoute
   '/compare/': typeof CompareIndexRoute
+  '/features/': typeof FeaturesIndexRoute
+  '/guides/': typeof GuidesIndexRoute
+  '/use-cases/': typeof UseCasesIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/files/$': typeof ApiFilesSplatRoute
   '/api/integrations/callback': typeof ApiIntegrationsCallbackRoute
@@ -380,8 +518,23 @@ export interface FileRouteTypes {
     | '/compare/tidio'
     | '/compare/zendesk'
     | '/embed/$publicKey'
+    | '/features/ai-chat-widget'
+    | '/features/ai-customer-support'
+    | '/features/analytics'
+    | '/features/integrations'
+    | '/features/knowledge-base'
+    | '/features/shared-inbox'
+    | '/guides/ai-chatbot-for-local-business'
+    | '/guides/ai-customer-support-for-local-businesses'
     | '/invite/$token'
+    | '/use-cases/electrical'
+    | '/use-cases/hvac'
+    | '/use-cases/plumbing'
+    | '/use-cases/roofing'
     | '/compare/'
+    | '/features/'
+    | '/guides/'
+    | '/use-cases/'
     | '/api/auth/$'
     | '/api/files/$'
     | '/api/integrations/callback'
@@ -418,8 +571,23 @@ export interface FileRouteTypes {
     | '/compare/tidio'
     | '/compare/zendesk'
     | '/embed/$publicKey'
+    | '/features/ai-chat-widget'
+    | '/features/ai-customer-support'
+    | '/features/analytics'
+    | '/features/integrations'
+    | '/features/knowledge-base'
+    | '/features/shared-inbox'
+    | '/guides/ai-chatbot-for-local-business'
+    | '/guides/ai-customer-support-for-local-businesses'
     | '/invite/$token'
+    | '/use-cases/electrical'
+    | '/use-cases/hvac'
+    | '/use-cases/plumbing'
+    | '/use-cases/roofing'
     | '/compare'
+    | '/features'
+    | '/guides'
+    | '/use-cases'
     | '/api/auth/$'
     | '/api/files/$'
     | '/api/integrations/callback'
@@ -457,8 +625,23 @@ export interface FileRouteTypes {
     | '/compare/tidio'
     | '/compare/zendesk'
     | '/embed/$publicKey'
+    | '/features/ai-chat-widget'
+    | '/features/ai-customer-support'
+    | '/features/analytics'
+    | '/features/integrations'
+    | '/features/knowledge-base'
+    | '/features/shared-inbox'
+    | '/guides/ai-chatbot-for-local-business'
+    | '/guides/ai-customer-support-for-local-businesses'
     | '/invite/$token'
+    | '/use-cases/electrical'
+    | '/use-cases/hvac'
+    | '/use-cases/plumbing'
+    | '/use-cases/roofing'
     | '/compare/'
+    | '/features/'
+    | '/guides/'
+    | '/use-cases/'
     | '/api/auth/$'
     | '/api/files/$'
     | '/api/integrations/callback'
@@ -490,8 +673,23 @@ export interface RootRouteChildren {
   CompareTidioRoute: typeof CompareTidioRoute
   CompareZendeskRoute: typeof CompareZendeskRoute
   EmbedPublicKeyRoute: typeof EmbedPublicKeyRoute
+  FeaturesAiChatWidgetRoute: typeof FeaturesAiChatWidgetRoute
+  FeaturesAiCustomerSupportRoute: typeof FeaturesAiCustomerSupportRoute
+  FeaturesAnalyticsRoute: typeof FeaturesAnalyticsRoute
+  FeaturesIntegrationsRoute: typeof FeaturesIntegrationsRoute
+  FeaturesKnowledgeBaseRoute: typeof FeaturesKnowledgeBaseRoute
+  FeaturesSharedInboxRoute: typeof FeaturesSharedInboxRoute
+  GuidesAiChatbotForLocalBusinessRoute: typeof GuidesAiChatbotForLocalBusinessRoute
+  GuidesAiCustomerSupportForLocalBusinessesRoute: typeof GuidesAiCustomerSupportForLocalBusinessesRoute
   InviteTokenRoute: typeof InviteTokenRoute
+  UseCasesElectricalRoute: typeof UseCasesElectricalRoute
+  UseCasesHvacRoute: typeof UseCasesHvacRoute
+  UseCasesPlumbingRoute: typeof UseCasesPlumbingRoute
+  UseCasesRoofingRoute: typeof UseCasesRoofingRoute
   CompareIndexRoute: typeof CompareIndexRoute
+  FeaturesIndexRoute: typeof FeaturesIndexRoute
+  GuidesIndexRoute: typeof GuidesIndexRoute
+  UseCasesIndexRoute: typeof UseCasesIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiFilesSplatRoute: typeof ApiFilesSplatRoute
   ApiIntegrationsCallbackRoute: typeof ApiIntegrationsCallbackRoute
@@ -688,11 +886,116 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EmbedPublicKeyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/features/': {
+      id: '/features/'
+      path: '/features'
+      fullPath: '/features/'
+      preLoaderRoute: typeof FeaturesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/features/ai-chat-widget': {
+      id: '/features/ai-chat-widget'
+      path: '/features/ai-chat-widget'
+      fullPath: '/features/ai-chat-widget'
+      preLoaderRoute: typeof FeaturesAiChatWidgetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/features/ai-customer-support': {
+      id: '/features/ai-customer-support'
+      path: '/features/ai-customer-support'
+      fullPath: '/features/ai-customer-support'
+      preLoaderRoute: typeof FeaturesAiCustomerSupportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/features/analytics': {
+      id: '/features/analytics'
+      path: '/features/analytics'
+      fullPath: '/features/analytics'
+      preLoaderRoute: typeof FeaturesAnalyticsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/features/integrations': {
+      id: '/features/integrations'
+      path: '/features/integrations'
+      fullPath: '/features/integrations'
+      preLoaderRoute: typeof FeaturesIntegrationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/features/knowledge-base': {
+      id: '/features/knowledge-base'
+      path: '/features/knowledge-base'
+      fullPath: '/features/knowledge-base'
+      preLoaderRoute: typeof FeaturesKnowledgeBaseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/features/shared-inbox': {
+      id: '/features/shared-inbox'
+      path: '/features/shared-inbox'
+      fullPath: '/features/shared-inbox'
+      preLoaderRoute: typeof FeaturesSharedInboxRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guides/': {
+      id: '/guides/'
+      path: '/guides'
+      fullPath: '/guides/'
+      preLoaderRoute: typeof GuidesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guides/ai-chatbot-for-local-business': {
+      id: '/guides/ai-chatbot-for-local-business'
+      path: '/guides/ai-chatbot-for-local-business'
+      fullPath: '/guides/ai-chatbot-for-local-business'
+      preLoaderRoute: typeof GuidesAiChatbotForLocalBusinessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guides/ai-customer-support-for-local-businesses': {
+      id: '/guides/ai-customer-support-for-local-businesses'
+      path: '/guides/ai-customer-support-for-local-businesses'
+      fullPath: '/guides/ai-customer-support-for-local-businesses'
+      preLoaderRoute: typeof GuidesAiCustomerSupportForLocalBusinessesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/invite/$token': {
       id: '/invite/$token'
       path: '/invite/$token'
       fullPath: '/invite/$token'
       preLoaderRoute: typeof InviteTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/use-cases/': {
+      id: '/use-cases/'
+      path: '/use-cases'
+      fullPath: '/use-cases/'
+      preLoaderRoute: typeof UseCasesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/use-cases/electrical': {
+      id: '/use-cases/electrical'
+      path: '/use-cases/electrical'
+      fullPath: '/use-cases/electrical'
+      preLoaderRoute: typeof UseCasesElectricalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/use-cases/hvac': {
+      id: '/use-cases/hvac'
+      path: '/use-cases/hvac'
+      fullPath: '/use-cases/hvac'
+      preLoaderRoute: typeof UseCasesHvacRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/use-cases/plumbing': {
+      id: '/use-cases/plumbing'
+      path: '/use-cases/plumbing'
+      fullPath: '/use-cases/plumbing'
+      preLoaderRoute: typeof UseCasesPlumbingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/use-cases/roofing': {
+      id: '/use-cases/roofing'
+      path: '/use-cases/roofing'
+      fullPath: '/use-cases/roofing'
+      preLoaderRoute: typeof UseCasesRoofingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/auth/$': {
@@ -809,8 +1112,24 @@ const rootRouteChildren: RootRouteChildren = {
   CompareTidioRoute: CompareTidioRoute,
   CompareZendeskRoute: CompareZendeskRoute,
   EmbedPublicKeyRoute: EmbedPublicKeyRoute,
+  FeaturesAiChatWidgetRoute: FeaturesAiChatWidgetRoute,
+  FeaturesAiCustomerSupportRoute: FeaturesAiCustomerSupportRoute,
+  FeaturesAnalyticsRoute: FeaturesAnalyticsRoute,
+  FeaturesIntegrationsRoute: FeaturesIntegrationsRoute,
+  FeaturesKnowledgeBaseRoute: FeaturesKnowledgeBaseRoute,
+  FeaturesSharedInboxRoute: FeaturesSharedInboxRoute,
+  GuidesAiChatbotForLocalBusinessRoute: GuidesAiChatbotForLocalBusinessRoute,
+  GuidesAiCustomerSupportForLocalBusinessesRoute:
+    GuidesAiCustomerSupportForLocalBusinessesRoute,
   InviteTokenRoute: InviteTokenRoute,
+  UseCasesElectricalRoute: UseCasesElectricalRoute,
+  UseCasesHvacRoute: UseCasesHvacRoute,
+  UseCasesPlumbingRoute: UseCasesPlumbingRoute,
+  UseCasesRoofingRoute: UseCasesRoofingRoute,
   CompareIndexRoute: CompareIndexRoute,
+  FeaturesIndexRoute: FeaturesIndexRoute,
+  GuidesIndexRoute: GuidesIndexRoute,
+  UseCasesIndexRoute: UseCasesIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiFilesSplatRoute: ApiFilesSplatRoute,
   ApiIntegrationsCallbackRoute: ApiIntegrationsCallbackRoute,

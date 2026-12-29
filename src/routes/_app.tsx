@@ -73,6 +73,7 @@ import { authClient } from "@/lib/auth/client";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_app")({
+  head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
   beforeLoad: async () => {
     const [session, sidebar] = await Promise.all([getAppShellSession(), getSidebarState()]);
     return { appSession: session, sidebarOpen: sidebar.sidebarOpen };

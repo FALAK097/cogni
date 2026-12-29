@@ -3,6 +3,13 @@ import { Link } from "@tanstack/react-router";
 import { CogniMascot } from "@/components/brand/cogni-mascot";
 import { ArrowRight, Check, Sparkles } from "@/components/icons";
 import { FaqAccordion } from "@/components/marketing/faq-accordion";
+import { JsonLd } from "@/components/marketing/json-ld";
+import {
+  breadcrumbSchema,
+  faqSchema,
+  itemListSchema,
+  webPageSchema,
+} from "@/components/marketing/seo-schema";
 import { ClosingCta, LandingFooter } from "@/components/marketing/landing/landing-page";
 import { SignalDither } from "@/components/marketing/visuals/signal-dither";
 import {
@@ -13,7 +20,7 @@ import {
 import { BRAND } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
-function ComparisonHeader() {
+export function ComparisonHeader() {
   return (
     <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-sm">
       <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
@@ -25,12 +32,30 @@ function ComparisonHeader() {
           <CogniMascot size={44} mood="idle" />
           <span className="text-xl font-semibold tracking-tight">{BRAND.name}</span>
         </Link>
-        <nav aria-label="Main" className="hidden items-center gap-1 sm:flex">
+        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
           <Link
             to="/"
             className="inline-flex min-h-10 items-center rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors duration-150 ease-out hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
           >
             Home
+          </Link>
+          <Link
+            to="/features"
+            className="inline-flex min-h-10 items-center rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors duration-150 ease-out hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+          >
+            Features
+          </Link>
+          <Link
+            to="/use-cases"
+            className="inline-flex min-h-10 items-center rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors duration-150 ease-out hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+          >
+            Use cases
+          </Link>
+          <Link
+            to="/guides"
+            className="inline-flex min-h-10 items-center rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors duration-150 ease-out hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+          >
+            Guides
           </Link>
           <Link
             to="/compare"
@@ -256,6 +281,82 @@ function ComparisonChoose({ competitor }: { competitor: ComparisonCompetitor }) 
   );
 }
 
+function ComparisonAlternative({ competitor }: { competitor: ComparisonCompetitor }) {
+  const siblings = COMPARISON_COMPETITORS.filter((item) => item.slug !== competitor.slug).slice(
+    0,
+    3,
+  );
+  return (
+    <section className="bg-background py-14 sm:py-20">
+      <div className="mx-auto grid max-w-[1200px] gap-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16 lg:px-8">
+        <ComparisonHeading
+          title={`A focused ${competitor.name} alternative for local businesses`}
+        />
+        <div className="space-y-5 text-base leading-relaxed text-muted-foreground">
+          <p>
+            If you are searching for a {competitor.name} alternative, start with the job you need
+            done. Cogni is built for local service businesses that want a website-trained AI
+            assistant, lead capture and a calm shared inbox without a long platform rollout.
+          </p>
+          <p>
+            See how{" "}
+            <a
+              href="/features/ai-customer-support"
+              className="font-medium text-primary underline underline-offset-4 hover:opacity-80"
+            >
+              AI customer support
+            </a>
+            ,{" "}
+            <a
+              href="/features/shared-inbox"
+              className="font-medium text-primary underline underline-offset-4 hover:opacity-80"
+            >
+              the shared inbox
+            </a>{" "}
+            and{" "}
+            <a
+              href="/features/knowledge-base"
+              className="font-medium text-primary underline underline-offset-4 hover:opacity-80"
+            >
+              the knowledge base
+            </a>{" "}
+            work together, explore{" "}
+            <a
+              href="/use-cases"
+              className="font-medium text-primary underline underline-offset-4 hover:opacity-80"
+            >
+              use cases for local trades
+            </a>
+            , or read the{" "}
+            <a
+              href="/guides/ai-chatbot-for-local-business"
+              className="font-medium text-primary underline underline-offset-4 hover:opacity-80"
+            >
+              AI chatbot buyer's guide
+            </a>
+            .
+          </p>
+          <div>
+            <p className="text-sm font-semibold text-foreground">Keep comparing</p>
+            <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1">
+              {siblings.map((sibling) => (
+                <li key={sibling.slug}>
+                  <a
+                    href={`/compare/${sibling.slug}`}
+                    className="inline-flex min-h-9 items-center text-sm font-medium text-primary underline underline-offset-4 hover:opacity-80"
+                  >
+                    Cogni vs {sibling.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function ComparisonFaqs({ competitor }: { competitor: ComparisonCompetitor }) {
   return (
     <section className="bg-background py-14 sm:py-20">
@@ -268,13 +369,33 @@ function ComparisonFaqs({ competitor }: { competitor: ComparisonCompetitor }) {
 }
 
 export function ComparisonPage({ competitor }: { competitor: ComparisonCompetitor }) {
+  const path = `/compare/${competitor.slug}`;
   return (
     <div className="min-h-dvh bg-background text-foreground">
+      <JsonLd
+        data={breadcrumbSchema([
+          { name: "Home", path: "/" },
+          { name: "Compare", path: "/compare" },
+          { name: competitor.name, path },
+        ])}
+      />
+      <JsonLd
+        data={webPageSchema({
+          type: "WebPage",
+          name: competitor.metaTitle,
+          description: competitor.metaDescription,
+          path,
+          dateModified: "2026-12-29",
+          about: "Cogni",
+        })}
+      />
+      <JsonLd data={faqSchema(competitor.faqs)} />
       <ComparisonHeader />
       <main>
         <ComparisonHero competitor={competitor} />
         <ComparisonTable competitor={competitor} />
         <ComparisonDifferences competitor={competitor} />
+        <ComparisonAlternative competitor={competitor} />
         <ComparisonChoose competitor={competitor} />
         <ComparisonFaqs competitor={competitor} />
         <ClosingCta />
@@ -284,9 +405,61 @@ export function ComparisonPage({ competitor }: { competitor: ComparisonCompetito
   );
 }
 
+const COMPARE_FAQS = [
+  {
+    question: "Which platform is best for AI customer support at a local business?",
+    answer:
+      "Look for a platform that trains on your website, answers only from your content, hands off to a human in the same inbox and is quick to set up. Cogni is built around those four needs for local service businesses.",
+  },
+  {
+    question: "How is Cogni different from open-source helpdesks like Chatwoot?",
+    answer:
+      "Chatwoot is a strong fit when you want to self-host or customize an open-source omnichannel helpdesk. Cogni is a managed AI support desk that turns your website into Spark, with a shared inbox and knowledge base included.",
+  },
+  {
+    question: "Can I compare Cogni with Intercom, Zendesk or Tidio?",
+    answer:
+      "Yes. Each comparison page covers best fit, setup, AI assistant, shared inbox, knowledge base, lead capture, hosting and pricing model, plus which product suits your team.",
+  },
+  {
+    question: "Does Cogni replace a ticketing system for a large support team?",
+    answer:
+      "Not always. Large teams with SLA-driven ticketing and complex routing may prefer Zendesk or Freshdesk. Cogni is focused on local businesses that need website AI answers, lead capture and a calm shared inbox.",
+  },
+] as const;
+
 export function ComparisonIndexPage() {
   return (
     <div className="min-h-dvh bg-background text-foreground">
+      <JsonLd
+        data={webPageSchema({
+          type: "CollectionPage",
+          name: "Compare Cogni — AI support desk alternatives",
+          description:
+            "Compare Cogni with Chatwoot, Intercom, Zendesk, Tidio, Freshdesk, Crisp, HubSpot Service Hub, Help Scout and Front for local-business AI support.",
+          path: "/compare",
+          dateModified: "2026-12-29",
+        })}
+      />
+      <JsonLd
+        data={itemListSchema({
+          name: "Cogni competitor comparisons",
+          description:
+            "Comparison pages for Cogni and common customer support platforms evaluated by local businesses.",
+          items: COMPARISON_COMPETITORS.map((competitor) => ({
+            name: `Cogni vs ${competitor.name}`,
+            path: `/compare/${competitor.slug}`,
+            description: competitor.summary,
+          })),
+        })}
+      />
+      <JsonLd
+        data={breadcrumbSchema([
+          { name: "Home", path: "/" },
+          { name: "Compare", path: "/compare" },
+        ])}
+      />
+      <JsonLd data={faqSchema(COMPARE_FAQS)} />
       <ComparisonHeader />
       <main>
         <section className="mx-auto max-w-[1200px] px-4 pt-12 pb-14 sm:px-6 sm:pt-16 lg:px-8 lg:pb-20">
@@ -329,6 +502,61 @@ export function ComparisonIndexPage() {
                 </span>
               </a>
             ))}
+          </div>
+        </section>
+
+        <section className="bg-background py-12 sm:py-16">
+          <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
+            <ComparisonHeading
+              title="What to look for in a local-business AI support desk"
+              body="Choosing between support platforms gets easier when you compare the same four practical jobs."
+            />
+            <div className="mt-8 grid gap-6 sm:grid-cols-2">
+              {[
+                {
+                  title: "Website-grounded AI answers",
+                  body: "Can the assistant learn from your services, hours and policies without building a bot from scratch? Cogni crawls your site and cites your sources.",
+                  href: "/features/ai-customer-support",
+                  label: "Explore AI customer support",
+                },
+                {
+                  title: "A shared inbox with human handoff",
+                  body: "Does the AI hand off to a real person with full context? Spark and teammates work the same thread with takeover and assignment.",
+                  href: "/features/shared-inbox",
+                  label: "Explore the shared inbox",
+                },
+                {
+                  title: "A knowledge base that improves",
+                  body: "Can you see unanswered questions and fix the source? Cogni tracks knowledge gaps and lets you test retrieval.",
+                  href: "/features/knowledge-base",
+                  label: "Explore the knowledge base",
+                },
+                {
+                  title: "Setup that fits a local team",
+                  body: "How long until your website answers real questions? Cogni builds a draft assistant and knowledge base in under a minute, ready for review.",
+                  href: "/use-cases",
+                  label: "Explore local trade use cases",
+                },
+              ].map((item) => (
+                <div key={item.title} className="rounded-2xl bg-muted/35 p-5 sm:p-6">
+                  <h3 className="text-base font-semibold text-foreground">{item.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.body}</p>
+                  <a
+                    href={item.href}
+                    className="mt-3 inline-flex min-h-9 items-center text-sm font-semibold text-primary underline-offset-4 hover:underline"
+                  >
+                    {item.label}
+                  </a>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-background py-12 sm:py-16">
+          <div className="mx-auto grid max-w-[1200px] gap-10 px-4 sm:px-6 lg:grid-cols-[0.75fr_1.25fr] lg:gap-16 lg:px-8">
+            <ComparisonHeading title="Comparison questions, answered." />
+            <FaqAccordion items={COMPARE_FAQS} />
           </div>
         </section>
         <ClosingCta />

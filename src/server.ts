@@ -92,6 +92,7 @@ function applySecurityHeaders(response: Response, url: URL): Response {
   const headers = new Headers(response.headers);
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
   if (url.pathname.startsWith("/embed/")) {
     const host = url.searchParams.get("hostname")?.toLowerCase();
     const allowed =

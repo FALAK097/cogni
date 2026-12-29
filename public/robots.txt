@@ -1,0 +1,12 @@
+# Search engines and AI search crawlers are welcome on public pages.
+# Private workspace, onboarding and embed routes are not for indexing.
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /embed/
+Disallow: /invite/
+Disallow: /onboarding
+Disallow: /sign-in
+Disallow: /leads
+
+Sitemap: https://cogni.morrowoodstudio.dev/sitemap.xml
