@@ -4,8 +4,8 @@ import { DitherShader } from "@/lib/dither";
 import { cn } from "@/lib/utils";
 
 /**
- * A quiet dithered terrain strip for the footer: soft topographic bands in
- * cobalt and apricot that fade into the page on both ends.
+ * A quiet dithered terrain strip that anchors the bottom of the footer: soft
+ * topographic bands in cobalt and apricot that fade into the page on top.
  */
 const FIELD = `
 float field(vec2 uv, vec2 res, float t) {

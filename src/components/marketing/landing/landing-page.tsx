@@ -29,11 +29,11 @@ import { BRAND } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
-  { href: "#spark", label: "Spark" },
-  { href: "#inbox", label: "Inbox" },
-  { href: "#knowledge", label: "Knowledge" },
-  { href: "#insights", label: "Insights" },
-  { href: "#integrations", label: "Integrations" },
+  { href: "/#spark", label: "Spark" },
+  { href: "/#inbox", label: "Inbox" },
+  { href: "/#knowledge", label: "Knowledge" },
+  { href: "/#insights", label: "Insights" },
+  { href: "/#integrations", label: "Integrations" },
 ] as const;
 
 const INTEGRATION_LOGOS = [
@@ -698,20 +698,20 @@ function FaqSection() {
   );
 }
 
-function ClosingCta() {
+export function ClosingCta() {
   return (
-    <section className="relative isolate overflow-hidden bg-background px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+    <section className="relative isolate overflow-hidden bg-background py-16 sm:py-20">
       <div className="pointer-events-none absolute inset-0 -z-10">
         <ClosingDither className="absolute inset-0 size-full" />
       </div>
-      <div className="relative mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-8 py-10 lg:flex-row lg:items-center lg:py-14">
+      <div className="relative mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-8 px-4 sm:px-6 lg:flex-row lg:items-center lg:px-8">
         <div className="flex min-w-0 items-start gap-4">
           <CogniMascot size={56} mood="idle" />
           <div>
             <h2 className="max-w-xl text-3xl leading-[1.05] font-semibold tracking-[-0.04em] text-foreground sm:text-4xl">
               Put your front desk to work.
             </h2>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-foreground/85 sm:text-base">
               Bring your website, documents and team. Cogni builds Spark, the inbox and knowledge
               base around your business.
             </p>
@@ -741,29 +741,29 @@ const FOOTER_COLUMNS = [
   {
     title: "Product",
     links: [
-      { label: "Spark", href: "#spark" },
-      { label: "Conversations", href: "#inbox" },
-      { label: "Knowledge Base", href: "#knowledge" },
-      { label: "Integrations", href: "#integrations" },
-      { label: "Insights", href: "#insights" },
+      { label: "Spark", href: "/#spark" },
+      { label: "Conversations", href: "/#inbox" },
+      { label: "Knowledge Base", href: "/#knowledge" },
+      { label: "Integrations", href: "/#integrations" },
+      { label: "Insights", href: "/#insights" },
     ],
   },
   {
     title: "Resources",
     links: [
-      { label: "Widget Studio", href: "#widget" },
-      { label: "FAQ", href: "#faq" },
+      { label: "FAQ", href: "/#faq" },
       { label: "Privacy Policy", href: "/privacy-policy" },
       { label: "Terms", href: "/terms" },
     ],
   },
   {
-    title: "Company",
+    title: "Compare",
     links: [
-      { label: "Morrowood Studio", href: "https://morrowoodstudio.dev/", external: true },
-      { label: "GitHub", href: "https://github.com/FALAK097/cogni", external: true },
-      { label: "hello@morrowoodstudio.dev", href: "mailto:hello@morrowoodstudio.dev" },
-      { label: "Get started", href: "/sign-in" },
+      { label: "Cogni vs Chatwoot", href: "/compare/chatwoot" },
+      { label: "Cogni vs Intercom", href: "/compare/intercom" },
+      { label: "Cogni vs Zendesk", href: "/compare/zendesk" },
+      { label: "Cogni vs Tidio", href: "/compare/tidio" },
+      { label: "All comparisons", href: "/compare" },
     ],
   },
 ] as const;
@@ -779,23 +779,15 @@ const FOOTER_SOCIALS = [
     href: "mailto:hello@morrowoodstudio.dev",
     icon: Mail,
   },
-  {
-    label: "Morrowood Studio",
-    href: "https://morrowoodstudio.dev/",
-    icon: Globe,
-  },
 ] as const;
 
 const footerLinkClass =
   "inline-flex min-h-11 items-center rounded-md text-sm text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 sm:min-h-9";
 
-function LandingFooter() {
+export function LandingFooter() {
   return (
     <footer className="bg-background">
-      <div className="relative h-24 overflow-hidden sm:h-28">
-        <FooterVisual className="absolute inset-0 size-full" />
-      </div>
-      <div className="mx-auto max-w-[1200px] px-4 pt-6 pb-10 sm:px-6 sm:pt-8 lg:px-8">
+      <div className="mx-auto max-w-[1200px] px-4 pt-12 pb-10 sm:px-6 sm:pt-14 lg:px-8">
         <div className="grid gap-10 pb-12 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.25fr)_repeat(3,minmax(0,0.75fr))] lg:gap-12">
           <div className="max-w-sm">
             <Logo />
@@ -803,7 +795,7 @@ function LandingFooter() {
               The AI support desk for local businesses. Spark answers, captures leads and books jobs
               while your team stays in control.
             </p>
-            <div className="mt-5 flex items-center gap-2">
+            <div className="mt-4 flex items-center gap-3">
               {FOOTER_SOCIALS.map((social) => {
                 const Icon = social.icon;
                 return (
@@ -813,9 +805,9 @@ function LandingFooter() {
                     target={social.href.startsWith("http") ? "_blank" : undefined}
                     rel={social.href.startsWith("http") ? "noreferrer" : undefined}
                     aria-label={social.label}
-                    className="inline-flex size-11 cursor-pointer items-center justify-center rounded-xl bg-muted text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-accent hover:text-foreground active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 sm:size-10"
+                    className="inline-flex size-10 cursor-pointer items-center justify-center text-muted-foreground transition-[color,transform] duration-150 ease-out hover:text-foreground active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
                   >
-                    <Icon className="size-4" aria-hidden="true" />
+                    <Icon className="size-5" aria-hidden="true" />
                   </a>
                 );
               })}
@@ -830,12 +822,7 @@ function LandingFooter() {
               <ul className="mt-3 space-y-0.5">
                 {column.links.map((link) => (
                   <li key={link.label}>
-                    <a
-                      href={link.href}
-                      target={"external" in link && link.external ? "_blank" : undefined}
-                      rel={"external" in link && link.external ? "noreferrer" : undefined}
-                      className={footerLinkClass}
-                    >
+                    <a href={link.href} className={footerLinkClass}>
                       {link.label}
                     </a>
                   </li>
@@ -845,57 +832,42 @@ function LandingFooter() {
           ))}
         </div>
 
-        <div className="flex flex-col gap-4 pt-2 text-xs leading-relaxed text-muted-foreground sm:flex-row sm:items-end sm:justify-between sm:text-sm">
-          <div className="space-y-1">
-            <p>© 2026 Pinloom · Open source under the MIT License</p>
-            <p>
-              Built by{" "}
-              <a
-                href="https://morrowoodstudio.dev/"
-                target="_blank"
-                rel="noreferrer"
-                className="font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
-              >
-                Morrowood Studio
-              </a>
-            </p>
-            <p>
-              <a
-                href="https://pinloom.morrowoodstudio.dev/privacy"
-                target="_blank"
-                rel="noreferrer"
-                className="text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
-              >
-                Privacy
-              </a>{" "}
-              ·{" "}
-              <a
-                href="https://pinloom.morrowoodstudio.dev/terms"
-                target="_blank"
-                rel="noreferrer"
-                className="text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
-              >
-                Terms
-              </a>
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <div className="flex flex-col gap-2 text-xs leading-relaxed text-muted-foreground sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-6 sm:text-sm">
+          <p>© 2026 Pinloom · Open source under the MIT License</p>
+          <p>
+            Built by{" "}
             <a
-              href="mailto:hello@morrowoodstudio.dev"
-              className="inline-flex min-h-11 items-center text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 sm:min-h-9"
-            >
-              hello@morrowoodstudio.dev
-            </a>
-            <a
-              href="https://github.com/FALAK097/cogni"
+              href="https://morrowoodstudio.dev/"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-11 items-center text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 sm:min-h-9"
+              className="font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
             >
-              GitHub
+              Morrowood Studio
             </a>
-          </div>
+          </p>
+          <p>
+            <a
+              href="https://pinloom.morrowoodstudio.dev/privacy"
+              target="_blank"
+              rel="noreferrer"
+              className="text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+            >
+              Privacy
+            </a>{" "}
+            ·{" "}
+            <a
+              href="https://pinloom.morrowoodstudio.dev/terms"
+              target="_blank"
+              rel="noreferrer"
+              className="text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+            >
+              Terms
+            </a>
+          </p>
         </div>
+      </div>
+      <div className="relative h-20 overflow-hidden sm:h-24">
+        <FooterVisual className="absolute inset-0 size-full" />
       </div>
     </footer>
   );

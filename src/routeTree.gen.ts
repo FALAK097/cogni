@@ -24,6 +24,11 @@ import { Route as AppIntegrationsRouteImport } from './routes/_app/integrations'
 import { Route as AppKnowledgeRouteImport } from './routes/_app/knowledge'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as ApiMcpRouteImport } from './routes/api/mcp'
+import { Route as CompareIndexRouteImport } from './routes/compare.index'
+import { Route as CompareChatwootRouteImport } from './routes/compare.chatwoot'
+import { Route as CompareIntercomRouteImport } from './routes/compare.intercom'
+import { Route as CompareTidioRouteImport } from './routes/compare.tidio'
+import { Route as CompareZendeskRouteImport } from './routes/compare.zendesk'
 import { Route as EmbedPublicKeyRouteImport } from './routes/embed.$publicKey'
 import { Route as InviteTokenRouteImport } from './routes/invite.$token'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
@@ -111,6 +116,31 @@ const ApiMcpRoute = ApiMcpRouteImport.update({
   path: '/api/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CompareIndexRoute = CompareIndexRouteImport.update({
+  id: '/compare/',
+  path: '/compare/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompareChatwootRoute = CompareChatwootRouteImport.update({
+  id: '/compare/chatwoot',
+  path: '/compare/chatwoot',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompareIntercomRoute = CompareIntercomRouteImport.update({
+  id: '/compare/intercom',
+  path: '/compare/intercom',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompareTidioRoute = CompareTidioRouteImport.update({
+  id: '/compare/tidio',
+  path: '/compare/tidio',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompareZendeskRoute = CompareZendeskRouteImport.update({
+  id: '/compare/zendesk',
+  path: '/compare/zendesk',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EmbedPublicKeyRoute = EmbedPublicKeyRouteImport.update({
   id: '/embed/$publicKey',
   path: '/embed/$publicKey',
@@ -192,8 +222,13 @@ export interface FileRoutesByFullPath {
   '/knowledge': typeof AppKnowledgeRoute
   '/settings': typeof AppSettingsRoute
   '/api/mcp': typeof ApiMcpRoute
+  '/compare/chatwoot': typeof CompareChatwootRoute
+  '/compare/intercom': typeof CompareIntercomRoute
+  '/compare/tidio': typeof CompareTidioRoute
+  '/compare/zendesk': typeof CompareZendeskRoute
   '/embed/$publicKey': typeof EmbedPublicKeyRoute
   '/invite/$token': typeof InviteTokenRoute
+  '/compare/': typeof CompareIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/files/$': typeof ApiFilesSplatRoute
   '/api/integrations/callback': typeof ApiIntegrationsCallbackRoute
@@ -220,8 +255,13 @@ export interface FileRoutesByTo {
   '/knowledge': typeof AppKnowledgeRoute
   '/settings': typeof AppSettingsRoute
   '/api/mcp': typeof ApiMcpRoute
+  '/compare/chatwoot': typeof CompareChatwootRoute
+  '/compare/intercom': typeof CompareIntercomRoute
+  '/compare/tidio': typeof CompareTidioRoute
+  '/compare/zendesk': typeof CompareZendeskRoute
   '/embed/$publicKey': typeof EmbedPublicKeyRoute
   '/invite/$token': typeof InviteTokenRoute
+  '/compare': typeof CompareIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/files/$': typeof ApiFilesSplatRoute
   '/api/integrations/callback': typeof ApiIntegrationsCallbackRoute
@@ -250,8 +290,13 @@ export interface FileRoutesById {
   '/_app/knowledge': typeof AppKnowledgeRoute
   '/_app/settings': typeof AppSettingsRoute
   '/api/mcp': typeof ApiMcpRoute
+  '/compare/chatwoot': typeof CompareChatwootRoute
+  '/compare/intercom': typeof CompareIntercomRoute
+  '/compare/tidio': typeof CompareTidioRoute
+  '/compare/zendesk': typeof CompareZendeskRoute
   '/embed/$publicKey': typeof EmbedPublicKeyRoute
   '/invite/$token': typeof InviteTokenRoute
+  '/compare/': typeof CompareIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/files/$': typeof ApiFilesSplatRoute
   '/api/integrations/callback': typeof ApiIntegrationsCallbackRoute
@@ -280,8 +325,13 @@ export interface FileRouteTypes {
     | '/knowledge'
     | '/settings'
     | '/api/mcp'
+    | '/compare/chatwoot'
+    | '/compare/intercom'
+    | '/compare/tidio'
+    | '/compare/zendesk'
     | '/embed/$publicKey'
     | '/invite/$token'
+    | '/compare/'
     | '/api/auth/$'
     | '/api/files/$'
     | '/api/integrations/callback'
@@ -308,8 +358,13 @@ export interface FileRouteTypes {
     | '/knowledge'
     | '/settings'
     | '/api/mcp'
+    | '/compare/chatwoot'
+    | '/compare/intercom'
+    | '/compare/tidio'
+    | '/compare/zendesk'
     | '/embed/$publicKey'
     | '/invite/$token'
+    | '/compare'
     | '/api/auth/$'
     | '/api/files/$'
     | '/api/integrations/callback'
@@ -337,8 +392,13 @@ export interface FileRouteTypes {
     | '/_app/knowledge'
     | '/_app/settings'
     | '/api/mcp'
+    | '/compare/chatwoot'
+    | '/compare/intercom'
+    | '/compare/tidio'
+    | '/compare/zendesk'
     | '/embed/$publicKey'
     | '/invite/$token'
+    | '/compare/'
     | '/api/auth/$'
     | '/api/files/$'
     | '/api/integrations/callback'
@@ -360,8 +420,13 @@ export interface RootRouteChildren {
   SignInRoute: typeof SignInRoute
   TermsRoute: typeof TermsRoute
   ApiMcpRoute: typeof ApiMcpRoute
+  CompareChatwootRoute: typeof CompareChatwootRoute
+  CompareIntercomRoute: typeof CompareIntercomRoute
+  CompareTidioRoute: typeof CompareTidioRoute
+  CompareZendeskRoute: typeof CompareZendeskRoute
   EmbedPublicKeyRoute: typeof EmbedPublicKeyRoute
   InviteTokenRoute: typeof InviteTokenRoute
+  CompareIndexRoute: typeof CompareIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiFilesSplatRoute: typeof ApiFilesSplatRoute
   ApiIntegrationsCallbackRoute: typeof ApiIntegrationsCallbackRoute
@@ -479,6 +544,41 @@ declare module '@tanstack/react-router' {
       path: '/api/mcp'
       fullPath: '/api/mcp'
       preLoaderRoute: typeof ApiMcpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compare/': {
+      id: '/compare/'
+      path: '/compare'
+      fullPath: '/compare/'
+      preLoaderRoute: typeof CompareIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compare/chatwoot': {
+      id: '/compare/chatwoot'
+      path: '/compare/chatwoot'
+      fullPath: '/compare/chatwoot'
+      preLoaderRoute: typeof CompareChatwootRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compare/intercom': {
+      id: '/compare/intercom'
+      path: '/compare/intercom'
+      fullPath: '/compare/intercom'
+      preLoaderRoute: typeof CompareIntercomRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compare/tidio': {
+      id: '/compare/tidio'
+      path: '/compare/tidio'
+      fullPath: '/compare/tidio'
+      preLoaderRoute: typeof CompareTidioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compare/zendesk': {
+      id: '/compare/zendesk'
+      path: '/compare/zendesk'
+      fullPath: '/compare/zendesk'
+      preLoaderRoute: typeof CompareZendeskRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/embed/$publicKey': {
@@ -599,8 +699,13 @@ const rootRouteChildren: RootRouteChildren = {
   SignInRoute: SignInRoute,
   TermsRoute: TermsRoute,
   ApiMcpRoute: ApiMcpRoute,
+  CompareChatwootRoute: CompareChatwootRoute,
+  CompareIntercomRoute: CompareIntercomRoute,
+  CompareTidioRoute: CompareTidioRoute,
+  CompareZendeskRoute: CompareZendeskRoute,
   EmbedPublicKeyRoute: EmbedPublicKeyRoute,
   InviteTokenRoute: InviteTokenRoute,
+  CompareIndexRoute: CompareIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiFilesSplatRoute: ApiFilesSplatRoute,
   ApiIntegrationsCallbackRoute: ApiIntegrationsCallbackRoute,
