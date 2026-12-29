@@ -18,6 +18,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { promoteWorkspaceStatus } from "@/features/workspaces/server/workspace-lifecycle";
 import {
   getAgentStudioData,
@@ -351,7 +352,7 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
                   className={cn(
                     "rounded-full px-2.5 py-0.5 text-[11px] font-medium",
                     workspace.status === "LIVE"
-                      ? "bg-success-muted text-success"
+                      ? "bg-success-muted text-[#0b6f6b]"
                       : workspace.status === "PAUSED"
                         ? "bg-muted text-muted-foreground"
                         : "bg-accent text-foreground",
@@ -564,19 +565,26 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
               <DialogTitle>Publish widget</DialogTitle>
               <DialogDescription>Publish to update the live widget.</DialogDescription>
             </div>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label="Close publish dialog"
-              onClick={() => {
-                setDomainDraft("");
-                setPublishOpen(false);
-              }}
-              className="size-11 shrink-0 rounded-full text-muted-foreground hover:bg-muted hover:text-foreground sm:size-9"
-            >
-              <X className="size-4" />
-            </Button>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Close publish dialog"
+                    onClick={() => {
+                      setDomainDraft("");
+                      setPublishOpen(false);
+                    }}
+                    className="size-11 shrink-0 rounded-full text-muted-foreground hover:bg-muted hover:text-foreground sm:size-9"
+                  >
+                    <X className="size-4" />
+                  </Button>
+                }
+              />
+              <TooltipContent side="top">Close publish dialog</TooltipContent>
+            </Tooltip>
           </div>
           <DomainsSection
             form={form}

@@ -36,6 +36,7 @@ export function InboxPage({
   onLabelChange,
   onAssigneeChange,
   onChannelChange,
+  onClearFilters,
   onApplyView,
 }: {
   selectedId: string | null;
@@ -48,6 +49,7 @@ export function InboxPage({
   onLabelChange: (label: string | null) => void;
   onAssigneeChange: (assignee: string | null) => void;
   onChannelChange: (channel: InboxChannel | null) => void;
+  onClearFilters: () => void;
   onApplyView: (view: InboxSavedView) => void;
 }) {
   const queryClient = useQueryClient();
@@ -352,6 +354,12 @@ export function InboxPage({
     onChannelChange(nextChannel);
   }
 
+  function handleClearFilters() {
+    setSelectedIds(new Set());
+    setSelectionMode(false);
+    onClearFilters();
+  }
+
   function handleApplyView(view: InboxSavedView) {
     setSelectedIds(new Set());
     setSelectionMode(false);
@@ -390,6 +398,7 @@ export function InboxPage({
           onAssigneeChange={handleAssigneeChange}
           channel={channel}
           onChannelChange={handleChannelChange}
+          onClearFilters={handleClearFilters}
           views={viewsQuery.data ?? []}
           onApplyView={handleApplyView}
           onCreateView={handleCreateView}
@@ -465,12 +474,12 @@ export function InboxPage({
 
         <aside
           aria-label="Conversation details"
-          className="hidden w-[300px] shrink-0 bg-surface-subtle xl:flex"
+          className="hidden w-[304px] shrink-0 bg-background xl:flex"
         >
           {selectedId && detail ? (
             <Inspector key={detail.id} detail={detail} />
           ) : (
-            <div className="h-full w-full bg-surface-subtle" aria-hidden="true" />
+            <div className="h-full w-full bg-background" aria-hidden="true" />
           )}
         </aside>
       </div>

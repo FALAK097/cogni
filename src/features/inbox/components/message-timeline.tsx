@@ -23,7 +23,7 @@ export function MessageTimeline({ messages, aiName }: { messages: MessageJson[];
       ref={scrollRef}
       className="chat-scrollbar min-h-0 flex-1 overflow-y-auto px-4 py-5 md:px-6"
     >
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-3.5">
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-3">
         {messages.length === 0 ? (
           <p className="py-8 text-center text-sm text-muted-foreground">No messages yet.</p>
         ) : (
@@ -36,7 +36,7 @@ export function MessageTimeline({ messages, aiName }: { messages: MessageJson[];
               <Fragment key={message.id}>
                 {showDay && dayLabel && (
                   <div className="flex justify-center py-1">
-                    <span className="rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+                    <span className="text-[11px] font-medium text-muted-foreground">
                       {dayLabel}
                     </span>
                   </div>
@@ -58,7 +58,7 @@ function MessageItem({ message, aiName }: { message: MessageJson; aiName: string
   if (isInternal) {
     return (
       <div className="flex justify-start">
-        <div className="max-w-[88%] rounded-xl bg-tag-bg px-3.5 py-2.5 text-tag-fg">
+        <div className="max-w-[88%] rounded-xl bg-tag-bg px-3.5 py-2 text-tag-fg">
           <div className="mb-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-medium">
             <span>Internal note</span>
             <span className="opacity-75">{message.authorName?.trim() || "Team"}</span>
@@ -76,7 +76,7 @@ function MessageItem({ message, aiName }: { message: MessageJson; aiName: string
     return (
       <div className="flex justify-end">
         <div className="flex max-w-[85%] flex-col items-end gap-1">
-          <div className="rounded-2xl rounded-br-md bg-accent px-3.5 py-2.5 text-sm leading-relaxed text-foreground">
+          <div className="rounded-2xl rounded-br-md bg-muted px-3.5 py-2 text-sm leading-relaxed text-foreground">
             <p className="break-words whitespace-pre-wrap [overflow-wrap:anywhere]">
               {message.body}
             </p>
@@ -104,7 +104,7 @@ function MessageItem({ message, aiName }: { message: MessageJson; aiName: string
             {formatMessageTime(message.createdAt)}
           </span>
         </div>
-        <div className="rounded-2xl rounded-tl-md bg-muted px-3.5 py-2.5 text-sm leading-relaxed text-foreground">
+        <div className="rounded-2xl rounded-tl-md bg-muted px-3.5 py-2 text-sm leading-relaxed text-foreground">
           <div className="min-w-0 break-words [overflow-wrap:anywhere] [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
             <Streamdown mode="static">{message.body}</Streamdown>
           </div>
@@ -182,9 +182,9 @@ function MessageCitations({ citations }: { citations?: MessageCitation[] }) {
       {citations.map((citation, index) => (
         <details
           key={`${citation.documentId}-${index}`}
-          className="group max-w-full rounded-lg bg-muted px-2.5 py-1.5 text-xs text-muted-foreground"
+          className="group max-w-full text-xs text-muted-foreground"
         >
-          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 outline-none focus-visible:ring-2 focus-visible:ring-ring md:min-h-0 [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 outline-none focus-visible:ring-2 focus-visible:ring-ring md:min-h-8 [&::-webkit-details-marker]:hidden">
             <FileText className="size-3.5 shrink-0" aria-hidden="true" />
             <span className="min-w-0 flex-1 truncate font-medium text-foreground">
               {citation.title}
@@ -195,7 +195,7 @@ function MessageCitations({ citations }: { citations?: MessageCitation[] }) {
             />
           </summary>
           {citation.excerpt && (
-            <p className="mt-1.5 text-[11px] leading-relaxed break-words whitespace-pre-wrap text-muted-foreground [overflow-wrap:anywhere]">
+            <p className="mt-1 mb-1 pl-5 text-[11px] leading-relaxed break-words whitespace-pre-wrap text-muted-foreground [overflow-wrap:anywhere]">
               {citation.excerpt}
             </p>
           )}

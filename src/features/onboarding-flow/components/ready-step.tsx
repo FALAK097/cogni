@@ -132,7 +132,7 @@ export function ReadyStep({
           <div className="space-y-3">
             <p
               role="alert"
-              className="rounded-xl bg-destructive/10 px-3.5 py-3 text-sm text-destructive"
+              className="rounded-xl bg-destructive/10 px-3.5 py-3 text-sm text-[#b23a33]"
             >
               {loadError}
             </p>
@@ -298,7 +298,7 @@ export function ReadyStep({
             {error && (
               <p
                 role="alert"
-                className="rounded-xl bg-destructive/10 px-3.5 py-3 text-sm text-destructive"
+                className="rounded-xl bg-destructive/10 px-3.5 py-3 text-sm text-[#b23a33]"
               >
                 {error}
               </p>

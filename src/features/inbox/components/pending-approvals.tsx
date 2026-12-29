@@ -71,7 +71,7 @@ export function PendingApprovals({
                       onClick={() =>
                         mutation.mutate({ approvalId: approval.id, decision: "approve" })
                       }
-                      className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground transition-[background-color,transform,opacity] duration-150 ease-out hover:bg-primary-hover active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 md:min-h-9 md:text-xs"
+                      className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground transition-[background-color,transform,opacity] duration-150 ease-out hover:bg-primary-hover active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:active:scale-100 md:min-h-9 md:text-xs"
                     >
                       {approving && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
                       Approve
@@ -82,7 +82,7 @@ export function PendingApprovals({
                       onClick={() =>
                         mutation.mutate({ approvalId: approval.id, decision: "reject" })
                       }
-                      className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-foreground/10 px-4 text-sm font-medium text-foreground transition-[background-color,transform,opacity] duration-150 ease-out hover:bg-foreground/15 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 md:min-h-9 md:text-xs"
+                      className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full bg-foreground/10 px-4 text-sm font-medium text-foreground transition-[background-color,transform,opacity] duration-150 ease-out hover:bg-foreground/15 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:active:scale-100 md:min-h-9 md:text-xs"
                     >
                       {pendingForApproval && !approving && (
                         <Loader2 className="size-4 animate-spin" aria-hidden="true" />

@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { ClientAvatar } from "@/components/brand/client-avatar";
 import { Copy, Loader2, Trash2, UserPlus } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import {
@@ -232,17 +233,24 @@ export function TeamSection({ data }: { data: WorkspaceSettingsData }) {
                         </SelectContent>
                       </Select>
                       {!isSelf && (
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          aria-label={`Remove ${member.name}`}
-                          disabled={roleMutation.isPending}
-                          onClick={() => setMemberToRemove(member)}
-                          className="size-11 text-muted-foreground hover:bg-muted hover:text-destructive sm:size-9"
-                        >
-                          <Trash2 className="size-4" aria-hidden="true" />
-                        </Button>
+                        <Tooltip>
+                          <TooltipTrigger
+                            render={
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                aria-label={`Remove ${member.name}`}
+                                disabled={roleMutation.isPending}
+                                onClick={() => setMemberToRemove(member)}
+                                className="size-11 text-muted-foreground hover:bg-muted hover:text-destructive sm:size-9"
+                              >
+                                <Trash2 className="size-4" aria-hidden="true" />
+                              </Button>
+                            }
+                          />
+                          <TooltipContent side="top">Remove member</TooltipContent>
+                        </Tooltip>
                       )}
                     </>
                   ) : (
@@ -369,27 +377,41 @@ export function TeamSection({ data }: { data: WorkspaceSettingsData }) {
                       </div>
                     </div>
                     <div className="flex shrink-0 items-center gap-1 self-end sm:self-auto">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        aria-label={`Copy invite link for ${invite.email}`}
-                        onClick={() => void copyInviteLink(invite.invitePath)}
-                        className="size-11 text-muted-foreground hover:bg-muted hover:text-foreground sm:size-9"
-                      >
-                        <Copy className="size-4" aria-hidden="true" />
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        aria-label={`Revoke invite for ${invite.email}`}
-                        disabled={revokeMutation.isPending}
-                        onClick={() => setInviteToRevoke(invite)}
-                        className="size-11 text-muted-foreground hover:bg-muted hover:text-destructive sm:size-9"
-                      >
-                        <Trash2 className="size-4" aria-hidden="true" />
-                      </Button>
+                      <Tooltip>
+                        <TooltipTrigger
+                          render={
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              aria-label={`Copy invite link for ${invite.email}`}
+                              onClick={() => void copyInviteLink(invite.invitePath)}
+                              className="size-11 text-muted-foreground hover:bg-muted hover:text-foreground sm:size-9"
+                            >
+                              <Copy className="size-4" aria-hidden="true" />
+                            </Button>
+                          }
+                        />
+                        <TooltipContent side="top">Copy invite link</TooltipContent>
+                      </Tooltip>
+                      <Tooltip>
+                        <TooltipTrigger
+                          render={
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              aria-label={`Revoke invite for ${invite.email}`}
+                              disabled={revokeMutation.isPending}
+                              onClick={() => setInviteToRevoke(invite)}
+                              className="size-11 text-muted-foreground hover:bg-muted hover:text-destructive sm:size-9"
+                            >
+                              <Trash2 className="size-4" aria-hidden="true" />
+                            </Button>
+                          }
+                        />
+                        <TooltipContent side="top">Revoke invite</TooltipContent>
+                      </Tooltip>
                     </div>
                   </div>
                 ))}

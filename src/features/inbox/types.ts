@@ -40,6 +40,7 @@ export function isInboxChannel(value: unknown): value is InboxChannel {
 export type InboxCounts = {
   total: number;
   all: number;
+  unread: number;
   unassigned: number;
   mine: number;
   open: number;

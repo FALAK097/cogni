@@ -32,12 +32,13 @@ export async function requireDashboardContext() {
   const session = await requireAuth();
   const db = getDb();
 
-  if (isAgencyAdminEmail(session.user.email)) {
+  let memberships = await listUserWorkspaces(session.user.id);
+  if (memberships.length === 0) {
     await ensureDefaultWorkspace(db, session.user);
+    memberships = await listUserWorkspaces(session.user.id);
   }
 
   const activeWorkspaceId = getCookie("active_workspace_id");
-  const memberships = await listUserWorkspaces(session.user.id);
   const membership =
     memberships.find((entry) => entry.workspaceId === activeWorkspaceId) ?? memberships[0];
 

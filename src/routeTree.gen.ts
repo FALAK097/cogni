@@ -11,16 +11,17 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
+import { Route as LeadsRouteImport } from './routes/leads'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AppAgentRouteImport } from './routes/_app/agent'
+import { Route as AppContactsRouteImport } from './routes/_app/contacts'
 import { Route as AppInboxRouteImport } from './routes/_app/inbox'
 import { Route as AppInsightsRouteImport } from './routes/_app/insights'
 import { Route as AppIntegrationsRouteImport } from './routes/_app/integrations'
 import { Route as AppKnowledgeRouteImport } from './routes/_app/knowledge'
-import { Route as AppLeadsRouteImport } from './routes/_app/leads'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as ApiMcpRouteImport } from './routes/api/mcp'
 import { Route as EmbedPublicKeyRouteImport } from './routes/embed.$publicKey'
@@ -43,6 +44,11 @@ const IndexRoute = IndexRouteImport.update({
 } as any)
 const AppRoute = AppRouteImport.update({
   id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LeadsRoute = LeadsRouteImport.update({
+  id: '/leads',
+  path: '/leads',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OnboardingRoute = OnboardingRouteImport.update({
@@ -70,6 +76,11 @@ const AppAgentRoute = AppAgentRouteImport.update({
   path: '/agent',
   getParentRoute: () => AppRoute,
 } as any)
+const AppContactsRoute = AppContactsRouteImport.update({
+  id: '/contacts',
+  path: '/contacts',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppInboxRoute = AppInboxRouteImport.update({
   id: '/inbox',
   path: '/inbox',
@@ -88,11 +99,6 @@ const AppIntegrationsRoute = AppIntegrationsRouteImport.update({
 const AppKnowledgeRoute = AppKnowledgeRouteImport.update({
   id: '/knowledge',
   path: '/knowledge',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppLeadsRoute = AppLeadsRouteImport.update({
-  id: '/leads',
-  path: '/leads',
   getParentRoute: () => AppRoute,
 } as any)
 const AppSettingsRoute = AppSettingsRouteImport.update({
@@ -173,16 +179,17 @@ const ApiWidgetPublicKeyUploadRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/leads': typeof LeadsRoute
   '/onboarding': typeof OnboardingRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/sign-in': typeof SignInRoute
   '/terms': typeof TermsRoute
   '/agent': typeof AppAgentRoute
+  '/contacts': typeof AppContactsRoute
   '/inbox': typeof AppInboxRoute
   '/insights': typeof AppInsightsRoute
   '/integrations': typeof AppIntegrationsRoute
   '/knowledge': typeof AppKnowledgeRoute
-  '/leads': typeof AppLeadsRoute
   '/settings': typeof AppSettingsRoute
   '/api/mcp': typeof ApiMcpRoute
   '/embed/$publicKey': typeof EmbedPublicKeyRoute
@@ -200,16 +207,17 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/leads': typeof LeadsRoute
   '/onboarding': typeof OnboardingRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/sign-in': typeof SignInRoute
   '/terms': typeof TermsRoute
   '/agent': typeof AppAgentRoute
+  '/contacts': typeof AppContactsRoute
   '/inbox': typeof AppInboxRoute
   '/insights': typeof AppInsightsRoute
   '/integrations': typeof AppIntegrationsRoute
   '/knowledge': typeof AppKnowledgeRoute
-  '/leads': typeof AppLeadsRoute
   '/settings': typeof AppSettingsRoute
   '/api/mcp': typeof ApiMcpRoute
   '/embed/$publicKey': typeof EmbedPublicKeyRoute
@@ -229,16 +237,17 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
+  '/leads': typeof LeadsRoute
   '/onboarding': typeof OnboardingRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/sign-in': typeof SignInRoute
   '/terms': typeof TermsRoute
   '/_app/agent': typeof AppAgentRoute
+  '/_app/contacts': typeof AppContactsRoute
   '/_app/inbox': typeof AppInboxRoute
   '/_app/insights': typeof AppInsightsRoute
   '/_app/integrations': typeof AppIntegrationsRoute
   '/_app/knowledge': typeof AppKnowledgeRoute
-  '/_app/leads': typeof AppLeadsRoute
   '/_app/settings': typeof AppSettingsRoute
   '/api/mcp': typeof ApiMcpRoute
   '/embed/$publicKey': typeof EmbedPublicKeyRoute
@@ -258,16 +267,17 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/leads'
     | '/onboarding'
     | '/privacy-policy'
     | '/sign-in'
     | '/terms'
     | '/agent'
+    | '/contacts'
     | '/inbox'
     | '/insights'
     | '/integrations'
     | '/knowledge'
-    | '/leads'
     | '/settings'
     | '/api/mcp'
     | '/embed/$publicKey'
@@ -285,16 +295,17 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/leads'
     | '/onboarding'
     | '/privacy-policy'
     | '/sign-in'
     | '/terms'
     | '/agent'
+    | '/contacts'
     | '/inbox'
     | '/insights'
     | '/integrations'
     | '/knowledge'
-    | '/leads'
     | '/settings'
     | '/api/mcp'
     | '/embed/$publicKey'
@@ -313,16 +324,17 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_app'
+    | '/leads'
     | '/onboarding'
     | '/privacy-policy'
     | '/sign-in'
     | '/terms'
     | '/_app/agent'
+    | '/_app/contacts'
     | '/_app/inbox'
     | '/_app/insights'
     | '/_app/integrations'
     | '/_app/knowledge'
-    | '/_app/leads'
     | '/_app/settings'
     | '/api/mcp'
     | '/embed/$publicKey'
@@ -342,6 +354,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
+  LeadsRoute: typeof LeadsRoute
   OnboardingRoute: typeof OnboardingRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   SignInRoute: typeof SignInRoute
@@ -375,6 +388,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/leads': {
+      id: '/leads'
+      path: '/leads'
+      fullPath: '/leads'
+      preLoaderRoute: typeof LeadsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/onboarding': {
@@ -412,6 +432,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAgentRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/contacts': {
+      id: '/_app/contacts'
+      path: '/contacts'
+      fullPath: '/contacts'
+      preLoaderRoute: typeof AppContactsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/inbox': {
       id: '/_app/inbox'
       path: '/inbox'
@@ -438,13 +465,6 @@ declare module '@tanstack/react-router' {
       path: '/knowledge'
       fullPath: '/knowledge'
       preLoaderRoute: typeof AppKnowledgeRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/leads': {
-      id: '/_app/leads'
-      path: '/leads'
-      fullPath: '/leads'
-      preLoaderRoute: typeof AppLeadsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/settings': {
@@ -550,21 +570,21 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppAgentRoute: typeof AppAgentRoute
+  AppContactsRoute: typeof AppContactsRoute
   AppInboxRoute: typeof AppInboxRoute
   AppInsightsRoute: typeof AppInsightsRoute
   AppIntegrationsRoute: typeof AppIntegrationsRoute
   AppKnowledgeRoute: typeof AppKnowledgeRoute
-  AppLeadsRoute: typeof AppLeadsRoute
   AppSettingsRoute: typeof AppSettingsRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppAgentRoute: AppAgentRoute,
+  AppContactsRoute: AppContactsRoute,
   AppInboxRoute: AppInboxRoute,
   AppInsightsRoute: AppInsightsRoute,
   AppIntegrationsRoute: AppIntegrationsRoute,
   AppKnowledgeRoute: AppKnowledgeRoute,
-  AppLeadsRoute: AppLeadsRoute,
   AppSettingsRoute: AppSettingsRoute,
 }
 
@@ -573,6 +593,7 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
+  LeadsRoute: LeadsRoute,
   OnboardingRoute: OnboardingRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   SignInRoute: SignInRoute,

@@ -5,6 +5,7 @@ import { ClientAvatar } from "@/components/brand/client-avatar";
 import { RotateCcw, Send } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { AgentFormState } from "@/features/agent/form-types";
 import { normalizeLogoUrl } from "@/features/widget/domain";
 import { cn } from "@/lib/utils";
@@ -501,7 +502,7 @@ export function PlaygroundPanel({
         {error && (
           <div
             role="alert"
-            className="flex items-center justify-between gap-2 rounded-xl bg-destructive/10 px-3 py-2 text-xs text-destructive"
+            className="flex items-center justify-between gap-2 rounded-xl bg-destructive/10 px-3 py-2 text-xs text-[#b23a33]"
           >
             <span className="min-w-0 break-words">{error}</span>
             {!sessionId && !isStarting && (
@@ -540,16 +541,23 @@ export function PlaygroundPanel({
             aria-label="Message"
             className="max-h-28 min-h-11 w-auto flex-1 resize-none rounded-xl border-0 bg-transparent px-3 py-2.5 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-0 disabled:opacity-50 sm:text-sm md:text-sm"
           />
-          <Button
-            type="submit"
-            size="icon"
-            style={styled ? { backgroundColor: widget.primaryColor } : undefined}
-            aria-label="Send message"
-            disabled={composerDisabled || !input.trim()}
-            className="size-11 min-h-11 min-w-11 shrink-0 rounded-xl"
-          >
-            <Send className="size-4" />
-          </Button>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  type="submit"
+                  size="icon"
+                  style={styled ? { backgroundColor: widget.primaryColor } : undefined}
+                  aria-label="Send message"
+                  disabled={composerDisabled || !input.trim()}
+                  className="size-11 min-h-11 min-w-11 shrink-0 rounded-xl"
+                >
+                  <Send className="size-4" />
+                </Button>
+              }
+            />
+            <TooltipContent side="top">Send message</TooltipContent>
+          </Tooltip>
         </form>
       </div>
     </section>

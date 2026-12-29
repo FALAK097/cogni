@@ -41,6 +41,7 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   addTextSource,
   addUrlSource,
@@ -159,10 +160,10 @@ function sourceStatusLabel(status: string, staleProcessing = false): string {
 }
 
 function sourceStatusClass(status: string, staleProcessing = false): string {
-  if (status === "PROCESSING" && staleProcessing) return "bg-destructive/10 text-destructive";
-  if (status === "READY") return "bg-success-muted text-success";
+  if (status === "PROCESSING" && staleProcessing) return "bg-destructive/10 text-[#b23a33]";
+  if (status === "READY") return "bg-success-muted text-[#0b6f6b]";
   if (status === "PROCESSING") return "bg-accent text-primary";
-  if (status === "FAILED") return "bg-destructive/10 text-destructive";
+  if (status === "FAILED") return "bg-destructive/10 text-[#b23a33]";
   return "bg-accent text-muted-foreground";
 }
 
@@ -915,14 +916,14 @@ function KnowledgePage() {
       {isError && (
         <div
           role="alert"
-          className="mt-4 flex items-center justify-between gap-3 rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive"
+          className="mt-4 flex items-center justify-between gap-3 rounded-xl bg-destructive/10 px-4 py-3 text-sm text-[#b23a33]"
         >
           <span>Could not refresh knowledge.</span>
           <Button
             type="button"
             variant="ghost"
             onClick={() => void refetch()}
-            className="min-h-11 rounded-full px-3 text-xs text-destructive hover:bg-destructive/10 sm:min-h-9"
+            className="min-h-11 rounded-full px-3 text-xs text-[#b23a33] hover:bg-destructive/10 sm:min-h-9"
           >
             Retry
           </Button>
@@ -953,14 +954,21 @@ function KnowledgePage() {
                       onChange={(event) => updateSourceSearch(event.target.value)}
                     />
                     {search && (
-                      <button
-                        type="button"
-                        aria-label="Clear search"
-                        onClick={() => updateSourceSearch("")}
-                        className="absolute top-1/2 right-1 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color] duration-150 ease-out hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:size-8"
-                      >
-                        <X className="size-4" />
-                      </button>
+                      <Tooltip>
+                        <TooltipTrigger
+                          render={
+                            <button
+                              type="button"
+                              aria-label="Clear search"
+                              onClick={() => updateSourceSearch("")}
+                              className="absolute top-1/2 right-1 flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-[background-color,color] duration-150 ease-out hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:size-8"
+                            >
+                              <X className="size-4" />
+                            </button>
+                          }
+                        />
+                        <TooltipContent side="bottom">Clear search</TooltipContent>
+                      </Tooltip>
                     )}
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -981,22 +989,28 @@ function KnowledgePage() {
                     </Button>
                     {data.canManage && (
                       <>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          aria-label="Sync all sources"
-                          title="Sync all sources"
-                          disabled={syncableDocuments.length === 0 || actionBusy}
-                          onClick={() => void handleSyncMany(data.documents)}
-                          className="min-h-11 rounded-full px-3 text-xs font-medium sm:min-h-10"
-                        >
-                          {bulkBusy === "sync" ? (
-                            <Loader2 className="size-4 animate-spin" />
-                          ) : (
-                            <RefreshCw className="size-4" />
-                          )}
-                          <span className="hidden sm:inline">Sync all</span>
-                        </Button>
+                        <Tooltip>
+                          <TooltipTrigger
+                            render={
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                aria-label="Sync all sources"
+                                disabled={syncableDocuments.length === 0 || actionBusy}
+                                onClick={() => void handleSyncMany(data.documents)}
+                                className="min-h-11 rounded-full px-3 text-xs font-medium sm:min-h-10"
+                              >
+                                {bulkBusy === "sync" ? (
+                                  <Loader2 className="size-4 animate-spin" />
+                                ) : (
+                                  <RefreshCw className="size-4" />
+                                )}
+                                <span className="hidden sm:inline">Sync all</span>
+                              </Button>
+                            }
+                          />
+                          <TooltipContent side="bottom">Sync all sources</TooltipContent>
+                        </Tooltip>
                         <Button
                           type="button"
                           variant={selectionMode ? "secondary" : "ghost"}
@@ -1194,7 +1208,7 @@ function KnowledgePage() {
                             } for answers.`,
                           })
                         }
-                        className="min-h-11 rounded-full px-3 text-xs font-medium text-destructive hover:bg-destructive/10 sm:min-h-8"
+                        className="min-h-11 rounded-full px-3 text-xs font-medium text-[#b23a33] hover:bg-destructive/10 sm:min-h-8"
                       >
                         Delete
                       </Button>
@@ -1323,53 +1337,81 @@ function KnowledgePage() {
                         {data.canManage && (
                           <div className="flex shrink-0 items-center gap-1 self-end sm:self-auto">
                             {showResync && (
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                aria-label={`Sync ${doc.title}`}
-                                disabled={rowBusy}
-                                onClick={() => void handleResync(doc.id)}
-                                className="size-11 rounded-full text-muted-foreground hover:bg-accent hover:text-foreground sm:size-9"
-                              >
-                                <RefreshCw className={cn("size-4", syncing && "animate-spin")} />
-                              </Button>
+                              <Tooltip>
+                                <TooltipTrigger
+                                  render={
+                                    <Button
+                                      type="button"
+                                      variant="ghost"
+                                      size="icon"
+                                      aria-label={`Sync ${doc.title}`}
+                                      disabled={rowBusy}
+                                      onClick={() => void handleResync(doc.id)}
+                                      className="size-11 rounded-full text-muted-foreground hover:bg-accent hover:text-foreground sm:size-9"
+                                    >
+                                      <RefreshCw
+                                        className={cn("size-4", syncing && "animate-spin")}
+                                      />
+                                    </Button>
+                                  }
+                                />
+                                <TooltipContent side="top">
+                                  {doc.status === "FAILED" ? "Retry sync" : "Sync source"}
+                                </TooltipContent>
+                              </Tooltip>
                             )}
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon"
-                              aria-label={`${doc.status === "DISABLED" ? "Enable" : "Disable"} ${doc.title}`}
-                              disabled={rowBusy}
-                              onClick={() => void handleToggleSource(doc)}
-                              className="size-11 rounded-full text-muted-foreground hover:bg-accent hover:text-foreground sm:size-9"
-                            >
-                              {toggling ? (
-                                <Loader2 className="size-4 animate-spin" />
-                              ) : doc.status === "DISABLED" ? (
-                                <Play className="size-4" />
-                              ) : (
-                                <Pause className="size-4" />
-                              )}
-                            </Button>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon"
-                              aria-label={`Delete ${doc.title}`}
-                              disabled={rowBusy}
-                              onClick={() =>
-                                setPendingConfirm({
-                                  kind: "source",
-                                  id: doc.id,
-                                  title: "Remove this source?",
-                                  description: "The agent will stop using this source for answers.",
-                                })
-                              }
-                              className="size-11 rounded-full text-muted-foreground hover:bg-accent hover:text-destructive sm:size-9"
-                            >
-                              <Trash2 className="size-4" />
-                            </Button>
+                            <Tooltip>
+                              <TooltipTrigger
+                                render={
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    aria-label={`${doc.status === "DISABLED" ? "Enable" : "Disable"} ${doc.title}`}
+                                    disabled={rowBusy}
+                                    onClick={() => void handleToggleSource(doc)}
+                                    className="size-11 rounded-full text-muted-foreground hover:bg-accent hover:text-foreground sm:size-9"
+                                  >
+                                    {toggling ? (
+                                      <Loader2 className="size-4 animate-spin" />
+                                    ) : doc.status === "DISABLED" ? (
+                                      <Play className="size-4" />
+                                    ) : (
+                                      <Pause className="size-4" />
+                                    )}
+                                  </Button>
+                                }
+                              />
+                              <TooltipContent side="top">
+                                {doc.status === "DISABLED" ? "Enable source" : "Disable source"}
+                              </TooltipContent>
+                            </Tooltip>
+                            <Tooltip>
+                              <TooltipTrigger
+                                render={
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    aria-label={`Delete ${doc.title}`}
+                                    disabled={rowBusy}
+                                    onClick={() =>
+                                      setPendingConfirm({
+                                        kind: "source",
+                                        id: doc.id,
+                                        title: "Remove this source?",
+                                        description:
+                                          "The agent will stop using this source for answers.",
+                                      })
+                                    }
+                                    className="size-11 rounded-full text-muted-foreground hover:bg-accent hover:text-destructive sm:size-9"
+                                  >
+                                    <Trash2 className="size-4" />
+                                  </Button>
+                                }
+                              />
+                              <TooltipContent side="top">Delete source</TooltipContent>
+                            </Tooltip>
                           </div>
                         )}
                       </div>
@@ -1428,14 +1470,21 @@ function KnowledgePage() {
                     onChange={(event) => setQaSearch(event.target.value)}
                   />
                   {qaSearch && (
-                    <button
-                      type="button"
-                      aria-label="Clear Q&A search"
-                      onClick={() => setQaSearch("")}
-                      className="absolute top-1/2 right-1 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color] duration-150 ease-out hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:size-8"
-                    >
-                      <X className="size-4" />
-                    </button>
+                    <Tooltip>
+                      <TooltipTrigger
+                        render={
+                          <button
+                            type="button"
+                            aria-label="Clear Q&A search"
+                            onClick={() => setQaSearch("")}
+                            className="absolute top-1/2 right-1 flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-[background-color,color] duration-150 ease-out hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:size-8"
+                          >
+                            <X className="size-4" />
+                          </button>
+                        }
+                      />
+                      <TooltipContent side="bottom">Clear search</TooltipContent>
+                    </Tooltip>
                   )}
                 </div>
                 {qaCategories.length > 1 && (
@@ -1562,36 +1611,50 @@ function KnowledgePage() {
                               />
                             )}
                           </div>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            aria-label={`Edit Q&A: ${item.question}`}
-                            disabled={qaBusy}
-                            onClick={() => startEditQa(item)}
-                            className="size-11 rounded-full text-muted-foreground hover:bg-accent hover:text-foreground sm:size-9"
-                          >
-                            <Pencil className="size-4" />
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            aria-label={`Delete Q&A: ${item.question}`}
-                            disabled={qaBusy}
-                            onClick={() =>
-                              setPendingConfirm({
-                                kind: "qa",
-                                id: item.id,
-                                title: "Delete this Q&A pair?",
-                                description:
-                                  "This question and answer will be removed from the knowledge base.",
-                              })
-                            }
-                            className="size-11 rounded-full text-muted-foreground hover:bg-accent hover:text-destructive sm:size-9"
-                          >
-                            <Trash2 className="size-4" />
-                          </Button>
+                          <Tooltip>
+                            <TooltipTrigger
+                              render={
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon"
+                                  aria-label={`Edit Q&A: ${item.question}`}
+                                  disabled={qaBusy}
+                                  onClick={() => startEditQa(item)}
+                                  className="size-11 rounded-full text-muted-foreground hover:bg-accent hover:text-foreground sm:size-9"
+                                >
+                                  <Pencil className="size-4" />
+                                </Button>
+                              }
+                            />
+                            <TooltipContent side="top">Edit Q&amp;A</TooltipContent>
+                          </Tooltip>
+                          <Tooltip>
+                            <TooltipTrigger
+                              render={
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon"
+                                  aria-label={`Delete Q&A: ${item.question}`}
+                                  disabled={qaBusy}
+                                  onClick={() =>
+                                    setPendingConfirm({
+                                      kind: "qa",
+                                      id: item.id,
+                                      title: "Delete this Q&A pair?",
+                                      description:
+                                        "This question and answer will be removed from the knowledge base.",
+                                    })
+                                  }
+                                  className="size-11 rounded-full text-muted-foreground hover:bg-accent hover:text-destructive sm:size-9"
+                                >
+                                  <Trash2 className="size-4" />
+                                </Button>
+                              }
+                            />
+                            <TooltipContent side="top">Delete Q&amp;A</TooltipContent>
+                          </Tooltip>
                         </div>
                       )}
                     </div>
@@ -1634,7 +1697,7 @@ function KnowledgePage() {
             {testError && (
               <p
                 role="alert"
-                className="rounded-xl bg-destructive/10 px-3 py-2 text-xs text-destructive"
+                className="rounded-xl bg-destructive/10 px-3 py-2 text-xs text-[#b23a33]"
               >
                 {testError}
               </p>
@@ -1794,24 +1857,31 @@ function KnowledgePage() {
               <DialogTitle>
                 {tab === "QA" ? (editingQaId ? "Edit Q&A" : "Add Q&A") : "Add source"}
               </DialogTitle>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                aria-label="Close"
-                disabled={busy}
-                onClick={() => {
-                  if (!busy) {
-                    setComposerOpen(false);
-                    setComposerError(null);
-                    setUploadErrors([]);
-                    setUploadProgress("");
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Close"
+                      disabled={busy}
+                      onClick={() => {
+                        if (!busy) {
+                          setComposerOpen(false);
+                          setComposerError(null);
+                          setUploadErrors([]);
+                          setUploadProgress("");
+                        }
+                      }}
+                      className="size-11 shrink-0 rounded-full text-muted-foreground hover:bg-muted hover:text-foreground sm:size-9"
+                    >
+                      <X className="size-4" />
+                    </Button>
                   }
-                }}
-                className="size-11 shrink-0 rounded-full text-muted-foreground hover:bg-muted hover:text-foreground sm:size-9"
-              >
-                <X className="size-4" />
-              </Button>
+                />
+                <TooltipContent side="top">Close</TooltipContent>
+              </Tooltip>
             </div>
 
             {tab === "SOURCES" && (
@@ -2000,7 +2070,7 @@ function KnowledgePage() {
                     {composerError && (
                       <p
                         role="alert"
-                        className="rounded-xl bg-destructive/10 px-3 py-2 text-xs break-words text-destructive"
+                        className="rounded-xl bg-destructive/10 px-3 py-2 text-xs break-words text-[#b23a33]"
                       >
                         {composerError}
                       </p>
@@ -2031,7 +2101,7 @@ function KnowledgePage() {
                 {sourceMode === "FILE" && composerError && (
                   <p
                     role="alert"
-                    className="rounded-xl bg-destructive/10 px-3 py-2 text-xs break-words text-destructive"
+                    className="rounded-xl bg-destructive/10 px-3 py-2 text-xs break-words text-[#b23a33]"
                   >
                     {composerError}
                   </p>
@@ -2113,7 +2183,7 @@ function KnowledgePage() {
                 {composerError && (
                   <p
                     role="alert"
-                    className="rounded-xl bg-destructive/10 px-3 py-2 text-xs break-words text-destructive"
+                    className="rounded-xl bg-destructive/10 px-3 py-2 text-xs break-words text-[#b23a33]"
                   >
                     {composerError}
                   </p>
@@ -2227,16 +2297,23 @@ function SourceInspector({
       >
         <div className="flex items-start justify-between gap-3">
           <DialogTitle className="min-w-0 break-words">{doc.title}</DialogTitle>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label="Close source details"
-            onClick={onClose}
-            className="size-11 shrink-0 rounded-full text-muted-foreground hover:bg-muted hover:text-foreground sm:size-9"
-          >
-            <X className="size-4" />
-          </Button>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Close source details"
+                  onClick={onClose}
+                  className="size-11 shrink-0 rounded-full text-muted-foreground hover:bg-muted hover:text-foreground sm:size-9"
+                >
+                  <X className="size-4" />
+                </Button>
+              }
+            />
+            <TooltipContent side="top">Close source details</TooltipContent>
+          </Tooltip>
         </div>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
           <span
@@ -2281,7 +2358,7 @@ function SourceInspector({
             className={cn(
               "rounded-xl px-3 py-2 text-xs break-words whitespace-pre-wrap",
               doc.status === "FAILED"
-                ? "bg-destructive/10 text-destructive"
+                ? "bg-destructive/10 text-[#b23a33]"
                 : "bg-muted text-muted-foreground",
             )}
           >
@@ -2329,14 +2406,14 @@ function SourceInspector({
           </form>
         )}
         {query.isError ? (
-          <div className="flex items-center justify-between gap-3 rounded-xl bg-destructive/10 px-3 py-2 text-xs text-destructive">
+          <div className="flex items-center justify-between gap-3 rounded-xl bg-destructive/10 px-3 py-2 text-xs text-[#b23a33]">
             <span>Could not load content.</span>
             <Button
               type="button"
               variant="ghost"
               size="sm"
               onClick={() => void query.refetch()}
-              className="min-h-11 rounded-full px-2.5 text-xs text-destructive hover:bg-destructive/10 sm:min-h-8"
+              className="min-h-11 rounded-full px-2.5 text-xs text-[#b23a33] hover:bg-destructive/10 sm:min-h-8"
             >
               Retry
             </Button>

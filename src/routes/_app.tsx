@@ -56,9 +56,11 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
+  SidebarRail,
   SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { getAppShellSession, switchActiveWorkspace } from "@/features/auth/server-fn";
 import {
   listNotifications,
@@ -66,20 +68,21 @@ import {
   markNotificationRead,
   type NotificationItem,
 } from "@/features/notifications/server-fn";
+import { getSidebarState } from "@/features/shell/server-fn";
 import { authClient } from "@/lib/auth/client";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_app")({
   beforeLoad: async () => {
-    const session = await getAppShellSession();
-    return { appSession: session };
+    const [session, sidebar] = await Promise.all([getAppShellSession(), getSidebarState()]);
+    return { appSession: session, sidebarOpen: sidebar.sidebarOpen };
   },
   component: AppShellLayout,
 });
 
 const PAGE_LABELS: Record<string, string> = {
   "/inbox": "Conversations",
-  "/leads": "Contacts",
+  "/contacts": "Contacts",
   "/knowledge": "Knowledge Base",
   "/agent": "Widget",
   "/integrations": "Integrations",
@@ -106,8 +109,12 @@ function workspaceStatusLabel(status: string) {
 }
 
 function AppShellLayout() {
+  const { sidebarOpen } = Route.useRouteContext();
   return (
-    <SidebarProvider className="relative h-dvh min-h-0 w-full overflow-hidden bg-surface-rail">
+    <SidebarProvider
+      defaultOpen={sidebarOpen}
+      className="relative h-dvh min-h-0 w-full overflow-hidden bg-surface-rail"
+    >
       <AppShell />
     </SidebarProvider>
   );
@@ -118,7 +125,7 @@ function AppShell() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { setOpenMobile, isMobile } = useSidebar();
+  const { setOpenMobile, isMobile, state } = useSidebar();
   const [switchingWorkspaceId, setSwitchingWorkspaceId] = useState<string | null>(null);
   const [markingAll, setMarkingAll] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
@@ -168,7 +175,7 @@ function AppShell() {
       toast.error(error instanceof Error ? error.message : "Could not mark notification read.");
     }
     void queryClient.invalidateQueries({ queryKey: notificationsKey });
-    await navigate({ to: type.startsWith("lead") ? "/leads" : "/inbox" });
+    await navigate({ to: type.startsWith("lead") ? "/contacts" : "/inbox" });
   }
 
   async function handleMarkAllRead() {
@@ -248,10 +255,10 @@ function AppShell() {
           active: pathname.startsWith("/inbox"),
         },
         {
-          to: "/leads" as const,
+          to: "/contacts" as const,
           label: "Contacts",
           icon: <Users className="size-4" aria-hidden="true" />,
-          active: pathname.startsWith("/leads"),
+          active: pathname.startsWith("/contacts"),
         },
       ],
     },
@@ -301,36 +308,46 @@ function AppShell() {
               <SidebarMenu>
                 <SidebarMenuItem>
                   <DropdownMenu>
-                    <DropdownMenuTrigger
-                      render={
-                        <SidebarMenuButton
-                          size="lg"
-                          aria-label={`Workspace: ${appSession.activeWorkspace.name}. Switch workspace`}
-                          className="h-auto min-h-12 rounded-xl px-2 py-2 data-popup-open:bg-sidebar-accent group-data-[collapsible=icon]:size-11! group-data-[collapsible=icon]:min-h-11! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:py-0"
-                        />
-                      }
-                    >
-                      <ClientAvatar
-                        seed={
-                          appSession.activeWorkspace.avatarSeed || appSession.activeWorkspace.slug
+                    <Tooltip disabled={state !== "collapsed" || isMobile}>
+                      <TooltipTrigger
+                        render={
+                          <DropdownMenuTrigger
+                            render={
+                              <SidebarMenuButton
+                                size="lg"
+                                aria-label={`Workspace: ${appSession.activeWorkspace.name}. Switch workspace`}
+                                className="h-auto min-h-12 rounded-xl px-2 py-2 data-popup-open:bg-sidebar-accent group-data-[collapsible=icon]:size-11! group-data-[collapsible=icon]:min-h-11! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:py-0"
+                              >
+                                <ClientAvatar
+                                  seed={
+                                    appSession.activeWorkspace.avatarSeed ||
+                                    appSession.activeWorkspace.slug
+                                  }
+                                  imageUrl={appSession.activeWorkspace.logo}
+                                  alt=""
+                                  size={30}
+                                />
+                                <span className="grid min-w-0 flex-1 text-left leading-tight group-data-[collapsible=icon]:hidden">
+                                  <span className="truncate text-sm font-semibold">
+                                    {appSession.activeWorkspace.name}
+                                  </span>
+                                  <span className="truncate text-[11px] font-medium text-muted-foreground">
+                                    {workspaceStatusLabel(appSession.activeWorkspace.status)}
+                                  </span>
+                                </span>
+                                <ChevronDown
+                                  aria-hidden="true"
+                                  className="ml-auto size-3.5 shrink-0 text-muted-foreground group-data-[collapsible=icon]:hidden"
+                                />
+                              </SidebarMenuButton>
+                            }
+                          />
                         }
-                        imageUrl={appSession.activeWorkspace.logo}
-                        alt=""
-                        size={30}
                       />
-                      <span className="grid min-w-0 flex-1 text-left leading-tight group-data-[collapsible=icon]:hidden">
-                        <span className="truncate text-sm font-semibold">
-                          {appSession.activeWorkspace.name}
-                        </span>
-                        <span className="truncate text-[11px] font-medium text-muted-foreground">
-                          {workspaceStatusLabel(appSession.activeWorkspace.status)}
-                        </span>
-                      </span>
-                      <ChevronDown
-                        aria-hidden="true"
-                        className="ml-auto size-3.5 shrink-0 text-muted-foreground group-data-[collapsible=icon]:hidden"
-                      />
-                    </DropdownMenuTrigger>
+                      <TooltipContent side="right" align="center">
+                        Switch workspace
+                      </TooltipContent>
+                    </Tooltip>
                     <DropdownMenuContent
                       align="start"
                       side="bottom"
@@ -391,31 +408,27 @@ function AppShell() {
                           New workspace
                         </DropdownMenuItem>
                       </DropdownMenuGroup>
-                      <DropdownMenuSeparator className="bg-muted" />
-                      <DropdownMenuGroup>
-                        <DropdownMenuItem
-                          disabled={isSwitching}
-                          onClick={() => void navigate({ to: "/settings" })}
-                          className="min-h-11 gap-2.5 rounded-xl px-2.5 sm:min-h-10"
-                        >
-                          <Settings className="size-4" aria-hidden="true" />
-                          Workspace settings
-                        </DropdownMenuItem>
-                      </DropdownMenuGroup>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </SidebarMenuItem>
               </SidebarMenu>
             </div>
             {isMobile ? (
-              <button
-                type="button"
-                onClick={() => setOpenMobile(false)}
-                aria-label="Close navigation"
-                className="flex size-11 shrink-0 items-center justify-center rounded-xl text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 active:scale-[0.97]"
-              >
-                <X className="size-4" aria-hidden="true" />
-              </button>
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <button
+                      type="button"
+                      onClick={() => setOpenMobile(false)}
+                      aria-label="Close navigation"
+                      className="flex size-11 shrink-0 items-center justify-center rounded-xl text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 active:scale-[0.97]"
+                    >
+                      <X className="size-4" aria-hidden="true" />
+                    </button>
+                  }
+                />
+                <TooltipContent side="bottom">Close navigation</TooltipContent>
+              </Tooltip>
             ) : null}
           </div>
         </SidebarHeader>
@@ -430,6 +443,7 @@ function AppShell() {
                       type="button"
                       onClick={openCommandMenu}
                       aria-keyshortcuts="Meta+K Control+K"
+                      tooltip="Search"
                       className="min-h-11 rounded-xl px-2.5 text-muted-foreground md:min-h-9"
                     >
                       <Search className="size-4" aria-hidden="true" />
@@ -476,40 +490,70 @@ function AppShell() {
               );
             })}
           </SidebarContent>
+
+          <SidebarGroup className="px-2 py-1">
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    render={<Link to="/settings" />}
+                    isActive={pathname.startsWith("/settings")}
+                    tooltip="Settings"
+                    onClick={() => setOpenMobile(false)}
+                    className="min-h-11 rounded-xl px-2.5 text-muted-foreground data-active:bg-accent data-active:text-foreground md:min-h-9"
+                  >
+                    <Settings className="size-4" aria-hidden="true" />
+                    <span>Settings</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
         </nav>
 
         <SidebarFooter className="px-2.5 pb-3 group-data-[collapsible=icon]:px-0">
           <SidebarMenu>
             <SidebarMenuItem>
               <DropdownMenu>
-                <DropdownMenuTrigger
-                  render={
-                    <SidebarMenuButton
-                      size="lg"
-                      aria-label={`${appSession.user.name}. Account menu`}
-                      className="h-auto min-h-12 rounded-xl px-2 py-2 data-popup-open:bg-sidebar-accent group-data-[collapsible=icon]:size-11! group-data-[collapsible=icon]:min-h-11! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:py-0"
-                    />
-                  }
-                >
-                  <ClientAvatar
-                    seed={appSession.user.email}
-                    imageUrl={appSession.user.image}
-                    alt=""
-                    size={30}
-                    variant="profiles"
-                    shape="circle"
+                <Tooltip disabled={state !== "collapsed" || isMobile}>
+                  <TooltipTrigger
+                    render={
+                      <DropdownMenuTrigger
+                        render={
+                          <SidebarMenuButton
+                            size="lg"
+                            aria-label={`${appSession.user.name}. Account menu`}
+                            className="h-auto min-h-12 rounded-xl px-2 py-2 data-popup-open:bg-sidebar-accent group-data-[collapsible=icon]:size-11! group-data-[collapsible=icon]:min-h-11! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:py-0"
+                          >
+                            <ClientAvatar
+                              seed={appSession.user.email}
+                              imageUrl={appSession.user.image}
+                              alt=""
+                              size={30}
+                              variant="profiles"
+                              shape="circle"
+                            />
+                            <span className="grid min-w-0 flex-1 text-left leading-tight group-data-[collapsible=icon]:hidden">
+                              <span className="truncate text-sm font-medium">
+                                {appSession.user.name}
+                              </span>
+                              <span className="truncate text-[11px] text-muted-foreground">
+                                {appSession.user.email}
+                              </span>
+                            </span>
+                            <ChevronDown
+                              aria-hidden="true"
+                              className="ml-auto size-3.5 shrink-0 text-muted-foreground group-data-[collapsible=icon]:hidden"
+                            />
+                          </SidebarMenuButton>
+                        }
+                      />
+                    }
                   />
-                  <span className="grid min-w-0 flex-1 text-left leading-tight group-data-[collapsible=icon]:hidden">
-                    <span className="truncate text-sm font-medium">{appSession.user.name}</span>
-                    <span className="truncate text-[11px] text-muted-foreground">
-                      {appSession.user.email}
-                    </span>
-                  </span>
-                  <ChevronDown
-                    aria-hidden="true"
-                    className="ml-auto size-3.5 shrink-0 text-muted-foreground group-data-[collapsible=icon]:hidden"
-                  />
-                </DropdownMenuTrigger>
+                  <TooltipContent side="right" align="center">
+                    Account menu
+                  </TooltipContent>
+                </Tooltip>
                 <DropdownMenuContent
                   align="start"
                   side="top"
@@ -520,13 +564,6 @@ function AppShell() {
                     <DropdownMenuLabel className="truncate px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">
                       {appSession.user.email}
                     </DropdownMenuLabel>
-                    <DropdownMenuItem
-                      onClick={() => void navigate({ to: "/settings" })}
-                      className="min-h-11 gap-2.5 rounded-xl px-2.5 sm:min-h-10"
-                    >
-                      <Settings className="size-4" aria-hidden="true" />
-                      Settings
-                    </DropdownMenuItem>
                     <DropdownMenuItem
                       onClick={() => void navigate({ to: "/onboarding", search: { new: true } })}
                       className="min-h-11 gap-2.5 rounded-xl px-2.5 sm:min-h-10"
@@ -555,6 +592,7 @@ function AppShell() {
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarFooter>
+        <SidebarRail />
       </Sidebar>
 
       <SidebarInset className="min-w-0 overflow-hidden bg-background shadow-none ring-0 md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-2xl">
@@ -578,25 +616,36 @@ function AppShell() {
           </Breadcrumb>
           <div className="ml-auto flex shrink-0 items-center gap-1">
             <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <button
-                    type="button"
-                    aria-label={
-                      unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"
-                    }
-                    className="relative flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 active:scale-[0.95] sm:size-9"
-                  >
-                    <Bell className="size-4" aria-hidden="true" />
-                    {unreadCount > 0 ? (
-                      <span
-                        aria-hidden="true"
-                        className="absolute top-2.5 right-2.5 size-1.5 rounded-full bg-primary sm:top-2 sm:right-2"
-                      />
-                    ) : null}
-                  </button>
-                }
-              />
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <DropdownMenuTrigger
+                      render={
+                        <button
+                          type="button"
+                          aria-label={
+                            unreadCount > 0
+                              ? `Notifications, ${unreadCount} unread`
+                              : "Notifications"
+                          }
+                          className="relative flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 active:scale-[0.95] sm:size-9"
+                        >
+                          <Bell className="size-4" aria-hidden="true" />
+                          {unreadCount > 0 ? (
+                            <span
+                              aria-hidden="true"
+                              className="absolute top-2.5 right-2.5 size-1.5 rounded-full bg-primary sm:top-2 sm:right-2"
+                            />
+                          ) : null}
+                        </button>
+                      }
+                    />
+                  }
+                />
+                <TooltipContent side="bottom" align="end">
+                  Notifications
+                </TooltipContent>
+              </Tooltip>
               <DropdownMenuContent
                 align="end"
                 sideOffset={6}
@@ -646,7 +695,7 @@ function AppShell() {
                         key={item.id}
                         onClick={() => void handleNotificationClick(item.id, item.type)}
                         className={cn(
-                          "flex min-h-11 w-full cursor-default flex-col items-start gap-0.5 rounded-xl px-2.5 py-2 text-left",
+                          "flex min-h-11 w-full flex-col items-start gap-0.5 rounded-xl px-2.5 py-2 text-left",
                           !item.readAt && "bg-muted",
                         )}
                       >

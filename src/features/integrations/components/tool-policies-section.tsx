@@ -38,7 +38,7 @@ const MODES = ["AUTO", "APPROVAL"] as const;
 const RISK_CLASS: Record<string, string> = {
   LOW: "bg-muted text-muted-foreground",
   MEDIUM: "bg-tag-bg text-tag-fg",
-  HIGH: "bg-destructive/10 text-destructive",
+  HIGH: "bg-destructive/10 text-[#b23a33]",
 };
 
 const PROVIDER_LABEL: Record<string, string> = {

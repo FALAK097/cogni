@@ -282,7 +282,7 @@ export const getLeadDetail = createServerFn({ method: "GET" })
       .where(and(eq(contact.id, data.contactId), eq(contact.workspaceId, workspace.id)))
       .limit(1);
 
-    if (!row) throw new Error("Lead not found.");
+    if (!row) throw new Error("Contact not found.");
 
     const [conversations, notes, tickets] = await Promise.all([
       db
@@ -403,12 +403,12 @@ export const updateLead = createServerFn({ method: "POST" })
         .returning();
     } catch (error) {
       if (isUniqueConstraintError(error)) {
-        throw new Error("A lead with this email already exists.");
+        throw new Error("A contact with this email already exists.");
       }
       throw error;
     }
 
-    if (!updated) throw new Error("Lead not found.");
+    if (!updated) throw new Error("Contact not found.");
     return mapLeadRow(updated);
   });
 
@@ -428,7 +428,7 @@ export const addLeadNote = createServerFn({ method: "POST" })
       .from(contact)
       .where(and(eq(contact.id, data.contactId), eq(contact.workspaceId, workspace.id)))
       .limit(1);
-    if (!lead) throw new Error("Lead not found.");
+    if (!lead) throw new Error("Contact not found.");
 
     const nowIso = new Date().toISOString();
     const note = {
@@ -743,7 +743,7 @@ export const mergeLeads = createServerFn({ method: "POST" })
     const ctx = await requireDashboardContext();
     const { db, workspace } = ctx;
     if (data.targetContactId === data.sourceContactId) {
-      throw new Error("Choose two different leads to merge.");
+      throw new Error("Choose two different contacts to merge.");
     }
 
     const [targetRows, sourceRows] = await Promise.all([
@@ -760,8 +760,8 @@ export const mergeLeads = createServerFn({ method: "POST" })
     ]);
     const target = targetRows[0];
     const source = sourceRows[0];
-    if (!target) throw new Error("Target lead not found.");
-    if (!source) throw new Error("Source lead not found.");
+    if (!target) throw new Error("Target contact not found.");
+    if (!source) throw new Error("Source contact not found.");
 
     const nowIso = new Date().toISOString();
     const targetTags = parseContactTags(target.tags);
@@ -822,7 +822,7 @@ export const mergeLeads = createServerFn({ method: "POST" })
           .where(and(eq(contact.id, target.id), eq(contact.workspaceId, workspace.id)));
       } catch (error) {
         if (isUniqueConstraintError(error)) {
-          throw new Error("Could not merge leads because of a duplicate email.");
+          throw new Error("Could not merge contacts because of a duplicate email.");
         }
         throw error;
       }
@@ -842,7 +842,7 @@ export const deleteLead = createServerFn({ method: "POST" })
       .from(contact)
       .where(and(eq(contact.id, data.contactId), eq(contact.workspaceId, workspace.id)))
       .limit(1);
-    if (!lead) throw new Error("Lead not found.");
+    if (!lead) throw new Error("Contact not found.");
 
     await runDbWriteOperation(db, async (tx) => {
       await tx

@@ -2,7 +2,7 @@ import { Sun, Moon } from "@/components/icons";
 
 import { useTheme } from "@/components/theme-provider";
 import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 export function ModeToggle() {
   const { setTheme, resolvedTheme } = useTheme();
@@ -37,11 +37,9 @@ export function ModeToggle() {
   );
 
   return (
-    <TooltipProvider delay={100}>
-      <Tooltip>
-        <TooltipTrigger render={button} />
-        <TooltipContent side="bottom">{label}</TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
+    <Tooltip>
+      <TooltipTrigger render={button} />
+      <TooltipContent side="bottom">{label}</TooltipContent>
+    </Tooltip>
   );
 }

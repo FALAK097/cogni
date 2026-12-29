@@ -27,6 +27,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { MergeLeadsDialog } from "@/features/leads/components/merge-leads-dialog";
 import {
   LEAD_STATUSES,
@@ -100,7 +101,7 @@ function LeadDetailBody({ contactId, onClose }: { contactId: string; onClose: ()
     return (
       <div className="flex flex-1 items-center justify-center p-6 text-muted-foreground">
         <Loader2 className="size-5 animate-spin" aria-hidden="true" />
-        <span className="sr-only">Loading lead</span>
+        <span className="sr-only">Loading contact</span>
       </div>
     );
   }
@@ -108,7 +109,7 @@ function LeadDetailBody({ contactId, onClose }: { contactId: string; onClose: ()
   if (isError || !data) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
-        <p className="text-sm font-medium text-foreground">Could not load lead.</p>
+        <p className="text-sm font-medium text-foreground">Could not load contact.</p>
         <Button
           type="button"
           variant="secondary"
@@ -195,11 +196,11 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
         },
       }),
     onSuccess: async () => {
-      toast.success("Lead saved.");
+      toast.success("Contact saved.");
       await Promise.all([refreshList(), refreshDetail()]);
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : "Could not save lead.");
+      toast.error(error instanceof Error ? error.message : "Could not save contact.");
     },
   });
 
@@ -207,13 +208,13 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
     mutationFn: () => deleteLead({ data: { contactId: contact.id } }),
     onSuccess: async () => {
       setDeleteOpen(false);
-      toast.success("Lead deleted.");
+      toast.success("Contact deleted.");
       await queryClient.invalidateQueries({ queryKey: ["leads"] });
       onClose();
     },
     onError: (error) => {
       setDeleteOpen(false);
-      toast.error(error instanceof Error ? error.message : "Could not delete lead.");
+      toast.error(error instanceof Error ? error.message : "Could not delete contact.");
     },
   });
 
@@ -312,16 +313,23 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
           >
             Merge
           </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label="Close"
-            onClick={onClose}
-            className="size-11 shrink-0 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring sm:size-9"
-          >
-            <X className="size-4" />
-          </Button>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Close"
+                  onClick={onClose}
+                  className="size-11 shrink-0 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring sm:size-9"
+                >
+                  <X className="size-4" aria-hidden="true" />
+                </Button>
+              }
+            />
+            <TooltipContent side="bottom">Close</TooltipContent>
+          </Tooltip>
         </div>
       </SheetHeader>
 
@@ -421,7 +429,7 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
                 <SelectTrigger id="lead-urgency" className={SELECT_TRIGGER_CLASS}>
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="rounded-xl bg-muted ">
+                <SelectContent className="rounded-xl">
                   {urgencyOptions.map((option) => (
                     <SelectItem key={option.value} value={option.value}>
                       {option.label}
@@ -432,7 +440,7 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
             </div>
             <div>
               <Label htmlFor="lead-status" className={LABEL_CLASS}>
-                Lead status
+                Status
               </Label>
               <Select
                 value={leadStatus}
@@ -444,7 +452,7 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
                 <SelectTrigger id="lead-status" className={SELECT_TRIGGER_CLASS}>
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="rounded-xl bg-muted ">
+                <SelectContent className="rounded-xl">
                   {statusOptionItems.map((option) => (
                     <SelectItem key={option.value} value={option.value}>
                       {option.label}
@@ -467,16 +475,25 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
                     className="inline-flex max-w-full min-h-11 items-center gap-1 rounded-full bg-accent pr-0.5 pl-2.5 text-xs font-medium text-foreground sm:min-h-9 sm:pr-1"
                   >
                     <span className="min-w-0 truncate">{tag}</span>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-xs"
-                      aria-label={`Remove tag ${tag}`}
-                      onClick={() => setTags((previous) => previous.filter((item) => item !== tag))}
-                      className="size-11 shrink-0 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring sm:size-7"
-                    >
-                      <X className="size-3.5" />
-                    </Button>
+                    <Tooltip>
+                      <TooltipTrigger
+                        render={
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-xs"
+                            aria-label={`Remove tag ${tag}`}
+                            onClick={() =>
+                              setTags((previous) => previous.filter((item) => item !== tag))
+                            }
+                            className="size-11 shrink-0 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring sm:size-7"
+                          >
+                            <X className="size-3.5" aria-hidden="true" />
+                          </Button>
+                        }
+                      />
+                      <TooltipContent side="top">Remove tag</TooltipContent>
+                    </Tooltip>
                   </span>
                 ))}
               </div>
@@ -533,16 +550,23 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
                       placeholder="Value"
                       className={cn(INPUT_CLASS, "min-w-0 flex-1")}
                     />
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      aria-label={`Remove field ${index + 1}`}
-                      onClick={() => removeCustomField(field.id)}
-                      className="size-11 shrink-0 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring sm:size-10"
-                    >
-                      <X className="size-4" />
-                    </Button>
+                    <Tooltip>
+                      <TooltipTrigger
+                        render={
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            aria-label={`Remove field ${index + 1}`}
+                            onClick={() => removeCustomField(field.id)}
+                            className="size-11 shrink-0 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring sm:size-10"
+                          >
+                            <X className="size-4" aria-hidden="true" />
+                          </Button>
+                        }
+                      />
+                      <TooltipContent side="top">Remove field</TooltipContent>
+                    </Tooltip>
                   </div>
                 ))}
               </div>
@@ -731,8 +755,8 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
       <ConfirmDialog
         open={deleteOpen}
         onOpenChange={setDeleteOpen}
-        title={contact.name ? `Delete ${contact.name}?` : "Delete this lead?"}
-        description="The lead and its conversations, notes, and tickets will be removed."
+        title={contact.name ? `Delete ${contact.name}?` : "Delete this contact?"}
+        description="The contact and its conversations, notes, and tickets will be removed."
         confirmLabel="Delete"
         destructive
         pending={deleteMutation.isPending}

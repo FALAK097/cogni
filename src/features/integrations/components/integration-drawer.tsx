@@ -16,6 +16,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { IntegrationPackRow } from "@/features/integrations/actions/server-fn";
 import {
   disconnectIntegration,
@@ -168,21 +169,28 @@ export function IntegrationDrawer({
               </SheetDescription>
             </div>
           </div>
-          <button
-            type="button"
-            aria-label={`Close ${pack.name}`}
-            onClick={() => onOpenChange(false)}
-            className="flex size-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none motion-reduce:active:scale-100 sm:size-10"
-          >
-            <X className="size-4" aria-hidden="true" />
-          </button>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <button
+                  type="button"
+                  aria-label={`Close ${pack.name}`}
+                  onClick={() => onOpenChange(false)}
+                  className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none motion-reduce:active:scale-100 sm:size-10"
+                >
+                  <X className="size-4" aria-hidden="true" />
+                </button>
+              }
+            />
+            <TooltipContent side="bottom">Close</TooltipContent>
+          </Tooltip>
         </SheetHeader>
 
         <div className="space-y-7 px-6 pb-8">
           {failed && (
             <div
               role="alert"
-              className="rounded-xl bg-destructive/10 px-3.5 py-3 text-sm text-destructive"
+              className="rounded-xl bg-destructive/10 px-3.5 py-3 text-sm text-[#b23a33]"
             >
               <p>{pack.lastError ?? "Connection needs attention."}</p>
               {pack.connectedAccountId && (
@@ -190,7 +198,7 @@ export function IntegrationDrawer({
                   type="button"
                   disabled={!isOwner || busy}
                   onClick={() => testMutation.mutate(pack.slug)}
-                  className="mt-2 inline-flex min-h-11 items-center rounded-lg px-2 text-xs font-semibold text-destructive transition-[background-color,opacity,transform] duration-150 ease-out hover:bg-destructive/10 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none motion-reduce:active:scale-100 sm:min-h-9"
+                  className="mt-2 inline-flex min-h-11 items-center rounded-lg px-2 text-xs font-semibold text-[#b23a33] transition-[background-color,opacity,transform] duration-150 ease-out hover:bg-destructive/10 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none motion-reduce:active:scale-100 sm:min-h-9"
                 >
                   {testing ? "Testing…" : "Test connection"}
                 </button>

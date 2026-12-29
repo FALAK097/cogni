@@ -278,9 +278,15 @@ export const createWorkspaceFromWebsite = createServerFn({ method: "POST" })
     const shortSuffix = randomUUID().slice(0, 6);
     const slug = `${baseSlug}-${shortSuffix}`;
     const demoSlug = slug;
-    const workspaceId = randomUUID();
     const nowIso = new Date().toISOString();
     const displayName = data.businessName?.trim() || safeUrl.hostname.replace(/^www\./i, "");
+    const [existingWidget] = await db
+      .select({ id: widgetTable.id })
+      .from(widgetTable)
+      .where(eq(widgetTable.workspaceId, ctx.workspace.id))
+      .limit(1);
+    const reuseStarterWorkspace = !ctx.workspace.websiteUrl && !existingWidget;
+    const workspaceId = reuseStarterWorkspace ? ctx.workspace.id : randomUUID();
 
     // Validate and upload every file before creating the workspace so a bad
     // upload never leaves a half-created workspace in the switcher.
@@ -314,28 +320,45 @@ export const createWorkspaceFromWebsite = createServerFn({ method: "POST" })
       uploadedFileKeys.push(file.key);
     }
 
-    await db.insert(workspaceTable).values({
-      id: workspaceId,
-      name: displayName,
-      slug,
-      demoSlug,
-      avatarSeed: slug,
-      brandColor: BRAND_COLOR,
-      websiteUrl: safeUrl.href,
-      tradeVertical: data.tradeVertical ?? "GENERAL_SERVICE",
-      status: "DEMO",
-      createdAt: nowIso,
-      updatedAt: nowIso,
-    });
+    if (reuseStarterWorkspace) {
+      await db
+        .update(workspaceTable)
+        .set({
+          name: displayName,
+          slug,
+          demoSlug,
+          avatarSeed: slug,
+          brandColor: BRAND_COLOR,
+          websiteUrl: safeUrl.href,
+          tradeVertical: data.tradeVertical ?? "GENERAL_SERVICE",
+          status: "DEMO",
+          updatedAt: nowIso,
+        })
+        .where(eq(workspaceTable.id, workspaceId));
+    } else {
+      await db.insert(workspaceTable).values({
+        id: workspaceId,
+        name: displayName,
+        slug,
+        demoSlug,
+        avatarSeed: slug,
+        brandColor: BRAND_COLOR,
+        websiteUrl: safeUrl.href,
+        tradeVertical: data.tradeVertical ?? "GENERAL_SERVICE",
+        status: "DEMO",
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      });
 
-    await db.insert(workspaceMember).values({
-      id: randomUUID(),
-      userId: ctx.session.user.id,
-      workspaceId,
-      role: "OWNER",
-      createdAt: nowIso,
-      updatedAt: nowIso,
-    });
+      await db.insert(workspaceMember).values({
+        id: randomUUID(),
+        userId: ctx.session.user.id,
+        workspaceId,
+        role: "OWNER",
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      });
+    }
 
     await db.insert(widgetTable).values({
       id: randomUUID(),

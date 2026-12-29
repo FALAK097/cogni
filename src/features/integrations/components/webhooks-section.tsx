@@ -11,6 +11,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   createWebhook,
   deleteWebhook,
@@ -280,16 +281,23 @@ export function WebhooksSection({
                 <Copy className="size-3.5" aria-hidden="true" />
                 Copy
               </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                aria-label="Dismiss signing secret"
-                onClick={() => setNewSecret(null)}
-                className="size-11 text-muted-foreground hover:bg-muted hover:text-foreground sm:size-9"
-              >
-                <X className="size-4" aria-hidden="true" />
-              </Button>
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Dismiss signing secret"
+                      onClick={() => setNewSecret(null)}
+                      className="size-11 text-muted-foreground hover:bg-muted hover:text-foreground sm:size-9"
+                    >
+                      <X className="size-4" aria-hidden="true" />
+                    </Button>
+                  }
+                />
+                <TooltipContent side="top">Dismiss signing secret</TooltipContent>
+              </Tooltip>
             </div>
           </div>
           <div className="mt-1 truncate text-xs text-muted-foreground" title={newSecret.url}>
@@ -352,8 +360,8 @@ export function WebhooksSection({
                         className={cn(
                           "rounded-md px-2 py-0.5 text-[11px] font-medium tabular-nums",
                           deliveryOk
-                            ? "bg-success-muted text-success"
-                            : "bg-destructive/10 text-destructive",
+                            ? "bg-success-muted text-[#0b6f6b]"
+                            : "bg-destructive/10 text-[#b23a33]",
                         )}
                       >
                         {webhook.lastStatus}
@@ -394,24 +402,31 @@ export function WebhooksSection({
                     )}
                     Test
                   </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label={`Delete webhook ${webhook.url}`}
-                    disabled={!isOwner || anyPending}
-                    onClick={() => setConfirmDelete(webhook)}
-                    className="size-11 text-muted-foreground hover:bg-muted hover:text-destructive sm:size-9"
-                  >
-                    {isDeleting ? (
-                      <Loader2
-                        className="size-4 animate-spin motion-reduce:animate-none"
-                        aria-hidden="true"
-                      />
-                    ) : (
-                      <Trash2 className="size-4" aria-hidden="true" />
-                    )}
-                  </Button>
+                  <Tooltip>
+                    <TooltipTrigger
+                      render={
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Delete webhook ${webhook.url}`}
+                          disabled={!isOwner || anyPending}
+                          onClick={() => setConfirmDelete(webhook)}
+                          className="size-11 text-muted-foreground hover:bg-muted hover:text-destructive sm:size-9"
+                        >
+                          {isDeleting ? (
+                            <Loader2
+                              className="size-4 animate-spin motion-reduce:animate-none"
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <Trash2 className="size-4" aria-hidden="true" />
+                          )}
+                        </Button>
+                      }
+                    />
+                    <TooltipContent side="top">Delete webhook</TooltipContent>
+                  </Tooltip>
                   {isUpdating && (
                     <Loader2
                       className="size-3.5 animate-spin text-muted-foreground motion-reduce:animate-none"

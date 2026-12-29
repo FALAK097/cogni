@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { Search, X } from "@/components/icons";
 import { Input } from "@/components/ui/input";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   listIntegrations,
   listToolPolicies,
@@ -155,14 +156,21 @@ export function IntegrationsPage({
           className="h-11 min-h-11 rounded-xl bg-muted pr-11 pl-10 text-base [&::-webkit-search-cancel-button]:hidden sm:text-sm"
         />
         {search && (
-          <button
-            type="button"
-            aria-label="Clear search"
-            onClick={() => setSearch("")}
-            className="absolute top-1/2 right-0 flex size-11 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-foreground/10 hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none motion-reduce:active:scale-100"
-          >
-            <X className="size-4" aria-hidden="true" />
-          </button>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <button
+                  type="button"
+                  aria-label="Clear search"
+                  onClick={() => setSearch("")}
+                  className="absolute top-1/2 right-0 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-foreground/10 hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none motion-reduce:active:scale-100"
+                >
+                  <X className="size-4" aria-hidden="true" />
+                </button>
+              }
+            />
+            <TooltipContent side="bottom">Clear search</TooltipContent>
+          </Tooltip>
         )}
       </div>
 

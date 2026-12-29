@@ -49,7 +49,7 @@ export function PublishStep({
 
         <p
           role="alert"
-          className="mt-6 rounded-xl bg-destructive/10 px-3.5 py-3 text-sm text-destructive"
+          className="mt-6 rounded-xl bg-destructive/10 px-3.5 py-3 text-sm text-[#b23a33]"
         >
           {error}
         </p>
@@ -97,7 +97,7 @@ export function PublishStep({
             </h1>
           </div>
           {version !== null && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-success-muted px-2.5 py-1 text-xs font-medium text-success tabular-nums">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-success-muted px-2.5 py-1 text-xs font-medium text-[#0b6f6b] tabular-nums">
               <Check className="size-3.5" />v{version}
             </span>
           )}
@@ -208,7 +208,7 @@ export function PublishStep({
               <p
                 id="onboarding-domain-error"
                 role="alert"
-                className="rounded-xl bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
+                className="rounded-xl bg-destructive/10 px-3.5 py-2.5 text-sm text-[#b23a33]"
               >
                 {domainError}
               </p>

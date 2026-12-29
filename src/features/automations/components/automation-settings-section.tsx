@@ -15,6 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   AUTOMATION_ACTION_TYPES,
   AUTOMATION_CONDITION_FIELDS,
@@ -924,14 +925,21 @@ export function AutomationSettingsSection() {
                     index={index}
                     onChange={(next) => updateCondition(index, next)}
                   />
-                  <button
-                    type="button"
-                    aria-label={`Remove condition ${index + 1}`}
-                    onClick={() => removeCondition(index)}
-                    className={cn(ICON_BUTTON_CLASS, "justify-self-end")}
-                  >
-                    <X className="size-4" aria-hidden="true" />
-                  </button>
+                  <Tooltip>
+                    <TooltipTrigger
+                      render={
+                        <button
+                          type="button"
+                          aria-label={`Remove condition ${index + 1}`}
+                          onClick={() => removeCondition(index)}
+                          className={cn(ICON_BUTTON_CLASS, "justify-self-end")}
+                        >
+                          <X className="size-4" aria-hidden="true" />
+                        </button>
+                      }
+                    />
+                    <TooltipContent side="top">Remove condition</TooltipContent>
+                  </Tooltip>
                 </div>
               ))}
               <Button
@@ -971,14 +979,21 @@ export function AutomationSettingsSection() {
                       onChange={(next) => updateAction(index, next)}
                     />
                   </div>
-                  <button
-                    type="button"
-                    aria-label={`Remove action ${index + 1}`}
-                    onClick={() => removeAction(index)}
-                    className={cn(ICON_BUTTON_CLASS, "self-end sm:self-auto")}
-                  >
-                    <X className="size-4" aria-hidden="true" />
-                  </button>
+                  <Tooltip>
+                    <TooltipTrigger
+                      render={
+                        <button
+                          type="button"
+                          aria-label={`Remove action ${index + 1}`}
+                          onClick={() => removeAction(index)}
+                          className={cn(ICON_BUTTON_CLASS, "self-end sm:self-auto")}
+                        >
+                          <X className="size-4" aria-hidden="true" />
+                        </button>
+                      }
+                    />
+                    <TooltipContent side="top">Remove action</TooltipContent>
+                  </Tooltip>
                 </div>
               ))}
               <Button
@@ -1075,23 +1090,37 @@ export function AutomationSettingsSection() {
                 <div className="flex shrink-0 items-center gap-0.5">
                   {canManage ? (
                     <>
-                      <button
-                        type="button"
-                        aria-label={`Edit ${rule.name}`}
-                        onClick={() => openEditEditor(rule)}
-                        className={ICON_BUTTON_CLASS}
-                      >
-                        <Pencil className="size-4" aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        aria-label={`Delete ${rule.name}`}
-                        onClick={() => handleDelete(rule)}
-                        disabled={deleteMutation.isPending}
-                        className={cn(ICON_BUTTON_CLASS, "hover:text-destructive")}
-                      >
-                        <Trash2 className="size-4" aria-hidden="true" />
-                      </button>
+                      <Tooltip>
+                        <TooltipTrigger
+                          render={
+                            <button
+                              type="button"
+                              aria-label={`Edit ${rule.name}`}
+                              onClick={() => openEditEditor(rule)}
+                              className={ICON_BUTTON_CLASS}
+                            >
+                              <Pencil className="size-4" aria-hidden="true" />
+                            </button>
+                          }
+                        />
+                        <TooltipContent side="top">Edit rule</TooltipContent>
+                      </Tooltip>
+                      <Tooltip>
+                        <TooltipTrigger
+                          render={
+                            <button
+                              type="button"
+                              aria-label={`Delete ${rule.name}`}
+                              onClick={() => handleDelete(rule)}
+                              disabled={deleteMutation.isPending}
+                              className={cn(ICON_BUTTON_CLASS, "hover:text-destructive")}
+                            >
+                              <Trash2 className="size-4" aria-hidden="true" />
+                            </button>
+                          }
+                        />
+                        <TooltipContent side="top">Delete rule</TooltipContent>
+                      </Tooltip>
                     </>
                   ) : null}
                   <Switch

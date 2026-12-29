@@ -319,26 +319,25 @@ export async function getInboxPage(
     db
       .select({
         total: sql<number>`count(*)`.mapWith(Number),
-        all: sql<number>`count(*) filter (where ${unread} and ${notSnoozed})`.mapWith(Number),
+        all: sql<number>`count(*) filter (where ${notSnoozed})`.mapWith(Number),
+        unread: sql<number>`count(*) filter (where ${unread} and ${notSnoozed})`.mapWith(Number),
         unassigned: sql<number>`count(*) filter (
-          where ${unread}
-            and ${notSnoozed}
+          where ${notSnoozed}
             and ${conversationTable.assignedMemberId} is null
             and ${conversationTable.status} <> 'CLOSED'
         )`.mapWith(Number),
         mine: options.membershipId
           ? sql<number>`count(*) filter (
-              where ${unread}
-                and ${notSnoozed}
+              where ${notSnoozed}
                 and ${conversationTable.assignedMemberId} = ${options.membershipId}
                 and ${conversationTable.status} <> 'CLOSED'
             )`.mapWith(Number)
           : sql<number>`0`.mapWith(Number),
         open: sql<number>`count(*) filter (
-          where ${unread} and ${notSnoozed} and ${conversationTable.status} <> 'CLOSED'
+          where ${notSnoozed} and ${conversationTable.status} <> 'CLOSED'
         )`.mapWith(Number),
         closed: sql<number>`count(*) filter (
-          where ${unread} and ${notSnoozed} and ${conversationTable.status} = 'CLOSED'
+          where ${notSnoozed} and ${conversationTable.status} = 'CLOSED'
         )`.mapWith(Number),
         snoozed: sql<number>`count(*) filter (
           where ${getInboxConversationBaseCond(conversationTable)}
@@ -404,6 +403,7 @@ export async function getInboxPage(
   const countRow = countRows[0] ?? {
     total: 0,
     all: 0,
+    unread: 0,
     unassigned: 0,
     mine: 0,
     open: 0,

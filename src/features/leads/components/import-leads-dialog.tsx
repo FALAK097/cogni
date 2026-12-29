@@ -15,6 +15,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   LEAD_STATUSES,
   LEAD_URGENCIES,
@@ -218,7 +219,7 @@ export function ImportLeadsDialog({
       handleOpenChange(false);
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : "Could not import leads.");
+      toast.error(error instanceof Error ? error.message : "Could not import contacts.");
     },
   });
 
@@ -258,35 +259,42 @@ export function ImportLeadsDialog({
         <DialogHeader className="flex-row items-center justify-between gap-3 space-y-0">
           <div className="min-w-0">
             <DialogTitle className="font-display text-base font-semibold text-foreground">
-              Import leads
+              Import contacts
             </DialogTitle>
             <DialogDescription className="sr-only">
-              Upload a CSV file to add or update leads.
+              Upload a CSV file to add or update contacts.
             </DialogDescription>
           </div>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label="Close"
-            onClick={() => handleOpenChange(false)}
-            className="size-11 shrink-0 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring sm:size-9"
-          >
-            <X className="size-4" aria-hidden="true" />
-          </Button>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Close"
+                  onClick={() => handleOpenChange(false)}
+                  className="size-11 shrink-0 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring sm:size-9"
+                >
+                  <X className="size-4" aria-hidden="true" />
+                </Button>
+              }
+            />
+            <TooltipContent side="bottom">Close</TooltipContent>
+          </Tooltip>
         </DialogHeader>
 
         <div className="space-y-3">
           <div>
             <Label
-              htmlFor="leads-import-file"
+              htmlFor="contacts-import-file"
               className="mb-1.5 text-xs font-medium text-muted-foreground"
             >
               CSV file
             </Label>
             <input
               ref={fileInputRef}
-              id="leads-import-file"
+              id="contacts-import-file"
               type="file"
               accept=".csv,text/csv"
               className="sr-only"

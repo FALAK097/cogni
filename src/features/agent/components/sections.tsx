@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   type VisitorCaptureTriggerMode,
   type VisitorCustomFieldType,
@@ -561,17 +562,24 @@ export function VisitorIntakeSection({ form, setForm, canManage }: SectionProps)
                       />
                       <span>Required</span>
                     </div>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      aria-label={`Remove custom field ${index + 1}`}
-                      disabled={!canManage}
-                      onClick={() => removeCustomField(index)}
-                      className="size-11 min-h-11 min-w-11 rounded-lg text-muted-foreground hover:bg-accent hover:text-destructive sm:size-8 sm:min-h-8 sm:min-w-8"
-                    >
-                      <Trash2 className="size-4" />
-                    </Button>
+                    <Tooltip>
+                      <TooltipTrigger
+                        render={
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            aria-label={`Remove custom field ${index + 1}`}
+                            disabled={!canManage}
+                            onClick={() => removeCustomField(index)}
+                            className="size-11 min-h-11 min-w-11 rounded-lg text-muted-foreground hover:bg-accent hover:text-destructive sm:size-8 sm:min-h-8 sm:min-w-8"
+                          >
+                            <Trash2 className="size-4" />
+                          </Button>
+                        }
+                      />
+                      <TooltipContent side="top">Remove custom field</TooltipContent>
+                    </Tooltip>
                   </div>
                 </div>
 
@@ -634,17 +642,24 @@ export function DomainsSection({
               <span className="shrink-0 text-xs text-muted-foreground">
                 {domain.startsWith("*.") ? "Subdomains only" : "Exact host"}
               </span>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                aria-label={`Remove ${domain}`}
-                disabled={!canManage}
-                onClick={() => onRemoveDomain(domain)}
-                className="size-11 min-h-11 min-w-11 shrink-0 rounded-lg text-muted-foreground hover:bg-accent hover:text-destructive sm:size-8 sm:min-h-8 sm:min-w-8"
-              >
-                <X className="size-4" />
-              </Button>
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Remove ${domain}`}
+                      disabled={!canManage}
+                      onClick={() => onRemoveDomain(domain)}
+                      className="size-11 min-h-11 min-w-11 shrink-0 rounded-lg text-muted-foreground hover:bg-accent hover:text-destructive sm:size-8 sm:min-h-8 sm:min-w-8"
+                    >
+                      <X className="size-4" />
+                    </Button>
+                  }
+                />
+                <TooltipContent side="top">Remove domain</TooltipContent>
+              </Tooltip>
             </li>
           ))}
         </ul>

@@ -284,9 +284,39 @@
     color: var(--foreground);
   }
 
-  button:not(:disabled),
-  [role="button"]:not(:disabled) {
+  a[href]:not([aria-disabled="true"]):not([data-disabled]),
+  button:not(:disabled):not([aria-disabled="true"]):not([data-disabled]),
+  [role="button"]:not(:disabled):not([aria-disabled="true"]):not([data-disabled]),
+  [role="menuitem"]:not([aria-disabled="true"]):not([data-disabled]),
+  [role="option"]:not([aria-disabled="true"]):not([data-disabled]),
+  [role="tab"]:not(:disabled):not([aria-disabled="true"]):not([data-disabled]),
+  [data-slot="dropdown-menu-item"]:not([data-disabled]),
+  [data-slot="select-item"]:not([data-disabled]),
+  [data-slot="select-trigger"]:not(:disabled):not([data-disabled]),
+  summary,
+  label[for],
+  select:not(:disabled) {
     cursor: pointer;
+  }
+
+  a[aria-disabled="true"],
+  button:disabled,
+  [aria-disabled="true"],
+  [role="menuitem"][data-disabled],
+  [role="option"][data-disabled],
+  [data-slot="dropdown-menu-item"][data-disabled],
+  [data-slot="select-item"][data-disabled],
+  [data-slot="select-trigger"][data-disabled],
+  select:disabled {
+    cursor: not-allowed;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not(
+      [type="submit"]
+    ):not([type="reset"]):not([type="file"]),
+  textarea,
+  [contenteditable="true"] {
+    cursor: text;
   }
 
   h1,

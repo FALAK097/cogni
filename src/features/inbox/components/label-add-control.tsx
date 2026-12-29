@@ -4,6 +4,7 @@ import { toast } from "sonner";
 
 import { Plus } from "@/components/icons";
 import { Input } from "@/components/ui/input";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 import { inboxKeys } from "../query";
 import { listWorkspaceLabels, updateConversationLabel } from "../server-fn";
@@ -85,25 +86,32 @@ export function LabelAddControl({
 
   return (
     <div ref={containerRef} className="relative">
-      <button
-        ref={triggerRef}
-        type="button"
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        aria-label="Add label"
-        onClick={() => setOpen((previous) => !previous)}
-        className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full bg-muted px-2.5 text-[11px] font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-accent hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-7"
-      >
-        <Plus className="size-3" aria-hidden="true" />
-        Label
-      </button>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <button
+              ref={triggerRef}
+              type="button"
+              aria-haspopup="dialog"
+              aria-expanded={open}
+              aria-label="Add label"
+              onClick={() => setOpen((previous) => !previous)}
+              className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1 rounded-full px-2 text-[11px] font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted/60 hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:active:scale-100 md:min-h-7"
+            >
+              <Plus className="size-3" aria-hidden="true" />
+              Label
+            </button>
+          }
+        />
+        <TooltipContent side="top">Add label</TooltipContent>
+      </Tooltip>
 
       {open && (
         <dialog
           open
           data-inbox-overlay="true"
           aria-label="Add label"
-          className="absolute top-full right-auto left-0 z-40 m-0 mt-1.5 w-64 max-w-[calc(100vw-2rem)] rounded-xl border-0 bg-accent p-2 shadow-none"
+          className="absolute top-full right-auto left-0 z-40 m-0 mt-1.5 w-64 max-w-[calc(100vw-2rem)] rounded-xl border-0 bg-muted p-2 shadow-none"
         >
           <form onSubmit={submit} className="flex items-center gap-1.5">
             <Input
@@ -119,7 +127,7 @@ export function LabelAddControl({
             <button
               type="submit"
               disabled={!value.trim() || addMutation.isPending}
-              className="min-h-11 shrink-0 rounded-full bg-primary px-3 text-xs font-medium text-primary-foreground transition-[background-color,transform,opacity] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-40 md:min-h-9"
+              className="min-h-11 shrink-0 cursor-pointer rounded-full bg-primary px-3 text-xs font-medium text-primary-foreground transition-[background-color,transform,opacity] duration-150 ease-out hover:bg-primary-hover active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:active:scale-100 md:min-h-9"
             >
               Add
             </button>
@@ -133,7 +141,7 @@ export function LabelAddControl({
                   type="button"
                   disabled={addMutation.isPending}
                   onClick={() => addSuggestion(label)}
-                  className="flex min-h-11 w-full items-center rounded-lg px-2.5 text-left text-xs font-medium text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-background active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50 md:min-h-8"
+                  className="flex min-h-11 w-full cursor-pointer items-center rounded-lg px-2.5 text-left text-xs font-medium text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-background active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:active:scale-100 md:min-h-8"
                 >
                   <span className="truncate">{label}</span>
                 </button>

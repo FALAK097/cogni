@@ -21,10 +21,10 @@ export function LegalPage({
         <header className="flex items-center justify-between gap-4">
           <Link
             to="/"
-            className="inline-flex min-h-11 items-center gap-2 text-foreground transition-opacity duration-150 ease-out hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="inline-flex min-h-11 items-center gap-2.5 text-foreground transition-opacity duration-150 ease-out hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
-            <CogniMascot size={40} mood="idle" trackCursor={false} />
-            <span className="font-display text-xl font-semibold tracking-tight">{BRAND.name}</span>
+            <CogniMascot size={44} mood="idle" />
+            <span className="text-xl font-semibold tracking-tight">{BRAND.name}</span>
           </Link>
           <Link
             to={sibling.to}

@@ -1,10 +1,22 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeaders, setCookie } from "@tanstack/react-start/server";
+import { eq } from "drizzle-orm";
 import { z } from "zod";
 
-import { requireDashboardContext } from "@/lib/auth/dashboard-context";
+import { requireAuth, requireDashboardContext } from "@/lib/auth/dashboard-context";
 import { getAuth, isEmailPasswordAuthEnabled } from "@/lib/auth/server";
+import { getDb } from "@/lib/db/client";
+import { account as accountTable, user as userTable } from "@/lib/db/schema";
 import { env } from "@/lib/env/server";
+
+export type AccountSecurity = {
+  name: string;
+  email: string;
+  emailVerified: boolean;
+  image: string | null;
+  providers: string[];
+  hasPassword: boolean;
+};
 
 export const getPublicAuthFlags = createServerFn({ method: "GET" }).handler(async () => {
   return {
@@ -86,3 +98,44 @@ export const getOptionalSession = createServerFn({ method: "GET" }).handler(asyn
       }
     : null;
 });
+
+export const getAccountSecurity = createServerFn({ method: "GET" }).handler(
+  async (): Promise<AccountSecurity> => {
+    const session = await requireAuth();
+    const db = getDb();
+
+    const userRows = await db
+      .select({
+        name: userTable.name,
+        email: userTable.email,
+        emailVerified: userTable.emailVerified,
+        image: userTable.image,
+      })
+      .from(userTable)
+      .where(eq(userTable.id, session.user.id))
+      .limit(1);
+    const userRow = userRows[0];
+    const accounts = await db
+      .select({
+        providerId: accountTable.providerId,
+        password: accountTable.password,
+      })
+      .from(accountTable)
+      .where(eq(accountTable.userId, session.user.id));
+
+    const providers = [...new Set(accounts.map((entry) => entry.providerId))].sort((a, b) =>
+      a.localeCompare(b),
+    );
+
+    return {
+      name: userRow?.name ?? session.user.name,
+      email: userRow?.email ?? session.user.email,
+      emailVerified: Boolean(userRow?.emailVerified ?? session.user.emailVerified),
+      image: userRow?.image ?? session.user.image ?? null,
+      providers,
+      hasPassword: accounts.some(
+        (entry) => entry.providerId === "credential" && Boolean(entry.password),
+      ),
+    };
+  },
+);

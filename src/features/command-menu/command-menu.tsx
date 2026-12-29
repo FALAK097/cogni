@@ -31,7 +31,7 @@ import { cn } from "@/lib/utils";
 
 type NavTarget =
   | "/inbox"
-  | "/leads"
+  | "/contacts"
   | "/knowledge"
   | "/agent"
   | "/integrations"
@@ -67,11 +67,11 @@ const NAV_ITEMS: Array<{
     to: "/inbox",
   },
   {
-    id: "nav-leads",
+    id: "nav-contacts",
     label: "Contacts",
-    keywords: "contacts leads customers pipeline",
+    keywords: "contacts customers pipeline",
     icon: Users,
-    to: "/leads",
+    to: "/contacts",
   },
   {
     id: "nav-knowledge",

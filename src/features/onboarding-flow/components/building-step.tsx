@@ -172,7 +172,7 @@ export function BuildingStep({
       {!isFailed && actionError && (
         <p
           role="alert"
-          className="mt-5 rounded-xl bg-destructive/10 px-3.5 py-3 text-sm text-destructive"
+          className="mt-5 rounded-xl bg-destructive/10 px-3.5 py-3 text-sm text-[#b23a33]"
         >
           {actionError}
         </p>
@@ -182,7 +182,7 @@ export function BuildingStep({
         <div className="mt-5 space-y-4">
           <p
             role="alert"
-            className="rounded-xl bg-destructive/10 px-3.5 py-3 text-sm text-destructive"
+            className="rounded-xl bg-destructive/10 px-3.5 py-3 text-sm text-[#b23a33]"
           >
             {errorText}
           </p>

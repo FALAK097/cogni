@@ -22,9 +22,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { HugeiconsIcon } from "@hugeicons/react";
 import { SidebarLeftIcon } from "@hugeicons/core-free-icons";
 import { Kbd } from "@/components/ui/kbd";
+import { persistSidebarOpen, useUIStore } from "@/stores/ui-store";
 
-const SIDEBAR_COOKIE_NAME = "sidebar_state";
-const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
 const SIDEBAR_WIDTH = "16rem";
 const SIDEBAR_WIDTH_MOBILE = "18rem";
 const SIDEBAR_WIDTH_ICON = "3rem";
@@ -65,31 +64,57 @@ function SidebarProvider({
   onOpenChange?: (open: boolean) => void;
 }) {
   const isMobile = useIsMobile();
-  const [openMobile, setOpenMobile] = React.useState(false);
+  const storeOpen = useUIStore((state) => state.sidebarOpen);
+  const storeInitialized = useUIStore((state) => state.sidebarInitialized);
+  const openMobile = useUIStore((state) => state.mobileSidebarOpen);
+  const setMobileOpen = useUIStore((state) => state.setMobileSidebarOpen);
+  const toggleMobileSidebar = useUIStore((state) => state.toggleMobileSidebar);
+  const hydrateSidebar = useUIStore((state) => state.hydrateSidebar);
+  const setStoreOpen = useUIStore((state) => state.setSidebarOpen);
 
-  // This is the internal state of the sidebar.
-  // We use openProp and setOpenProp for control from outside the component.
-  const [_open, _setOpen] = React.useState(defaultOpen);
-  const open = openProp ?? _open;
+  // Store-backed desktop state, hydrated synchronously from the server cookie
+  // so the first client render matches SSR with no flicker.
+  const open = openProp ?? (storeInitialized ? storeOpen : defaultOpen);
+
+  const hydratedRef = React.useRef(false);
+  React.useEffect(() => {
+    if (hydratedRef.current) return;
+    hydratedRef.current = true;
+    if (openProp === undefined && !useUIStore.getState().sidebarInitialized) {
+      hydrateSidebar(defaultOpen);
+    }
+  }, [defaultOpen, hydrateSidebar, openProp]);
+
   const setOpen = React.useCallback(
     (value: boolean | ((value: boolean) => boolean)) => {
-      const openState = typeof value === "function" ? value(open) : value;
+      const state = useUIStore.getState();
+      const current = openProp ?? (state.sidebarInitialized ? state.sidebarOpen : defaultOpen);
+      const openState = typeof value === "function" ? value(current) : value;
       if (setOpenProp) {
         setOpenProp(openState);
+        persistSidebarOpen(openState);
       } else {
-        _setOpen(openState);
+        setStoreOpen(openState);
       }
-
-      // This sets the cookie to keep the sidebar state.
-      document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`;
     },
-    [setOpenProp, open],
+    [setOpenProp, openProp, defaultOpen, setStoreOpen],
+  );
+
+  const setOpenMobile = React.useCallback(
+    (value: boolean) => {
+      setMobileOpen(value);
+    },
+    [setMobileOpen],
   );
 
   // Helper to toggle the sidebar.
   const toggleSidebar = React.useCallback(() => {
-    return isMobile ? setOpenMobile((open) => !open) : setOpen((open) => !open);
-  }, [isMobile, setOpen, setOpenMobile]);
+    if (isMobile) {
+      toggleMobileSidebar();
+      return;
+    }
+    setOpen((open) => !open);
+  }, [isMobile, setOpen, toggleMobileSidebar]);
 
   // Adds a keyboard shortcut to toggle the sidebar.
   React.useEffect(() => {
@@ -271,6 +296,7 @@ function SidebarTrigger({ className, onClick, ...props }: React.ComponentProps<t
         }
       />
       <TooltipContent side="bottom" align="start">
+        <span>Toggle sidebar</span>
         <Kbd className="bg-transparent text-current border-none shadow-none h-auto min-w-0 p-0 font-sans text-xs font-semibold">
           ⌘B
         </Kbd>

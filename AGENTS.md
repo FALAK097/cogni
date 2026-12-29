@@ -53,7 +53,7 @@ src/
 1. **Type Safety**: Maintain absolute type safety (no `any` or unchecked `undefined`).
 2. **Stateless Servers**: Do not depend on in-memory state across requests; read bindings directly from `cloudflare:workers` `env`.
 3. **Multi-tenancy**: Every database query, Vectorize namespace, R2 prefix, and Composio entity must be scoped and checked against verified `workspaceId` membership.
-4. **Google-only Auth & Allowlist**: Google OAuth is the only production authentication method, hard-locked to `ADMIN_ALLOWLIST_EMAILS` (`galafalak09@gmail.com`) and optional active `workspace_invite` emails when `ALLOW_INVITED_CLIENT_LOGIN="true"`.
+4. **Authentication**: Better Auth with Google OAuth plus email/password, email-OTP verification on signup, email-OTP password reset, and Account security settings. Auth emails send through the Cloudflare Email Sending `EMAIL` binding using `AUTH_EMAIL_FROM`; `ADMIN_ALLOWLIST_EMAILS` remains for admin-only capabilities, not signup gating.
 5. **Code Style**: Format using Oxfmt (`pnpm fmt`) and lint using Oxlint (`pnpm lint`). Check types via `pnpm typecheck`.
 6. **Commit Messages**: All git commits must adhere to the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) format (checked via commitlint).
 7. **Unit Tests**: Do not write or add unit tests. Preserve relevant existing checks and use build/typecheck/lint/smoke verification.

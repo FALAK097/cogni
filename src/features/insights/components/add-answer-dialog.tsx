@@ -15,6 +15,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { createAnswerFromGap } from "@/features/insights/server-fn";
 import { hashKnowledgeGapQuestionClient, INSIGHTS_QUERY_KEY } from "@/features/insights/utils";
 
@@ -105,17 +106,24 @@ export function AddAnswerDialog({
               Save an answer to the knowledge base for this unanswered question.
             </DialogDescription>
           </div>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label="Close"
-            disabled={mutation.isPending}
-            onClick={onClose}
-            className="size-11 shrink-0 text-muted-foreground hover:bg-muted hover:text-foreground sm:size-9"
-          >
-            <X className="size-4" aria-hidden="true" />
-          </Button>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Close"
+                  disabled={mutation.isPending}
+                  onClick={onClose}
+                  className="size-11 shrink-0 text-muted-foreground hover:bg-muted hover:text-foreground sm:size-9"
+                >
+                  <X className="size-4" aria-hidden="true" />
+                </Button>
+              }
+            />
+            <TooltipContent side="top">Close</TooltipContent>
+          </Tooltip>
         </DialogHeader>
         <form
           aria-busy={mutation.isPending || undefined}

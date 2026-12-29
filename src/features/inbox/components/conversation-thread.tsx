@@ -27,6 +27,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { getConversationChannelLabel } from "@/features/conversations/channel-label";
 import { SNOOZE_PRESET_OPTIONS, type SnoozePreset } from "@/features/conversations/snooze-schedule";
 import { cn } from "@/lib/utils";
@@ -47,7 +48,7 @@ import { Composer } from "./composer";
 import { Inspector } from "./inspector";
 import { MessageTimeline } from "./message-timeline";
 import { PendingApprovals } from "./pending-approvals";
-import { Pill } from "./ui";
+import { InboxIconButton, Pill } from "./ui";
 
 type ConversationAction =
   | "take_over"
@@ -59,9 +60,12 @@ type ConversationAction =
   | "unsnooze";
 
 const ACTION_BUTTON_CLASS =
-  "inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-xs font-medium transition-[background-color,transform,opacity] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50 md:min-h-8";
+  "inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 text-xs font-medium transition-[background-color,transform,opacity] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:active:scale-100 md:min-h-8";
 
-const MENU_ITEM_CLASS = "min-h-11 md:min-h-10";
+const MENU_ITEM_CLASS = "min-h-11 cursor-pointer md:min-h-10";
+
+const MENU_CONTENT_CLASS =
+  "w-64 rounded-xl border-0 bg-muted p-1.5 text-popover-foreground shadow-none";
 
 export function ConversationThread({
   detail,
@@ -173,25 +177,20 @@ export function ConversationThread({
     TRADE_LABELS[detail.workspace.tradeVertical] ?? formatEnumLabel(detail.workspace.tradeVertical);
   const showPriority = detail.priority !== "NORMAL";
   const hasContextRow =
-    showPriority ||
-    detail.status === "ESCALATED" ||
-    (detail.aiPaused && !isClosed) ||
-    isClosed ||
-    isSnoozed ||
-    detail.labels.length > 0;
+    showPriority || detail.status === "ESCALATED" || isSnoozed || detail.labels.length > 0;
 
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col">
-      <header className="shrink-0 bg-background px-3 pt-2.5 pb-2.5 md:px-6 md:pt-3.5">
+      <header className="shrink-0 bg-background px-3 pt-2.5 pb-2 md:px-6 md:pt-3.5">
         <div className="flex items-center gap-2.5">
-          <button
-            type="button"
+          <InboxIconButton
+            label="Back to inbox"
+            side="bottom"
             onClick={onBack}
-            aria-label="Back to inbox"
-            className="flex size-11 shrink-0 items-center justify-center rounded-full text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-accent active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:hidden"
+            className="-ml-1 text-foreground md:hidden"
           >
             <ArrowLeft className="size-5" aria-hidden="true" />
-          </button>
+          </InboxIconButton>
 
           <ClientAvatar
             seed={detail.contact.id || detail.contact.name}
@@ -212,20 +211,26 @@ export function ConversationThread({
           </div>
 
           <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <button
-                  type="button"
-                  aria-label="More actions"
-                  title="More actions"
-                  className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full bg-muted text-foreground transition-[background-color,transform,opacity] duration-150 ease-out hover:bg-accent active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50 md:min-h-8 md:min-w-8"
-                >
-                  <MoreHorizontal className="size-4" aria-hidden="true" />
-                </button>
-              }
-            />
-            <DropdownMenuContent align="end" className="w-64 border-0 bg-muted p-1.5">
-              <DropdownMenuLabel className="px-3 py-1.5 text-[11px] font-semibold text-muted-foreground">
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <DropdownMenuTrigger
+                    render={
+                      <button
+                        type="button"
+                        aria-label="More actions"
+                        className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted/60 hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:active:scale-100 md:size-8"
+                      >
+                        <MoreHorizontal className="size-4" aria-hidden="true" />
+                      </button>
+                    }
+                  />
+                }
+              />
+              <TooltipContent side="bottom">More actions</TooltipContent>
+            </Tooltip>
+            <DropdownMenuContent align="end" className={MENU_CONTENT_CLASS}>
+              <DropdownMenuLabel className="px-2.5 py-1.5 text-[11px] font-semibold text-muted-foreground">
                 Assign
               </DropdownMenuLabel>
               <DropdownMenuItem
@@ -263,8 +268,8 @@ export function ConversationThread({
                 </DropdownMenuItem>
               ))}
 
-              <DropdownMenuSeparator className="bg-accent" />
-              <DropdownMenuLabel className="px-3 py-1.5 text-[11px] font-semibold text-muted-foreground">
+              <DropdownMenuSeparator className="bg-muted" />
+              <DropdownMenuLabel className="px-2.5 py-1.5 text-[11px] font-semibold text-muted-foreground">
                 Snooze
               </DropdownMenuLabel>
               {isSnoozed && (
@@ -289,8 +294,8 @@ export function ConversationThread({
                 </DropdownMenuItem>
               ))}
 
-              <DropdownMenuSeparator className="bg-accent" />
-              <DropdownMenuLabel className="px-3 py-1.5 text-[11px] font-semibold text-muted-foreground">
+              <DropdownMenuSeparator className="bg-muted" />
+              <DropdownMenuLabel className="px-2.5 py-1.5 text-[11px] font-semibold text-muted-foreground">
                 Macros
               </DropdownMenuLabel>
               {detail.macros.length === 0 ? (
@@ -307,7 +312,7 @@ export function ConversationThread({
                     <DropdownMenuItem
                       key={macro.id}
                       disabled={macroMutation.isPending}
-                      className="min-h-11 items-start md:min-h-10"
+                      className="min-h-11 cursor-pointer items-start md:min-h-10"
                       onClick={() => macroMutation.mutate(macro.id)}
                     >
                       <span className="flex min-w-0 flex-1 flex-col text-left">
@@ -321,7 +326,7 @@ export function ConversationThread({
                 })
               )}
 
-              <DropdownMenuSeparator className="bg-accent xl:hidden" />
+              <DropdownMenuSeparator className="bg-muted xl:hidden" />
               <DropdownMenuItem
                 className={cn(MENU_ITEM_CLASS, "gap-2 xl:hidden")}
                 onClick={() => setDetailsOpen(true)}
@@ -382,6 +387,7 @@ export function ConversationThread({
           <span className="text-[11px] font-medium text-muted-foreground">
             {getConversationChannelLabel(detail.channel)} · {tradeLabel} ·{" "}
             {detail.assignee?.name ?? "Unassigned"}
+            {isClosed ? " · Closed" : ""}
           </span>
           {hasContextRow && (
             <>
@@ -391,8 +397,6 @@ export function ConversationThread({
                 </Pill>
               )}
               {detail.status === "ESCALATED" && <Pill tone="tag">Escalated</Pill>}
-              {detail.aiPaused && !isClosed && <Pill tone="tag">AI paused</Pill>}
-              {isClosed && <Pill tone="muted">Closed</Pill>}
               {isSnoozed && (
                 <Pill tone="tag">
                   Snoozed until {formatSnoozeUntil(detail.snoozedUntil, detail.workspace.timezone)}
@@ -401,7 +405,7 @@ export function ConversationThread({
               {detail.labels.map((label) => (
                 <Pill
                   key={label}
-                  tone="accent"
+                  tone="muted"
                   onRemove={() => {
                     if (!labelMutation.isPending) labelMutation.mutate({ label, action: "remove" });
                   }}
@@ -434,7 +438,7 @@ export function ConversationThread({
         <SheetContent
           side="right"
           showCloseButton={false}
-          className="w-[320px] max-w-[92vw] border-0 bg-surface-subtle p-0 sm:max-w-[340px]"
+          className="w-[320px] max-w-[92vw] border-0 bg-background p-0 shadow-none sm:max-w-[340px]"
         >
           <SheetHeader className="sr-only">
             <SheetTitle>Conversation details</SheetTitle>

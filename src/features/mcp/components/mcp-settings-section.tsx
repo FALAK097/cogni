@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   Select,
   SelectContent,
@@ -237,16 +238,23 @@ export function McpSettingsSection() {
                     Copy this token now. It won&apos;t be shown again.
                   </p>
                 </div>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Dismiss token"
-                  onClick={() => setCreatedToken(null)}
-                  className="size-11 shrink-0 sm:size-9"
-                >
-                  <X className="size-4" aria-hidden="true" />
-                </Button>
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Dismiss token"
+                        onClick={() => setCreatedToken(null)}
+                        className="size-11 shrink-0 sm:size-9"
+                      >
+                        <X className="size-4" aria-hidden="true" />
+                      </Button>
+                    }
+                  />
+                  <TooltipContent side="top">Dismiss token</TooltipContent>
+                </Tooltip>
               </div>
               <div className="mt-3 flex items-center gap-2 rounded-lg bg-background px-3 py-2">
                 <code className="min-w-0 flex-1 break-all font-mono text-xs text-foreground">

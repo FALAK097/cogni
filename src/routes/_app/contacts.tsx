@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
 
 import { ClientAvatar } from "@/components/brand/client-avatar";
@@ -29,9 +29,9 @@ import {
 import { exportLeads, listLeads } from "@/features/leads/server-fn";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/_app/leads")({
+export const Route = createFileRoute("/_app/contacts")({
   loader: async () => listLeads({ data: {} }),
-  component: LeadsPage,
+  component: ContactsPage,
 });
 
 const urgencyFilterOptions = [
@@ -43,9 +43,9 @@ const urgencyFilterOptions = [
 ];
 
 const FILTER_TAB_CLASS =
-  "min-h-11 shrink-0 rounded-lg px-3 text-sm font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50 sm:min-h-8 sm:text-xs";
+  "min-h-11 shrink-0 rounded-full px-3 text-sm font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50 sm:min-h-8 sm:text-xs";
 
-function LeadsPage() {
+function ContactsPage() {
   const initialData = Route.useLoaderData();
   const [searchInput, setSearchInput] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -102,14 +102,14 @@ function LeadsPage() {
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `leads-${new Date().toISOString().slice(0, 10)}.csv`;
+      link.download = `contacts-${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.appendChild(link);
       link.click();
       link.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-      toast.success("Leads exported.");
+      toast.success("Contacts exported.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not export leads.");
+      toast.error(error instanceof Error ? error.message : "Could not export contacts.");
     } finally {
       setExporting(false);
     }
@@ -133,12 +133,6 @@ function LeadsPage() {
           )}
         </div>
         <div className="flex items-center gap-1.5">
-          <Link
-            to="/inbox"
-            className="inline-flex min-h-11 items-center rounded-full px-3 text-xs font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-accent hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:min-h-9"
-          >
-            Inbox
-          </Link>
           <Button
             type="button"
             variant="secondary"
@@ -146,7 +140,7 @@ function LeadsPage() {
             className="min-h-11 gap-1.5 px-3.5 text-sm focus-visible:ring-ring sm:min-h-9 sm:text-xs"
           >
             <Upload className="size-4" aria-hidden="true" />
-            Import
+            Import contacts
           </Button>
           <Button
             type="button"
@@ -161,7 +155,7 @@ function LeadsPage() {
             ) : (
               <Download className="size-4" />
             )}
-            Export
+            Export contacts
           </Button>
         </div>
       </div>
@@ -195,7 +189,7 @@ function LeadsPage() {
           >
             <SelectValue />
           </SelectTrigger>
-          <SelectContent className="rounded-xl bg-muted ">
+          <SelectContent className="rounded-xl">
             {urgencyFilterOptions.map((option) => (
               <SelectItem key={option.value} value={option.value}>
                 {option.label}
@@ -207,7 +201,7 @@ function LeadsPage() {
 
       <fieldset
         aria-label="Filter by status"
-        className="m-0 -mx-1 mt-3 flex min-w-0 items-center gap-0.5 overflow-x-auto rounded-xl border-0 bg-muted p-0.5 sm:inline-flex"
+        className="m-0 -mx-1 mt-3 flex min-w-0 items-center gap-1 overflow-x-auto border-0 p-0 sm:inline-flex"
       >
         <Button
           type="button"
@@ -217,8 +211,8 @@ function LeadsPage() {
           className={cn(
             FILTER_TAB_CLASS,
             statusFilter === "ALL"
-              ? "bg-primary font-semibold text-primary-foreground hover:bg-primary-hover"
-              : "text-muted-foreground hover:bg-accent hover:text-foreground",
+              ? "bg-primary font-semibold text-primary-foreground hover:bg-primary-hover hover:text-primary-foreground"
+              : "text-muted-foreground hover:bg-muted hover:text-foreground",
           )}
         >
           All ({total})
@@ -233,8 +227,8 @@ function LeadsPage() {
             className={cn(
               FILTER_TAB_CLASS,
               statusFilter === status
-                ? "bg-primary font-semibold text-primary-foreground hover:bg-primary-hover"
-                : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                ? "bg-primary font-semibold text-primary-foreground hover:bg-primary-hover hover:text-primary-foreground"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground",
             )}
           >
             {formatLeadStatus(status)} ({counts[status] ?? 0})
@@ -249,7 +243,7 @@ function LeadsPage() {
           icon={Users}
           title="Could not load contacts."
           titleAs="h2"
-          className="mt-4 rounded-xl bg-muted"
+          className="mt-4"
         >
           <Button
             type="button"
@@ -266,7 +260,7 @@ function LeadsPage() {
           icon={Users}
           title={hasActiveSearch ? "No matching contacts." : "No contacts yet."}
           titleAs="h2"
-          className="mt-4 rounded-xl bg-muted"
+          className="mt-4"
         >
           {hasActiveSearch ? (
             <Button
@@ -284,7 +278,7 @@ function LeadsPage() {
               className="min-h-11 gap-2 px-4 text-sm focus-visible:ring-ring sm:min-h-9"
             >
               <Upload className="size-4" />
-              Import leads
+              Import contacts
             </Button>
           )}
         </EmptyState>

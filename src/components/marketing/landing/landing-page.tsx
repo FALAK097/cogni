@@ -17,6 +17,7 @@ import {
   Zap,
 } from "@/components/icons";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { AmbientMesh } from "@/components/marketing/visuals/ambient-gradient";
 import { EdgeSkyAscii } from "@/components/marketing/visuals/edge-sky-ascii";
 import { SignalDither } from "@/components/marketing/visuals/signal-dither";
@@ -76,12 +77,12 @@ function Logo({ className }: { className?: string }) {
       to="/"
       aria-label={`${BRAND.name} home`}
       className={cn(
-        "inline-flex min-h-11 items-center gap-2 rounded-lg text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
+        "inline-flex min-h-11 items-center gap-2.5 rounded-lg pr-2 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
         className,
       )}
     >
-      <CogniMascot size={42} mood="happy" />
-      <span className="text-2xl font-semibold tracking-[-0.03em]">{BRAND.name}</span>
+      <CogniMascot size={44} mood="idle" />
+      <span className="text-xl font-semibold tracking-tight">{BRAND.name}</span>
     </Link>
   );
 }
@@ -118,17 +119,24 @@ function LandingNav() {
             Get started
             <ArrowRight className="size-3.5 transition-transform duration-150 ease-out group-hover:translate-x-0.5" />
           </Link>
-          <button
-            type="button"
-            onClick={() => setMenuOpen(true)}
-            aria-label="Open menu"
-            className="inline-flex size-10 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 ease-out hover:bg-muted hover:text-foreground lg:hidden"
-          >
-            <span className="flex flex-col gap-1">
-              <span className="block h-0.5 w-4 rounded-full bg-current" />
-              <span className="block h-0.5 w-4 rounded-full bg-current" />
-            </span>
-          </button>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <button
+                  type="button"
+                  onClick={() => setMenuOpen(true)}
+                  aria-label="Open menu"
+                  className="inline-flex size-10 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 ease-out hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 lg:hidden"
+                >
+                  <span className="flex flex-col gap-1">
+                    <span className="block h-0.5 w-4 rounded-full bg-current" />
+                    <span className="block h-0.5 w-4 rounded-full bg-current" />
+                  </span>
+                </button>
+              }
+            />
+            <TooltipContent side="bottom">Open menu</TooltipContent>
+          </Tooltip>
         </div>
       </div>
 
@@ -136,14 +144,21 @@ function LandingNav() {
         <SheetContent side="right" className="w-[min(21rem,88vw)] bg-background p-0 shadow-none">
           <div className="flex items-center justify-between px-5 pt-5">
             <SheetTitle className="text-lg font-semibold">Menu</SheetTitle>
-            <button
-              type="button"
-              onClick={() => setMenuOpen(false)}
-              aria-label="Close menu"
-              className="inline-flex size-10 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
-            >
-              <span className="text-xl leading-none">×</span>
-            </button>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <button
+                    type="button"
+                    onClick={() => setMenuOpen(false)}
+                    aria-label="Close menu"
+                    className="inline-flex size-10 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 ease-out hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+                  >
+                    <span className="text-xl leading-none">×</span>
+                  </button>
+                }
+              />
+              <TooltipContent side="bottom">Close menu</TooltipContent>
+            </Tooltip>
           </div>
           <nav aria-label="Mobile" className="mt-4 flex flex-col gap-1 px-3">
             {NAV_LINKS.map((link) => (
@@ -636,7 +651,7 @@ function ClosingCta() {
       </div>
       <div className="relative mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-8 py-8 lg:flex-row lg:items-center">
         <div className="flex min-w-0 items-start gap-4">
-          <CogniMascot size={56} mood="happy" />
+          <CogniMascot size={56} mood="idle" />
           <div>
             <h2 className="max-w-xl text-3xl leading-[1.05] font-semibold tracking-[-0.04em] text-foreground sm:text-4xl">
               Put your front desk to work.

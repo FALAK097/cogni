@@ -17,8 +17,8 @@ export type ActionRow = {
 };
 
 const STATUS_CLASS: Record<string, string> = {
-  COMPLETED: "bg-success-muted text-success",
-  FAILED: "bg-destructive/10 text-destructive",
+  COMPLETED: "bg-success-muted text-[#0b6f6b]",
+  FAILED: "bg-destructive/10 text-[#b23a33]",
   PENDING: "bg-tag-bg text-tag-fg",
   RUNNING: "bg-tag-bg text-tag-fg",
   NOT_SENT: "bg-muted text-muted-foreground",

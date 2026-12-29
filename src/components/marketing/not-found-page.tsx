@@ -12,10 +12,10 @@ export function NotFoundPage() {
         <Link
           to="/"
           aria-label={`${BRAND.name} home`}
-          className="inline-flex min-h-12 items-center gap-2 rounded-lg text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+          className="inline-flex min-h-12 items-center gap-2.5 rounded-lg pr-2 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
         >
-          <CogniMascot size={42} mood="happy" />
-          <span className="text-2xl font-semibold tracking-[-0.03em]">{BRAND.name}</span>
+          <CogniMascot size={44} mood="idle" />
+          <span className="text-xl font-semibold tracking-tight">{BRAND.name}</span>
         </Link>
       </header>
 

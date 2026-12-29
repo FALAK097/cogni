@@ -17,6 +17,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { SNOOZE_PRESET_OPTIONS, type SnoozePreset } from "@/features/conversations/snooze-schedule";
 import { cn } from "@/lib/utils";
 
@@ -67,7 +68,7 @@ const LABEL_CLASS = "mb-1.5 block text-xs font-medium text-muted-foreground";
 const TOGGLE_CLASS =
   "min-h-11 rounded-full px-3 text-xs font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none motion-reduce:active:scale-100 sm:min-h-9";
 const ICON_BUTTON_CLASS =
-  "flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-accent hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none motion-reduce:active:scale-100 sm:size-9";
+  "flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-accent hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none motion-reduce:active:scale-100 sm:size-9";
 
 const PRIORITY_OPTIONS = [
   { value: "", label: "No change" },
@@ -506,26 +507,40 @@ export function MacroSettingsSection() {
 
                     {canEdit && (
                       <div className="flex shrink-0 items-center gap-1">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          aria-label={`Edit ${macro.name}`}
-                          onClick={() => startEdit(macro)}
-                          className={ICON_BUTTON_CLASS}
-                        >
-                          <Pencil className="size-3.5" aria-hidden="true" />
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          aria-label={`Delete ${macro.name}`}
-                          onClick={() => setConfirmDeleteId(macro.id)}
-                          className={cn(ICON_BUTTON_CLASS, "hover:text-destructive")}
-                        >
-                          <Trash2 className="size-3.5" aria-hidden="true" />
-                        </Button>
+                        <Tooltip>
+                          <TooltipTrigger
+                            render={
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                aria-label={`Edit ${macro.name}`}
+                                onClick={() => startEdit(macro)}
+                                className={ICON_BUTTON_CLASS}
+                              >
+                                <Pencil className="size-3.5" aria-hidden="true" />
+                              </Button>
+                            }
+                          />
+                          <TooltipContent side="top">Edit macro</TooltipContent>
+                        </Tooltip>
+                        <Tooltip>
+                          <TooltipTrigger
+                            render={
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                aria-label={`Delete ${macro.name}`}
+                                onClick={() => setConfirmDeleteId(macro.id)}
+                                className={cn(ICON_BUTTON_CLASS, "hover:text-destructive")}
+                              >
+                                <Trash2 className="size-3.5" aria-hidden="true" />
+                              </Button>
+                            }
+                          />
+                          <TooltipContent side="top">Delete macro</TooltipContent>
+                        </Tooltip>
                       </div>
                     )}
                   </div>

@@ -238,6 +238,7 @@ export const getInboxData = createServerFn({ method: "GET" })
       counts: {
         total: page.counts.total,
         all: page.counts.all,
+        unread: page.counts.unread,
         unassigned: page.counts.unassigned,
         mine: page.counts.mine,
         open: page.counts.open,

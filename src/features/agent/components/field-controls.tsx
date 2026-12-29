@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
 export const tonalInputClass =
@@ -116,14 +117,21 @@ export function ColorField({
   return (
     <Field label={label} htmlFor={id}>
       <div className="flex items-center gap-2">
-        <input
-          type="color"
-          value={safeColor}
-          disabled={disabled}
-          onChange={(event) => onChange(event.target.value)}
-          aria-label={`${label} color picker`}
-          className="h-11 w-12 shrink-0 cursor-pointer appearance-none rounded-xl border-0 bg-muted p-1 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 sm:h-9 sm:w-10 [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:rounded-lg [&::-webkit-color-swatch]:border-0"
-        />
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <input
+                type="color"
+                value={safeColor}
+                disabled={disabled}
+                onChange={(event) => onChange(event.target.value)}
+                aria-label={`${label} color picker`}
+                className="h-11 w-12 shrink-0 cursor-pointer appearance-none rounded-xl border-0 bg-muted p-1 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 sm:h-9 sm:w-10 [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:rounded-lg [&::-webkit-color-swatch]:border-0"
+              />
+            }
+          />
+          <TooltipContent side="top">Pick {label.toLowerCase()} color</TooltipContent>
+        </Tooltip>
         <Input
           id={id}
           value={value}

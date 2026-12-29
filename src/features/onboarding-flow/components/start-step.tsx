@@ -5,6 +5,7 @@ import { FileText, FileUp, Loader2, Sparkles, X } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   Select,
   SelectContent,
@@ -28,7 +29,7 @@ export type StartFormValues = {
 const fieldControlClass =
   "h-12 min-h-12 w-full rounded-xl bg-muted px-3.5 text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/40 sm:h-11 sm:min-h-11 sm:text-sm";
 
-const fieldErrorClass = "rounded-xl bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive";
+const fieldErrorClass = "rounded-xl bg-destructive/10 px-3.5 py-2.5 text-sm text-[#b23a33]";
 
 export function StartStep({
   form,
@@ -244,7 +245,7 @@ export function StartStep({
               <div
                 id="onboarding-upload-error"
                 role="alert"
-                className="space-y-1 rounded-xl bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
+                className="space-y-1 rounded-xl bg-destructive/10 px-3.5 py-2.5 text-sm text-[#b23a33]"
               >
                 {uploadErrors.map((message, index) => (
                   <p key={`${message}-${index}`}>{message}</p>
@@ -268,17 +269,24 @@ export function StartStep({
                         {Math.max(1, Math.round(file.size / 1024))} KB
                       </span>
                     </span>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      aria-label={`Remove ${file.name}`}
-                      disabled={isSubmitting}
-                      onClick={() => onRemoveUpload(file.id)}
-                      className="size-11 min-h-11 min-w-11 shrink-0 rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground sm:size-8 sm:min-h-8 sm:min-w-8"
-                    >
-                      <X className="size-4" />
-                    </Button>
+                    <Tooltip>
+                      <TooltipTrigger
+                        render={
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            aria-label={`Remove ${file.name}`}
+                            disabled={isSubmitting}
+                            onClick={() => onRemoveUpload(file.id)}
+                            className="size-11 min-h-11 min-w-11 shrink-0 rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground sm:size-8 sm:min-h-8 sm:min-w-8"
+                          >
+                            <X className="size-4" />
+                          </Button>
+                        }
+                      />
+                      <TooltipContent side="top">Remove file</TooltipContent>
+                    </Tooltip>
                   </li>
                 ))}
               </ul>

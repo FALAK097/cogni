@@ -17,6 +17,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { listLeads, mergeLeads, type LeadRow } from "@/features/leads/server-fn";
 import { cn } from "@/lib/utils";
 
@@ -50,7 +51,7 @@ export function MergeLeadsDialog({
 
   const mutation = useMutation({
     mutationFn: () => {
-      if (!selected || !source || !target) throw new Error("Select a lead first.");
+      if (!selected || !source || !target) throw new Error("Select a contact first.");
       return mergeLeads({
         data: {
           sourceContactId: source.id,
@@ -59,13 +60,13 @@ export function MergeLeadsDialog({
       });
     },
     onSuccess: async () => {
-      toast.success("Leads merged.");
+      toast.success("Contacts merged.");
       await queryClient.invalidateQueries({ queryKey: ["leads"] });
       handleOpenChange(false);
       onMerged();
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : "Could not merge leads.");
+      toast.error(error instanceof Error ? error.message : "Could not merge contacts.");
     },
   });
 
@@ -87,22 +88,29 @@ export function MergeLeadsDialog({
         <DialogHeader className="flex-row items-center justify-between gap-3 space-y-0">
           <div className="min-w-0">
             <DialogTitle className="font-display text-base font-semibold text-foreground">
-              Merge lead
+              Merge contact
             </DialogTitle>
             <DialogDescription className="truncate text-xs text-muted-foreground">
               {currentLead.name}
             </DialogDescription>
           </div>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label="Close"
-            onClick={() => handleOpenChange(false)}
-            className="size-11 shrink-0 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring sm:size-9"
-          >
-            <X className="size-4" aria-hidden="true" />
-          </Button>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Close"
+                  onClick={() => handleOpenChange(false)}
+                  className="size-11 shrink-0 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring sm:size-9"
+                >
+                  <X className="size-4" aria-hidden="true" />
+                </Button>
+              }
+            />
+            <TooltipContent side="bottom">Close</TooltipContent>
+          </Tooltip>
         </DialogHeader>
 
         <div className="space-y-3">
@@ -184,7 +192,7 @@ export function MergeLeadsDialog({
 
           <div className="flex min-h-11 items-center justify-between gap-3">
             <Label htmlFor="merge-into-selected" className="text-sm font-medium text-foreground">
-              Merge this lead into another
+              Merge this contact into another
             </Label>
             <Switch
               id="merge-into-selected"

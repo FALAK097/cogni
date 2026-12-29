@@ -84,6 +84,19 @@ function InboxRoute() {
     });
   }
 
+  function handleClearFilters() {
+    void navigate({
+      search: (previous) => ({
+        ...previous,
+        f: undefined,
+        label: undefined,
+        assignee: undefined,
+        channel: undefined,
+      }),
+      replace: true,
+    });
+  }
+
   function handleApplyView(view: InboxSavedView) {
     const viewAssignee = view.assigneeFilter === "all" ? null : view.assigneeFilter;
     const viewChannel = isInboxChannel(view.channel) ? view.channel : null;
@@ -111,6 +124,7 @@ function InboxRoute() {
       onLabelChange={handleLabelChange}
       onAssigneeChange={handleAssigneeChange}
       onChannelChange={handleChannelChange}
+      onClearFilters={handleClearFilters}
       onApplyView={handleApplyView}
     />
   );
