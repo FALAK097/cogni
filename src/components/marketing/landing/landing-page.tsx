@@ -834,6 +834,14 @@ const FOOTER_COLUMNS = [
     ],
   },
   {
+    title: "Company",
+    links: [
+      { label: "Waitlyze", href: "https://waitlyze.com/", external: true },
+      { label: "Pinloom", href: "https://pinloom.morrowoodstudio.dev/", external: true },
+      { label: "Morrowood Studio", href: "https://morrowoodstudio.dev/", external: true },
+    ],
+  },
+  {
     title: "Resources",
     links: [
       { label: "Features", href: "/features" },
@@ -881,7 +889,7 @@ export function LandingFooter() {
   return (
     <footer className="bg-background">
       <div className="mx-auto max-w-[1200px] px-4 pt-12 pb-10 sm:px-6 sm:pt-14 lg:px-8">
-        <div className="grid gap-10 pb-12 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.7fr)_minmax(0,0.7fr)_minmax(0,1.1fr)] lg:gap-12">
+        <div className="grid gap-10 pb-12 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.65fr)_minmax(0,0.65fr)_minmax(0,0.65fr)_minmax(0,1.05fr)] lg:gap-8">
           <div className="max-w-sm">
             <Logo />
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
@@ -920,7 +928,12 @@ export function LandingFooter() {
               >
                 {column.links.map((link) => (
                   <li key={link.label}>
-                    <a href={link.href} className={footerLinkClass}>
+                    <a
+                      href={link.href}
+                      target={"external" in link && link.external ? "_blank" : undefined}
+                      rel={"external" in link && link.external ? "noreferrer" : undefined}
+                      className={footerLinkClass}
+                    >
                       {link.label}
                     </a>
                   </li>
