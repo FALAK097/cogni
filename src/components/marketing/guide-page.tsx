@@ -190,7 +190,10 @@ export function GuidePage({ guide }: { guide: GuidePageData }) {
                 </section>
 
                 <section id="faq" className="scroll-mt-24">
-                  <h2 className="text-2xl leading-[1.12] font-semibold tracking-[-0.03em] text-foreground sm:text-3xl">
+                  <span className="inline-flex items-center rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
+                    Questions
+                  </span>
+                  <h2 className="mt-4 text-2xl leading-[1.12] font-semibold tracking-[-0.03em] text-foreground sm:text-3xl">
                     Frequently asked questions
                   </h2>
                   <div className="mt-4">

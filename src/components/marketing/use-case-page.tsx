@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 
 import { ArrowRight, Check, Sparkles } from "@/components/icons";
 import { ComparisonHeader } from "@/components/marketing/comparison-page";
-import { FaqAccordion } from "@/components/marketing/faq-accordion";
+import { FaqSection } from "@/components/marketing/faq-accordion";
 import { JsonLd } from "@/components/marketing/json-ld";
 import { ClosingCta, LandingFooter } from "@/components/marketing/landing/landing-page";
 import { breadcrumbSchema, faqSchema, webPageSchema } from "@/components/marketing/seo-schema";
@@ -207,14 +207,12 @@ export function UseCasePage({ useCase }: { useCase: UseCasePageData }) {
           </div>
         </section>
 
-        <section id="faq" className="scroll-mt-20 bg-background py-14 sm:py-20">
-          <div className="mx-auto grid max-w-[1200px] gap-10 px-4 sm:px-6 lg:grid-cols-[0.75fr_1.25fr] lg:gap-16 lg:px-8">
-            <h2 className="text-3xl leading-[1.08] font-semibold tracking-[-0.04em] text-foreground sm:text-4xl">
-              {useCase.category} questions, answered.
-            </h2>
-            <FaqAccordion items={useCase.faqs} />
-          </div>
-        </section>
+        <FaqSection
+          id="faq"
+          title={`${useCase.category} questions, answered.`}
+          items={useCase.faqs}
+          className="py-14 sm:py-20"
+        />
 
         <ClosingCta />
       </main>

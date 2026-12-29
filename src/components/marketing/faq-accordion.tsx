@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 
-import { ChevronDown } from "@/components/icons";
+import { Plus, X } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
 export type FaqItem = {
@@ -10,8 +10,8 @@ export type FaqItem = {
 
 /**
  * Controlled FAQ accordion with a smooth height transition. The first item is
- * open by default, only one item stays open at a time, and the active question
- * shifts forward without a background fill.
+ * open by default, only one item stays open at a time, and rows use a clean
+ * plus/cross indicator with no background fill.
  */
 export function FaqAccordion({
   items,
@@ -24,13 +24,13 @@ export function FaqAccordion({
   const baseId = useId();
 
   return (
-    <div className="space-y-0.5">
+    <div className="divide-y divide-foreground/10">
       {items.map((faq, index) => {
         const open = openIndex === index;
         const buttonId = `${baseId}-faq-button-${index}`;
         const panelId = `${baseId}-faq-panel-${index}`;
         return (
-          <div key={faq.question} className="py-0.5">
+          <div key={faq.question}>
             <h3>
               <button
                 id={buttonId}
@@ -38,21 +38,14 @@ export function FaqAccordion({
                 aria-expanded={open}
                 aria-controls={panelId}
                 onClick={() => setOpenIndex(open ? null : index)}
-                className={cn(
-                  "flex min-h-12 w-full cursor-pointer items-center justify-between gap-4 rounded-xl py-2 pr-3 pl-3 text-left text-sm font-semibold transition-[color,transform] duration-200 ease-out hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 motion-reduce:transition-none",
-                  open
-                    ? "translate-x-1.5 text-foreground sm:translate-x-2"
-                    : "text-muted-foreground",
-                )}
+                className="flex min-h-14 w-full cursor-pointer items-center justify-between gap-6 py-4 text-left text-base font-medium text-foreground transition-colors duration-150 ease-out hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-4 motion-reduce:transition-none"
               >
                 <span>{faq.question}</span>
-                <ChevronDown
-                  className={cn(
-                    "size-4 shrink-0 transition-[transform,color] duration-300 ease-out motion-reduce:transition-none",
-                    open ? "rotate-180 text-primary" : "text-muted-foreground",
-                  )}
-                  aria-hidden="true"
-                />
+                {open ? (
+                  <X className="size-4 shrink-0 text-primary" aria-hidden="true" />
+                ) : (
+                  <Plus className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                )}
               </button>
             </h3>
             <section
@@ -64,12 +57,7 @@ export function FaqAccordion({
               )}
             >
               <div className="overflow-hidden">
-                <p
-                  className={cn(
-                    "pr-3 pb-4 pl-3 text-sm leading-relaxed text-muted-foreground transition-transform duration-300 ease-out motion-reduce:transition-none sm:pl-5",
-                    open ? "translate-x-1.5 sm:translate-x-2" : "translate-x-0",
-                  )}
-                >
+                <p className="max-w-[36rem] pr-8 pb-5 text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
                   {faq.answer}
                 </p>
               </div>
@@ -78,5 +66,56 @@ export function FaqAccordion({
         );
       })}
     </div>
+  );
+}
+
+export function FaqSection({
+  id,
+  eyebrow = "Questions",
+  title,
+  items,
+  defaultOpen = 0,
+  className,
+}: {
+  id?: string;
+  eyebrow?: string;
+  title: string;
+  items: readonly FaqItem[];
+  defaultOpen?: number | null;
+  className?: string;
+}) {
+  return (
+    <section id={id} className={cn("scroll-mt-20 bg-background py-16 sm:py-24", className)}>
+      <div className="mx-auto grid max-w-[1200px] gap-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-20 lg:px-8">
+        <div className="max-w-md">
+          <span className="inline-flex items-center rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
+            {eyebrow}
+          </span>
+          <h2 className="mt-5 text-3xl leading-[1.08] font-semibold tracking-[-0.04em] text-foreground sm:text-4xl">
+            {title}
+          </h2>
+          <p className="mt-4 text-base leading-relaxed text-muted-foreground">
+            Still curious? Email{" "}
+            <a
+              href="mailto:hello@morrowoodstudio.dev"
+              className="font-medium text-primary underline underline-offset-4 transition-opacity duration-150 ease-out hover:opacity-80"
+            >
+              hello@morrowoodstudio.dev
+            </a>{" "}
+            or open an issue on{" "}
+            <a
+              href="https://github.com/FALAK097/cogni"
+              target="_blank"
+              rel="noreferrer"
+              className="font-medium text-primary underline underline-offset-4 transition-opacity duration-150 ease-out hover:opacity-80"
+            >
+              GitHub
+            </a>
+            .
+          </p>
+        </div>
+        <FaqAccordion items={items} defaultOpen={defaultOpen} />
+      </div>
+    </section>
   );
 }

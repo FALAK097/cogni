@@ -20,7 +20,7 @@ import {
 } from "@/components/icons";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { FaqAccordion } from "@/components/marketing/faq-accordion";
+import { FaqSection } from "@/components/marketing/faq-accordion";
 import { JsonLd } from "@/components/marketing/json-ld";
 import { faqSchema } from "@/components/marketing/seo-schema";
 import { ClosingDither } from "@/components/marketing/visuals/closing-dither";
@@ -768,15 +768,8 @@ function FeatureGrid() {
   );
 }
 
-function FaqSection() {
-  return (
-    <section id="faq" className="scroll-mt-20 bg-background py-16 sm:py-24">
-      <div className="mx-auto grid max-w-[1200px] gap-12 px-4 sm:px-6 lg:grid-cols-[0.75fr_1.25fr] lg:gap-16 lg:px-8">
-        <SectionHeading title="Questions, answered." />
-        <FaqAccordion items={FAQS} />
-      </div>
-    </section>
-  );
+function LandingFaqSection() {
+  return <FaqSection id="faq" title="The short answers." items={FAQS} />;
 }
 
 export function ClosingCta() {
@@ -855,16 +848,16 @@ const FOOTER_COLUMNS = [
   {
     title: "Compare",
     links: [
-      { label: "Chatwoot", href: "/compare/chatwoot" },
-      { label: "Intercom", href: "/compare/intercom" },
-      { label: "Zendesk", href: "/compare/zendesk" },
-      { label: "Tidio", href: "/compare/tidio" },
-      { label: "Freshdesk", href: "/compare/freshdesk" },
-      { label: "Crisp", href: "/compare/crisp" },
-      { label: "HubSpot", href: "/compare/hubspot" },
-      { label: "Help Scout", href: "/compare/helpscout" },
-      { label: "Front", href: "/compare/front" },
-      { label: "All comparisons", href: "/compare" },
+      { label: "Cogni vs Chatwoot", href: "/compare/chatwoot" },
+      { label: "Cogni vs Intercom", href: "/compare/intercom" },
+      { label: "Cogni vs Zendesk", href: "/compare/zendesk" },
+      { label: "Cogni vs Tidio", href: "/compare/tidio" },
+      { label: "Cogni vs Freshdesk", href: "/compare/freshdesk" },
+      { label: "Cogni vs Crisp", href: "/compare/crisp" },
+      { label: "Cogni vs HubSpot Service Hub", href: "/compare/hubspot" },
+      { label: "Cogni vs Help Scout", href: "/compare/helpscout" },
+      { label: "Cogni vs Front", href: "/compare/front" },
+      { label: "All comparisons →", href: "/compare", accent: true },
     ],
   },
 ] as const;
@@ -920,19 +913,19 @@ export function LandingFooter() {
               <h2 className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
                 {column.title}
               </h2>
-              <ul
-                className={cn(
-                  "mt-3 space-y-0.5",
-                  column.title === "Compare" && "grid grid-cols-2 gap-x-4 gap-y-0.5 space-y-0",
-                )}
-              >
+              <ul className="mt-3 space-y-0.5">
                 {column.links.map((link) => (
                   <li key={link.label}>
                     <a
                       href={link.href}
                       target={"external" in link && link.external ? "_blank" : undefined}
                       rel={"external" in link && link.external ? "noreferrer" : undefined}
-                      className={footerLinkClass}
+                      className={cn(
+                        footerLinkClass,
+                        "accent" in link &&
+                          link.accent &&
+                          "font-semibold text-primary hover:text-primary",
+                      )}
                     >
                       {link.label}
                     </a>
@@ -1000,7 +993,7 @@ export function LandingPage() {
         <ShiftSection />
         <DefinitionSection />
         <FeatureGrid />
-        <FaqSection />
+        <LandingFaqSection />
         <ClosingCta />
       </main>
       <LandingFooter />

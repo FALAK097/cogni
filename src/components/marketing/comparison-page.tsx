@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 
 import { CogniMascot } from "@/components/brand/cogni-mascot";
 import { ArrowRight, Check, Sparkles } from "@/components/icons";
-import { FaqAccordion } from "@/components/marketing/faq-accordion";
+import { FaqSection } from "@/components/marketing/faq-accordion";
 import { JsonLd } from "@/components/marketing/json-ld";
 import {
   breadcrumbSchema,
@@ -358,14 +358,7 @@ function ComparisonAlternative({ competitor }: { competitor: ComparisonCompetito
 }
 
 function ComparisonFaqs({ competitor }: { competitor: ComparisonCompetitor }) {
-  return (
-    <section className="bg-background py-14 sm:py-20">
-      <div className="mx-auto grid max-w-[1200px] gap-10 px-4 sm:px-6 lg:grid-cols-[0.75fr_1.25fr] lg:gap-16 lg:px-8">
-        <ComparisonHeading title={`${competitor.name} questions, answered.`} />
-        <FaqAccordion items={competitor.faqs} />
-      </div>
-    </section>
-  );
+  return <FaqSection title={`${competitor.name} questions, answered.`} items={competitor.faqs} />;
 }
 
 export function ComparisonPage({ competitor }: { competitor: ComparisonCompetitor }) {
@@ -553,12 +546,7 @@ export function ComparisonIndexPage() {
           </div>
         </section>
 
-        <section className="bg-background py-12 sm:py-16">
-          <div className="mx-auto grid max-w-[1200px] gap-10 px-4 sm:px-6 lg:grid-cols-[0.75fr_1.25fr] lg:gap-16 lg:px-8">
-            <ComparisonHeading title="Comparison questions, answered." />
-            <FaqAccordion items={COMPARE_FAQS} />
-          </div>
-        </section>
+        <FaqSection title="Comparison questions, answered." items={COMPARE_FAQS} />
         <ClosingCta />
       </main>
       <LandingFooter />
