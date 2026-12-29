@@ -256,7 +256,7 @@ export function IntegrationDrawer({
                         ? "Connection is in progress."
                         : failed
                           ? "Check the error above, then try connecting again."
-                          : "Connect this app for the agent and automations."}
+                          : "Connect this app for Spark and automations."}
                 </p>
                 <Button
                   type="button"
@@ -291,13 +291,13 @@ export function IntegrationDrawer({
               <p className="mt-3 rounded-xl bg-surface-subtle p-4 text-sm text-muted-foreground">
                 {connected
                   ? "No configurable actions for this app."
-                  : "Connect to enable agent actions."}
+                  : "Connect to enable Spark actions."}
               </p>
             ) : (
               <div className="mt-2 space-y-0.5">
                 {!connected && (
                   <p className="px-3 pb-1 text-xs text-muted-foreground">
-                    Connect to let the agent use these actions.
+                    Connect to let Spark use these actions.
                   </p>
                 )}
                 {packTools.map((tool) => {
@@ -377,7 +377,7 @@ export function IntegrationDrawer({
         open={confirmDisconnect}
         onOpenChange={setConfirmDisconnect}
         title={`Disconnect ${pack.name}?`}
-        description="The agent and automations will stop using this account."
+        description="Spark and automations will stop using this account."
         confirmLabel="Disconnect"
         destructive
         pending={disconnectMutation.isPending}

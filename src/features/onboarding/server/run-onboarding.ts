@@ -526,10 +526,10 @@ export async function executeOnboardingPipeline({
     // Step 4: Synthesize tailored agent profile & starter Q&As
     progress.currentStep = "synthesize-agent";
     progress.stepIndex = 4;
-    progress.label = "Configuring agent";
+    progress.label = "Configuring Spark";
     await persistProgress(db, workspaceId, workflowRunId, progress, "RUNNING");
 
-    const qaPairsCreated = await runPipelineStep("synthesize-agent", "Agent setup", async () => {
+    const qaPairsCreated = await runPipelineStep("synthesize-agent", "Spark setup", async () => {
       const synthesis = await synthesizeContractorAgent({
         brand,
         pages: crawlResult.pages,

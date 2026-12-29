@@ -422,7 +422,7 @@ export function MacroSettingsSection() {
                     : "bg-muted text-muted-foreground hover:bg-foreground/5 hover:text-foreground",
                 )}
               >
-                Pause AI
+                Pause Spark
               </Button>
             </div>
 

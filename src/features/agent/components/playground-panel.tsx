@@ -201,7 +201,7 @@ export function PlaygroundPanel({
         const payload = (await response.json().catch(() => null)) as { error?: string } | null;
         throw new Error(
           payload?.error ||
-            (response.status === 404 ? "Playground unavailable." : "Could not reach agent."),
+            (response.status === 404 ? "Playground unavailable." : "Could not reach Spark."),
         );
       }
 
@@ -274,7 +274,7 @@ export function PlaygroundPanel({
       }
       if (!completed) throw new Error("The response was interrupted. Send your question again.");
     } catch (caught) {
-      const message = caught instanceof Error ? caught.message : "Could not reach agent.";
+      const message = caught instanceof Error ? caught.message : "Could not reach Spark.";
       setError(message);
       setMessages((prev) => prev.filter((entry) => !(entry.id === assistantId && !entry.body)));
     } finally {

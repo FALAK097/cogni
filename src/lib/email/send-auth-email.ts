@@ -85,7 +85,7 @@ function renderAuthEmailHtml(type: AuthEmailType, otp: string): string {
             <tr>
               <td style="padding-top:28px;">
                 <div style="height:2px;width:32px;background-color:#2f4bff;border-radius:2px;"></div>
-                <p style="margin:14px 0 0;font-size:12px;line-height:1.6;color:#666a73;">Cogni · AI customer support for home-service teams</p>
+                <p style="margin:14px 0 0;font-size:12px;line-height:1.6;color:#4f566b;">Cogni · AI customer support for local businesses</p>
               </td>
             </tr>
           </table>
@@ -109,7 +109,7 @@ function renderAuthEmailText(type: AuthEmailType, otp: string): string {
     `This code expires in ${OTP_EXPIRY_MINUTES} minutes.`,
     "Never share this code with anyone. If you didn't request it, you can safely ignore this email.",
     "",
-    "Cogni · AI customer support for home-service teams",
+    "Cogni · AI customer support for local businesses",
   ].join("\n");
 }
 

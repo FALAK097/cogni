@@ -129,7 +129,7 @@ function buildDeterministicFallback(
   return {
     businessName: name,
     tradeVertical: vertical,
-    displayName: `${name} Assistant`.slice(0, 60),
+    displayName: "Spark",
     welcomeMessage: `Hi! Welcome to ${name}. How can we help with your project today?`,
     instructions: `You are the helpful customer support assistant for ${name}. Answer questions accurately using only verified business facts and retrieved sources. Be concise, calm, and practical. If a homeowner reports an active emergency or requests a quote, collect their issue details and contact info so the team can follow up quickly. Never invent pricing or availability.`,
     escalationKeywords: keywords,
@@ -176,7 +176,7 @@ export async function synthesizeContractorAgent({
 
   const prompt = sections.join("\n\n");
   const system =
-    "You configure AI customer support agents for local home-service businesses (roofing, HVAC, plumbing, electrical, general trades). Produce strictly grounded details from the website content provided. Never fabricate prices, licenses, phone numbers, or service guarantees not supported by the source text.";
+    "You configure Spark, an AI customer support assistant for local businesses (including roofing, HVAC, plumbing, electrical and general trades). Produce strictly grounded details from the website content provided. Never fabricate prices, licenses, phone numbers, or service guarantees not supported by the source text.";
 
   let models: ReturnType<typeof getPrimaryAndFallbackModels> | null = null;
   try {

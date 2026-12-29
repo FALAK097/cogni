@@ -116,6 +116,6 @@ export function summarizeMacroActions(actions: MacroActions): string[] {
   if (actions.snoozePreset) summary.push(`Snooze: ${SNOOZE_LABELS[actions.snoozePreset]}`);
   if (actions.assignSelf) summary.push("Assign to me");
   if (actions.close) summary.push("Close");
-  if (actions.pauseAi) summary.push("Pause AI");
+  if (actions.pauseAi) summary.push("Pause Spark");
   return summary;
 }

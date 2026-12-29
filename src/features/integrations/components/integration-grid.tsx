@@ -87,7 +87,7 @@ export function integrationProvider(slug: string) {
 }
 
 function actionSummary(packTools: ToolPolicyItem[]) {
-  if (packTools.length === 0) return "No agent actions";
+  if (packTools.length === 0) return "No Spark actions";
   const enabled = packTools.filter((tool) => tool.enabled);
   const approval = enabled.filter((tool) => tool.executionMode === "APPROVAL").length;
   const mode =
@@ -98,7 +98,7 @@ function actionSummary(packTools: ToolPolicyItem[]) {
         : approval === 0
           ? "Auto"
           : `${approval} ${approval === 1 ? "needs" : "need"} approval`;
-  const count = `${packTools.length} agent ${packTools.length === 1 ? "action" : "actions"}`;
+  const count = `${packTools.length} Spark ${packTools.length === 1 ? "action" : "actions"}`;
   return `${count} · ${mode}`;
 }
 

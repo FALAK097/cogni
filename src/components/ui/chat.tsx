@@ -490,7 +490,7 @@ export interface ChatTypingIndicatorProps extends React.HTMLAttributes<HTMLOutpu
 }
 
 export function ChatTypingIndicator({
-  agentName = "Assistant",
+  agentName = "Spark",
   className,
   ...props
 }: ChatTypingIndicatorProps) {

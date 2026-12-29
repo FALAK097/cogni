@@ -263,7 +263,7 @@ function AppShell() {
       ],
     },
     {
-      label: "Agent",
+      label: "Spark",
       items: [
         {
           to: "/knowledge" as const,

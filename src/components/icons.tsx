@@ -48,6 +48,7 @@ import {
   Folder01Icon,
   Forward01Icon,
   GitBranchIcon,
+  GithubIcon,
   Globe02Icon,
   HelpCircleIcon,
   Home01Icon,
@@ -213,6 +214,7 @@ export const Filter = createIcon(FilterIcon, "Filter");
 export const FilterX = createIcon(FilterIcon, "FilterX");
 export const FolderKanban = createIcon(Folder01Icon, "FolderKanban");
 export const GitBranch = createIcon(GitBranchIcon, "GitBranch");
+export const Github = createIcon(GithubIcon, "Github");
 export const Globe = createIcon(Globe02Icon, "Globe");
 export const HelpCircle = createIcon(HelpCircleIcon, "HelpCircle");
 export const History = createIcon(Rotate01Icon, "History");

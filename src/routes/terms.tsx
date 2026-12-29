@@ -9,7 +9,7 @@ export const Route = createFileRoute("/terms")({
       { title: "Terms of Service — Cogni" },
       {
         name: "description",
-        content: "Terms for using Cogni workspaces, AI agents and embedded support widgets.",
+        content: "Terms for using Cogni workspaces, Spark and embedded support widgets.",
       },
     ],
   }),
@@ -25,13 +25,12 @@ function TermsPage() {
     >
       <LegalSection title="1. Authorized Access">
         <p>
-          {BRAND.name} is a private, invite-only platform for home-service teams. Access to
-          workspaces and embedded assistant controls is restricted to explicitly authorized
-          accounts.
+          {BRAND.name} is a private, invite-only platform for local businesses. Access to workspaces
+          and embedded assistant controls is restricted to explicitly authorized accounts.
         </p>
       </LegalSection>
 
-      <LegalSection title="2. AI-Generated Responses">
+      <LegalSection title="2. Spark Responses">
         <p>
           Automated assistant responses are grounded in workspace-provided sources and are not
           emergency dispatch, legal, engineering, or licensed trade advice. Urgent life-safety

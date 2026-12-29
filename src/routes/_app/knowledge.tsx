@@ -1203,7 +1203,7 @@ function KnowledgePage() {
                             kind: "bulk-sources",
                             ids: selectedDocs.map((doc) => doc.id),
                             title: "Remove selected sources?",
-                            description: `The agent will stop using ${selectedDocs.length} selected ${
+                            description: `Spark will stop using ${selectedDocs.length} selected ${
                               selectedDocs.length === 1 ? "source" : "sources"
                             } for answers.`,
                           })
@@ -1401,7 +1401,7 @@ function KnowledgePage() {
                                         id: doc.id,
                                         title: "Remove this source?",
                                         description:
-                                          "The agent will stop using this source for answers.",
+                                          "Spark will stop using this source for answers.",
                                       })
                                     }
                                     className="size-11 rounded-full text-muted-foreground hover:bg-accent hover:text-destructive sm:size-9"

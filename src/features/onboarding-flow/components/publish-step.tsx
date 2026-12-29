@@ -62,7 +62,7 @@ export function PublishStep({
               "min-h-11 w-full justify-center rounded-xl px-4 text-sm sm:w-auto",
             )}
           >
-            Open agent
+            Open Spark Studio
           </Link>
           <Button
             type="button"
@@ -93,7 +93,7 @@ export function PublishStep({
               id="onboarding-publish-heading"
               className="text-2xl font-semibold tracking-[-0.03em] text-foreground sm:text-3xl"
             >
-              Your agent is live
+              Spark is live
             </h1>
           </div>
           {version !== null && (
@@ -234,7 +234,7 @@ export function PublishStep({
               )}
             >
               <Sliders className="size-4" />
-              Open agent
+              Open Spark Studio
             </Link>
           </div>
         </div>
@@ -247,7 +247,7 @@ export function PublishStep({
     0,
     PUBLISH_STEPS.findIndex((item) => item.id === workingStage),
   );
-  const activeLabel = PUBLISH_STEPS[activeIndex]?.activeLabel ?? "Publishing agent";
+  const activeLabel = PUBLISH_STEPS[activeIndex]?.activeLabel ?? "Publishing Spark";
 
   return (
     <section aria-labelledby="onboarding-publish-heading">
@@ -257,7 +257,7 @@ export function PublishStep({
           id="onboarding-publish-heading"
           className="text-2xl font-semibold tracking-[-0.03em] text-foreground sm:text-3xl"
         >
-          Publishing your agent
+          Publishing Spark
         </h1>
       </div>
 

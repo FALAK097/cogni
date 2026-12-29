@@ -155,8 +155,8 @@ function aggregatePeriod(conversations: ConversationRow[], timezone: string) {
     }
     const handling = aiMessages.length
       ? human
-        ? "AI and team"
-        : "AI only"
+        ? "Spark and team"
+        : "Spark only"
       : human
         ? "Team only"
         : "No public reply";

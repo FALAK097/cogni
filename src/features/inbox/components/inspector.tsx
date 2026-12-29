@@ -377,12 +377,12 @@ function CogniTab({ detail }: { detail: InboxConversationDetail }) {
       <Section title="Summary">
         <div className="space-y-1.5">
           <InfoRow label="Messages">{detail.messages.length}</InfoRow>
-          <InfoRow label="AI replies">{aiMessages.length}</InfoRow>
+          <InfoRow label="Spark replies">{aiMessages.length}</InfoRow>
           <InfoRow label="Visitor messages">{visitorMessages.length}</InfoRow>
           <InfoRow label="Team replies">{teamMessages.length}</InfoRow>
           <InfoRow label="Internal notes">{noteMessages.length}</InfoRow>
           <InfoRow label="Escalation">{handoff.label}</InfoRow>
-          <InfoRow label="AI feedback">
+          <InfoRow label="Spark feedback">
             {helpful + notHelpful === 0 ? "None" : `${helpful} helpful · ${notHelpful} not helpful`}
           </InfoRow>
           <InfoRow label="Pending approvals">{detail.approvals.length}</InfoRow>
@@ -391,7 +391,7 @@ function CogniTab({ detail }: { detail: InboxConversationDetail }) {
 
       <Section title="Sources">
         {!lastAi ? (
-          <p className="text-xs text-muted-foreground">No AI replies yet.</p>
+          <p className="text-xs text-muted-foreground">No Spark replies yet.</p>
         ) : citations.length === 0 ? (
           <p className="text-xs text-muted-foreground">
             {lastAi.retrievalOutcome === "NO_MATCH" ? "No sources matched." : "No sources cited."}

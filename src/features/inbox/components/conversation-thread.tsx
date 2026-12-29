@@ -130,7 +130,7 @@ export function ConversationThread({
         payload.action === "take_over"
           ? "You took over this conversation."
           : payload.action === "resume_ai"
-            ? "AI resumed."
+            ? "Spark resumed."
             : payload.action === "close"
               ? "Conversation closed."
               : payload.action === "reopen"
@@ -412,14 +412,14 @@ export function ConversationThread({
                 type="button"
                 disabled={actionMutation.isPending}
                 onClick={() => actionMutation.mutate({ action: "resume_ai" })}
-                aria-label="Resume AI"
+                aria-label="Resume Spark"
                 className={cn(
                   ACTION_BUTTON_CLASS,
                   "bg-primary text-primary-foreground hover:bg-primary-hover",
                 )}
               >
                 <Bot className="size-4" aria-hidden="true" />
-                Resume AI
+                Resume Spark
               </button>
             ) : (
               <button
@@ -509,7 +509,7 @@ export function ConversationThread({
         >
           <SheetHeader className="sr-only">
             <SheetTitle>Conversation details</SheetTitle>
-            <SheetDescription>Contact, conversation and AI context</SheetDescription>
+            <SheetDescription>Contact, conversation and Spark context</SheetDescription>
           </SheetHeader>
           <Inspector key={detail.id} detail={detail} onClose={() => setDetailsOpen(false)} />
         </SheetContent>

@@ -89,7 +89,7 @@ export function ReadyStep({
           id="onboarding-ready-heading"
           className="text-2xl font-semibold tracking-[-0.03em] text-foreground sm:text-3xl"
         >
-          Your agent is ready
+          Spark is ready
         </h1>
       </div>
 
@@ -126,7 +126,7 @@ export function ReadyStep({
         {loading ? (
           <output className="flex items-center gap-2 rounded-xl bg-muted px-3.5 py-3 text-sm text-muted-foreground">
             <Loader2 className="size-4 animate-spin" />
-            Loading agent…
+            Loading Spark…
           </output>
         ) : loadError ? (
           <div className="space-y-3">
@@ -154,14 +154,14 @@ export function ReadyStep({
                   htmlFor="onboarding-display-name"
                   className="text-sm font-medium text-foreground"
                 >
-                  Agent name
+                  Spark name
                 </Label>
                 <Input
                   id="onboarding-display-name"
                   type="text"
                   maxLength={60}
                   autoComplete="off"
-                  placeholder="Agent name"
+                  placeholder="Spark name"
                   value={displayName}
                   disabled={loading}
                   aria-required="true"

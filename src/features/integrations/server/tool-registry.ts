@@ -378,8 +378,8 @@ export const integrationTools: IntegrationToolDefinition[] = [
   defineTool({
     actionType: "conversation.set_ai_paused",
     provider: "INTERNAL",
-    label: "Control AI replies",
-    description: "Pause or resume automatic AI replies for a conversation.",
+    label: "Control Spark replies",
+    description: "Pause or resume automatic Spark replies for a conversation.",
     riskLevel: "MEDIUM",
     requiresConnection: false,
     requiresApproval: true,

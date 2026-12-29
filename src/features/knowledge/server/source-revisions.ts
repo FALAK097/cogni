@@ -66,7 +66,7 @@ export async function lockWorkspaceSourceBasisInTransaction(transaction: Db, wor
     .from(widget)
     .where(eq(widget.workspaceId, workspaceId))
     .limit(1);
-  if (!saved) throw new Error("Agent configuration was not found.");
+  if (!saved) throw new Error("Spark configuration was not found.");
 }
 
 export async function updateKnowledgeSourceStatus(

@@ -949,7 +949,7 @@ export async function recordAiMessage({
     });
 
     if (!appended) {
-      if (rejectInactive) throw new Error("The conversation stopped accepting AI replies.");
+      if (rejectInactive) throw new Error("The conversation stopped accepting Spark replies.");
       return null;
     }
     return appended.message;

@@ -83,7 +83,7 @@ const NAV_ITEMS: Array<{
   {
     id: "nav-agent",
     label: "Widget",
-    keywords: "cogni bot ai agent",
+    keywords: "spark cogni bot widget assistant",
     icon: Bot,
     to: "/agent",
   },

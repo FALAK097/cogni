@@ -193,10 +193,10 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
     mutationFn: (payload: AgentSettingsInput) => saveAgentSettings({ data: payload }),
     onSuccess: (result) => {
       applyStudioResult(result, true);
-      toast.success("Agent saved.");
+      toast.success("Spark saved.");
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : "Could not save agent.");
+      toast.error(error instanceof Error ? error.message : "Could not save Spark.");
     },
   });
 
@@ -211,13 +211,13 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
       return { previous };
     },
     onSuccess: (_result, enabled) => {
-      toast.success(enabled ? "Agent enabled." : "Agent disabled.");
+      toast.success(enabled ? "Spark enabled." : "Spark disabled.");
     },
     onError: (error, _enabled, context) => {
       if (context?.previous) {
         queryClient.setQueryData<AgentStudioData>(queryKey, context.previous);
       }
-      toast.error(error instanceof Error ? error.message : "Could not update agent status.");
+      toast.error(error instanceof Error ? error.message : "Could not update Spark status.");
     },
   });
 
@@ -276,7 +276,7 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
       applyStudioResult(result, false);
       toast.success(`Published v${result.version}.`);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not publish agent.");
+      toast.error(error instanceof Error ? error.message : "Could not publish Spark.");
     } finally {
       setIsPublishing(false);
     }
@@ -395,7 +395,7 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
                 <Switch
                   checked={data.widget.isEnabled}
                   disabled={!canManage || enabledMutation.isPending}
-                  aria-label="Agent enabled"
+                  aria-label="Spark enabled"
                   onCheckedChange={(checked) => enabledMutation.mutate(checked)}
                 />
               </div>

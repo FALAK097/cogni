@@ -39,7 +39,7 @@ export function getConversationHandoffStatus(conversation: {
       return {
         state: "assigned",
         label: `Assigned to ${conversation.assigneeName}`,
-        description: `${conversation.assigneeName} is reviewing this conversation. AI replies are paused.`,
+        description: `${conversation.assigneeName} is reviewing this conversation. Spark replies are paused.`,
         isEscalated,
         isAiPaused,
         assigneeName: conversation.assigneeName,
@@ -57,8 +57,8 @@ export function getConversationHandoffStatus(conversation: {
 
   return {
     state: "bot",
-    label: "AI agent active",
-    description: "AI is responding to visitor inquiries using published knowledge.",
+    label: "Spark active",
+    description: "Spark is responding to visitor inquiries using published knowledge.",
     isEscalated: false,
     isAiPaused: false,
     assigneeName: conversation.assigneeName ?? null,

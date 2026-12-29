@@ -82,7 +82,7 @@ export const MCP_TOOL_CATALOG = [
     title: "Update conversation",
     scope: "write",
     description:
-      "Close or reopen, assign, snooze, label, prioritize, or pause AI on a conversation.",
+      "Close or reopen, assign, snooze, label, prioritize, or pause Spark on a conversation.",
   },
   {
     name: "create_lead",

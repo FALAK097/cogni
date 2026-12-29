@@ -54,23 +54,23 @@ export function KpiStrip({ kpis }: { kpis: DashboardAnalytics["kpis"] }) {
       changePercent: kpis.totalConversations.changePercent,
     },
     {
-      label: "AI resolution",
+      label: "Spark resolution",
       value: kpis.aiResolutionRate.formatted,
       meta:
         kpis.aiResolutionRate.eligible > 0
           ? `${formatCount(kpis.aiResolutionRate.resolved)} of ${formatCount(kpis.aiResolutionRate.eligible)} eligible`
-          : "No eligible AI conversations",
+          : "No eligible Spark conversations",
       changePercent: kpis.aiResolutionRate.changePercent,
     },
     {
-      label: "Avg AI reply time",
+      label: "Avg Spark reply time",
       value: kpis.avgAiResponseTime.formatted,
       meta: "To completed reply",
       changePercent: kpis.avgAiResponseTime.changePercent,
       invert: true,
     },
     {
-      label: "AI feedback",
+      label: "Spark feedback",
       value: kpis.satisfactionScore.formatted,
       suffix: satisfactionResponses > 0 ? `/ ${kpis.satisfactionScore.max}` : undefined,
       meta: `${formatCount(satisfactionResponses)} ${satisfactionResponses === 1 ? "rating" : "ratings"}`,

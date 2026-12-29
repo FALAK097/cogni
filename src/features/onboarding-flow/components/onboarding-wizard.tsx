@@ -249,7 +249,7 @@ export function OnboardingWizard({
         }
       } catch (error) {
         if (!shouldApply()) return;
-        setReviewLoadError(error instanceof Error ? error.message : "Could not load your agent.");
+        setReviewLoadError(error instanceof Error ? error.message : "Could not load Spark.");
       } finally {
         if (shouldApply()) setReviewLoading(false);
       }
@@ -285,7 +285,7 @@ export function OnboardingWizard({
         }
       } catch (error) {
         if (cancelled) return;
-        setReviewLoadError(error instanceof Error ? error.message : "Could not load your agent.");
+        setReviewLoadError(error instanceof Error ? error.message : "Could not load Spark.");
       } finally {
         if (!cancelled) setReviewLoading(false);
       }
@@ -416,8 +416,7 @@ export function OnboardingWizard({
         setStep("building");
       }
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : "Could not start building your agent.";
+      const message = error instanceof Error ? error.message : "Could not start building Spark.";
       if (/url|website|domain|http/i.test(message)) {
         setWebsiteError(message);
       } else {
@@ -529,8 +528,8 @@ export function OnboardingWizard({
       .slice(0, 4);
 
     try {
-      if (!trimmedName) throw new Error("Agent name is required.");
-      if (trimmedName.length > 60) throw new Error("Agent name must be 60 characters or fewer.");
+      if (!trimmedName) throw new Error("Spark name is required.");
+      if (trimmedName.length > 60) throw new Error("Spark name must be 60 characters or fewer.");
       if (!trimmedWelcome) throw new Error("Welcome message is required.");
       if (trimmedWelcome.length > 240) {
         throw new Error("Welcome message must be 240 characters or fewer.");
@@ -596,24 +595,24 @@ export function OnboardingWizard({
       setPublishStage("done");
       queryClient.removeQueries({ queryKey: ["agent"] });
     } catch (error) {
-      setPublishError(error instanceof Error ? error.message : "Could not publish your agent.");
+      setPublishError(error instanceof Error ? error.message : "Could not publish Spark.");
     }
   }
 
   function handleContinueToPublish() {
     if (!workspaceId) return;
     if (!studio) {
-      setReadyError("Agent details are still loading.");
+      setReadyError("Spark details are still loading.");
       return;
     }
     const trimmedName = displayName.trim();
     const trimmedWelcome = welcomeMessage.trim();
     if (!trimmedName) {
-      setReadyError("Agent name is required.");
+      setReadyError("Spark name is required.");
       return;
     }
     if (trimmedName.length > 60) {
-      setReadyError("Agent name must be 60 characters or fewer.");
+      setReadyError("Spark name must be 60 characters or fewer.");
       return;
     }
     if (!trimmedWelcome) {
@@ -839,7 +838,7 @@ export function OnboardingWizard({
                 }
               }}
             >
-              Open agent while indexing
+              Open Spark while indexing
             </button>
           )}
         </div>
@@ -848,9 +847,9 @@ export function OnboardingWizard({
             <CogniMascot size={44} mood="happy" />
             <p className="text-sm leading-relaxed text-foreground">
               {step === "start"
-                ? "A workspace with an AI agent, shared inbox, knowledge base and dashboard."
+                ? "A workspace with Spark, shared inbox, knowledge base and dashboard."
                 : step === "building"
-                  ? "Your site is being turned into a working support agent."
+                  ? "Your site is being turned into a working Spark assistant."
                   : step === "ready"
                     ? "Review the name, then publish the embed."
                     : "Publish once and paste the script on your site."}

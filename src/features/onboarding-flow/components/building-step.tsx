@@ -53,9 +53,9 @@ export function BuildingStep({
   const failedIndex = isFailed ? activeIndex : -1;
   const percent = computePercent(progress, status);
 
-  const heading = isComplete ? "Agent ready" : isFailed ? "Build stopped" : "Building your agent";
+  const heading = isComplete ? "Spark ready" : isFailed ? "Build stopped" : "Building Spark";
   const liveLabel = isComplete
-    ? "Agent ready"
+    ? "Spark ready"
     : isFailed
       ? "Build stopped"
       : (progress?.label ?? (status === "QUEUED" ? "Queued" : "Starting"));
@@ -91,7 +91,7 @@ export function BuildingStep({
         )}
       </div>
       <progress
-        aria-label="Agent build progress"
+        aria-label="Spark build progress"
         value={percent}
         max={100}
         className="mt-2 h-1.5 w-full appearance-none overflow-hidden rounded-full bg-muted [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-primary"

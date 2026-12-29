@@ -43,7 +43,7 @@ export async function publishWidgetDraft(
       .from(widget)
       .where(eq(widget.workspaceId, workspaceId))
       .limit(1);
-    if (!saved) return { error: "Agent configuration was not found.", status: 404 } as const;
+    if (!saved) return { error: "Spark configuration was not found.", status: 404 } as const;
 
     let snapshot: WidgetPublicationSnapshot;
     if (restoreVersion !== undefined) {
@@ -73,8 +73,7 @@ export async function publishWidgetDraft(
         );
       } catch {
         return {
-          error:
-            "Check the agent name, instructions, model, and widget settings before publishing.",
+          error: "Check Spark's name, instructions, model, and widget settings before publishing.",
           status: 422,
         } as const;
       }
@@ -136,7 +135,7 @@ export async function publishWidgetDraft(
     ]);
     if (insertedPublications.length === 0 || updatedWidgets.length === 0) {
       return {
-        error: "Agent configuration changed while publishing. Try again.",
+        error: "Spark configuration changed while publishing. Try again.",
         status: 409,
       } as const;
     }
@@ -154,6 +153,6 @@ export async function publishWidgetDraft(
     where: (fields, { eq, and }) =>
       and(eq(fields.id, transactionResult.widgetId), eq(fields.workspaceId, workspaceId)),
   });
-  if (!savedWidget) return { ok: false, status: 404, error: "Agent configuration was not found." };
+  if (!savedWidget) return { ok: false, status: 404, error: "Spark configuration was not found." };
   return { ok: true, widget: savedWidget };
 }

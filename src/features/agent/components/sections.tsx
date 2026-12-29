@@ -187,7 +187,7 @@ export function BehaviorSection({ form, setForm, canManage }: SectionProps) {
           onChange={(event) =>
             setForm((prev) => ({ ...prev, escalationKeywords: event.target.value }))
           }
-          placeholder="human, agent, person"
+          placeholder="human, person, representative"
           className={tonalInputClass}
         />
       </Field>

@@ -95,7 +95,7 @@ async function executeInternalTool({
       id: crypto.randomUUID(),
       body: message,
       authorType: "TEAM",
-      authorName: "AI agent",
+      authorName: "Spark",
       visibility: "INTERNAL",
       createdAt: new Date().toISOString(),
     };

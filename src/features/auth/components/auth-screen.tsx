@@ -128,7 +128,7 @@ function AuthAside() {
       <div className="relative z-10 w-full max-w-[640px]">
         <img
           src="/assets/product/inbox.png"
-          alt="Cogni shared inbox showing conversations, contact details and AI agent timeline"
+          alt="Cogni shared inbox showing conversations, contact details and Spark timeline"
           decoding="async"
           className="h-auto w-full object-contain"
         />

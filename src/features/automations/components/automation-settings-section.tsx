@@ -87,7 +87,7 @@ const ACTION_TYPE_LABELS: Record<AutomationAction["type"], string> = {
   assign_member: "Assign teammate",
   snooze: "Snooze conversation",
   set_status: "Set conversation status",
-  pause_ai: "Pause or resume AI",
+  pause_ai: "Pause or resume Spark",
   send_message: "Reply to customer",
   notify: "Notify team",
   escalate: "Escalate conversation",
@@ -497,7 +497,7 @@ function ActionFields({
             onCheckedChange={(checked) => onChange({ type: "pause_ai", paused: checked })}
           />
           <span className="text-sm text-foreground">
-            {action.paused ? "Pause AI" : "Resume AI"}
+            {action.paused ? "Pause Spark" : "Resume Spark"}
           </span>
         </div>
       );

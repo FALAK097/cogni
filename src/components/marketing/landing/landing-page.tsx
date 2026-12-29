@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 
 import { CogniMascot } from "@/components/brand/cogni-mascot";
@@ -8,9 +8,11 @@ import {
   Bot,
   Check,
   ChevronDown,
+  Github,
   Globe,
   Inbox,
   Lock,
+  Mail,
   Plug,
   ShieldCheck,
   Sparkles,
@@ -19,13 +21,15 @@ import {
 } from "@/components/icons";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { AmbientMesh } from "@/components/marketing/visuals/ambient-gradient";
+import { ClosingDither } from "@/components/marketing/visuals/closing-dither";
+import { FooterVisual } from "@/components/marketing/visuals/footer-visual";
+import { HeroImageDither } from "@/components/marketing/visuals/hero-image-dither";
 import { SignalDither } from "@/components/marketing/visuals/signal-dither";
 import { BRAND } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
-  { href: "#agent", label: "AI agent" },
+  { href: "#spark", label: "Spark" },
   { href: "#inbox", label: "Inbox" },
   { href: "#knowledge", label: "Knowledge" },
   { href: "#insights", label: "Insights" },
@@ -47,17 +51,17 @@ const FAQS = [
   {
     question: "What does Cogni need to get started?",
     answer:
-      "Your website. Cogni reads your public pages, brand, services and hours, then creates a workspace with an agent, knowledge sources and starter answers. Add up to three documents during setup.",
+      "Your website. Cogni reads your public pages, brand, services and hours, then creates a workspace with Spark, knowledge sources and starter answers. Add up to three documents during setup.",
   },
   {
-    question: "Can I edit what the agent says?",
+    question: "Can I edit what Spark says?",
     answer:
       "Yes. Change the name, welcome message, instructions, escalation keywords, colors, widget behavior and knowledge sources at any time. Publishing your changes makes them live on your site.",
   },
   {
-    question: "Does the agent hand off to a person?",
+    question: "Does Spark hand off to a person?",
     answer:
-      "Yes. Escalation keywords, low-confidence answers and visitor requests can pause the AI and move the conversation into the shared inbox for a teammate to take over.",
+      "Yes. Escalation keywords, low-confidence answers and visitor requests can pause Spark and move the conversation into the shared inbox for a teammate to take over.",
   },
   {
     question: "Which tools can Cogni connect to?",
@@ -247,14 +251,74 @@ function FeatureLine({
   );
 }
 
-const HERO_TABS = [
-  { href: "#inbox", label: "Conversations", icon: Inbox, active: true },
-  { href: "#agent", label: "AI agent", icon: Bot, active: false },
-  { href: "#knowledge", label: "Knowledge", icon: BookOpen, active: false },
-  { href: "#integrations", label: "Integrations", icon: Plug, active: false },
+const HERO_PREVIEWS = [
+  {
+    id: "conversations",
+    label: "Conversations",
+    icon: Inbox,
+    src: "/assets/product/inbox.png",
+    alt: "Cogni shared inbox with conversations, customer details and Spark handoff controls",
+  },
+  {
+    id: "spark",
+    label: "Spark",
+    icon: Bot,
+    src: "/assets/product/agent.png",
+    alt: "Cogni Spark studio with appearance controls, behavior settings and live preview",
+  },
+  {
+    id: "knowledge",
+    label: "Knowledge",
+    icon: BookOpen,
+    src: "/assets/product/knowledge.png",
+    alt: "Cogni knowledge base listing sources, status, chunks and Q&A pairs",
+  },
+  {
+    id: "integrations",
+    label: "Integrations",
+    icon: Plug,
+    src: "/assets/product/integrations.png",
+    alt: "Cogni integrations grid with app logos, connected states and action controls",
+  },
 ] as const;
 
+type HeroPreviewId = (typeof HERO_PREVIEWS)[number]["id"];
+
 function Hero() {
+  const [activePreview, setActivePreview] = useState<HeroPreviewId>("conversations");
+  const tabListRef = useRef<HTMLDivElement | null>(null);
+  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+
+  useEffect(() => {
+    const list = tabListRef.current;
+    const tab = tabRefs.current[activePreview];
+    if (!list || !tab) return;
+    const left = tab.offsetLeft;
+    const right = left + tab.offsetWidth;
+    if (left < list.scrollLeft) {
+      list.scrollTo({ left: Math.max(0, left - 8), behavior: "smooth" });
+    } else if (right > list.scrollLeft + list.clientWidth) {
+      list.scrollTo({ left: right - list.clientWidth + 8, behavior: "smooth" });
+    }
+  }, [activePreview]);
+
+  function focusPreview(id: HeroPreviewId) {
+    setActivePreview(id);
+    requestAnimationFrame(() => tabRefs.current[id]?.focus());
+  }
+
+  function handleTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    const last = HERO_PREVIEWS.length - 1;
+    let nextIndex: number | null = null;
+    if (event.key === "ArrowRight") nextIndex = index === last ? 0 : index + 1;
+    if (event.key === "ArrowLeft") nextIndex = index === 0 ? last : index - 1;
+    if (event.key === "Home") nextIndex = 0;
+    if (event.key === "End") nextIndex = last;
+    if (nextIndex === null) return;
+    event.preventDefault();
+    focusPreview(HERO_PREVIEWS[nextIndex]!.id);
+  }
+
   return (
     <section className="relative overflow-hidden bg-background">
       <div className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-[560px] opacity-55 [mask-image:radial-gradient(ellipse_at_74%_12%,black_0%,transparent_68%)] sm:h-[720px]">
@@ -265,14 +329,15 @@ function Hero() {
         <div className="max-w-[1020px]">
           <p className="inline-flex items-center gap-2 text-sm font-semibold text-foreground">
             <Sparkles className="size-4 text-primary" aria-hidden="true" />
-            AI support for home-service teams
+            AI support for local businesses
           </p>
           <h1 className="mt-5 max-w-[15ch] text-[2.9rem] leading-[0.96] font-semibold tracking-[-0.06em] text-foreground sm:text-[4.25rem] lg:text-[5.4rem]">
             The support desk that answers and books.
           </h1>
           <p className="mt-6 max-w-[42rem] text-base leading-relaxed text-muted-foreground sm:text-lg">
-            Cogni turns your website into a trained AI agent, shared inbox and knowledge base for
-            home-service teams. Answer customers, capture leads and book jobs from one place.
+            Cogni turns your website into Spark, your trained AI support assistant, with a shared
+            inbox and knowledge base built for local businesses. Answer customers, capture leads and
+            book jobs from one place.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
             <Link
@@ -292,35 +357,73 @@ function Hero() {
         </div>
 
         <div className="mt-12 sm:mt-16 lg:mt-20">
-          <div className="overflow-hidden rounded-[26px] bg-background shadow-[0_24px_70px_rgba(18,26,54,0.08)] sm:rounded-[32px]">
-            <div className="flex items-center gap-1 overflow-x-auto bg-muted/60 px-2 pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3">
-              {HERO_TABS.map((tab) => {
-                const Icon = tab.icon;
-                return (
-                  <a
-                    key={tab.href}
-                    href={tab.href}
-                    className={cn(
-                      "relative inline-flex min-h-12 shrink-0 items-center gap-2 rounded-t-2xl px-3.5 text-sm font-medium transition-[background-color,color] duration-150 ease-out sm:px-5 sm:text-[15px]",
-                      tab.active
-                        ? "bg-background font-semibold text-foreground after:absolute after:inset-x-4 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary"
-                        : "text-muted-foreground hover:bg-background/60 hover:text-foreground",
-                    )}
-                  >
-                    <Icon className="size-4" aria-hidden="true" />
-                    {tab.label}
-                  </a>
-                );
-              })}
+          <div className="relative overflow-hidden rounded-[26px] bg-background p-2.5 shadow-[0_24px_70px_rgba(18,26,54,0.08)] sm:rounded-[32px] sm:p-3.5">
+            <HeroImageDither className="z-0" />
+            <div className="relative z-10 overflow-hidden rounded-[20px] bg-background sm:rounded-[24px]">
+              <div
+                ref={tabListRef}
+                role="tablist"
+                aria-label="Product previews"
+                className="flex items-center gap-1 overflow-x-auto bg-muted/60 px-2 pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3"
+              >
+                {HERO_PREVIEWS.map((preview, index) => {
+                  const Icon = preview.icon;
+                  const active = activePreview === preview.id;
+                  return (
+                    <button
+                      key={preview.id}
+                      ref={(node) => {
+                        tabRefs.current[preview.id] = node;
+                      }}
+                      id={`hero-tab-${preview.id}`}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      aria-controls={`hero-panel-${preview.id}`}
+                      tabIndex={active ? 0 : -1}
+                      onClick={() => setActivePreview(preview.id)}
+                      onKeyDown={(event) => handleTabKeyDown(event, index)}
+                      className={cn(
+                        "relative inline-flex min-h-12 shrink-0 cursor-pointer items-center gap-2 rounded-t-2xl px-3.5 text-sm font-medium transition-[background-color,color] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 sm:px-5 sm:text-[15px]",
+                        active
+                          ? "bg-background font-semibold text-foreground after:absolute after:inset-x-4 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary"
+                          : "text-muted-foreground hover:bg-background/60 hover:text-foreground",
+                      )}
+                    >
+                      <Icon className="size-4" aria-hidden="true" />
+                      {preview.label}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="relative grid bg-background">
+                {HERO_PREVIEWS.map((preview, index) => {
+                  const active = activePreview === preview.id;
+                  return (
+                    <div
+                      key={preview.id}
+                      id={`hero-panel-${preview.id}`}
+                      role="tabpanel"
+                      aria-labelledby={`hero-tab-${preview.id}`}
+                      aria-hidden={!active}
+                      className={cn(
+                        "relative col-start-1 row-start-1 transition-opacity duration-200 ease-out motion-reduce:transition-none",
+                        active ? "z-10 opacity-100" : "pointer-events-none z-0 opacity-0",
+                      )}
+                    >
+                      <img
+                        src={preview.src}
+                        alt={preview.alt}
+                        loading="eager"
+                        decoding="async"
+                        fetchPriority={index === 0 ? "high" : "auto"}
+                        className="h-auto w-full object-contain"
+                      />
+                    </div>
+                  );
+                })}
+              </div>
             </div>
-            <img
-              src="/assets/product/inbox.png"
-              alt="Cogni shared inbox with conversations, customer details and AI handoff controls"
-              loading="eager"
-              decoding="async"
-              fetchPriority="high"
-              className="h-auto w-full object-contain"
-            />
           </div>
         </div>
       </div>
@@ -340,7 +443,7 @@ function ShiftSection() {
             },
             {
               title: "One shared inbox",
-              body: "AI and teammates work the same thread with takeover, labels, priority and snooze.",
+              body: "Spark and teammates work the same thread with takeover, labels, priority and snooze.",
             },
             {
               title: "Always improving",
@@ -360,14 +463,14 @@ function ShiftSection() {
   );
 }
 
-function AgentSection() {
+function SparkSection() {
   return (
-    <section id="agent" className="scroll-mt-20 bg-background py-16 sm:py-24">
+    <section id="spark" className="scroll-mt-20 bg-background py-16 sm:py-24">
       <div className="mx-auto grid max-w-[1200px] items-center gap-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16 lg:px-8">
         <div>
           <SectionHeading
-            title="An AI agent that knows your business."
-            body="Point Cogni at your website. It builds the agent around your services, brand and policies, then stays tied to the sources it used."
+            title="Spark knows your business."
+            body="Point Cogni at your website. Spark learns your services, brand and policies, then stays tied to the sources it used."
           />
           <div className="mt-8 space-y-6">
             <FeatureLine icon={Sparkles} title="Learns from your site">
@@ -383,14 +486,14 @@ function AgentSection() {
               when a person should step in.
             </FeatureLine>
             <FeatureLine icon={Bot} title="Stays in your control">
-              Set instructions, escalation keywords, model and behavior. Pause the AI per
+              Set instructions, escalation keywords, model and behavior. Pause Spark per
               conversation at any time.
             </FeatureLine>
           </div>
         </div>
         <BrowserFrame
           src="/assets/product/agent.png"
-          alt="Cogni widget studio with appearance controls, agent behavior and live preview"
+          alt="Cogni Spark studio with appearance controls, behavior settings and live preview"
         />
       </div>
     </section>
@@ -412,8 +515,8 @@ function InboxSection() {
             body="A fast shared inbox built for real support work. Jump between threads, see context and act without losing your place."
           />
           <div className="mt-8 space-y-6">
-            <FeatureLine icon={Inbox} title="AI and people together">
-              Pause AI, take over, resume and assign conversations with one click or shortcut.
+            <FeatureLine icon={Inbox} title="Spark and people together">
+              Pause Spark, take over, resume and assign conversations with one click or shortcut.
             </FeatureLine>
             <FeatureLine icon={Users} title="Context at a glance">
               Contact details, lead history, source, labels, priority and conversation state live
@@ -469,17 +572,17 @@ function InsightsSection() {
       <div className="mx-auto grid max-w-[1200px] items-center gap-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16 lg:px-8">
         <BrowserFrame
           src="/assets/product/insights.png"
-          alt="Cogni analytics dashboard with AI resolution rate, conversation trends and customer satisfaction"
+          alt="Cogni analytics dashboard with Spark resolution rate, conversation trends and customer satisfaction"
           className="order-2 lg:order-1"
         />
         <div className="order-1 lg:order-2">
           <SectionHeading
             title="Know what customers keep asking."
-            body="Conversation volume, AI resolution, feedback and common questions in one clear view. Filter by date and compare periods."
+            body="Conversation volume, Spark resolution, feedback and common questions in one clear view. Filter by date and compare periods."
           />
           <div className="mt-8 space-y-6">
-            <FeatureLine icon={Bot} title="AI resolution rate">
-              See how many AI-handled conversations closed without a human and what still needs a
+            <FeatureLine icon={Bot} title="Spark resolution rate">
+              See how many Spark-handled conversations closed without a human and what still needs a
               teammate.
             </FeatureLine>
             <FeatureLine icon={Sparkles} title="CSAT and feedback">
@@ -497,7 +600,7 @@ function InsightsSection() {
 
 function WidgetSection() {
   return (
-    <section className="bg-background py-16 sm:py-24">
+    <section id="widget" className="scroll-mt-20 bg-background py-16 sm:py-24">
       <div className="mx-auto grid max-w-[1200px] items-center gap-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16 lg:px-8">
         <div>
           <SectionHeading
@@ -534,7 +637,7 @@ function IntegrationsSection() {
           <div>
             <SectionHeading
               title="Connect the tools you already use."
-              body="Turn on Composio integrations, connect accounts and control which actions the agent can run automatically or with approval."
+              body="Turn on Composio integrations, connect accounts and control which actions Spark can run automatically or with approval."
             />
             <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-4">
               {[
@@ -597,11 +700,11 @@ function FaqSection() {
 
 function ClosingCta() {
   return (
-    <section className="relative isolate overflow-hidden bg-background px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
-      <div className="gradient-band-mask pointer-events-none absolute inset-0 -z-10 opacity-90">
-        <AmbientMesh className="absolute inset-0 size-full" />
+    <section className="relative isolate overflow-hidden bg-background px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+      <div className="pointer-events-none absolute inset-0 -z-10">
+        <ClosingDither className="absolute inset-0 size-full" />
       </div>
-      <div className="relative mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-8 py-8 lg:flex-row lg:items-center">
+      <div className="relative mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-8 py-10 lg:flex-row lg:items-center lg:py-14">
         <div className="flex min-w-0 items-start gap-4">
           <CogniMascot size={56} mood="idle" />
           <div>
@@ -609,7 +712,7 @@ function ClosingCta() {
               Put your front desk to work.
             </h2>
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-              Bring your website, documents and team. Cogni builds the agent, inbox and knowledge
+              Bring your website, documents and team. Cogni builds Spark, the inbox and knowledge
               base around your business.
             </p>
           </div>
@@ -624,7 +727,7 @@ function ClosingCta() {
           </Link>
           <Link
             to="/sign-in"
-            className="inline-flex h-12 items-center justify-center rounded-full bg-muted px-6 text-sm font-medium text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-accent active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+            className="inline-flex h-12 items-center justify-center rounded-full bg-background px-6 text-sm font-medium text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-muted active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
           >
             Sign in
           </Link>
@@ -634,49 +737,165 @@ function ClosingCta() {
   );
 }
 
+const FOOTER_COLUMNS = [
+  {
+    title: "Product",
+    links: [
+      { label: "Spark", href: "#spark" },
+      { label: "Conversations", href: "#inbox" },
+      { label: "Knowledge Base", href: "#knowledge" },
+      { label: "Integrations", href: "#integrations" },
+      { label: "Insights", href: "#insights" },
+    ],
+  },
+  {
+    title: "Resources",
+    links: [
+      { label: "Widget Studio", href: "#widget" },
+      { label: "FAQ", href: "#faq" },
+      { label: "Privacy Policy", href: "/privacy-policy" },
+      { label: "Terms", href: "/terms" },
+    ],
+  },
+  {
+    title: "Company",
+    links: [
+      { label: "Morrowood Studio", href: "https://morrowoodstudio.dev/", external: true },
+      { label: "GitHub", href: "https://github.com/FALAK097/cogni", external: true },
+      { label: "hello@morrowoodstudio.dev", href: "mailto:hello@morrowoodstudio.dev" },
+      { label: "Get started", href: "/sign-in" },
+    ],
+  },
+] as const;
+
+const FOOTER_SOCIALS = [
+  {
+    label: "GitHub",
+    href: "https://github.com/FALAK097/cogni",
+    icon: Github,
+  },
+  {
+    label: "Email hello@morrowoodstudio.dev",
+    href: "mailto:hello@morrowoodstudio.dev",
+    icon: Mail,
+  },
+  {
+    label: "Morrowood Studio",
+    href: "https://morrowoodstudio.dev/",
+    icon: Globe,
+  },
+] as const;
+
+const footerLinkClass =
+  "inline-flex min-h-11 items-center rounded-md text-sm text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 sm:min-h-9";
+
 function LandingFooter() {
   return (
-    <footer className="bg-background px-4 pt-2 pb-10 sm:px-6 lg:px-8">
-      <div className="mx-auto flex max-w-[1200px] flex-col gap-8 pt-10 sm:flex-row sm:items-start sm:justify-between">
-        <div className="max-w-xs">
-          <Logo />
-          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-            AI customer support and lead agents for home-service teams.
-          </p>
-        </div>
-        <nav
-          aria-label="Footer"
-          className="grid grid-cols-2 gap-x-12 gap-y-1 text-sm sm:grid-cols-3"
-        >
-          {[
-            { href: "#agent", label: "AI agent" },
-            { href: "#inbox", label: "Inbox" },
-            { href: "#knowledge", label: "Knowledge" },
-            { href: "#insights", label: "Insights" },
-            { href: "#integrations", label: "Integrations" },
-            { href: "#faq", label: "FAQ" },
-          ].map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="inline-flex min-h-10 items-center text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground"
-            >
-              {link.label}
-            </a>
+    <footer className="bg-background">
+      <div className="relative h-24 overflow-hidden sm:h-28">
+        <FooterVisual className="absolute inset-0 size-full" />
+      </div>
+      <div className="mx-auto max-w-[1200px] px-4 pt-6 pb-10 sm:px-6 sm:pt-8 lg:px-8">
+        <div className="grid gap-10 pb-12 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.25fr)_repeat(3,minmax(0,0.75fr))] lg:gap-12">
+          <div className="max-w-sm">
+            <Logo />
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+              The AI support desk for local businesses. Spark answers, captures leads and books jobs
+              while your team stays in control.
+            </p>
+            <div className="mt-5 flex items-center gap-2">
+              {FOOTER_SOCIALS.map((social) => {
+                const Icon = social.icon;
+                return (
+                  <a
+                    key={social.label}
+                    href={social.href}
+                    target={social.href.startsWith("http") ? "_blank" : undefined}
+                    rel={social.href.startsWith("http") ? "noreferrer" : undefined}
+                    aria-label={social.label}
+                    className="inline-flex size-11 cursor-pointer items-center justify-center rounded-xl bg-muted text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-accent hover:text-foreground active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 sm:size-10"
+                  >
+                    <Icon className="size-4" aria-hidden="true" />
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+
+          {FOOTER_COLUMNS.map((column) => (
+            <nav key={column.title} aria-label={`${column.title} links`}>
+              <h2 className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
+                {column.title}
+              </h2>
+              <ul className="mt-3 space-y-0.5">
+                {column.links.map((link) => (
+                  <li key={link.label}>
+                    <a
+                      href={link.href}
+                      target={"external" in link && link.external ? "_blank" : undefined}
+                      rel={"external" in link && link.external ? "noreferrer" : undefined}
+                      className={footerLinkClass}
+                    >
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
           ))}
-          <Link
-            to="/privacy-policy"
-            className="inline-flex min-h-10 items-center text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground"
-          >
-            Privacy Policy
-          </Link>
-          <Link
-            to="/terms"
-            className="inline-flex min-h-10 items-center text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground"
-          >
-            Terms
-          </Link>
-        </nav>
+        </div>
+
+        <div className="flex flex-col gap-4 pt-2 text-xs leading-relaxed text-muted-foreground sm:flex-row sm:items-end sm:justify-between sm:text-sm">
+          <div className="space-y-1">
+            <p>© 2026 Pinloom · Open source under the MIT License</p>
+            <p>
+              Built by{" "}
+              <a
+                href="https://morrowoodstudio.dev/"
+                target="_blank"
+                rel="noreferrer"
+                className="font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+              >
+                Morrowood Studio
+              </a>
+            </p>
+            <p>
+              <a
+                href="https://pinloom.morrowoodstudio.dev/privacy"
+                target="_blank"
+                rel="noreferrer"
+                className="text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+              >
+                Privacy
+              </a>{" "}
+              ·{" "}
+              <a
+                href="https://pinloom.morrowoodstudio.dev/terms"
+                target="_blank"
+                rel="noreferrer"
+                className="text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+              >
+                Terms
+              </a>
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <a
+              href="mailto:hello@morrowoodstudio.dev"
+              className="inline-flex min-h-11 items-center text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 sm:min-h-9"
+            >
+              hello@morrowoodstudio.dev
+            </a>
+            <a
+              href="https://github.com/FALAK097/cogni"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-11 items-center text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 sm:min-h-9"
+            >
+              GitHub
+            </a>
+          </div>
+        </div>
       </div>
     </footer>
   );
@@ -695,7 +914,7 @@ export function LandingPage() {
       <main id="main">
         <Hero />
         <ShiftSection />
-        <AgentSection />
+        <SparkSection />
         <InboxSection />
         <KnowledgeSection />
         <InsightsSection />
