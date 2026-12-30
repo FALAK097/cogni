@@ -9,6 +9,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "deploy": "cf deploy",
+    "self-host": "node scripts/self-host.mjs",
     "cf:typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",

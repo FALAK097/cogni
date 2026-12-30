@@ -21,6 +21,8 @@ import {
 } from "@/components/icons";
 import { FaqSection } from "@/components/marketing/faq-accordion";
 import { JsonLd } from "@/components/marketing/json-ld";
+import { AgentReadySection } from "@/components/marketing/landing/agent-ready-section";
+import { AskAiSection } from "@/components/marketing/landing/ask-ai-section";
 import { PricingSection } from "@/components/marketing/landing/pricing-section";
 import { MarketingHeader, MarketingLogo } from "@/components/marketing/marketing-header";
 import { faqSchema } from "@/components/marketing/seo-schema";
@@ -86,7 +88,12 @@ const FAQS = [
   {
     question: "Can I self-host Cogni for free?",
     answer:
-      "Yes. Cogni is open source under the MIT License. Deploy it to your own Cloudflare account with SELF_HOSTED=true to use every feature with zero license fees — follow our step-by-step self-hosting guide.",
+      "Yes. Cogni is open source under the MIT License. One command provisions Cloudflare D1, R2, Vectorize, Queues and Email, sets secrets with SELF_HOSTED=true, runs migrations and deploys every feature with zero license fees. Follow our self-hosting guide for the exact command.",
+  },
+  {
+    question: "Does Cogni work with AI agents and MCP?",
+    answer:
+      "Yes. Every workspace includes a remote MCP server at /api/mcp with read-only or read-and-write tokens. Connect Claude, Cursor, Codex or any MCP client to inspect insights, reply to conversations, manage leads and knowledge, and update Spark. Plain-text agent docs are available at /llms.txt and /agent-instructions.md.",
   },
   {
     question: "What is your refund policy?",
@@ -733,6 +740,8 @@ const FOOTER_COLUMNS = [
     title: "Resources",
     links: [
       { label: "Features", href: "/features" },
+      { label: "MCP & agents", href: "/mcp" },
+      { label: "Agent instructions", href: "/agent-instructions.md" },
       { label: "Use cases", href: "/use-cases" },
       { label: "Guides", href: "/guides" },
       { label: "Self-hosting guide", href: "/guides/self-hosting-cogni" },
@@ -909,6 +918,8 @@ export function LandingPage() {
         <DefinitionSection />
         <FeatureGrid />
         <PricingSection />
+        <AgentReadySection />
+        <AskAiSection />
         <LandingFaqSection />
         <ClosingCta />
       </main>

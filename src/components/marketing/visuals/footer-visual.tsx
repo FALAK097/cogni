@@ -5,9 +5,9 @@ import { cn } from "@/lib/utils";
 
 /**
  * A crisp full-width dithered trim that anchors the bottom edge of the footer.
- * A regular ordered-dither band in cobalt through apricot, flush to the page
- * edge so it reads as part of the footer structure rather than a floating
- * decoration.
+ * Cobalt resolves into apricot in two clean ink tones instead of blending
+ * through muddy midtones, flush to the page edge so it reads as part of the
+ * footer structure rather than a floating decoration.
  */
 const FIELD = `
 float field(vec2 uv, vec2 res, float t) {
@@ -23,8 +23,8 @@ const COLOR_FIELD = `
 vec4 colorField(vec2 uv, vec2 res, float t) {
   float aspect = res.x / res.y;
   vec2 p = vec2(uv.x * aspect, uv.y);
-  float warm = smoothstep(0.4, 0.96, uv.x + 0.1 * sin(p.x * 1.4 + t * 0.18));
-  return paletteColor(mix(0.06, 0.6, warm));
+  float warm = uv.x + 0.08 * sin(p.y * 4.0 + t * 0.18) + 0.04 * sin(p.x * 2.0 - t * 0.12);
+  return warm > 0.58 ? paletteColor(1.0) : paletteColor(0.0);
 }
 `;
 

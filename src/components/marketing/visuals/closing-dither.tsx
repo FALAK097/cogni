@@ -5,8 +5,10 @@ import { cn } from "@/lib/utils";
 
 /**
  * A dithered accent banner for the closing call to action: keeps the copy zone
- * completely solid `--muted` (left 56% on desktop, top 58% on mobile) so the
- * mascot, headline, and description stay high-contrast and crisp.
+ * completely solid `--muted` (left half on desktop, top on mobile) so the
+ * mascot, headline, and description stay high-contrast and crisp. The ink
+ * stays crisp cobalt with an apricot orb instead of blending through muddy
+ * midtones.
  */
 const FIELD = `
 float field(vec2 uv, vec2 res, float t) {
@@ -15,7 +17,7 @@ float field(vec2 uv, vec2 res, float t) {
 
   vec2 orbCenter = vec2(aspect * 0.84, 0.52 + 0.012 * sin(t * 0.28));
   float orbDist = length((p - orbCenter) * vec2(1.0, 1.08));
-  float orb = smoothstep(0.32, 0.08, orbDist);
+  float orb = smoothstep(0.34, 0.08, orbDist);
   float halo = 0.5 + 0.5 * sin(orbDist * 44.0 - t * 0.45);
 
   float flow = fbm(vec2(p.x * 1.05 - t * 0.03, p.y * 1.7 + t * 0.02));
@@ -26,7 +28,7 @@ float field(vec2 uv, vec2 res, float t) {
   float tone = 0.24
     + 0.22 * flow
     + 0.16 * ribbonTone
-    + 0.34 * orb
+    + 0.36 * orb
     + 0.08 * halo
     + 0.14 * horizon;
 
@@ -45,10 +47,10 @@ vec4 colorField(vec2 uv, vec2 res, float t) {
   vec2 p = vec2(uv.x * aspect, uv.y);
   vec2 orbCenter = vec2(aspect * 0.84, 0.52 + 0.012 * sin(t * 0.28));
   float orbDist = length((p - orbCenter) * vec2(1.0, 1.08));
-  float orbWarm = smoothstep(0.4, 0.08, orbDist);
-  float coolRibbon = 0.14 + 0.62 * smoothstep(0.3, 0.98, uv.x + 0.12 * sin(p.y * 5.0 + t * 0.2));
-  float ramp = mix(coolRibbon, 0.5, orbWarm);
-  return paletteColor(clamp(ramp, 0.0, 1.0));
+  float warm = smoothstep(0.36, 0.18, orbDist);
+  float warmRibbon = smoothstep(0.62, 0.78, uv.x + 0.05 * sin(p.y * 5.0 + t * 0.2)) * 0.45;
+  float pick = step(0.5, max(warm, warmRibbon));
+  return pick > 0.5 ? paletteColor(1.0) : paletteColor(0.0);
 }
 `;
 
@@ -59,7 +61,7 @@ export function ClosingDither({ className }: { className?: string }) {
       className={cn("absolute inset-0 size-full", className)}
       field={FIELD}
       colorField={COLOR_FIELD}
-      palette={["--muted", "--primary", "--lime", "--dither-color-green"]}
+      palette={["--muted", "--primary", "--lime"]}
       matrix="bayer8"
       levels={10}
       cell={3}

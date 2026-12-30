@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as LeadsRouteImport } from './routes/leads'
+import { Route as McpRouteImport } from './routes/mcp'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
@@ -42,6 +43,7 @@ import { Route as FeaturesAiCustomerSupportRouteImport } from './routes/features
 import { Route as FeaturesAnalyticsRouteImport } from './routes/features.analytics'
 import { Route as FeaturesIntegrationsRouteImport } from './routes/features.integrations'
 import { Route as FeaturesKnowledgeBaseRouteImport } from './routes/features.knowledge-base'
+import { Route as FeaturesMcpRouteImport } from './routes/features.mcp'
 import { Route as FeaturesSharedInboxRouteImport } from './routes/features.shared-inbox'
 import { Route as GuidesIndexRouteImport } from './routes/guides.index'
 import { Route as GuidesAiChatbotForLocalBusinessRouteImport } from './routes/guides.ai-chatbot-for-local-business'
@@ -79,6 +81,11 @@ const AppRoute = AppRouteImport.update({
 const LeadsRoute = LeadsRouteImport.update({
   id: '/leads',
   path: '/leads',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const McpRoute = McpRouteImport.update({
+  id: '/mcp',
+  path: '/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OnboardingRoute = OnboardingRouteImport.update({
@@ -232,6 +239,11 @@ const FeaturesKnowledgeBaseRoute = FeaturesKnowledgeBaseRouteImport.update({
   path: '/features/knowledge-base',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FeaturesMcpRoute = FeaturesMcpRouteImport.update({
+  id: '/features/mcp',
+  path: '/features/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FeaturesSharedInboxRoute = FeaturesSharedInboxRouteImport.update({
   id: '/features/shared-inbox',
   path: '/features/shared-inbox',
@@ -363,6 +375,7 @@ const ApiWidgetPublicKeyUploadRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/leads': typeof LeadsRoute
+  '/mcp': typeof McpRoute
   '/onboarding': typeof OnboardingRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/refund-policy': typeof RefundPolicyRoute
@@ -391,6 +404,7 @@ export interface FileRoutesByFullPath {
   '/features/analytics': typeof FeaturesAnalyticsRoute
   '/features/integrations': typeof FeaturesIntegrationsRoute
   '/features/knowledge-base': typeof FeaturesKnowledgeBaseRoute
+  '/features/mcp': typeof FeaturesMcpRoute
   '/features/shared-inbox': typeof FeaturesSharedInboxRoute
   '/guides/ai-chatbot-for-local-business': typeof GuidesAiChatbotForLocalBusinessRoute
   '/guides/ai-customer-support-for-local-businesses': typeof GuidesAiCustomerSupportForLocalBusinessesRoute
@@ -421,6 +435,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/leads': typeof LeadsRoute
+  '/mcp': typeof McpRoute
   '/onboarding': typeof OnboardingRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/refund-policy': typeof RefundPolicyRoute
@@ -449,6 +464,7 @@ export interface FileRoutesByTo {
   '/features/analytics': typeof FeaturesAnalyticsRoute
   '/features/integrations': typeof FeaturesIntegrationsRoute
   '/features/knowledge-base': typeof FeaturesKnowledgeBaseRoute
+  '/features/mcp': typeof FeaturesMcpRoute
   '/features/shared-inbox': typeof FeaturesSharedInboxRoute
   '/guides/ai-chatbot-for-local-business': typeof GuidesAiChatbotForLocalBusinessRoute
   '/guides/ai-customer-support-for-local-businesses': typeof GuidesAiCustomerSupportForLocalBusinessesRoute
@@ -481,6 +497,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
   '/leads': typeof LeadsRoute
+  '/mcp': typeof McpRoute
   '/onboarding': typeof OnboardingRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/refund-policy': typeof RefundPolicyRoute
@@ -509,6 +526,7 @@ export interface FileRoutesById {
   '/features/analytics': typeof FeaturesAnalyticsRoute
   '/features/integrations': typeof FeaturesIntegrationsRoute
   '/features/knowledge-base': typeof FeaturesKnowledgeBaseRoute
+  '/features/mcp': typeof FeaturesMcpRoute
   '/features/shared-inbox': typeof FeaturesSharedInboxRoute
   '/guides/ai-chatbot-for-local-business': typeof GuidesAiChatbotForLocalBusinessRoute
   '/guides/ai-customer-support-for-local-businesses': typeof GuidesAiCustomerSupportForLocalBusinessesRoute
@@ -541,6 +559,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/leads'
+    | '/mcp'
     | '/onboarding'
     | '/privacy-policy'
     | '/refund-policy'
@@ -569,6 +588,7 @@ export interface FileRouteTypes {
     | '/features/analytics'
     | '/features/integrations'
     | '/features/knowledge-base'
+    | '/features/mcp'
     | '/features/shared-inbox'
     | '/guides/ai-chatbot-for-local-business'
     | '/guides/ai-customer-support-for-local-businesses'
@@ -599,6 +619,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/leads'
+    | '/mcp'
     | '/onboarding'
     | '/privacy-policy'
     | '/refund-policy'
@@ -627,6 +648,7 @@ export interface FileRouteTypes {
     | '/features/analytics'
     | '/features/integrations'
     | '/features/knowledge-base'
+    | '/features/mcp'
     | '/features/shared-inbox'
     | '/guides/ai-chatbot-for-local-business'
     | '/guides/ai-customer-support-for-local-businesses'
@@ -658,6 +680,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_app'
     | '/leads'
+    | '/mcp'
     | '/onboarding'
     | '/privacy-policy'
     | '/refund-policy'
@@ -686,6 +709,7 @@ export interface FileRouteTypes {
     | '/features/analytics'
     | '/features/integrations'
     | '/features/knowledge-base'
+    | '/features/mcp'
     | '/features/shared-inbox'
     | '/guides/ai-chatbot-for-local-business'
     | '/guides/ai-customer-support-for-local-businesses'
@@ -718,6 +742,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
   LeadsRoute: typeof LeadsRoute
+  McpRoute: typeof McpRoute
   OnboardingRoute: typeof OnboardingRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   RefundPolicyRoute: typeof RefundPolicyRoute
@@ -739,6 +764,7 @@ export interface RootRouteChildren {
   FeaturesAnalyticsRoute: typeof FeaturesAnalyticsRoute
   FeaturesIntegrationsRoute: typeof FeaturesIntegrationsRoute
   FeaturesKnowledgeBaseRoute: typeof FeaturesKnowledgeBaseRoute
+  FeaturesMcpRoute: typeof FeaturesMcpRoute
   FeaturesSharedInboxRoute: typeof FeaturesSharedInboxRoute
   GuidesAiChatbotForLocalBusinessRoute: typeof GuidesAiChatbotForLocalBusinessRoute
   GuidesAiCustomerSupportForLocalBusinessesRoute: typeof GuidesAiCustomerSupportForLocalBusinessesRoute
@@ -788,6 +814,13 @@ declare module '@tanstack/react-router' {
       path: '/leads'
       fullPath: '/leads'
       preLoaderRoute: typeof LeadsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mcp': {
+      id: '/mcp'
+      path: '/mcp'
+      fullPath: '/mcp'
+      preLoaderRoute: typeof McpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/onboarding': {
@@ -1000,6 +1033,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FeaturesKnowledgeBaseRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/features/mcp': {
+      id: '/features/mcp'
+      path: '/features/mcp'
+      fullPath: '/features/mcp'
+      preLoaderRoute: typeof FeaturesMcpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/features/shared-inbox': {
       id: '/features/shared-inbox'
       path: '/features/shared-inbox'
@@ -1197,6 +1237,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
   LeadsRoute: LeadsRoute,
+  McpRoute: McpRoute,
   OnboardingRoute: OnboardingRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   RefundPolicyRoute: RefundPolicyRoute,
@@ -1218,6 +1259,7 @@ const rootRouteChildren: RootRouteChildren = {
   FeaturesAnalyticsRoute: FeaturesAnalyticsRoute,
   FeaturesIntegrationsRoute: FeaturesIntegrationsRoute,
   FeaturesKnowledgeBaseRoute: FeaturesKnowledgeBaseRoute,
+  FeaturesMcpRoute: FeaturesMcpRoute,
   FeaturesSharedInboxRoute: FeaturesSharedInboxRoute,
   GuidesAiChatbotForLocalBusinessRoute: GuidesAiChatbotForLocalBusinessRoute,
   GuidesAiCustomerSupportForLocalBusinessesRoute:

@@ -2,14 +2,18 @@
 
 Open-source (MIT) AI customer support desk and lead-capture assistant (**Spark**) for local businesses (roofing, HVAC, plumbing, electrical, and general trades).
 
-Use **managed Cogni Cloud** (Starter $29/mo or $24/mo yearly · Growth $79/mo or $65/mo yearly · Enterprise custom · 7-day refund policy via Dodo Payments) or **self-host for free** on your own Cloudflare account (`SELF_HOSTED=true`). See [SELF_HOSTING.md](./SELF_HOSTING.md) for the complete deployment guide.
+Use **managed Cogni Cloud** (Starter $29/mo or $24/mo yearly · Growth $79/mo or $65/mo yearly · Enterprise custom · 7-day refund policy via Dodo Payments) or **self-host for free** on your own Cloudflare account with one command (`curl -fsSL https://cogni.morrowoodstudio.dev/install.sh | bash`). See [SELF_HOSTING.md](./SELF_HOSTING.md) for the complete deployment guide.
 
 Cogni compiles into a single native **Cloudflare Worker** built with **TanStack Start**, **Vite 8**, **`@cloudflare/vite-plugin`**, **Drizzle ORM + D1**, **R2**, **Workers AI + Vectorize**, **Durable Objects**, **Queues**, **Workflows**, and **Cloudflare Email Sending**.
 
 ## Product Surfaces
 
-- `/` — Landing page covering Spark, Inbox, Knowledge Base, Widget, Insights, Integrations, Pricing (no free hosted tier + MIT self-host callout), FAQ, and Closing CTA
-- `/guides/self-hosting-cogni` — Complete Cloudflare Workers self-hosting guide
+- `/` — Landing page covering Spark, Inbox, Knowledge Base, Widget, Insights, Integrations, Pricing (no free hosted tier + MIT self-host card), agent-first MCP section, Ask AI section, FAQ, and Closing CTA
+- `/mcp` — Remote MCP server guide, endpoint, client config, tools, resources and prompts
+- `/features/mcp` — MCP and agent access feature page
+- `/guides/self-hosting-cogni` — One-command Cloudflare Workers self-hosting guide
+- `/llms.txt`, `/llms-full.txt`, `/agent-instructions.md`, `/pricing.md` — Plain-text context for AI assistants and search engines
+- `/api/mcp` — Workspace-scoped remote MCP server (stateless JSON-RPC over HTTP POST, bearer tokens)
 - `/refund-policy`, `/privacy-policy`, `/terms` — 7-day refund policy via Dodo Payments, privacy, and terms
 - `/sign-in` — Email/password with 6-digit OTP verification & reset plus Google OAuth
 - `/onboarding` — Guided website crawl → live build progress → review → publish & embed snippet

@@ -25,7 +25,17 @@ Every managed cloud payment (initial purchase or renewal, monthly or yearly) inc
 - **Price:** $0 license fee (MIT License)
 - **Repository:** https://github.com/FALAK097/cogni
 - **Guide:** https://cogni.morrowoodstudio.dev/guides/self-hosting-cogni
-- Deploy directly to your own Cloudflare account with `SELF_HOSTED=true`.
+- **Install command:**
+  ```bash
+  curl -fsSL https://cogni.morrowoodstudio.dev/install.sh | bash
+  ```
+- Provisions D1, R2, Vectorize, Queues and Email, sets secrets with `SELF_HOSTED=true`, runs migrations and deploys the app, widget and remote MCP server.
+
+## MCP and agents
+
+- Remote MCP endpoint: https://cogni.morrowoodstudio.dev/api/mcp
+- Docs: https://cogni.morrowoodstudio.dev/mcp
+- Agent guide: https://cogni.morrowoodstudio.dev/agent-instructions.md
 
 ## Contact
 

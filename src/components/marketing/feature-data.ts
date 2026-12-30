@@ -413,6 +413,72 @@ export const FEATURE_PAGES: FeaturePageData[] = [
       },
     ],
   },
+  {
+    slug: "mcp",
+    name: "MCP & Agent Access",
+    category: "Remote MCP server",
+    metaTitle: "Remote MCP Server for AI Agents — Cogni",
+    metaDescription:
+      "Connect Claude, Cursor, Codex or any MCP client to Cogni. Manage conversations, leads, knowledge, insights and Spark with scoped read or read & write tokens.",
+    eyebrow: "MCP and agents",
+    title: "Your support desk, available to every AI agent",
+    description:
+      "Cogni ships a remote Model Context Protocol server for every workspace. Give the AI tools your team already uses scoped access to conversations, leads, knowledge, insights and Spark settings — without leaving the chat.",
+    directAnswer:
+      "Cogni includes a remote MCP server at /api/mcp. Create a read-only or read-and-write token in Settings → MCP, connect any MCP client, and use workspace-scoped tools to inspect and update conversations, leads, knowledge, insights and agent settings.",
+    highlights: [
+      {
+        title: "One remote endpoint",
+        body: "Connect Claude, Cursor, Codex, Claude Desktop or any MCP-compatible client over streamable HTTP with a bearer token.",
+      },
+      {
+        title: "Read and write tools",
+        body: "Search knowledge, read conversations and leads, pull insights, reply to customers, add sources and publish Spark updates.",
+      },
+      {
+        title: "Agent-readable docs",
+        body: "llms.txt, llms-full.txt and agent-instructions.md publish the product facts and tool catalog in plain text.",
+      },
+    ],
+    steps: [
+      {
+        title: "Create an MCP token",
+        body: "Open Settings → MCP, choose read-only or read & write access, and copy the generated client config.",
+      },
+      {
+        title: "Connect your client",
+        body: "Paste the endpoint and bearer token into your MCP client or run the copied Claude Code command.",
+      },
+      {
+        title: "Start with an overview",
+        body: "Most agents begin with workspace_overview, then inspect conversations, knowledge, leads and insights before making changes.",
+      },
+      {
+        title: "Review write actions",
+        body: "Write tools are scoped to the token and recorded as audit events. Confirm customer-facing replies and changes with a teammate.",
+      },
+    ],
+    useCaseSlugs: ["plumbing", "hvac", "roofing", "electrical"],
+    compareSlugs: ["intercom", "zendesk", "chatwoot"],
+    relatedFeatureSlugs: ["integrations", "shared-inbox", "knowledge-base"],
+    faqs: [
+      {
+        question: "What is MCP?",
+        answer:
+          "Model Context Protocol is an open standard that lets AI assistants and agents call tools and read resources from another application. Cogni implements a remote MCP server so agents can work with a workspace directly.",
+      },
+      {
+        question: "Which MCP clients work with Cogni?",
+        answer:
+          "Any client that supports remote streamable HTTP MCP servers with bearer authentication, including Claude, Claude Code, Cursor, Codex and other MCP-compatible tools.",
+      },
+      {
+        question: "Is MCP access secure?",
+        answer:
+          "Yes. Tokens are workspace-scoped, hashed at rest, rate-limited, available in read-only or read-and-write scopes, and can be revoked at any time. Write calls are recorded as audit events.",
+      },
+    ],
+  },
 ];
 
 export function getFeaturePage(slug: string) {

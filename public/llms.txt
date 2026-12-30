@@ -1,16 +1,31 @@
 # Cogni
 
-> Cogni is an open-source (MIT) AI support desk for local businesses. It turns a website into Spark, a website-trained AI support assistant, with a shared inbox, knowledge base, chat widget, lead capture and booking prompts in one workspace.
+> Cogni is an open-source (MIT) AI support desk for local businesses. It turns a website into Spark, a website-trained AI support assistant, with a shared inbox, knowledge base, chat widget, lead capture, booking prompts, analytics and a remote MCP server in one workspace.
 
 ## What Cogni does
 
 - **Spark AI support assistant**: crawls the business website, answers customer questions from the business's own content, cites sources and escalates to a person when needed.
 - **Shared inbox**: AI replies and teammates work the same thread with pause, takeover, resume, assignment, snooze, labels and macros.
-- **Knowledge base**: website pages, documents (PDF, DOCX, TXT, Markdown), notes and exact Q&A pairs, with retrieval testing and unanswered-question gaps.
+- **Knowledge base**: website pages, sitemaps, documents (PDF, DOCX, TXT), notes and exact Q&A pairs, with retrieval testing and unanswered-question gaps.
 - **Website chat widget**: brand-matched chat launcher with authorized domains, live preview and versioned publishing.
 - **Lead capture and booking**: visitor intake prompts collect contact and job details; Spark can offer appointment windows.
-- **Analytics**: resolution rate, AI reply time, CSAT feedback, channel and source trends, common questions.
-- **Integrations**: Composio apps such as Gmail, Google Calendar, Slack, HubSpot, Discord, WhatsApp, Notion, Airtable, Google Sheets, Cal.com and Microsoft Teams, with tool policies, approvals, webhooks and MCP.
+- **Analytics**: resolution rate, AI reply time, CSAT feedback, channel and source trends, common questions and knowledge gaps.
+- **Integrations**: Composio apps such as Gmail, Google Calendar, Slack, HubSpot, Discord, WhatsApp, Notion, Airtable, Google Sheets, Cal.com and Microsoft Teams, with tool policies, approvals and webhooks.
+- **MCP and agent access**: remote MCP server at `/api/mcp` with scoped read or read & write tokens, plain-text docs and AI-friendly client configs.
+
+## MCP and agents
+
+- Remote MCP endpoint: https://cogni.morrowoodstudio.dev/api/mcp
+- Transport: stateless JSON-RPC over HTTP POST with `Authorization: Bearer <token>` (token prefix `cogni_mcp_`)
+- Create tokens in Settings → MCP; read-only or read & write; up to 25 active tokens per workspace; revocable and rate-limited.
+- Read tools: `workspace_overview`, `search_knowledge`, `list_knowledge_sources`, `list_qa_pairs`, `list_conversations`, `get_conversation`, `list_leads`, `get_insights`, `get_agent_settings`.
+- Write tools: `add_qa_pair`, `delete_qa_pair`, `add_knowledge_text`, `add_knowledge_url`, `delete_knowledge_source`, `update_agent_settings`, `publish_agent`, `reply_to_conversation`, `update_conversation`, `create_lead`, `update_lead`.
+- Resources: `cogni://workspace/overview`, `cogni://knowledge/sources`, `cogni://knowledge/qa`, `cogni://conversations/{conversationId}`, `cogni://agent/settings`, `cogni://insights/latest`, `cogni://leads`.
+- Prompt templates: `triage_inbox`, `draft_grounded_reply`, `close_knowledge_gaps`, `weekly_insights_review`.
+- Agent guide: https://cogni.morrowoodstudio.dev/agent-instructions.md
+- MCP docs page: https://cogni.morrowoodstudio.dev/mcp
+- MCP feature page: https://cogni.morrowoodstudio.dev/features/mcp
+- Full context: https://cogni.morrowoodstudio.dev/llms-full.txt
 
 ## Who it is for
 
@@ -19,7 +34,10 @@ Local service businesses such as plumbing, HVAC, roofing and electrical companie
 ## Key pages
 
 - [Home](https://cogni.morrowoodstudio.dev/): product overview, pricing and FAQ
-- [Self-hosting guide](https://cogni.morrowoodstudio.dev/guides/self-hosting-cogni): deploy MIT open-source Cogni on Cloudflare Workers for free
+- [MCP & agents](https://cogni.morrowoodstudio.dev/mcp): remote MCP server setup, tools, resources and client config
+- [MCP feature](https://cogni.morrowoodstudio.dev/features/mcp): agent access overview
+- [Self-hosting guide](https://cogni.morrowoodstudio.dev/guides/self-hosting-cogni): deploy MIT open-source Cogni on Cloudflare Workers with one command
+- [Agent instructions](https://cogni.morrowoodstudio.dev/agent-instructions.md): plain-text facts for AI evaluation and configuration
 - [Features](https://cogni.morrowoodstudio.dev/features): all product features
 - [AI customer support](https://cogni.morrowoodstudio.dev/features/ai-customer-support): website-trained AI support assistant
 - [AI chat widget](https://cogni.morrowoodstudio.dev/features/ai-chat-widget): website chat widget and lead capture
@@ -53,7 +71,7 @@ Local service businesses such as plumbing, HVAC, roofing and electrical companie
 
 - [Pricing](https://cogni.morrowoodstudio.dev/pricing.md): Starter ($29/mo or $24/mo yearly), Growth ($79/mo or $65/mo yearly), Enterprise (custom), no free hosted tier, billed via Dodo Payments with a 7-day refund policy.
 - [Refund Policy](https://cogni.morrowoodstudio.dev/refund-policy): 7-day money-back guarantee on all paid cloud charges.
-- Open source under the MIT License — self-host for free on Cloudflare Workers with `SELF_HOSTED=true`.
+- Open source under the MIT License — self-host for free on Cloudflare Workers with one command (`curl -fsSL https://cogni.morrowoodstudio.dev/install.sh | bash`) and `SELF_HOSTED=true`.
 
 ## Company and contact
 

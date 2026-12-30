@@ -5,7 +5,7 @@ export const MCP_TOKEN_PREFIX = "cogni_mcp_";
 export const MCP_TOKEN_DISPLAY_PREFIX_LENGTH = 18;
 
 export const MCP_SERVER_NAME = "cogni";
-export const MCP_SERVER_VERSION = "1.0.0";
+export const MCP_SERVER_VERSION = "1.1.0";
 export const MCP_DEFAULT_PROTOCOL_VERSION = "2025-11-25";
 export const MCP_SUPPORTED_PROTOCOL_VERSIONS = [
   "2025-11-25",
@@ -60,11 +60,63 @@ export const MCP_TOOL_CATALOG = [
     description: "List captured leads with status, urgency, and search filters.",
   },
   {
+    name: "get_insights",
+    title: "Get insights",
+    scope: "read",
+    description:
+      "Read support analytics for a 7, 30, or 90 day range: KPIs, conversation trends, top questions, feedback and knowledge gaps.",
+  },
+  {
+    name: "get_agent_settings",
+    title: "Get agent settings",
+    scope: "read",
+    description: "Read Spark's draft configuration, widget settings and publication status.",
+  },
+  {
     name: "add_qa_pair",
     title: "Add Q&A pair",
     scope: "write",
     description:
       "Create a saved Q&A pair, or update it when the same question already exists, and reindex it.",
+  },
+  {
+    name: "delete_qa_pair",
+    title: "Delete Q&A pair",
+    scope: "write",
+    description: "Remove a saved Q&A pair and its search index entry.",
+  },
+  {
+    name: "add_knowledge_text",
+    title: "Add knowledge text",
+    scope: "write",
+    description: "Index a plain-text knowledge note or policy as a searchable source.",
+  },
+  {
+    name: "add_knowledge_url",
+    title: "Add knowledge URL",
+    scope: "write",
+    description:
+      "Crawl and index a public web page or sitemap as a knowledge source, or refresh it if it already exists.",
+  },
+  {
+    name: "delete_knowledge_source",
+    title: "Delete knowledge source",
+    scope: "write",
+    description: "Delete a knowledge source, its chunks, search entries and stored file.",
+  },
+  {
+    name: "update_agent_settings",
+    title: "Update agent settings",
+    scope: "write",
+    description:
+      "Update Spark draft fields such as name, welcome message, instructions, colors, starter prompts, domains, model or lead capture.",
+  },
+  {
+    name: "publish_agent",
+    title: "Publish agent",
+    scope: "write",
+    description:
+      "Publish the current Spark draft as a new live widget version. Fails if saved tests require a passing run first.",
   },
   {
     name: "reply_to_conversation",

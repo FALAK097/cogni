@@ -8,7 +8,7 @@ export const Route = createFileRoute("/features/")({
     seoHead({
       title: "AI Support Desk Features for Local Businesses — Cogni",
       description:
-        "Explore Cogni's AI customer support, website chat widget, shared inbox, knowledge base, support analytics and integrations for local businesses.",
+        "Explore Cogni's AI customer support, website chat widget, shared inbox, knowledge base, support analytics, integrations and remote MCP server for local businesses.",
       path: "/features",
     }),
   component: FeatureIndexPage,

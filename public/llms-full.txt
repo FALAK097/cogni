@@ -14,13 +14,17 @@ Cogni is an open-source (MIT) AI support desk for local businesses. It turns a p
 - License: MIT, Copyright 2026 Cogni / Morrowood Studio
 - Hosting stack: Cloudflare Workers with D1, R2, Queues, Workflows, Vectorize, Durable Objects and Email Sending
 - AI providers: OpenAI primary, OpenRouter fallback
+- MCP endpoint: https://cogni.morrowoodstudio.dev/api/mcp (remote, stateless JSON-RPC over POST, bearer token auth)
+- Plain-text agent docs: https://cogni.morrowoodstudio.dev/agent-instructions.md and https://cogni.morrowoodstudio.dev/llms.txt
+- Self-hosting command: `curl -fsSL https://cogni.morrowoodstudio.dev/install.sh | bash`
 
 ## Pricing
 
 - **Starter**: $29/mo monthly or $24/mo billed yearly ($288/year, save 17%) — 1 workspace, 1,000 conversations/mo, 3 team members, 50 knowledge sources.
 - **Growth**: $79/mo monthly or $65/mo billed yearly ($780/year, save 18%) — 5 workspaces, 5,000 conversations/mo, unlimited team members, unlimited knowledge sources, branding removal, MCP access.
 - **Enterprise**: Custom pricing — contact hello@morrowoodstudio.dev.
-- **Self-Hosted (MIT)**: $0 license fee — deploy to your own Cloudflare account using https://cogni.morrowoodstudio.dev/guides/self-hosting-cogni.
+- **Self-Hosted (MIT)**: $0 license fee — deploy to your own Cloudflare account with one command: `curl -fsSL https://cogni.morrowoodstudio.dev/install.sh | bash`. Guide: https://cogni.morrowoodstudio.dev/guides/self-hosting-cogni.
+- **Managed MCP access**: included on Growth and Enterprise managed plans and in self-hosted deployments. See https://cogni.morrowoodstudio.dev/mcp.
 - **Refund Policy**: 7-day money-back guarantee from any payment date via Dodo Payments (https://cogni.morrowoodstudio.dev/refund-policy).
 
 ## What Spark does
@@ -52,11 +56,28 @@ Managed cloud plans are Starter ($29/mo or $24/mo yearly), Growth ($79/mo or $65
 **Does Cogni replace human agents?**
 No. It answers routine questions and escalates conversations that need a teammate. Teammates can pause Spark and take over in the same thread with full context.
 
+## MCP and agent access
+
+Cogni exposes a remote Model Context Protocol server at `https://cogni.morrowoodstudio.dev/api/mcp` (or `https://YOUR_DOMAIN/api/mcp` when self-hosted). Workspace owners create scoped tokens in Settings → MCP with **read** or **read & write** access. Tokens are hashed at rest, rate-limited, revocable, and up to 25 active tokens are allowed per workspace. Every tool validates workspace membership and token scope; write calls are recorded as audit events.
+
+Read tools: `workspace_overview`, `search_knowledge`, `list_knowledge_sources`, `list_qa_pairs`, `list_conversations`, `get_conversation`, `list_leads`, `get_insights`, `get_agent_settings`.
+
+Write tools: `add_qa_pair`, `delete_qa_pair`, `add_knowledge_text`, `add_knowledge_url`, `delete_knowledge_source`, `update_agent_settings`, `publish_agent`, `reply_to_conversation`, `update_conversation`, `create_lead`, `update_lead`.
+
+Resources: `cogni://workspace/overview`, `cogni://knowledge/sources`, `cogni://knowledge/qa`, `cogni://conversations/{conversationId}`, `cogni://agent/settings`, `cogni://insights/latest`, `cogni://leads`.
+
+Prompt templates: `triage_inbox`, `draft_grounded_reply`, `close_knowledge_gaps`, `weekly_insights_review`.
+
+Agents should orient with `workspace_overview`, inspect relevant data with read tools, confirm customer-facing or destructive changes with the user, then call write tools. `publish_agent` can fail if saved agent tests require a passing run first.
+
 ## Contact
 
 Email: hello@morrowoodstudio.dev
 Pricing file: https://cogni.morrowoodstudio.dev/pricing.md
+MCP docs: https://cogni.morrowoodstudio.dev/mcp
+Agent guide: https://cogni.morrowoodstudio.dev/agent-instructions.md
 Self-hosting guide: https://cogni.morrowoodstudio.dev/guides/self-hosting-cogni
+Source code: https://github.com/FALAK097/cogni
 
 ## Legal
 

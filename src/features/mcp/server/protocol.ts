@@ -105,6 +105,24 @@ const RESOURCES = [
     description: "Saved question-and-answer pairs with category and enabled state.",
     mimeType: "application/json",
   },
+  {
+    uri: "cogni://agent/settings",
+    name: "Agent settings",
+    description: "Spark draft configuration, widget settings and publication status.",
+    mimeType: "application/json",
+  },
+  {
+    uri: "cogni://insights/latest",
+    name: "Latest insights",
+    description: "Support analytics for the last 30 days.",
+    mimeType: "application/json",
+  },
+  {
+    uri: "cogni://leads",
+    name: "Leads",
+    description: "Captured leads with status, urgency, tags and custom fields.",
+    mimeType: "application/json",
+  },
 ] as const;
 
 const RESOURCE_TEMPLATES = [
@@ -148,6 +166,19 @@ const PROMPTS = [
     description: "Review recent leads and conversations, find missing answers, and add Q&A pairs.",
     arguments: [],
   },
+  {
+    name: "weekly_insights_review",
+    title: "Weekly insights review",
+    description:
+      "Summarize support metrics, top questions, negative feedback and knowledge gaps, then suggest concrete fixes.",
+    arguments: [
+      {
+        name: "rangeDays",
+        description: "7, 30 or 90 days. Defaults to 30.",
+        required: false,
+      },
+    ],
+  },
 ] as const;
 
 function chooseProtocolVersion(params: unknown) {
@@ -173,7 +204,7 @@ function handleInitialize(params: unknown) {
       version: MCP_SERVER_VERSION,
     },
     instructions:
-      "Cogni workspace MCP server. Start with workspace_overview to orient, then use read tools to inspect knowledge, conversations, and leads. Write tools require a read & write token. Confirm with the user before sending customer replies, updating conversations, or changing leads.",
+      "Cogni workspace MCP server. Start with workspace_overview to orient, then use read tools to inspect knowledge, conversations, leads, insights and Spark settings. Write tools require a read & write token. Confirm with the user before sending customer replies, updating conversations, changing leads, editing knowledge, or publishing Spark.",
   };
 }
 
@@ -228,6 +259,12 @@ async function handleResourceRead(ctx: McpAuthContext, params: unknown) {
       result = await executeMcpTool(ctx, "list_knowledge_sources", { limit: 100 });
     } else if (uri === "cogni://knowledge/qa") {
       result = await executeMcpTool(ctx, "list_qa_pairs", { limit: 100 });
+    } else if (uri === "cogni://agent/settings") {
+      result = await executeMcpTool(ctx, "get_agent_settings", {});
+    } else if (uri === "cogni://insights/latest") {
+      result = await executeMcpTool(ctx, "get_insights", { rangeDays: 30 });
+    } else if (uri === "cogni://leads") {
+      result = await executeMcpTool(ctx, "list_leads", { limit: 100 });
     } else if (uri.startsWith("cogni://conversations/")) {
       const conversationId = decodeURIComponent(uri.slice("cogni://conversations/".length));
       if (!conversationId) throw new JsonRpcError(-32602, "Invalid conversation resource URI.");
@@ -308,6 +345,23 @@ function handlePromptGet(params: unknown) {
           content: {
             type: "text",
             text: "Review recent conversations and leads with list_conversations, get_conversation, and list_leads. Identify recurring questions the knowledge base does not answer. Propose concise Q&A pairs grounded in workspace facts, then use add_qa_pair for the ones I approve.",
+          },
+        },
+      ],
+    };
+  }
+
+  if (params.name === "weekly_insights_review") {
+    const rawRange = promptArgs.rangeDays;
+    const rangeDays = rawRange === 7 || rawRange === 90 ? rawRange : 30;
+    return {
+      description: "Review support metrics and suggest concrete improvements.",
+      messages: [
+        {
+          role: "user",
+          content: {
+            type: "text",
+            text: `Call get_insights with rangeDays ${rangeDays}. Summarize total conversations, AI resolution rate, response time, satisfaction, top questions, negative feedback and open knowledge gaps. Suggest the highest-impact knowledge or Spark updates, and use read tools to verify sources before proposing write actions. Do not change anything until I confirm.`,
           },
         },
       ],

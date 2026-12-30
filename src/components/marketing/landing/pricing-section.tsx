@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 
-import { ArrowRight, Check, Github, Globe, ShieldCheck } from "@/components/icons";
+import { ArrowRight, Check } from "@/components/icons";
+import { SelfHostCard } from "@/components/marketing/landing/self-host-card";
 import { PLAN_CATALOG, type BillingInterval } from "@/lib/billing/plans";
 import { BRAND } from "@/lib/brand";
-import { GITHUB_URL } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 export function PricingSection() {
@@ -152,84 +152,7 @@ export function PricingSection() {
           .
         </p>
 
-        <div className="mt-8 grid items-center gap-8 rounded-[28px] bg-muted/45 p-6 sm:p-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-10">
-          <div>
-            <h3 className="text-2xl leading-tight font-semibold tracking-[-0.03em] text-foreground sm:text-3xl">
-              Or self-host Cogni for free.
-            </h3>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-              Cogni is open source under the MIT License. Deploy the exact same codebase to your own
-              Cloudflare account with zero license fees and complete data ownership.
-            </p>
-            <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:items-center">
-              <a
-                href="/guides/self-hosting-cogni"
-                className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-primary-hover active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
-              >
-                Self-hosting guide
-                <ArrowRight
-                  className="size-4 transition-transform duration-150 ease-out group-hover:translate-x-0.5"
-                  aria-hidden="true"
-                />
-              </a>
-              <a
-                href={GITHUB_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-background px-6 text-sm font-medium text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-accent active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
-              >
-                <Github className="size-4" aria-hidden="true" />
-                View on GitHub
-              </a>
-            </div>
-          </div>
-
-          <div
-            aria-label="Self-hosting architecture overview"
-            className="grid gap-3 rounded-2xl bg-background p-5 sm:p-6"
-          >
-            <div className="flex items-center justify-between gap-3 rounded-xl bg-muted/60 px-4 py-3">
-              <span className="flex items-center gap-2.5 text-sm font-semibold text-foreground">
-                <Github className="size-4 text-primary" aria-hidden="true" />
-                GitHub repository
-              </span>
-              <span className="font-mono text-xs font-medium text-muted-foreground">MIT</span>
-            </div>
-            <div
-              className="flex justify-center text-xs font-medium text-muted-foreground"
-              aria-hidden="true"
-            >
-              ↓
-            </div>
-            <div className="rounded-xl bg-muted/60 px-4 py-3">
-              <div className="flex items-center justify-between gap-3">
-                <span className="flex items-center gap-2.5 text-sm font-semibold text-foreground">
-                  <Globe className="size-4 text-primary" aria-hidden="true" />
-                  Your Cloudflare account
-                </span>
-                <span className="font-mono text-xs font-medium text-muted-foreground">
-                  SELF_HOSTED=true
-                </span>
-              </div>
-              <p className="mt-1.5 font-mono text-[11px] leading-relaxed text-muted-foreground">
-                Workers · D1 · R2 · Vectorize · Queues · Workflows · Email Sending
-              </p>
-            </div>
-            <div
-              className="flex justify-center text-xs font-medium text-muted-foreground"
-              aria-hidden="true"
-            >
-              ↓
-            </div>
-            <div className="flex items-center justify-between gap-3 rounded-xl bg-success-muted px-4 py-3">
-              <span className="flex items-center gap-2.5 text-sm font-semibold text-foreground">
-                <ShieldCheck className="size-4 text-success" aria-hidden="true" />
-                Full features, your data
-              </span>
-              <span className="font-mono text-xs font-semibold text-success">$0 / mo license</span>
-            </div>
-          </div>
-        </div>
+        <SelfHostCard />
       </div>
     </section>
   );

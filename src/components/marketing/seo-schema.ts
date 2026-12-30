@@ -102,6 +102,7 @@ export const organizationGraph = {
         "Lead capture and appointment booking prompts",
         "Support analytics and CSAT feedback",
         "Composio integrations, webhooks and tool policies",
+        "Remote MCP server with scoped tokens and agent-ready docs",
       ],
       publisher: { "@id": organizationId },
     },

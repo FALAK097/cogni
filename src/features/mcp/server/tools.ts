@@ -1,8 +1,12 @@
 import { randomUUID } from "node:crypto";
+import { addDays, format, parseISO } from "date-fns";
+import { formatInTimeZone } from "date-fns-tz";
 import { and, asc, desc, eq, inArray, ne, or, sql } from "drizzle-orm";
 import { z } from "zod";
 
+import { getDashboardAnalytics } from "@/features/analytics/server/dashboard-analytics";
 import { parseContactTags } from "@/features/contacts/server/contact-tags";
+import { normalizeTimezone } from "@/features/conversations/snooze-schedule";
 import {
   conversationLabelSchema,
   decodeInboxCursor,
@@ -22,11 +26,34 @@ import {
   getInboxPage,
   mapConversationToListItem,
 } from "@/features/conversations/server/queries";
-import { upsertQaPairHybridIndex } from "@/features/knowledge/server/hybrid-index";
+import { extractDocumentContent, indexDocumentContent } from "@/features/knowledge/server/extract";
+import {
+  deleteDocumentFromHybridIndex,
+  upsertQaPairHybridIndex,
+} from "@/features/knowledge/server/hybrid-index";
+import {
+  isActiveRefreshLease,
+  isProcessingClaimStale,
+  nextProcessingToken,
+} from "@/features/knowledge/processing";
 import { retrieveKnowledgeContextWith } from "@/features/knowledge/server/retrieval";
+import { assertPublicHttpUrl } from "@/features/knowledge/server/safe-fetch";
 import { LEAD_STATUSES, LEAD_URGENCIES } from "@/features/leads/constants";
 import type { McpScope, McpToolName } from "@/features/mcp/constants";
 import { hasMcpScope, type McpAuthContext } from "@/features/mcp/server/tokens";
+import {
+  normalizeHostname,
+  normalizeLogoUrl,
+  widgetModelOptions,
+  type WidgetModelProvider,
+} from "@/features/widget/domain";
+import { publishWidgetDraft } from "@/features/widget/server/widget-publication-service";
+import {
+  ensureWorkspaceWidget,
+  getWidgetPublicationStatus,
+  toWidgetWidgetConfig,
+} from "@/features/widget/server/widget-service";
+import { deleteR2Object } from "@/lib/cloudflare/r2";
 import { runDbWriteOperation } from "@/lib/db/client";
 import { escapeLikePattern } from "@/lib/db/utils";
 import { emitDomainEvent } from "@/lib/events/domain-events";
@@ -37,6 +64,7 @@ import {
   documentChunk as documentChunkTable,
   qaPair as qaPairTable,
   user as userTable,
+  widget as widgetTable,
   workspaceMember as workspaceMemberTable,
 } from "@/lib/db/schema";
 
@@ -1277,6 +1305,547 @@ const updateLeadTool = defineTool({
   },
 });
 
+const getInsightsTool = defineTool({
+  name: "get_insights",
+  scope: "read",
+  schema: z.object({
+    rangeDays: z.union([z.literal(7), z.literal(30), z.literal(90)]).default(30),
+  }),
+  execute: async (ctx, args) => {
+    const timezone = normalizeTimezone(ctx.workspace.timezone);
+    const today = formatInTimeZone(new Date(), timezone, "yyyy-MM-dd");
+    const start = format(addDays(parseISO(today), 1 - args.rangeDays), "yyyy-MM-dd");
+    const analytics = await getDashboardAnalytics(ctx.db, ctx.workspace.id, start, today, timezone);
+    return { analytics };
+  },
+});
+
+const getAgentSettingsTool = defineTool({
+  name: "get_agent_settings",
+  scope: "read",
+  schema: emptyArgsSchema,
+  execute: async (ctx) => {
+    const saved = await ensureWorkspaceWidget(ctx.db, ctx.workspace.id);
+    const publication = await getWidgetPublicationStatus(ctx.db, saved);
+    return {
+      workspace: {
+        id: ctx.workspace.id,
+        name: ctx.workspace.name,
+        slug: ctx.workspace.slug,
+        websiteUrl: ctx.workspace.websiteUrl ?? null,
+        brandColor: ctx.workspace.brandColor,
+        status: ctx.workspace.status,
+        timezone: ctx.workspace.timezone,
+      },
+      widget: toWidgetWidgetConfig(saved),
+      publication,
+    };
+  },
+});
+
+const agentHexColorSchema = z
+  .string()
+  .trim()
+  .regex(/^#[0-9a-f]{6}$/i, "Use a 6-digit hex color like #2f4bff.")
+  .transform((value) => value.toLowerCase());
+
+const agentPromptListSchema = z
+  .array(z.string().trim().max(120, "Starter prompts must be 120 characters or fewer."))
+  .max(8)
+  .transform((items) =>
+    items
+      .map((item) => item.trim())
+      .filter((item) => item.length > 0)
+      .slice(0, 8),
+  );
+
+const updateAgentSettingsTool = defineTool({
+  name: "update_agent_settings",
+  scope: "write",
+  schema: z
+    .object({
+      displayName: z.string().trim().min(1).max(60).optional(),
+      welcomeMessage: z.string().trim().min(1).max(240).optional(),
+      inputPlaceholder: z.string().trim().min(1).max(80).optional(),
+      instructions: z.string().trim().min(1).max(4000).optional(),
+      escalationKeywords: z.string().trim().min(1).max(500).optional(),
+      emergencyPhone: z.string().trim().max(40).nullable().optional(),
+      defaultCountryCode: z
+        .string()
+        .trim()
+        .regex(/^[A-Za-z]{2}$/, "Use a 2-letter country code like US.")
+        .transform((value) => value.toUpperCase())
+        .optional(),
+      starterPrompts: agentPromptListSchema.optional(),
+      primaryColor: agentHexColorSchema.optional(),
+      backgroundColor: agentHexColorSchema.optional(),
+      textColor: agentHexColorSchema.optional(),
+      userBubbleColor: agentHexColorSchema.optional(),
+      userBubbleTextColor: agentHexColorSchema.optional(),
+      botBubbleColor: agentHexColorSchema.optional(),
+      botBubbleTextColor: agentHexColorSchema.optional(),
+      logoUrl: z.string().trim().max(1000).nullable().optional(),
+      avatarStyle: z.enum(["WINKFOLD", "LOGO"]).optional(),
+      avatarVariant: z.string().trim().min(1).max(40).optional(),
+      position: z.enum(["bottom-left", "bottom-right"]).optional(),
+      openUiEnabled: z.boolean().optional(),
+      enableLeadCapture: z.boolean().optional(),
+      authorizedDomains: z.array(z.string().trim().min(1).max(255)).max(50).optional(),
+      modelProvider: z.enum(["OPENAI", "OPENROUTER"]).optional(),
+      modelName: z.string().trim().min(1).max(80).optional(),
+    })
+    .refine((value) => Object.values(value).some((entry) => entry !== undefined), {
+      message: "Provide at least one Spark setting to update.",
+    }),
+  execute: async (ctx, args) => {
+    const { db, workspace } = ctx;
+    const saved = await ensureWorkspaceWidget(db, workspace.id);
+    const nowIso = new Date().toISOString();
+    const updates: Partial<typeof widgetTable.$inferInsert> = { updatedAt: nowIso };
+    const updatedFields: string[] = [];
+    const setField = (field: string, apply: () => void) => {
+      if (
+        Object.prototype.hasOwnProperty.call(args, field) &&
+        args[field as keyof typeof args] !== undefined
+      ) {
+        apply();
+        updatedFields.push(field);
+      }
+    };
+
+    setField("displayName", () => {
+      updates.displayName = args.displayName;
+    });
+    setField("welcomeMessage", () => {
+      updates.welcomeMessage = args.welcomeMessage;
+    });
+    setField("inputPlaceholder", () => {
+      updates.inputPlaceholder = args.inputPlaceholder;
+    });
+    setField("instructions", () => {
+      updates.instructions = args.instructions;
+    });
+    setField("escalationKeywords", () => {
+      updates.escalationKeywords = args.escalationKeywords;
+    });
+    setField("emergencyPhone", () => {
+      const trimmed = args.emergencyPhone?.trim() ?? "";
+      updates.emergencyPhone = trimmed ? trimmed : null;
+    });
+    setField("defaultCountryCode", () => {
+      updates.defaultCountryCode = args.defaultCountryCode;
+    });
+    setField("starterPrompts", () => {
+      const serialized = JSON.stringify(args.starterPrompts ?? []);
+      updates.starterPrompts = serialized;
+      updates.suggestions = serialized;
+    });
+    setField("primaryColor", () => {
+      updates.primaryColor = args.primaryColor;
+    });
+    setField("backgroundColor", () => {
+      updates.backgroundColor = args.backgroundColor;
+    });
+    setField("textColor", () => {
+      updates.textColor = args.textColor;
+    });
+    setField("userBubbleColor", () => {
+      updates.userBubbleColor = args.userBubbleColor;
+    });
+    setField("userBubbleTextColor", () => {
+      updates.userBubbleTextColor = args.userBubbleTextColor;
+    });
+    setField("botBubbleColor", () => {
+      updates.botBubbleColor = args.botBubbleColor;
+    });
+    setField("botBubbleTextColor", () => {
+      updates.botBubbleTextColor = args.botBubbleTextColor;
+    });
+    setField("logoUrl", () => {
+      const logoUrl = args.logoUrl;
+      if (logoUrl === null || logoUrl === undefined || !logoUrl.trim()) {
+        updates.logoUrl = null;
+        return;
+      }
+      const normalized = normalizeLogoUrl(logoUrl);
+      if (!normalized) {
+        throw new McpToolInputError("Enter a valid http or https logo URL.");
+      }
+      updates.logoUrl = normalized;
+    });
+    setField("avatarStyle", () => {
+      updates.avatarStyle = args.avatarStyle;
+    });
+    setField("avatarVariant", () => {
+      updates.avatarVariant = args.avatarVariant;
+    });
+    setField("position", () => {
+      updates.position = args.position;
+    });
+    setField("openUiEnabled", () => {
+      updates.openUiEnabled = args.openUiEnabled;
+    });
+    setField("enableLeadCapture", () => {
+      updates.enableLeadCapture = args.enableLeadCapture;
+    });
+    setField("authorizedDomains", () => {
+      const domains: string[] = [];
+      for (const rawValue of args.authorizedDomains ?? []) {
+        const normalized = normalizeHostname(rawValue);
+        if (!normalized) {
+          throw new McpToolInputError(`Enter a valid domain. "${rawValue}" is not supported.`);
+        }
+        if (!domains.includes(normalized)) domains.push(normalized);
+      }
+      updates.authorizedDomains = JSON.stringify(domains);
+    });
+    if (args.modelProvider !== undefined || args.modelName !== undefined) {
+      const nextProvider: WidgetModelProvider =
+        args.modelProvider ?? (saved.modelProvider === "OPENROUTER" ? "OPENROUTER" : "OPENAI");
+      const nextModel = args.modelName ?? saved.modelName;
+      if (!widgetModelOptions[nextProvider].some((option) => option.value === nextModel)) {
+        throw new McpToolInputError("Choose a supported model for the selected provider.");
+      }
+      if (args.modelProvider !== undefined) {
+        updates.modelProvider = args.modelProvider;
+        updatedFields.push("modelProvider");
+      }
+      if (args.modelName !== undefined) {
+        updates.modelName = args.modelName;
+        updatedFields.push("modelName");
+      }
+    }
+
+    if (updatedFields.length === 0) {
+      throw new McpToolInputError("Provide at least one Spark setting to update.");
+    }
+
+    await db
+      .update(widgetTable)
+      .set(updates)
+      .where(and(eq(widgetTable.id, saved.id), eq(widgetTable.workspaceId, workspace.id)));
+
+    await emitDomainEvent({
+      db,
+      workspaceId: workspace.id,
+      type: "widget.settings_saved",
+      entityId: saved.id,
+      payload: { fields: updatedFields, via: "mcp" },
+    });
+
+    const updated = await ensureWorkspaceWidget(db, workspace.id);
+    return {
+      ok: true,
+      updatedFields,
+      widget: toWidgetWidgetConfig(updated),
+      publication: await getWidgetPublicationStatus(db, updated),
+    };
+  },
+});
+
+const publishAgentTool = defineTool({
+  name: "publish_agent",
+  scope: "write",
+  schema: emptyArgsSchema,
+  execute: async (ctx) => {
+    await ensureWorkspaceWidget(ctx.db, ctx.workspace.id);
+    const result = await publishWidgetDraft(ctx.db, ctx.workspace.id, ctx.token.createdByUserId);
+    if (!result.ok) throw new McpToolError(result.error);
+    return {
+      ok: true,
+      version: result.widget.publishedVersion,
+      widget: toWidgetWidgetConfig(result.widget),
+      publication: await getWidgetPublicationStatus(ctx.db, result.widget),
+    };
+  },
+});
+
+const addKnowledgeTextTool = defineTool({
+  name: "add_knowledge_text",
+  scope: "write",
+  schema: z.object({
+    title: z.string().trim().min(2).max(140),
+    content: z.string().trim().min(10).max(20_000),
+  }),
+  execute: async (ctx, args) => {
+    const { db, workspace } = ctx;
+    const now = new Date();
+    const processingToken = now.getTime();
+    const nowIso = now.toISOString();
+    const docId = randomUUID();
+
+    await db.insert(documentTable).values({
+      id: docId,
+      workspaceId: workspace.id,
+      title: args.title,
+      sourceType: "TEXT",
+      mimeType: "text/plain",
+      status: "PROCESSING",
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    });
+
+    try {
+      const result = await indexDocumentContent(
+        db,
+        docId,
+        args.content,
+        workspace.id,
+        processingToken,
+        null,
+      );
+      if (result.status !== "indexed") {
+        throw new Error("Source changed while indexing. Refresh and retry.");
+      }
+      await db
+        .update(documentTable)
+        .set({ lastSyncedAt: new Date().toISOString() })
+        .where(
+          and(
+            eq(documentTable.id, docId),
+            eq(documentTable.workspaceId, workspace.id),
+            eq(documentTable.status, "READY"),
+            eq(documentTable.updatedAt, new Date(result.readyToken).toISOString()),
+          ),
+        );
+      return { ok: true, id: docId, title: args.title, status: "READY" };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Could not index text.";
+      await db
+        .update(documentTable)
+        .set({
+          status: "FAILED",
+          errorMessage: message.slice(0, 240),
+          updatedAt: new Date().toISOString(),
+        })
+        .where(and(eq(documentTable.id, docId), eq(documentTable.workspaceId, workspace.id)));
+      throw new McpToolError(message);
+    }
+  },
+});
+
+const DEFAULT_URL_SYNC_INTERVAL_HOURS = 168;
+const HOUR_MS = 60 * 60 * 1_000;
+
+function knowledgeUrlSyncSettings(mode: "URL" | "SITEMAP", fromMs: number) {
+  if (mode === "SITEMAP") return { syncIntervalHours: null, nextSyncAt: null };
+  return {
+    syncIntervalHours: DEFAULT_URL_SYNC_INTERVAL_HOURS,
+    nextSyncAt: new Date(fromMs + DEFAULT_URL_SYNC_INTERVAL_HOURS * HOUR_MS).toISOString(),
+  };
+}
+
+const addKnowledgeUrlTool = defineTool({
+  name: "add_knowledge_url",
+  scope: "write",
+  schema: z.object({
+    url: z.string().trim().min(4).max(500),
+    title: z.string().trim().max(140).optional(),
+    mode: z.enum(["URL", "SITEMAP"]).default("URL"),
+  }),
+  execute: async (ctx, args) => {
+    const { db, workspace } = ctx;
+    let safeUrl: URL;
+    try {
+      const normalizedUrl = /^https?:\/\//i.test(args.url) ? args.url : `https://${args.url}`;
+      safeUrl = assertPublicHttpUrl(normalizedUrl);
+    } catch (error) {
+      throw new McpToolInputError(error instanceof Error ? error.message : "Enter a valid URL.");
+    }
+
+    const now = new Date();
+    const nowMs = now.getTime();
+    const nowIso = now.toISOString();
+    const [existing] = await db
+      .select()
+      .from(documentTable)
+      .where(
+        and(eq(documentTable.workspaceId, workspace.id), eq(documentTable.sourceUrl, safeUrl.href)),
+      )
+      .orderBy(desc(documentTable.updatedAt))
+      .limit(1);
+
+    let docId: string;
+    let processingToken: number;
+    let updatedAt: string;
+    const defaultTitle = safeUrl.hostname + (safeUrl.pathname === "/" ? "" : safeUrl.pathname);
+    const title = (args.title?.trim() || existing?.title || defaultTitle).slice(0, 140);
+    const syncSettings = knowledgeUrlSyncSettings(args.mode, nowMs);
+
+    if (existing) {
+      if (existing.status === "PROCESSING" && !isProcessingClaimStale(existing.updatedAt, nowMs)) {
+        throw new McpToolError("This URL is already indexing. Wait for it to finish or sync it.");
+      }
+      if (
+        (existing.status === "READY" || existing.status === "FAILED") &&
+        isActiveRefreshLease(existing.updatedAt, nowMs)
+      ) {
+        throw new McpToolError("This URL is already syncing. Try again shortly.");
+      }
+      processingToken = nextProcessingToken(existing.updatedAt, nowMs);
+      updatedAt = new Date(processingToken).toISOString();
+      const [claimed] = await db
+        .update(documentTable)
+        .set({
+          title,
+          sourceType: args.mode,
+          sourceUrl: safeUrl.href,
+          mimeType: args.mode === "SITEMAP" ? "application/xml" : "text/markdown",
+          status: "PROCESSING",
+          errorMessage: null,
+          syncIntervalHours: syncSettings.syncIntervalHours,
+          nextSyncAt: syncSettings.nextSyncAt,
+          updatedAt,
+        })
+        .where(
+          and(
+            eq(documentTable.id, existing.id),
+            eq(documentTable.workspaceId, workspace.id),
+            eq(documentTable.status, existing.status),
+            eq(documentTable.updatedAt, existing.updatedAt),
+          ),
+        )
+        .returning({ id: documentTable.id });
+      if (!claimed) throw new McpToolError("Source changed. Refresh and retry.");
+      docId = existing.id;
+    } else {
+      processingToken = nowMs;
+      updatedAt = nowIso;
+      docId = randomUUID();
+      await db.insert(documentTable).values({
+        id: docId,
+        workspaceId: workspace.id,
+        title,
+        sourceType: args.mode,
+        sourceUrl: safeUrl.href,
+        mimeType: args.mode === "SITEMAP" ? "application/xml" : "text/markdown",
+        status: "PROCESSING",
+        syncIntervalHours: syncSettings.syncIntervalHours,
+        lastSyncedAt: null,
+        nextSyncAt: syncSettings.nextSyncAt,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      });
+    }
+
+    try {
+      const { text, warning } = await extractDocumentContent({
+        sourceType: args.mode,
+        sourceUrl: safeUrl.href,
+      });
+      const result = await indexDocumentContent(
+        db,
+        docId,
+        text,
+        workspace.id,
+        processingToken,
+        warning,
+      );
+      if (result.status !== "indexed") {
+        throw new Error("Source changed while indexing. Refresh and retry.");
+      }
+      const nextSyncAt = knowledgeUrlSyncSettings(args.mode, Date.now()).nextSyncAt;
+      await db
+        .update(documentTable)
+        .set({ lastSyncedAt: new Date().toISOString(), nextSyncAt })
+        .where(
+          and(
+            eq(documentTable.id, docId),
+            eq(documentTable.workspaceId, workspace.id),
+            eq(documentTable.status, "READY"),
+            eq(documentTable.updatedAt, new Date(result.readyToken).toISOString()),
+          ),
+        );
+      return { ok: true, id: docId, title, refreshed: Boolean(existing), warning };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Could not index URL.";
+      const failureStatus = existing?.status === "READY" ? "READY" : "FAILED";
+      await db
+        .update(documentTable)
+        .set({
+          status: failureStatus,
+          errorMessage: message.slice(0, 240),
+          updatedAt: new Date().toISOString(),
+        })
+        .where(
+          and(
+            eq(documentTable.id, docId),
+            eq(documentTable.workspaceId, workspace.id),
+            eq(documentTable.status, "PROCESSING"),
+            eq(documentTable.updatedAt, updatedAt),
+          ),
+        );
+      throw new McpToolError(message);
+    }
+  },
+});
+
+const deleteKnowledgeSourceTool = defineTool({
+  name: "delete_knowledge_source",
+  scope: "write",
+  schema: z.object({ documentId: z.string().trim().min(1).max(128) }),
+  execute: async (ctx, args) => {
+    const { db, workspace } = ctx;
+    const existing = await db.query.document.findFirst({
+      where: (fields, ops) =>
+        ops.and(ops.eq(fields.id, args.documentId), ops.eq(fields.workspaceId, workspace.id)),
+    });
+    if (!existing) throw new McpToolError("Source not found.");
+
+    await deleteDocumentFromHybridIndex(db, {
+      workspaceId: workspace.id,
+      documentId: existing.id,
+    });
+    if (existing.storageKey) {
+      await deleteR2Object(existing.storageKey).catch(() => {});
+    }
+    await db
+      .delete(documentTable)
+      .where(and(eq(documentTable.id, existing.id), eq(documentTable.workspaceId, workspace.id)));
+    await emitDomainEvent({
+      db,
+      workspaceId: workspace.id,
+      type: "knowledge.source_deleted",
+      entityId: existing.id,
+      payload: { via: "mcp" },
+    });
+    return { ok: true, id: existing.id, title: existing.title };
+  },
+});
+
+const deleteQaPairTool = defineTool({
+  name: "delete_qa_pair",
+  scope: "write",
+  schema: z.object({ id: z.string().trim().min(1).max(128) }),
+  execute: async (ctx, args) => {
+    const { db, workspace } = ctx;
+    const existing = await db.query.qaPair.findFirst({
+      where: (fields, ops) =>
+        ops.and(ops.eq(fields.id, args.id), ops.eq(fields.workspaceId, workspace.id)),
+    });
+    if (!existing) throw new McpToolError("Q&A pair not found.");
+
+    await upsertQaPairHybridIndex(db, {
+      workspaceId: workspace.id,
+      qaPairId: existing.id,
+      question: existing.question,
+      answer: existing.answer,
+      enabled: false,
+    });
+    await db
+      .delete(qaPairTable)
+      .where(and(eq(qaPairTable.id, existing.id), eq(qaPairTable.workspaceId, workspace.id)));
+    await emitDomainEvent({
+      db,
+      workspaceId: workspace.id,
+      type: "knowledge.qa_changed",
+      entityId: existing.id,
+      payload: { via: "mcp" },
+    });
+    return { ok: true, id: existing.id, question: existing.question };
+  },
+});
+
 export const MCP_TOOLS: readonly McpToolDefinition[] = [
   workspaceOverviewTool,
   searchKnowledgeTool,
@@ -1285,7 +1854,15 @@ export const MCP_TOOLS: readonly McpToolDefinition[] = [
   listConversationsTool,
   getConversationTool,
   listLeadsTool,
+  getInsightsTool,
+  getAgentSettingsTool,
   addQaPairTool,
+  deleteQaPairTool,
+  addKnowledgeTextTool,
+  addKnowledgeUrlTool,
+  deleteKnowledgeSourceTool,
+  updateAgentSettingsTool,
+  publishAgentTool,
   replyToConversationTool,
   updateConversationTool,
   createLeadTool,
