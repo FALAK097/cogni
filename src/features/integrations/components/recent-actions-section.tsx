@@ -49,16 +49,23 @@ function formatRelative(iso: string) {
 export function RecentActionsSection({
   actions,
   pendingApprovals,
+  embedded = false,
+  className,
 }: {
   actions: ActionRow[];
   pendingApprovals: number;
+  embedded?: boolean;
+  className?: string;
 }) {
   return (
-    <section className="mt-8" aria-labelledby="recent-actions-heading">
+    <section
+      className={cn(embedded ? undefined : "mt-8", className)}
+      aria-labelledby="recent-actions-heading"
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2
           id="recent-actions-heading"
-          className="font-display text-base font-semibold tracking-tight text-foreground"
+          className="font-display text-lg font-semibold tracking-tight text-foreground"
         >
           Recent actions
         </h2>
@@ -80,7 +87,7 @@ export function RecentActionsSection({
           {actions.map((action) => (
             <div
               key={action.id}
-              className="flex flex-col gap-2 rounded-2xl px-3 py-3 transition-[background-color] duration-150 ease-out hover:bg-muted sm:flex-row sm:items-start sm:justify-between"
+              className="flex flex-col gap-2 rounded-2xl px-3 py-3 transition-[background-color] duration-150 ease-out hover:bg-primary/[0.05] sm:flex-row sm:items-start sm:justify-between"
             >
               <div className="min-w-0">
                 <div className="truncate text-sm font-medium text-foreground">

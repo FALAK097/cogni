@@ -92,7 +92,7 @@ export function InsightsPage({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
-            Dashboard
+            Insights
           </h1>
           {isFetching && (
             <output className="inline-flex items-center">
@@ -100,7 +100,7 @@ export function InsightsPage({
                 className="size-3.5 animate-spin text-muted-foreground motion-reduce:animate-none"
                 aria-hidden="true"
               />
-              <span className="sr-only">Refreshing dashboard</span>
+              <span className="sr-only">Refreshing insights</span>
             </output>
           )}
         </div>

@@ -5,11 +5,11 @@ import { formatDistanceToNow } from "date-fns";
 import { toast } from "sonner";
 
 import { ClientAvatar } from "@/components/brand/client-avatar";
+import { CogniMascot } from "@/components/brand/cogni-mascot";
 import {
   BarChart3,
   Bell,
   BookOpen,
-  Bot,
   Check,
   ChevronDown,
   Inbox,
@@ -83,9 +83,9 @@ const PAGE_LABELS: Record<string, string> = {
   "/inbox": "Conversations",
   "/contacts": "Contacts",
   "/knowledge": "Knowledge Base",
-  "/agent": "Widget",
+  "/agent": "Spark",
   "/integrations": "Integrations",
-  "/insights": "Dashboard",
+  "/insights": "Insights",
   "/settings": "Settings",
 };
 
@@ -267,8 +267,8 @@ function AppShell() {
     },
     {
       to: "/agent" as const,
-      label: "Widget",
-      icon: <Bot className="size-4" aria-hidden="true" />,
+      label: "Spark",
+      icon: <CogniMascot size={16} mood="idle" trackCursor={false} className="size-4" />,
       active: pathname.startsWith("/agent"),
       hidden: false,
     },
@@ -281,7 +281,7 @@ function AppShell() {
     },
     {
       to: "/insights" as const,
-      label: "Dashboard",
+      label: "Insights",
       icon: <BarChart3 className="size-4" aria-hidden="true" />,
       active: pathname.startsWith("/insights"),
       hidden: false,
@@ -429,7 +429,7 @@ function AppShell() {
           <SidebarContent className="min-h-0 flex-1">
             <SidebarGroup className="px-2 py-1">
               <SidebarGroupContent>
-                <SidebarMenu className="gap-1">
+                <SidebarMenu className="gap-1.5">
                   <SidebarMenuItem>
                     <SidebarMenuButton
                       type="button"
@@ -469,7 +469,7 @@ function AppShell() {
 
           <SidebarGroup className="px-2 py-1">
             <SidebarGroupContent>
-              <SidebarMenu className="gap-1">
+              <SidebarMenu className="gap-1.5">
                 <SidebarMenuItem>
                   <SidebarMenuButton
                     render={<Link to="/settings" />}

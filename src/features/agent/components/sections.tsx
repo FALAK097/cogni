@@ -286,7 +286,7 @@ export function AppearanceSection({ form, setForm, canManage }: SectionProps) {
         </FieldGroup>
         <FieldGroup label="Position">
           <Segmented
-            ariaLabel="Widget position"
+            ariaLabel="Spark position"
             value={form.position}
             options={POSITION_OPTIONS}
             disabled={!canManage}

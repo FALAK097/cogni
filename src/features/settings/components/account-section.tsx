@@ -102,12 +102,12 @@ export function AccountSection({
   }
 
   return (
-    <section aria-labelledby="settings-account-heading">
+    <section aria-labelledby="settings-profile-heading">
       <h2
-        id="settings-account-heading"
+        id="settings-profile-heading"
         className="font-display text-lg font-semibold tracking-tight text-foreground"
       >
-        Account
+        Profile
       </h2>
       <div className="mt-3 rounded-xl bg-surface-subtle p-4 sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">

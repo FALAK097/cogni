@@ -72,9 +72,13 @@ function providerLabel(provider: string): string {
 export function ToolPoliciesSection({
   tools,
   isOwner,
+  embedded = false,
+  className,
 }: {
   tools: ToolPolicyItem[];
   isOwner: boolean;
+  embedded?: boolean;
+  className?: string;
 }) {
   const queryClient = useQueryClient();
 
@@ -127,10 +131,13 @@ export function ToolPoliciesSection({
   }
 
   return (
-    <section className="mt-8" aria-labelledby="tool-policies-heading">
+    <section
+      className={cn(embedded ? undefined : "mt-8", className)}
+      aria-labelledby="tool-policies-heading"
+    >
       <h2
         id="tool-policies-heading"
-        className="font-display text-base font-semibold tracking-tight text-foreground"
+        className="font-display text-lg font-semibold tracking-tight text-foreground"
       >
         Tool policies
       </h2>
@@ -151,7 +158,7 @@ export function ToolPoliciesSection({
             return (
               <div
                 key={key}
-                className="flex flex-col gap-3 rounded-2xl px-3 py-3 transition-[background-color] duration-150 ease-out hover:bg-muted sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-3 rounded-2xl px-3 py-3 transition-[background-color] duration-150 ease-out hover:bg-primary/[0.05] sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
@@ -205,7 +212,7 @@ export function ToolPoliciesSection({
                               "min-h-11 rounded-lg px-3 text-xs font-medium disabled:pointer-events-none disabled:opacity-50 sm:min-h-9",
                               active
                                 ? "bg-background text-foreground hover:bg-background"
-                                : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground",
+                                : "text-muted-foreground hover:bg-primary/[0.05] hover:text-foreground",
                             )}
                           >
                             {mode === "AUTO" ? "Auto" : "Approval"}

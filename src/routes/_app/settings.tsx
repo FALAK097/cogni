@@ -3,20 +3,22 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 
 import {
-  Code,
+  Building2,
   CreditCard,
-  MessageSquare,
+  History,
+  KeyRound,
+  Plug,
   User,
-  UserCog,
   Users,
-  Zap,
   type Hugeicon,
 } from "@/components/icons";
 import { AutomationSettingsSection } from "@/features/automations/components/automation-settings-section";
 import { MacroSettingsSection } from "@/features/inbox/components/macro-settings-section";
-import { McpSettingsSection } from "@/features/mcp/components/mcp-settings-section";
 import { AccountSection } from "@/features/settings/components/account-section";
+import { ApiKeysSettingsSection } from "@/features/settings/components/api-keys-settings-section";
+import { AuditLogSection } from "@/features/settings/components/audit-log-section";
 import { BillingSection } from "@/features/settings/components/billing-section";
+import { IntegrationsSettingsSection } from "@/features/settings/components/integrations-settings-section";
 import { TeamSection } from "@/features/settings/components/team-section";
 import { WorkspaceProfileSection } from "@/features/settings/components/workspace-profile-section";
 import { getWorkspaceSettings } from "@/features/settings/server-fn";
@@ -24,12 +26,12 @@ import { cn } from "@/lib/utils";
 
 type SettingsSectionId =
   | "profile"
+  | "workspace"
   | "billing"
   | "members"
-  | "macros"
-  | "automations"
-  | "mcp"
-  | "account";
+  | "integrations"
+  | "api-keys"
+  | "audit";
 
 type SettingsSearch = {
   tab?: SettingsSectionId;
@@ -39,21 +41,29 @@ type SettingsSearch = {
 
 const VALID_TABS = new Set<SettingsSectionId>([
   "profile",
+  "workspace",
   "billing",
   "members",
-  "macros",
-  "automations",
-  "mcp",
-  "account",
+  "integrations",
+  "api-keys",
+  "audit",
 ]);
+
+const LEGACY_TAB_MAP: Record<string, SettingsSectionId> = {
+  account: "profile",
+  automations: "workspace",
+  macros: "workspace",
+  mcp: "api-keys",
+};
 
 export const Route = createFileRoute("/_app/settings")({
   validateSearch: (search: Record<string, unknown>): SettingsSearch => {
     const rawTab = typeof search.tab === "string" ? search.tab : undefined;
-    const tab =
-      rawTab && VALID_TABS.has(rawTab as SettingsSectionId)
+    const tab = rawTab
+      ? VALID_TABS.has(rawTab as SettingsSectionId)
         ? (rawTab as SettingsSectionId)
-        : undefined;
+        : LEGACY_TAB_MAP[rawTab]
+      : undefined;
     const plan = typeof search.plan === "string" ? search.plan : undefined;
     const interval = typeof search.interval === "string" ? search.interval : undefined;
     return {
@@ -67,13 +77,13 @@ export const Route = createFileRoute("/_app/settings")({
 });
 
 const SECTIONS: { id: SettingsSectionId; label: string; icon: Hugeicon }[] = [
-  { id: "profile", label: "Profile & workspace", icon: UserCog },
+  { id: "profile", label: "Profile", icon: User },
+  { id: "workspace", label: "Workspace", icon: Building2 },
   { id: "billing", label: "Billing", icon: CreditCard },
   { id: "members", label: "Members", icon: Users },
-  { id: "macros", label: "Macros", icon: MessageSquare },
-  { id: "automations", label: "Automations", icon: Zap },
-  { id: "mcp", label: "MCP", icon: Code },
-  { id: "account", label: "Account", icon: User },
+  { id: "integrations", label: "Integrations", icon: Plug },
+  { id: "api-keys", label: "API keys", icon: KeyRound },
+  { id: "audit", label: "Audit", icon: History },
 ];
 
 function SettingsPage() {
@@ -105,11 +115,14 @@ function SettingsPage() {
                     className={cn(
                       "flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm font-medium transition-[background-color,color] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                       isActive
-                        ? "bg-muted text-foreground"
-                        : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                        ? "bg-primary/[0.06] text-foreground"
+                        : "text-muted-foreground hover:bg-primary/[0.05] hover:text-foreground",
                     )}
                   >
-                    <Icon className="size-4 shrink-0" aria-hidden="true" />
+                    <Icon
+                      className={cn("size-4 shrink-0", isActive && "text-primary")}
+                      aria-hidden="true"
+                    />
                     <span className="whitespace-nowrap">{section.label}</span>
                   </button>
                 </li>
@@ -119,21 +132,25 @@ function SettingsPage() {
         </nav>
 
         <div className="min-w-0">
-          {active === "profile" && (
-            <WorkspaceProfileSection
-              key={data.workspace.updatedAt}
-              profile={data.workspace}
-              canManage={data.canManage}
-            />
+          {active === "profile" && <AccountSection currentUser={data.currentUser} />}
+          {active === "workspace" && (
+            <div className="space-y-10">
+              <WorkspaceProfileSection
+                key={data.workspace.updatedAt}
+                profile={data.workspace}
+                canManage={data.canManage}
+              />
+              <MacroSettingsSection />
+              <AutomationSettingsSection />
+            </div>
           )}
           {active === "billing" && (
             <BillingSection initialPlan={search.plan} initialInterval={search.interval} />
           )}
           {active === "members" && <TeamSection data={data} />}
-          {active === "macros" && <MacroSettingsSection />}
-          {active === "automations" && <AutomationSettingsSection />}
-          {active === "mcp" && <McpSettingsSection />}
-          {active === "account" && <AccountSection currentUser={data.currentUser} />}
+          {active === "integrations" && <IntegrationsSettingsSection />}
+          {active === "api-keys" && <ApiKeysSettingsSection />}
+          {active === "audit" && <AuditLogSection />}
         </div>
       </div>
     </div>

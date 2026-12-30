@@ -10,7 +10,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import {
   listIntegrations,
   listToolPolicies,
-  listWebhooks,
   type IntegrationPackRow,
 } from "@/features/integrations/actions/server-fn";
 import {
@@ -20,9 +19,6 @@ import {
   integrationProvider,
 } from "@/features/integrations/components/integration-grid";
 import { IntegrationDrawer } from "@/features/integrations/components/integration-drawer";
-import { RecentActionsSection } from "@/features/integrations/components/recent-actions-section";
-import { ToolPoliciesSection } from "@/features/integrations/components/tool-policies-section";
-import { WebhooksSection } from "@/features/integrations/components/webhooks-section";
 
 const CALLBACK_RESULTS: Record<string, { kind: "success" | "error"; message: string }> = {
   connected: { kind: "success", message: "Integration connected." },
@@ -44,11 +40,9 @@ const GROUP_ORDER = [
 
 export function IntegrationsPage({
   initialOverview,
-  initialWebhooks,
   initialToolPolicies,
 }: {
   initialOverview: Awaited<ReturnType<typeof listIntegrations>>;
-  initialWebhooks: Awaited<ReturnType<typeof listWebhooks>>;
   initialToolPolicies: Awaited<ReturnType<typeof listToolPolicies>>;
 }) {
   const queryClient = useQueryClient();
@@ -60,13 +54,6 @@ export function IntegrationsPage({
     queryKey: ["integrations", "overview"],
     queryFn: () => listIntegrations(),
     initialData: initialOverview,
-    staleTime: 30_000,
-  });
-
-  const { data: webhooksData } = useQuery({
-    queryKey: ["integrations", "webhooks"],
-    queryFn: () => listWebhooks(),
-    initialData: initialWebhooks,
     staleTime: 30_000,
   });
 
@@ -93,7 +80,6 @@ export function IntegrationsPage({
     window.history.replaceState({}, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
   }, [queryClient]);
 
-  const connectedCount = overview.packs.filter((pack) => pack.status === "CONNECTED").length;
   const normalizedSearch = search.trim().toLowerCase();
   const filteredPacks = useMemo(
     () =>
@@ -131,16 +117,7 @@ export function IntegrationsPage({
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-baseline gap-3">
-          <h1 className="text-2xl font-semibold tracking-[-0.03em] text-foreground">
-            Integrations
-          </h1>
-          <span className="text-xs font-medium text-muted-foreground tabular-nums">
-            {connectedCount} connected
-          </span>
-        </div>
-      </div>
+      <h1 className="text-2xl font-semibold tracking-[-0.03em] text-foreground">Integrations</h1>
 
       <div className="relative mt-5 max-w-md">
         <Search
@@ -174,15 +151,6 @@ export function IntegrationsPage({
         )}
       </div>
 
-      {!overview.configured && (
-        <p className="mt-4 text-sm font-medium text-muted-foreground">Composio not configured.</p>
-      )}
-      {!overview.isOwner && (
-        <p className="mt-2 text-sm text-muted-foreground">
-          Only workspace owners can connect or manage apps.
-        </p>
-      )}
-
       <div className="mt-6 space-y-8">
         {grouped.length === 0 ? (
           <output className="block py-10 text-sm text-muted-foreground">
@@ -207,21 +175,6 @@ export function IntegrationsPage({
             );
           })
         )}
-      </div>
-
-      <div className="mt-12 space-y-10">
-        <WebhooksSection
-          webhooks={webhooksData.webhooks}
-          isOwner={overview.isOwner && webhooksData.isOwner}
-        />
-        <ToolPoliciesSection
-          tools={policiesData.tools}
-          isOwner={overview.isOwner && policiesData.isOwner}
-        />
-        <RecentActionsSection
-          actions={overview.recentActions}
-          pendingApprovals={overview.pendingApprovals}
-        />
       </div>
 
       <IntegrationDrawer

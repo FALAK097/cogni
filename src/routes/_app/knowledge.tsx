@@ -1,9 +1,16 @@
 import { KnowledgeGaps } from "@/features/insights/components/knowledge-gaps";
 import { getInsightsData } from "@/features/insights/server-fn";
 import { INSIGHTS_QUERY_KEY } from "@/features/insights/utils";
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import {
+  createColumnHelper,
+  FlexRender,
+  tableFeatures,
+  useTable,
+  type ColumnDef,
+} from "@tanstack/react-table";
 import { toast } from "sonner";
 
 import {
@@ -13,7 +20,6 @@ import {
   ChevronRight,
   FileText,
   FileUp,
-  Filter,
   Globe,
   Loader2,
   Pause,
@@ -116,11 +122,9 @@ const TEXTAREA_CLASS =
   "min-h-24 w-full rounded-xl bg-muted px-3.5 py-2.5 text-base text-foreground sm:text-sm";
 const LABEL_CLASS = "text-xs font-medium text-muted-foreground";
 const TAB_CLASS =
-  "min-h-11 shrink-0 rounded-full px-3.5 text-sm font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] sm:min-h-8 sm:text-xs";
+  "min-h-11 shrink-0 rounded-full px-3 text-sm font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] sm:min-h-8 sm:text-xs";
 const MODE_TAB_CLASS =
   "min-h-11 rounded-full px-3 text-xs font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] sm:min-h-9";
-const PILL_OPTION_CLASS =
-  "min-h-11 rounded-full px-3 text-xs font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:min-h-8";
 
 function readFileAsBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -211,6 +215,428 @@ function strategyLabel(strategy: KnowledgeTestResult["strategy"]): string {
   return "No retrieval";
 }
 
+function isStatusFilter(value: string): value is StatusFilter {
+  return (
+    value === "ALL" ||
+    value === "READY" ||
+    value === "PROCESSING" ||
+    value === "FAILED" ||
+    value === "DISABLED"
+  );
+}
+
+function isTypeFilter(value: string): value is TypeFilter {
+  return (
+    value === "ALL" ||
+    value === "URL" ||
+    value === "SITEMAP" ||
+    value === "FILE" ||
+    value === "TEXT"
+  );
+}
+
+function isSortValue(value: string): value is SortValue {
+  return value === "latest" || value === "title" || value === "status";
+}
+
+type KnowledgeColumnMeta = {
+  cellClassName?: string;
+  headerClassName?: string;
+};
+
+type SourceTableMeta = {
+  canManage: boolean;
+  selectedIds: ReadonlySet<string>;
+  pageAllSelected: boolean;
+  pageCount: number;
+  actionBusy: boolean;
+  syncingId: string | null;
+  togglingSourceId: string | null;
+  onToggleSelected: (id: string) => void;
+  onTogglePageSelection: () => void;
+  onOpenSource: (id: string) => void;
+  onResync: (id: string) => void;
+  onToggleSource: (doc: KnowledgeDocumentRow) => void;
+  onRequestDelete: (doc: KnowledgeDocumentRow) => void;
+};
+
+type QaTableMeta = {
+  canManage: boolean;
+  togglingQaId: string | null;
+  onToggle: (item: KnowledgeQaRow, enabled: boolean) => void;
+  onEdit: (item: KnowledgeQaRow) => void;
+  onRequestDelete: (item: KnowledgeQaRow) => void;
+};
+
+const sourceTableFeatures = tableFeatures({
+  tableMeta: {} as SourceTableMeta,
+  columnMeta: {} as KnowledgeColumnMeta,
+});
+const qaTableFeatures = tableFeatures({
+  tableMeta: {} as QaTableMeta,
+  columnMeta: {} as KnowledgeColumnMeta,
+});
+
+const sourceHelper = createColumnHelper<typeof sourceTableFeatures, KnowledgeDocumentRow>();
+const qaHelper = createColumnHelper<typeof qaTableFeatures, KnowledgeQaRow>();
+
+const sourceSelectColumn = sourceHelper.display({
+  id: "select",
+  header: ({ table }) => {
+    const meta = table.options.meta;
+    if (!meta) return null;
+    return (
+      <Checkbox
+        checked={meta.pageAllSelected}
+        onCheckedChange={() => meta.onTogglePageSelection()}
+        aria-label={
+          meta.pageAllSelected
+            ? "Clear page selection"
+            : meta.pageCount > 1
+              ? "Select page"
+              : "Select all sources"
+        }
+        className="size-4"
+      />
+    );
+  },
+  cell: ({ row, table }) => {
+    const meta = table.options.meta;
+    if (!meta) return null;
+    return (
+      <Checkbox
+        checked={meta.selectedIds.has(row.original.id)}
+        onCheckedChange={() => meta.onToggleSelected(row.original.id)}
+        aria-label={`Select ${row.original.title}`}
+        className="size-4"
+      />
+    );
+  },
+  meta: { cellClassName: "w-8", headerClassName: "w-8" },
+});
+
+const sourceMainColumn = sourceHelper.display({
+  id: "source",
+  header: "Source",
+  cell: ({ row, table }) => {
+    const meta = table.options.meta;
+    if (!meta) return null;
+    const doc = row.original;
+    const isUrl = doc.sourceType === "URL" || doc.sourceType === "SITEMAP";
+    return (
+      <div className="flex min-w-0 items-start gap-2">
+        {isUrl ? (
+          <Globe className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+        ) : (
+          <FileText className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+        )}
+        <div className="min-w-0">
+          <button
+            type="button"
+            className="block max-w-full truncate rounded-md text-left text-sm font-medium text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            onClick={() => meta.onOpenSource(doc.id)}
+          >
+            {doc.title}
+          </button>
+          {doc.sourceUrl && (
+            <p className="truncate text-[11px] text-muted-foreground" title={doc.sourceUrl}>
+              {doc.sourceUrl}
+            </p>
+          )}
+          {doc.errorMessage && (
+            <p
+              className={cn(
+                "line-clamp-1 text-[11px] break-words",
+                doc.status === "FAILED" ? "text-destructive" : "text-muted-foreground",
+              )}
+            >
+              {doc.errorMessage}
+            </p>
+          )}
+        </div>
+      </div>
+    );
+  },
+  meta: { cellClassName: "min-w-[220px]", headerClassName: "min-w-[220px]" },
+});
+
+const sourceTypeColumn = sourceHelper.display({
+  id: "type",
+  header: "Type",
+  cell: ({ row }) => (
+    <span className="text-xs text-muted-foreground">
+      {sourceTypeLabel(row.original.sourceType)}
+    </span>
+  ),
+  meta: { cellClassName: "w-20", headerClassName: "w-20" },
+});
+
+const sourceStatusColumn = sourceHelper.display({
+  id: "status",
+  header: "Status",
+  cell: ({ row }) => {
+    const doc = row.original;
+    const staleProcessing = doc.status === "PROCESSING" && isProcessingClaimStale(doc.updatedAt);
+    return (
+      <span
+        className={cn(
+          "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium whitespace-nowrap",
+          sourceStatusClass(doc.status, staleProcessing),
+        )}
+      >
+        {doc.status === "PROCESSING" && !staleProcessing && (
+          <Loader2 className="size-3 animate-spin" aria-hidden="true" />
+        )}
+        {staleProcessing && <AlertTriangle className="size-3" aria-hidden="true" />}
+        {sourceStatusLabel(doc.status, staleProcessing)}
+      </span>
+    );
+  },
+  meta: { cellClassName: "w-28", headerClassName: "w-28" },
+});
+
+const sourceChunksColumn = sourceHelper.display({
+  id: "chunks",
+  header: "Chunks",
+  cell: ({ row }) => (
+    <span className="text-xs text-muted-foreground tabular-nums">{row.original.chunkCount}</span>
+  ),
+  meta: { cellClassName: "w-16", headerClassName: "w-16" },
+});
+
+const sourceUpdatedColumn = sourceHelper.display({
+  id: "updated",
+  header: "Updated",
+  cell: ({ row }) => (
+    <span
+      className="text-xs whitespace-nowrap text-muted-foreground"
+      title={formatDateTime(row.original.updatedAt)}
+    >
+      {formatShortDate(row.original.updatedAt)}
+    </span>
+  ),
+  meta: { cellClassName: "w-24", headerClassName: "w-24" },
+});
+
+const sourceActionsColumn = sourceHelper.display({
+  id: "actions",
+  header: () => <span className="sr-only">Actions</span>,
+  cell: ({ row, table }) => {
+    const meta = table.options.meta;
+    if (!meta?.canManage) return null;
+    const doc = row.original;
+    const showResync = canResyncSource(doc);
+    const syncing = meta.syncingId === doc.id;
+    const toggling = meta.togglingSourceId === doc.id;
+    const rowBusy = meta.actionBusy;
+    return (
+      <div className="flex items-center justify-end gap-0.5">
+        {showResync && (
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`Sync ${doc.title}`}
+                  disabled={rowBusy}
+                  onClick={() => meta.onResync(doc.id)}
+                  className="size-9 rounded-full text-muted-foreground hover:bg-accent hover:text-foreground sm:size-8"
+                >
+                  <RefreshCw className={cn("size-4", syncing && "animate-spin")} />
+                </Button>
+              }
+            />
+            <TooltipContent side="top">
+              {doc.status === "FAILED" ? "Retry sync" : "Sync source"}
+            </TooltipContent>
+          </Tooltip>
+        )}
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label={`${doc.status === "DISABLED" ? "Enable" : "Disable"} ${doc.title}`}
+                disabled={rowBusy}
+                onClick={() => meta.onToggleSource(doc)}
+                className="size-9 rounded-full text-muted-foreground hover:bg-accent hover:text-foreground sm:size-8"
+              >
+                {toggling ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : doc.status === "DISABLED" ? (
+                  <Play className="size-4" />
+                ) : (
+                  <Pause className="size-4" />
+                )}
+              </Button>
+            }
+          />
+          <TooltipContent side="top">
+            {doc.status === "DISABLED" ? "Enable source" : "Disable source"}
+          </TooltipContent>
+        </Tooltip>
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label={`Delete ${doc.title}`}
+                disabled={rowBusy}
+                onClick={() => meta.onRequestDelete(doc)}
+                className="size-9 rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive sm:size-8"
+              >
+                <Trash2 className="size-4" />
+              </Button>
+            }
+          />
+          <TooltipContent side="top">Delete source</TooltipContent>
+        </Tooltip>
+      </div>
+    );
+  },
+  meta: { cellClassName: "w-28", headerClassName: "w-28" },
+});
+
+const qaQuestionColumn = qaHelper.display({
+  id: "qa",
+  header: "Question",
+  cell: ({ row }) => {
+    const item = row.original;
+    return (
+      <div className="min-w-0">
+        <p
+          className={cn(
+            "text-sm font-medium break-words",
+            item.enabled ? "text-foreground" : "text-muted-foreground",
+          )}
+        >
+          {item.question}
+        </p>
+        <p
+          className={cn(
+            "mt-0.5 line-clamp-2 text-xs break-words whitespace-pre-wrap",
+            item.enabled ? "text-muted-foreground" : "text-muted-foreground/70",
+          )}
+          title={item.answer}
+        >
+          {item.answer}
+        </p>
+      </div>
+    );
+  },
+  meta: { cellClassName: "min-w-[240px]", headerClassName: "min-w-[240px]" },
+});
+
+const qaCategoryColumn = qaHelper.display({
+  id: "category",
+  header: "Category",
+  cell: ({ row }) => (
+    <span className="inline-flex rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium whitespace-nowrap text-muted-foreground">
+      {row.original.category}
+    </span>
+  ),
+  meta: { cellClassName: "w-24", headerClassName: "w-24" },
+});
+
+const qaEnabledColumn = qaHelper.display({
+  id: "enabled",
+  header: "Status",
+  cell: ({ row, table }) => {
+    const meta = table.options.meta;
+    if (!meta) return null;
+    const item = row.original;
+    if (!meta.canManage) {
+      return (
+        <span
+          className={cn(
+            "inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium whitespace-nowrap",
+            item.enabled ? "bg-success-muted text-[#0b6f6b]" : "bg-accent text-muted-foreground",
+          )}
+        >
+          {item.enabled ? "Enabled" : "Disabled"}
+        </span>
+      );
+    }
+    const toggling = meta.togglingQaId === item.id;
+    const qaBusy = meta.togglingQaId !== null;
+    return (
+      <div className="flex items-center gap-2" aria-busy={toggling || undefined}>
+        <Switch
+          aria-label={`${item.enabled ? "Disable" : "Enable"} Q&A: ${item.question}`}
+          checked={item.enabled}
+          disabled={qaBusy}
+          onCheckedChange={(checked) => meta.onToggle(item, checked)}
+        />
+        <span className="w-6 text-[11px] font-medium text-muted-foreground">
+          {item.enabled ? "On" : "Off"}
+        </span>
+        {toggling && (
+          <Loader2 className="size-3 animate-spin text-muted-foreground" aria-hidden="true" />
+        )}
+      </div>
+    );
+  },
+  meta: { cellClassName: "w-28", headerClassName: "w-28" },
+});
+
+const qaActionsColumn = qaHelper.display({
+  id: "actions",
+  header: () => <span className="sr-only">Actions</span>,
+  cell: ({ row, table }) => {
+    const meta = table.options.meta;
+    if (!meta?.canManage) return null;
+    const item = row.original;
+    const qaBusy = meta.togglingQaId !== null;
+    return (
+      <div className="flex items-center justify-end gap-0.5">
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label={`Edit Q&A: ${item.question}`}
+                disabled={qaBusy}
+                onClick={() => meta.onEdit(item)}
+                className="size-9 rounded-full text-muted-foreground hover:bg-accent hover:text-foreground sm:size-8"
+              >
+                <Pencil className="size-4" />
+              </Button>
+            }
+          />
+          <TooltipContent side="top">Edit Q&amp;A</TooltipContent>
+        </Tooltip>
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label={`Delete Q&A: ${item.question}`}
+                disabled={qaBusy}
+                onClick={() => meta.onRequestDelete(item)}
+                className="size-9 rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive sm:size-8"
+              >
+                <Trash2 className="size-4" />
+              </Button>
+            }
+          />
+          <TooltipContent side="top">Delete Q&amp;A</TooltipContent>
+        </Tooltip>
+      </div>
+    );
+  },
+  meta: { cellClassName: "w-20", headerClassName: "w-20" },
+});
+
 function KnowledgePage() {
   const initialData = Route.useLoaderData();
   const queryClient = useQueryClient();
@@ -220,7 +646,6 @@ function KnowledgePage() {
   const [sort, setSort] = useState<SortValue>("latest");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("ALL");
-  const [filtersOpen, setFiltersOpen] = useState(false);
   const [page, setPage] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
   const [tab, setTab] = useState<TabValue>("SOURCES");
@@ -284,26 +709,39 @@ function KnowledgePage() {
   const selectedDocs = data.documents.filter((doc) => selectedIds.has(doc.id));
   const syncableDocuments = data.documents.filter(canResyncSource);
   const normalizedSearch = search.trim().toLowerCase();
-  const matching = data.documents
-    .filter((doc) => {
-      if (statusFilter !== "ALL" && doc.status !== statusFilter) return false;
-      if (!typeMatchesFilter(doc.sourceType, typeFilter)) return false;
-      if (!normalizedSearch) return true;
-      return [doc.title, doc.sourceUrl ?? "", doc.status, doc.sourceType, doc.errorMessage ?? ""]
-        .join(" ")
-        .toLowerCase()
-        .includes(normalizedSearch);
-    })
-    .sort((a, b) => {
-      if (sort === "title") return a.title.localeCompare(b.title);
-      if (sort === "status") {
-        return a.status.localeCompare(b.status) || b.updatedAt.localeCompare(a.updatedAt);
-      }
-      return b.updatedAt.localeCompare(a.updatedAt);
-    });
+  const matching = useMemo(
+    () =>
+      data.documents
+        .filter((doc) => {
+          if (statusFilter !== "ALL" && doc.status !== statusFilter) return false;
+          if (!typeMatchesFilter(doc.sourceType, typeFilter)) return false;
+          if (!normalizedSearch) return true;
+          return [
+            doc.title,
+            doc.sourceUrl ?? "",
+            doc.status,
+            doc.sourceType,
+            doc.errorMessage ?? "",
+          ]
+            .join(" ")
+            .toLowerCase()
+            .includes(normalizedSearch);
+        })
+        .sort((a, b) => {
+          if (sort === "title") return a.title.localeCompare(b.title);
+          if (sort === "status") {
+            return a.status.localeCompare(b.status) || b.updatedAt.localeCompare(a.updatedAt);
+          }
+          return b.updatedAt.localeCompare(a.updatedAt);
+        }),
+    [data.documents, statusFilter, typeFilter, normalizedSearch, sort],
+  );
   const pageCount = Math.max(1, Math.ceil(matching.length / 20));
   const currentPage = Math.min(page, pageCount - 1);
-  const pageDocs = matching.slice(currentPage * 20, (currentPage + 1) * 20);
+  const pageDocs = useMemo(
+    () => matching.slice(currentPage * 20, (currentPage + 1) * 20),
+    [matching, currentPage],
+  );
   const pageAllSelected = pageDocs.length > 0 && pageDocs.every((doc) => selectedIds.has(doc.id));
   const activeFilterCount =
     (statusFilter !== "ALL" ? 1 : 0) + (typeFilter !== "ALL" ? 1 : 0) + (sort !== "latest" ? 1 : 0);
@@ -311,8 +749,17 @@ function KnowledgePage() {
     counts[doc.status] = (counts[doc.status] ?? 0) + 1;
     return counts;
   }, {});
+  const sourceStatusOptions = STATUS_FILTERS.map((option) => ({
+    value: option.value,
+    label: `${option.label} ${
+      option.value === "ALL" ? data.documents.length : (statusCounts[option.value] ?? 0)
+    }`,
+  }));
 
-  const qaCategories = [...new Set(data.qaPairs.map((item) => item.category))].sort();
+  const qaCategories = useMemo(
+    () => [...new Set(data.qaPairs.map((item) => item.category))].sort(),
+    [data.qaPairs],
+  );
   const effectiveQaCategory =
     qaCategoryFilter === "ALL" || qaCategories.includes(qaCategoryFilter)
       ? qaCategoryFilter
@@ -322,16 +769,90 @@ function KnowledgePage() {
     ...qaCategories.map((category) => ({ value: category, label: category })),
   ];
   const normalizedQaSearch = qaSearch.trim().toLowerCase();
-  const filteredQa = data.qaPairs.filter((item) => {
-    if (effectiveQaCategory !== "ALL" && item.category !== effectiveQaCategory) return false;
-    if (!normalizedQaSearch) return true;
-    return [item.question, item.answer, item.category]
-      .join(" ")
-      .toLowerCase()
-      .includes(normalizedQaSearch);
-  });
+  const filteredQa = useMemo(
+    () =>
+      data.qaPairs.filter((item) => {
+        if (effectiveQaCategory !== "ALL" && item.category !== effectiveQaCategory) return false;
+        if (!normalizedQaSearch) return true;
+        return [item.question, item.answer, item.category]
+          .join(" ")
+          .toLowerCase()
+          .includes(normalizedQaSearch);
+      }),
+    [data.qaPairs, effectiveQaCategory, normalizedQaSearch],
+  );
 
   const actionBusy = syncingId !== null || togglingSourceId !== null || bulkBusy !== null;
+  const sourceColumns = useMemo<
+    ColumnDef<typeof sourceTableFeatures, KnowledgeDocumentRow>[]
+  >(() => {
+    const columns: ColumnDef<typeof sourceTableFeatures, KnowledgeDocumentRow>[] = [];
+    if (data.canManage && selectionMode) columns.push(sourceSelectColumn);
+    columns.push(
+      sourceMainColumn,
+      sourceTypeColumn,
+      sourceStatusColumn,
+      sourceChunksColumn,
+      sourceUpdatedColumn,
+    );
+    if (data.canManage) columns.push(sourceActionsColumn);
+    return columns;
+  }, [data.canManage, selectionMode]);
+  const qaColumns = useMemo<ColumnDef<typeof qaTableFeatures, KnowledgeQaRow>[]>(() => {
+    const columns: ColumnDef<typeof qaTableFeatures, KnowledgeQaRow>[] = [
+      qaQuestionColumn,
+      qaCategoryColumn,
+      qaEnabledColumn,
+    ];
+    if (data.canManage) columns.push(qaActionsColumn);
+    return columns;
+  }, [data.canManage]);
+  const sourceMeta: SourceTableMeta = {
+    canManage: data.canManage,
+    selectedIds,
+    pageAllSelected,
+    pageCount,
+    actionBusy,
+    syncingId,
+    togglingSourceId,
+    onToggleSelected: (id) => toggleSelected(id),
+    onTogglePageSelection: togglePageSelection,
+    onOpenSource: (id) => setSelected(id),
+    onResync: (id) => void handleResync(id),
+    onToggleSource: (doc) => void handleToggleSource(doc),
+    onRequestDelete: (doc) =>
+      setPendingConfirm({
+        kind: "source",
+        id: doc.id,
+        title: "Remove this source?",
+        description: "Spark will stop using this source for answers.",
+      }),
+  };
+  const sourceTable = useTable({
+    features: sourceTableFeatures,
+    columns: sourceColumns,
+    data: pageDocs,
+    meta: sourceMeta,
+  });
+  const qaMeta: QaTableMeta = {
+    canManage: data.canManage,
+    togglingQaId,
+    onToggle: (item, enabled) => void handleToggleQa(item, enabled),
+    onEdit: (item) => startEditQa(item),
+    onRequestDelete: (item) =>
+      setPendingConfirm({
+        kind: "qa",
+        id: item.id,
+        title: "Delete this Q&A pair?",
+        description: "This question and answer will be removed from the knowledge base.",
+      }),
+  };
+  const qaTable = useTable({
+    features: qaTableFeatures,
+    columns: qaColumns,
+    data: filteredQa,
+    meta: qaMeta,
+  });
   const tabItems: { value: TabValue; label: string; count?: number }[] = [
     { value: "SOURCES", label: "Sources", count: data.totals.sources },
     { value: "QA", label: "Q&A", count: data.totals.qaPairs },
@@ -850,14 +1371,14 @@ function KnowledgePage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-8 sm:py-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
+    <div className="mx-auto max-w-5xl px-4 py-4 sm:px-6 sm:py-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2">
+          <h1 className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             Knowledge Base
           </h1>
           {!data.canManage && (
-            <span className="rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+            <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
               Read only
             </span>
           )}
@@ -871,7 +1392,8 @@ function KnowledgePage() {
         {data.canManage && (tab === "SOURCES" || tab === "QA") && (
           <Button
             type="button"
-            className="min-h-11 gap-2 rounded-full px-4 text-sm sm:min-h-9"
+            size="sm"
+            className="min-h-11 gap-1.5 rounded-full px-3.5 text-sm sm:min-h-8 sm:text-xs"
             onClick={openComposer}
           >
             <Plus className="size-4" />
@@ -880,7 +1402,7 @@ function KnowledgePage() {
         )}
       </div>
 
-      <div className="-mx-1 mt-5 flex items-center overflow-x-auto px-1">
+      <div className="-mx-1 mt-3 flex items-center overflow-x-auto px-1">
         <div
           role="tablist"
           aria-label="Knowledge views"
@@ -918,14 +1440,14 @@ function KnowledgePage() {
       {isError && (
         <div
           role="alert"
-          className="mt-4 flex items-center justify-between gap-3 rounded-xl bg-destructive/10 px-4 py-3 text-sm text-[#b23a33]"
+          className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-destructive/10 px-3 py-2 text-xs text-[#b23a33]"
         >
           <span>Could not refresh knowledge.</span>
           <Button
             type="button"
             variant="ghost"
             onClick={() => void refetch()}
-            className="min-h-11 rounded-full px-3 text-xs text-[#b23a33] hover:bg-destructive/10 sm:min-h-9"
+            className="min-h-11 rounded-full px-2.5 text-xs text-[#b23a33] hover:bg-destructive/10 sm:min-h-8"
           >
             Retry
           </Button>
@@ -938,18 +1460,18 @@ function KnowledgePage() {
         aria-labelledby={`knowledge-tab-${tab.toLowerCase()}`}
       >
         {tab === "SOURCES" && (
-          <section className="mt-4 space-y-2" aria-label="Sources">
+          <section className="mt-3 space-y-2" aria-label="Sources">
             {data.documents.length > 0 && (
-              <div className="space-y-2 pb-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <div className="relative w-full min-w-0 sm:flex-1 sm:basis-auto">
+              <>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <div className="relative min-w-[180px] flex-1 basis-52">
                     <Search
                       className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
                       aria-hidden="true"
                     />
                     <Input
                       type="search"
-                      className="h-11 min-h-11 w-full rounded-xl bg-muted pr-10 pl-9 text-base sm:h-10 sm:min-h-10 sm:text-sm"
+                      className="h-11 min-h-11 w-full rounded-xl bg-muted pr-10 pl-9 text-base sm:h-9 sm:min-h-9 sm:text-sm"
                       aria-label="Search sources"
                       placeholder="Search sources"
                       value={search}
@@ -973,184 +1495,158 @@ function KnowledgePage() {
                       </Tooltip>
                     )}
                   </div>
-                  <div className="flex flex-wrap items-center gap-1.5">
+                  <Select
+                    value={statusFilter}
+                    items={sourceStatusOptions}
+                    onValueChange={(next) => {
+                      if (typeof next === "string" && isStatusFilter(next)) {
+                        setStatusFilter(next);
+                        setPage(0);
+                        setSelectedIds(new Set());
+                      }
+                    }}
+                  >
+                    <SelectTrigger
+                      aria-label="Filter sources by status"
+                      className="h-11 w-auto min-w-[7rem] flex-1 rounded-xl border-0 bg-muted px-2.5 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=default]:h-11 sm:h-9 sm:w-32 sm:flex-none sm:text-xs sm:data-[size=default]:h-9"
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="rounded-xl bg-muted">
+                      {sourceStatusOptions.map((option) => (
+                        <SelectItem
+                          key={option.value}
+                          value={option.value}
+                          className="min-h-11 rounded-lg focus:bg-background sm:min-h-8"
+                        >
+                          {option.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Select
+                    value={typeFilter}
+                    items={TYPE_FILTERS}
+                    onValueChange={(next) => {
+                      if (typeof next === "string" && isTypeFilter(next)) {
+                        setTypeFilter(next);
+                        setPage(0);
+                        setSelectedIds(new Set());
+                      }
+                    }}
+                  >
+                    <SelectTrigger
+                      aria-label="Filter sources by type"
+                      className="h-11 w-auto min-w-[6rem] flex-1 rounded-xl border-0 bg-muted px-2.5 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=default]:h-11 sm:h-9 sm:w-28 sm:flex-none sm:text-xs sm:data-[size=default]:h-9"
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="rounded-xl bg-muted">
+                      {TYPE_FILTERS.map((option) => (
+                        <SelectItem
+                          key={option.value}
+                          value={option.value}
+                          className="min-h-11 rounded-lg focus:bg-background sm:min-h-8"
+                        >
+                          {option.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Select
+                    value={sort}
+                    items={SORT_OPTIONS}
+                    onValueChange={(next) => {
+                      if (typeof next === "string" && isSortValue(next)) {
+                        setSort(next);
+                        setPage(0);
+                      }
+                    }}
+                  >
+                    <SelectTrigger
+                      aria-label="Sort sources"
+                      className="h-11 w-auto min-w-[8rem] flex-1 rounded-xl border-0 bg-muted px-2.5 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=default]:h-11 sm:h-9 sm:w-36 sm:flex-none sm:text-xs sm:data-[size=default]:h-9"
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="rounded-xl bg-muted">
+                      {SORT_OPTIONS.map((option) => (
+                        <SelectItem
+                          key={option.value}
+                          value={option.value}
+                          className="min-h-11 rounded-lg focus:bg-background sm:min-h-8"
+                        >
+                          {option.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {activeFilterCount > 0 && (
                     <Button
                       type="button"
-                      variant="secondary"
-                      aria-expanded={filtersOpen}
-                      aria-controls="knowledge-source-filters"
-                      onClick={() => setFiltersOpen((open) => !open)}
-                      className={cn(
-                        "min-h-11 rounded-full px-3 text-xs font-medium sm:min-h-10",
-                        activeFilterCount > 0 && "bg-accent text-foreground",
-                      )}
+                      variant="ghost"
+                      onClick={resetSourceFilters}
+                      className="min-h-11 rounded-full px-2.5 text-xs font-medium sm:min-h-9"
                     >
-                      <Filter className="size-4" />
-                      Filters
-                      {activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
+                      Reset
                     </Button>
-                    {data.canManage && (
-                      <>
-                        <Tooltip>
-                          <TooltipTrigger
-                            render={
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                aria-label="Sync all sources"
-                                disabled={syncableDocuments.length === 0 || actionBusy}
-                                onClick={() => void handleSyncMany(data.documents)}
-                                className="min-h-11 rounded-full px-3 text-xs font-medium sm:min-h-10"
-                              >
-                                {bulkBusy === "sync" ? (
-                                  <Loader2 className="size-4 animate-spin" />
-                                ) : (
-                                  <RefreshCw className="size-4" />
-                                )}
-                                <span className="hidden sm:inline">Sync all</span>
-                              </Button>
-                            }
-                          />
-                          <TooltipContent side="bottom">Sync all sources</TooltipContent>
-                        </Tooltip>
-                        <Button
-                          type="button"
-                          variant={selectionMode ? "secondary" : "ghost"}
-                          aria-pressed={selectionMode}
-                          disabled={bulkBusy !== null}
-                          onClick={toggleSelectionMode}
-                          className="min-h-11 rounded-full px-3 text-xs font-medium sm:min-h-10"
-                        >
-                          {selectionMode ? "Done" : "Select"}
-                        </Button>
-                      </>
-                    )}
-                  </div>
+                  )}
+                  {data.canManage && (
+                    <>
+                      <Tooltip>
+                        <TooltipTrigger
+                          render={
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              aria-label="Sync all sources"
+                              disabled={syncableDocuments.length === 0 || actionBusy}
+                              onClick={() => void handleSyncMany(data.documents)}
+                              className="min-h-11 rounded-full px-2.5 text-xs font-medium sm:min-h-9"
+                            >
+                              {bulkBusy === "sync" ? (
+                                <Loader2 className="size-4 animate-spin" />
+                              ) : (
+                                <RefreshCw className="size-4" />
+                              )}
+                              <span className="hidden sm:inline">Sync all</span>
+                            </Button>
+                          }
+                        />
+                        <TooltipContent side="bottom">Sync all sources</TooltipContent>
+                      </Tooltip>
+                      <Button
+                        type="button"
+                        variant={selectionMode ? "secondary" : "ghost"}
+                        aria-pressed={selectionMode}
+                        disabled={bulkBusy !== null}
+                        onClick={toggleSelectionMode}
+                        className="min-h-11 rounded-full px-2.5 text-xs font-medium sm:min-h-9"
+                      >
+                        {selectionMode ? "Done" : "Select"}
+                      </Button>
+                    </>
+                  )}
                 </div>
 
                 {syncProgress && (
                   <output
                     aria-live="polite"
-                    className="flex items-center gap-2 text-xs text-muted-foreground"
+                    className="flex items-center gap-1.5 text-xs text-muted-foreground"
                   >
                     <Loader2 className="size-3.5 animate-spin" />
                     {syncProgress}
                   </output>
                 )}
 
-                {filtersOpen && (
-                  <div id="knowledge-source-filters" className="space-y-3 rounded-2xl bg-muted p-3">
-                    <div className="space-y-1.5">
-                      <p className="text-[11px] font-medium text-muted-foreground">Status</p>
-                      <div className="flex flex-wrap gap-1">
-                        {STATUS_FILTERS.map((option) => {
-                          const active = statusFilter === option.value;
-                          const count =
-                            option.value === "ALL"
-                              ? data.documents.length
-                              : (statusCounts[option.value] ?? 0);
-                          return (
-                            <button
-                              key={option.value}
-                              type="button"
-                              aria-pressed={active}
-                              onClick={() => {
-                                setStatusFilter(option.value);
-                                setPage(0);
-                                setSelectedIds(new Set());
-                              }}
-                              className={cn(
-                                PILL_OPTION_CLASS,
-                                active
-                                  ? "bg-background text-foreground"
-                                  : "text-muted-foreground hover:bg-accent hover:text-foreground",
-                              )}
-                            >
-                              {option.label} {count}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                    <div className="space-y-1.5">
-                      <p className="text-[11px] font-medium text-muted-foreground">Type</p>
-                      <div className="flex flex-wrap gap-1">
-                        {TYPE_FILTERS.map((option) => {
-                          const active = typeFilter === option.value;
-                          return (
-                            <button
-                              key={option.value}
-                              type="button"
-                              aria-pressed={active}
-                              onClick={() => {
-                                setTypeFilter(option.value);
-                                setPage(0);
-                                setSelectedIds(new Set());
-                              }}
-                              className={cn(
-                                PILL_OPTION_CLASS,
-                                active
-                                  ? "bg-background text-foreground"
-                                  : "text-muted-foreground hover:bg-accent hover:text-foreground",
-                              )}
-                            >
-                              {option.label}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                    <div className="space-y-1.5">
-                      <p className="text-[11px] font-medium text-muted-foreground">Sort</p>
-                      <div className="flex flex-wrap gap-1">
-                        {SORT_OPTIONS.map((option) => {
-                          const active = sort === option.value;
-                          return (
-                            <button
-                              key={option.value}
-                              type="button"
-                              aria-pressed={active}
-                              onClick={() => {
-                                setSort(option.value);
-                                setPage(0);
-                              }}
-                              className={cn(
-                                PILL_OPTION_CLASS,
-                                active
-                                  ? "bg-background text-foreground"
-                                  : "text-muted-foreground hover:bg-accent hover:text-foreground",
-                              )}
-                            >
-                              {option.label}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                    {activeFilterCount > 0 && (
-                      <div className="flex justify-end">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={resetSourceFilters}
-                          className="min-h-11 rounded-full px-3 text-xs font-medium sm:min-h-8"
-                        >
-                          Reset filters
-                        </Button>
-                      </div>
-                    )}
-                  </div>
-                )}
-
                 {data.canManage && selectionMode && (
-                  <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-muted px-3 py-2">
+                  <div className="flex flex-wrap items-center gap-1.5 rounded-xl bg-muted px-2.5 py-1.5">
                     <Button
                       type="button"
                       variant="ghost"
                       disabled={pageDocs.length === 0}
                       onClick={togglePageSelection}
-                      className="min-h-11 rounded-full px-3 text-xs font-medium sm:min-h-8"
+                      className="min-h-11 rounded-full px-2.5 text-xs font-medium sm:min-h-8"
                     >
                       {pageAllSelected
                         ? "Clear page"
@@ -1164,7 +1660,7 @@ function KnowledgePage() {
                     >
                       {selectedDocs.length} selected
                     </span>
-                    <div className="ml-auto flex flex-wrap items-center gap-1">
+                    <div className="ml-auto flex flex-wrap items-center gap-0.5">
                       <Button
                         type="button"
                         variant="ghost"
@@ -1174,7 +1670,7 @@ function KnowledgePage() {
                           !selectedDocs.some(canResyncSource)
                         }
                         onClick={() => void handleSyncMany(selectedDocs)}
-                        className="min-h-11 rounded-full px-3 text-xs font-medium sm:min-h-8"
+                        className="min-h-11 rounded-full px-2.5 text-xs font-medium sm:min-h-8"
                       >
                         Sync
                       </Button>
@@ -1183,7 +1679,7 @@ function KnowledgePage() {
                         variant="ghost"
                         disabled={selectedDocs.length === 0 || actionBusy}
                         onClick={() => void handleBulkSetEnabled(true)}
-                        className="min-h-11 rounded-full px-3 text-xs font-medium sm:min-h-8"
+                        className="min-h-11 rounded-full px-2.5 text-xs font-medium sm:min-h-8"
                       >
                         Enable
                       </Button>
@@ -1192,7 +1688,7 @@ function KnowledgePage() {
                         variant="ghost"
                         disabled={selectedDocs.length === 0 || actionBusy}
                         onClick={() => void handleBulkSetEnabled(false)}
-                        className="min-h-11 rounded-full px-3 text-xs font-medium sm:min-h-8"
+                        className="min-h-11 rounded-full px-2.5 text-xs font-medium sm:min-h-8"
                       >
                         Disable
                       </Button>
@@ -1210,14 +1706,14 @@ function KnowledgePage() {
                             } for answers.`,
                           })
                         }
-                        className="min-h-11 rounded-full px-3 text-xs font-medium text-[#b23a33] hover:bg-destructive/10 sm:min-h-8"
+                        className="min-h-11 rounded-full px-2.5 text-xs font-medium text-[#b23a33] hover:bg-destructive/10 sm:min-h-8"
                       >
                         Delete
                       </Button>
                     </div>
                   </div>
                 )}
-              </div>
+              </>
             )}
 
             {data.documents.length === 0 ? (
@@ -1226,7 +1722,7 @@ function KnowledgePage() {
                 icon={BookOpen}
                 title="No sources indexed."
                 titleAs="h2"
-                className="rounded-2xl bg-surface-subtle"
+                className="min-h-[180px] rounded-xl bg-muted"
               >
                 <Button
                   disabled={!data.canManage}
@@ -1244,7 +1740,7 @@ function KnowledgePage() {
                 icon={Search}
                 title="No matching sources."
                 titleAs="h2"
-                className="rounded-2xl bg-muted"
+                className="min-h-[120px] rounded-xl bg-muted"
               >
                 <Button
                   type="button"
@@ -1257,178 +1753,69 @@ function KnowledgePage() {
               </EmptyState>
             ) : (
               <>
-                <div className="space-y-0.5">
-                  {pageDocs.map((doc) => {
-                    const isUrl = doc.sourceType === "URL" || doc.sourceType === "SITEMAP";
-                    const staleProcessing =
-                      doc.status === "PROCESSING" && isProcessingClaimStale(doc.updatedAt);
-                    const showResync = canResyncSource(doc);
-                    const syncing = syncingId === doc.id;
-                    const toggling = togglingSourceId === doc.id;
-                    const rowBusy = actionBusy;
-                    return (
-                      <div
-                        key={doc.id}
-                        className="flex flex-col gap-2 rounded-xl bg-surface-subtle px-3 py-2.5 transition-[background-color] duration-150 ease-out hover:bg-accent sm:flex-row sm:items-center sm:justify-between"
-                      >
-                        <div className="flex min-w-0 items-start gap-2.5 sm:items-center">
-                          {data.canManage && selectionMode && (
-                            <div className="flex size-11 shrink-0 items-center justify-center sm:size-auto">
-                              <Checkbox
-                                checked={selectedIds.has(doc.id)}
-                                onCheckedChange={() => toggleSelected(doc.id)}
-                                aria-label={`Select ${doc.title}`}
-                                className="size-5 after:-inset-x-3 after:-inset-y-3"
-                              />
-                            </div>
-                          )}
-                          {isUrl ? (
-                            <Globe className="mt-0.5 size-4 shrink-0 text-muted-foreground sm:mt-0" />
-                          ) : (
-                            <FileText className="mt-0.5 size-4 shrink-0 text-muted-foreground sm:mt-0" />
-                          )}
-                          <div className="min-w-0">
-                            <button
-                              type="button"
-                              className="block min-h-11 max-w-full truncate rounded-lg text-left text-sm font-medium text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                              onClick={() => setSelected(doc.id)}
+                <div className="overflow-x-auto">
+                  <table
+                    className={cn(
+                      "w-full text-left text-sm",
+                      data.canManage ? "min-w-[680px]" : "min-w-[520px]",
+                    )}
+                  >
+                    <thead>
+                      {sourceTable.getHeaderGroups().map((group) => (
+                        <tr key={group.id} className="text-[11px] text-muted-foreground">
+                          {group.headers.map((header) => (
+                            <th
+                              key={header.id}
+                              scope="col"
+                              className={cn(
+                                "px-2 py-1.5 text-left font-medium",
+                                header.column.columnDef.meta?.headerClassName,
+                              )}
                             >
-                              {doc.title}
-                            </button>
-                            {doc.sourceUrl && (
-                              <p className="truncate text-xs text-muted-foreground">
-                                {doc.sourceUrl}
-                              </p>
-                            )}
-                            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-                              <span>{sourceTypeLabel(doc.sourceType)}</span>
-                              <span aria-hidden="true">·</span>
-                              <span>
-                                {doc.chunkCount} {doc.chunkCount === 1 ? "chunk" : "chunks"}
-                              </span>
-                              <span aria-hidden="true">·</span>
-                              <span>Updated {formatShortDate(doc.updatedAt)}</span>
-                              <span
+                              {header.isPlaceholder ? null : <FlexRender header={header} />}
+                            </th>
+                          ))}
+                        </tr>
+                      ))}
+                    </thead>
+                    <tbody>
+                      {sourceTable.getRowModel().rows.map((row) => {
+                        const doc = row.original;
+                        const rowBusy =
+                          syncingId === doc.id || togglingSourceId === doc.id || bulkBusy !== null;
+                        return (
+                          <tr
+                            key={row.id}
+                            aria-busy={rowBusy || undefined}
+                            className="transition-[background-color] duration-150 ease-out hover:bg-primary/[0.04]"
+                          >
+                            {row.getAllCells().map((cell) => (
+                              <td
+                                key={cell.id}
                                 className={cn(
-                                  "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium",
-                                  sourceStatusClass(doc.status, staleProcessing),
+                                  "px-2 py-2 align-middle",
+                                  cell.column.columnDef.meta?.cellClassName,
                                 )}
                               >
-                                {doc.status === "PROCESSING" && !staleProcessing && (
-                                  <Loader2 className="size-3 animate-spin" />
-                                )}
-                                {staleProcessing && <AlertTriangle className="size-3" />}
-                                {sourceStatusLabel(doc.status, staleProcessing)}
-                              </span>
-                            </div>
-                            {doc.errorMessage && (
-                              <p
-                                className={cn(
-                                  "mt-1 line-clamp-2 text-xs break-words",
-                                  doc.status === "FAILED"
-                                    ? "text-destructive"
-                                    : "text-muted-foreground",
-                                )}
-                              >
-                                {doc.errorMessage}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-
-                        {data.canManage && (
-                          <div className="flex shrink-0 items-center gap-1 self-end sm:self-auto">
-                            {showResync && (
-                              <Tooltip>
-                                <TooltipTrigger
-                                  render={
-                                    <Button
-                                      type="button"
-                                      variant="ghost"
-                                      size="icon"
-                                      aria-label={`Sync ${doc.title}`}
-                                      disabled={rowBusy}
-                                      onClick={() => void handleResync(doc.id)}
-                                      className="size-11 rounded-full text-muted-foreground hover:bg-accent hover:text-foreground sm:size-9"
-                                    >
-                                      <RefreshCw
-                                        className={cn("size-4", syncing && "animate-spin")}
-                                      />
-                                    </Button>
-                                  }
-                                />
-                                <TooltipContent side="top">
-                                  {doc.status === "FAILED" ? "Retry sync" : "Sync source"}
-                                </TooltipContent>
-                              </Tooltip>
-                            )}
-                            <Tooltip>
-                              <TooltipTrigger
-                                render={
-                                  <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="icon"
-                                    aria-label={`${doc.status === "DISABLED" ? "Enable" : "Disable"} ${doc.title}`}
-                                    disabled={rowBusy}
-                                    onClick={() => void handleToggleSource(doc)}
-                                    className="size-11 rounded-full text-muted-foreground hover:bg-accent hover:text-foreground sm:size-9"
-                                  >
-                                    {toggling ? (
-                                      <Loader2 className="size-4 animate-spin" />
-                                    ) : doc.status === "DISABLED" ? (
-                                      <Play className="size-4" />
-                                    ) : (
-                                      <Pause className="size-4" />
-                                    )}
-                                  </Button>
-                                }
-                              />
-                              <TooltipContent side="top">
-                                {doc.status === "DISABLED" ? "Enable source" : "Disable source"}
-                              </TooltipContent>
-                            </Tooltip>
-                            <Tooltip>
-                              <TooltipTrigger
-                                render={
-                                  <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="icon"
-                                    aria-label={`Delete ${doc.title}`}
-                                    disabled={rowBusy}
-                                    onClick={() =>
-                                      setPendingConfirm({
-                                        kind: "source",
-                                        id: doc.id,
-                                        title: "Remove this source?",
-                                        description:
-                                          "Spark will stop using this source for answers.",
-                                      })
-                                    }
-                                    className="size-11 rounded-full text-muted-foreground hover:bg-accent hover:text-destructive sm:size-9"
-                                  >
-                                    <Trash2 className="size-4" />
-                                  </Button>
-                                }
-                              />
-                              <TooltipContent side="top">Delete source</TooltipContent>
-                            </Tooltip>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
+                                <FlexRender cell={cell} />
+                              </td>
+                            ))}
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
                 </div>
+
                 {pageCount > 1 && (
-                  <div className="flex items-center justify-between gap-3 pt-2">
+                  <div className="flex items-center justify-between gap-2 pt-1">
                     <Button
                       type="button"
                       variant="ghost"
                       size="sm"
                       disabled={!currentPage}
                       onClick={() => setPage(currentPage - 1)}
-                      className="min-h-11 rounded-full px-3 text-xs font-medium sm:min-h-9"
+                      className="min-h-11 rounded-full px-2.5 text-xs font-medium sm:min-h-8"
                     >
                       <ChevronLeft className="size-4" />
                       Previous
@@ -1442,7 +1829,7 @@ function KnowledgePage() {
                       size="sm"
                       disabled={currentPage + 1 === pageCount}
                       onClick={() => setPage(currentPage + 1)}
-                      className="min-h-11 rounded-full px-3 text-xs font-medium sm:min-h-9"
+                      className="min-h-11 rounded-full px-2.5 text-xs font-medium sm:min-h-8"
                     >
                       Next
                       <ChevronRight className="size-4" />
@@ -1455,9 +1842,9 @@ function KnowledgePage() {
         )}
 
         {tab === "QA" && (
-          <section className="mt-4 space-y-2" aria-label="Q&A">
+          <section className="mt-3 space-y-2" aria-label="Q&A">
             {data.qaPairs.length > 0 && (
-              <div className="flex flex-col gap-2 pb-1 sm:flex-row sm:items-center">
+              <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center">
                 <div className="relative min-w-0 flex-1">
                   <Search
                     className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
@@ -1465,7 +1852,7 @@ function KnowledgePage() {
                   />
                   <Input
                     type="search"
-                    className="h-11 min-h-11 w-full rounded-xl bg-muted pr-10 pl-9 text-base sm:h-10 sm:min-h-10 sm:text-sm"
+                    className="h-11 min-h-11 w-full rounded-xl bg-muted pr-10 pl-9 text-base sm:h-9 sm:min-h-9 sm:text-sm"
                     aria-label="Search Q&A"
                     placeholder="Search Q&A"
                     value={qaSearch}
@@ -1499,7 +1886,7 @@ function KnowledgePage() {
                   >
                     <SelectTrigger
                       aria-label="Filter Q&A category"
-                      className="h-11 w-full min-w-0 rounded-xl border-0 bg-muted px-3 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=default]:h-11 sm:h-10 sm:w-48 sm:text-sm"
+                      className="h-11 w-full min-w-0 rounded-xl border-0 bg-muted px-2.5 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=default]:h-11 sm:h-9 sm:w-44 sm:text-xs sm:data-[size=default]:h-9"
                     >
                       <SelectValue />
                     </SelectTrigger>
@@ -1524,7 +1911,7 @@ function KnowledgePage() {
                 icon={BookOpen}
                 title="No Q&A pairs yet."
                 titleAs="h2"
-                className="rounded-2xl bg-surface-subtle"
+                className="min-h-[180px] rounded-xl bg-muted"
               >
                 <Button
                   disabled={!data.canManage}
@@ -1536,7 +1923,7 @@ function KnowledgePage() {
                   className="min-h-11 gap-2 rounded-full px-4 text-sm sm:min-h-9"
                 >
                   <Plus className="size-4" />
-                  Add Q&A
+                  Add Q&amp;A
                 </Button>
               </EmptyState>
             ) : filteredQa.length === 0 ? (
@@ -1545,7 +1932,7 @@ function KnowledgePage() {
                 icon={Search}
                 title="No matching Q&A."
                 titleAs="h2"
-                className="rounded-2xl bg-muted"
+                className="min-h-[120px] rounded-xl bg-muted"
               >
                 <Button
                   type="button"
@@ -1560,115 +1947,60 @@ function KnowledgePage() {
                 </Button>
               </EmptyState>
             ) : (
-              <div className="space-y-0.5">
-                {filteredQa.map((item) => {
-                  const toggling = togglingQaId === item.id;
-                  const qaBusy = togglingQaId !== null;
-                  return (
-                    <div
-                      key={item.id}
-                      aria-busy={toggling || undefined}
-                      className="flex flex-col gap-2 rounded-xl bg-surface-subtle px-3.5 py-3 transition-[background-color] duration-150 ease-out hover:bg-accent sm:flex-row sm:items-start sm:justify-between"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span
+              <div className="overflow-x-auto">
+                <table
+                  className={cn(
+                    "w-full text-left text-sm",
+                    data.canManage ? "min-w-[560px]" : "min-w-[440px]",
+                  )}
+                >
+                  <thead>
+                    {qaTable.getHeaderGroups().map((group) => (
+                      <tr key={group.id} className="text-[11px] text-muted-foreground">
+                        {group.headers.map((header) => (
+                          <th
+                            key={header.id}
+                            scope="col"
                             className={cn(
-                              "text-sm font-semibold break-words",
-                              item.enabled ? "text-foreground" : "text-muted-foreground",
+                              "px-2 py-1.5 text-left font-medium",
+                              header.column.columnDef.meta?.headerClassName,
                             )}
                           >
-                            {item.question}
-                          </span>
-                          <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
-                            {item.category}
-                          </span>
-                        </div>
-                        <p
-                          className={cn(
-                            "mt-1 text-sm break-words whitespace-pre-wrap",
-                            item.enabled ? "text-muted-foreground" : "text-muted-foreground/70",
-                          )}
-                        >
-                          {item.answer}
-                        </p>
-                      </div>
-
-                      {data.canManage && (
-                        <div className="flex shrink-0 items-center gap-1 self-end sm:self-auto">
-                          <div className="flex min-h-11 items-center gap-2 pr-1 sm:min-h-9">
-                            <Switch
-                              aria-label={`${item.enabled ? "Disable" : "Enable"} Q&A: ${item.question}`}
-                              checked={item.enabled}
-                              disabled={qaBusy}
-                              onCheckedChange={(checked) => void handleToggleQa(item, checked)}
-                            />
-                            <span className="w-6 text-xs font-medium text-muted-foreground">
-                              {item.enabled ? "On" : "Off"}
-                            </span>
-                            {toggling && (
-                              <Loader2
-                                className="size-3.5 animate-spin text-muted-foreground"
-                                aria-hidden="true"
-                              />
+                            {header.isPlaceholder ? null : <FlexRender header={header} />}
+                          </th>
+                        ))}
+                      </tr>
+                    ))}
+                  </thead>
+                  <tbody>
+                    {qaTable.getRowModel().rows.map((row) => (
+                      <tr
+                        key={row.id}
+                        aria-busy={togglingQaId === row.original.id || undefined}
+                        className="transition-[background-color] duration-150 ease-out hover:bg-primary/[0.04]"
+                      >
+                        {row.getAllCells().map((cell) => (
+                          <td
+                            key={cell.id}
+                            className={cn(
+                              "px-2 py-2 align-middle",
+                              cell.column.columnDef.meta?.cellClassName,
                             )}
-                          </div>
-                          <Tooltip>
-                            <TooltipTrigger
-                              render={
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="icon"
-                                  aria-label={`Edit Q&A: ${item.question}`}
-                                  disabled={qaBusy}
-                                  onClick={() => startEditQa(item)}
-                                  className="size-11 rounded-full text-muted-foreground hover:bg-accent hover:text-foreground sm:size-9"
-                                >
-                                  <Pencil className="size-4" />
-                                </Button>
-                              }
-                            />
-                            <TooltipContent side="top">Edit Q&amp;A</TooltipContent>
-                          </Tooltip>
-                          <Tooltip>
-                            <TooltipTrigger
-                              render={
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="icon"
-                                  aria-label={`Delete Q&A: ${item.question}`}
-                                  disabled={qaBusy}
-                                  onClick={() =>
-                                    setPendingConfirm({
-                                      kind: "qa",
-                                      id: item.id,
-                                      title: "Delete this Q&A pair?",
-                                      description:
-                                        "This question and answer will be removed from the knowledge base.",
-                                    })
-                                  }
-                                  className="size-11 rounded-full text-muted-foreground hover:bg-accent hover:text-destructive sm:size-9"
-                                >
-                                  <Trash2 className="size-4" />
-                                </Button>
-                              }
-                            />
-                            <TooltipContent side="top">Delete Q&amp;A</TooltipContent>
-                          </Tooltip>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
+                          >
+                            <FlexRender cell={cell} />
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             )}
           </section>
         )}
 
         {tab === "TEST" && (
-          <section className="mt-4 space-y-4" aria-label="Test retrieval">
+          <section className="mt-3 space-y-3" aria-label="Test retrieval">
             <form
               onSubmit={(event) => void handleTestSubmit(event)}
               className="flex flex-col gap-2 sm:flex-row"
@@ -1685,7 +2017,7 @@ function KnowledgePage() {
               <Button
                 type="submit"
                 disabled={testPending}
-                className="min-h-11 gap-2 rounded-full px-5 text-sm sm:min-h-10"
+                className="min-h-11 gap-2 rounded-full px-4 text-sm sm:min-h-9"
               >
                 {testPending ? (
                   <Loader2 className="size-4 animate-spin" />
@@ -1708,7 +2040,7 @@ function KnowledgePage() {
             {testPending ? (
               <output
                 aria-live="polite"
-                className="flex min-h-[140px] items-center justify-center gap-2 rounded-2xl bg-muted text-sm text-muted-foreground"
+                className="flex min-h-[120px] items-center justify-center gap-2 rounded-xl bg-muted text-xs text-muted-foreground"
               >
                 <Loader2 className="size-4 animate-spin" />
                 Searching sources…
@@ -1726,13 +2058,13 @@ function KnowledgePage() {
                     {" · "}
                     {testResult.latencyMs} ms
                   </p>
-                  <ol className="space-y-1.5">
+                  <ol className="space-y-1">
                     {testResult.matches.map((match, index) => {
                       const linkedDoc = data.documents.find((doc) => doc.id === match.documentId);
                       return (
                         <li
                           key={match.matchId || `${match.documentId}-${index}`}
-                          className="rounded-xl bg-surface-subtle px-3 py-3 transition-[background-color] duration-150 ease-out hover:bg-accent"
+                          className="rounded-lg px-2.5 py-2 transition-[background-color] duration-150 ease-out hover:bg-primary/[0.04]"
                         >
                           <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                             <span className="text-xs font-medium text-muted-foreground tabular-nums">
@@ -1794,7 +2126,7 @@ function KnowledgePage() {
                       ? "Add a source and wait for indexing, then test again."
                       : "Nothing in the knowledge base matched this question."
                   }
-                  className="rounded-2xl bg-muted"
+                  className="min-h-[120px] rounded-xl bg-muted"
                 />
               )
             ) : (
@@ -1803,16 +2135,22 @@ function KnowledgePage() {
                 icon={Search}
                 title="Ask a question to test retrieval."
                 titleAs="h2"
-                className="rounded-2xl bg-muted"
+                className="min-h-[120px] rounded-xl bg-muted"
               />
             )}
           </section>
         )}
 
         {data.canManage && tab === "SUGGESTIONS" && (
-          <section className="mt-4">
+          <section className="mt-3">
             {suggestions.isError ? (
-              <EmptyState mode="pane" isError title="Could not load suggestions." titleAs="h2">
+              <EmptyState
+                mode="pane"
+                isError
+                title="Could not load suggestions."
+                titleAs="h2"
+                className="min-h-[180px]"
+              >
                 <Button
                   type="button"
                   variant="secondary"
@@ -1827,7 +2165,7 @@ function KnowledgePage() {
             ) : (
               <output
                 aria-live="polite"
-                className="flex min-h-[200px] items-center justify-center rounded-2xl bg-muted text-sm text-muted-foreground"
+                className="flex min-h-[160px] items-center justify-center rounded-xl bg-muted text-xs text-muted-foreground"
               >
                 Loading suggestions…
               </output>

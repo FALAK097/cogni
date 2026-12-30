@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState, type MouseEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { createColumnHelper, tableFeatures, useTable } from "@tanstack/react-table";
 import { toast } from "sonner";
 
 import { ClientAvatar } from "@/components/brand/client-avatar";
@@ -26,7 +27,7 @@ import {
   formatLeadUrgency,
   formatRelativeTime,
 } from "@/features/leads/constants";
-import { exportLeads, listLeads } from "@/features/leads/server-fn";
+import { exportLeads, listLeads, type LeadRow } from "@/features/leads/server-fn";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_app/contacts")({
@@ -43,7 +44,38 @@ const urgencyFilterOptions = [
 ];
 
 const FILTER_TAB_CLASS =
-  "min-h-11 shrink-0 rounded-full px-3 text-sm font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50 sm:min-h-8 sm:text-xs";
+  "min-h-11 shrink-0 rounded-full px-2.5 text-sm font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50 sm:min-h-7 sm:text-xs";
+
+const ACTIVE_FILTER_TAB_CLASS =
+  "bg-primary font-semibold text-primary-foreground hover:bg-primary-hover hover:text-primary-foreground";
+
+const INACTIVE_FILTER_TAB_CLASS =
+  "text-muted-foreground hover:bg-primary/[0.04] hover:text-foreground";
+
+const features = tableFeatures({});
+const columnHelper = createColumnHelper<typeof features, LeadRow>();
+const EMPTY_LEADS: LeadRow[] = [];
+
+const COLUMN_HEAD_CLASS: Record<string, string> = {
+  contact: "px-3 py-2 font-medium",
+  phone: "w-[136px] px-3 py-2 font-medium",
+  serviceType: "w-[196px] px-3 py-2 font-medium",
+  leadStatus: "w-[112px] px-3 py-2 font-medium",
+  source: "w-[100px] px-3 py-2 font-medium",
+  updatedAt: "w-[108px] px-3 py-2 text-right font-medium",
+};
+
+const COLUMN_CELL_CLASS: Record<string, string> = {
+  contact: "max-w-[280px] px-3 py-2",
+  phone: "px-3 py-2",
+  serviceType: "max-w-[196px] px-3 py-2",
+  leadStatus: "px-3 py-2",
+  source: "px-3 py-2",
+  updatedAt: "px-3 py-2 text-right",
+};
+
+const TABLE_CELL_CLASS =
+  "transition-[background-color] duration-150 ease-out group-hover:bg-primary/[0.04] group-focus-within:bg-primary/[0.04] first:rounded-l-lg last:rounded-r-lg";
 
 function ContactsPage() {
   const initialData = Route.useLoaderData();
@@ -80,12 +112,97 @@ function ContactsPage() {
     placeholderData: (previous) => previous,
   });
 
-  const leads = data?.rows ?? [];
+  const leads = data?.rows ?? EMPTY_LEADS;
   const counts = data?.counts ?? {};
   const statuses = data?.statuses ?? [...LEAD_STATUSES];
   const total = data?.total ?? 0;
   const hasActiveSearch =
     searchInput.trim().length > 0 || statusFilter !== "ALL" || urgencyFilter !== "ALL";
+
+  const columns = useMemo(
+    () =>
+      columnHelper.columns([
+        columnHelper.display({
+          id: "contact",
+          header: "Contact",
+          cell: ({ row }) => {
+            const lead = row.original;
+            function handleOpen(event: MouseEvent<HTMLButtonElement>) {
+              event.stopPropagation();
+              setSelectedLeadId(lead.id);
+            }
+            return (
+              <button
+                type="button"
+                onClick={handleOpen}
+                className="flex min-h-10 max-w-full min-w-0 items-center gap-2.5 rounded-lg text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              >
+                <ClientAvatar
+                  seed={lead.email || lead.id}
+                  imageUrl={lead.avatarUrl}
+                  alt={lead.name}
+                  size={30}
+                  variant="profiles"
+                  shape="circle"
+                />
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-medium text-foreground">
+                    {lead.name}
+                  </span>
+                  {lead.email && (
+                    <span className="block truncate text-xs text-muted-foreground">
+                      {lead.email}
+                    </span>
+                  )}
+                </span>
+              </button>
+            );
+          },
+        }),
+        columnHelper.accessor("phone", {
+          header: "Phone",
+          cell: ({ row }) => (
+            <span className="text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+              {row.original.phone || "—"}
+            </span>
+          ),
+        }),
+        columnHelper.accessor("serviceType", {
+          header: "Service",
+          cell: ({ row }) => (
+            <div className="flex min-w-0 items-center gap-1.5">
+              <span className="min-w-0 truncate text-foreground">
+                {row.original.serviceType || "—"}
+              </span>
+              <LeadUrgencyPill urgency={row.original.urgency} className="shrink-0" />
+            </div>
+          ),
+        }),
+        columnHelper.accessor("leadStatus", {
+          header: "Status",
+          cell: ({ row }) => <LeadStatusPill status={row.original.leadStatus} />,
+        }),
+        columnHelper.accessor("source", {
+          header: "Source",
+          cell: ({ row }) => (
+            <span className="text-xs text-muted-foreground">
+              {formatLeadSource(row.original.source)}
+            </span>
+          ),
+        }),
+        columnHelper.accessor("updatedAt", {
+          header: "Activity",
+          cell: ({ row }) => (
+            <span className="text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+              {formatRelativeTime(row.original.updatedAt)}
+            </span>
+          ),
+        }),
+      ]),
+    [setSelectedLeadId],
+  );
+
+  const table = useTable({ features, columns, data: leads });
 
   function clearFilters() {
     setSearchInput("");
@@ -116,15 +233,12 @@ function ContactsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
+    <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2">
+          <h1 className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             Contacts
           </h1>
-          <span className="text-xs font-medium text-muted-foreground tabular-nums">
-            {total} {total === 1 ? "contact" : "contacts"}
-          </span>
           {isFetching && (
             <>
               <Loader2 className="size-3.5 animate-spin text-muted-foreground" aria-hidden="true" />
@@ -137,7 +251,7 @@ function ContactsPage() {
             type="button"
             variant="secondary"
             onClick={() => setImportOpen(true)}
-            className="min-h-11 gap-1.5 px-3.5 text-sm focus-visible:ring-ring sm:min-h-9 sm:text-xs"
+            className="min-h-11 gap-1.5 px-3 text-sm focus-visible:ring-ring sm:min-h-9 sm:px-3.5 sm:text-xs"
           >
             <Upload className="size-4" aria-hidden="true" />
             Import contacts
@@ -148,7 +262,7 @@ function ContactsPage() {
             disabled={exporting}
             aria-busy={exporting}
             onClick={() => void handleExport()}
-            className="min-h-11 gap-1.5 px-3.5 text-sm focus-visible:ring-ring sm:min-h-9 sm:text-xs"
+            className="min-h-11 gap-1.5 px-3 text-sm focus-visible:ring-ring sm:min-h-9 sm:px-3.5 sm:text-xs"
           >
             {exporting ? (
               <Loader2 className="size-4 animate-spin" />
@@ -160,7 +274,7 @@ function ContactsPage() {
         </div>
       </div>
 
-      <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:items-center">
+      <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
         <div className="relative min-w-0 flex-1">
           <Search
             className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
@@ -201,7 +315,7 @@ function ContactsPage() {
 
       <fieldset
         aria-label="Filter by status"
-        className="m-0 -mx-1 mt-3 flex min-w-0 items-center gap-1 overflow-x-auto border-0 p-0 sm:inline-flex"
+        className="m-0 mt-2 flex min-w-0 items-center gap-0.5 overflow-x-auto border-0 p-0 sm:inline-flex"
       >
         <Button
           type="button"
@@ -210,9 +324,7 @@ function ContactsPage() {
           aria-pressed={statusFilter === "ALL"}
           className={cn(
             FILTER_TAB_CLASS,
-            statusFilter === "ALL"
-              ? "bg-primary font-semibold text-primary-foreground hover:bg-primary-hover hover:text-primary-foreground"
-              : "text-muted-foreground hover:bg-muted hover:text-foreground",
+            statusFilter === "ALL" ? ACTIVE_FILTER_TAB_CLASS : INACTIVE_FILTER_TAB_CLASS,
           )}
         >
           All ({total})
@@ -226,9 +338,7 @@ function ContactsPage() {
             aria-pressed={statusFilter === status}
             className={cn(
               FILTER_TAB_CLASS,
-              statusFilter === status
-                ? "bg-primary font-semibold text-primary-foreground hover:bg-primary-hover hover:text-primary-foreground"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground",
+              statusFilter === status ? ACTIVE_FILTER_TAB_CLASS : INACTIVE_FILTER_TAB_CLASS,
             )}
           >
             {formatLeadStatus(status)} ({counts[status] ?? 0})
@@ -243,7 +353,7 @@ function ContactsPage() {
           icon={Users}
           title="Could not load contacts."
           titleAs="h2"
-          className="mt-4"
+          className="mt-3"
         >
           <Button
             type="button"
@@ -260,7 +370,7 @@ function ContactsPage() {
           icon={Users}
           title={hasActiveSearch ? "No matching contacts." : "No contacts yet."}
           titleAs="h2"
-          className="mt-4"
+          className="mt-3"
         >
           {hasActiveSearch ? (
             <Button
@@ -283,141 +393,41 @@ function ContactsPage() {
           )}
         </EmptyState>
       ) : (
-        <>
-          <div className="mt-4 hidden md:block">
-            <table className="w-full text-left text-sm">
-              <caption className="sr-only">Contacts</caption>
-              <thead>
-                <tr className="text-xs font-medium text-muted-foreground">
-                  <th scope="col" className="px-3 py-2 font-medium">
-                    Contact
-                  </th>
-                  <th scope="col" className="w-32 px-3 py-2 font-medium">
-                    Phone
-                  </th>
-                  <th scope="col" className="w-40 px-3 py-2 font-medium">
-                    Service
-                  </th>
-                  <th scope="col" className="w-28 px-3 py-2 font-medium">
-                    Status
-                  </th>
-                  <th scope="col" className="w-20 px-3 py-2 font-medium">
-                    Source
-                  </th>
-                  <th scope="col" className="w-28 px-3 py-2 text-right font-medium">
-                    Activity
-                  </th>
+        <div className="mt-3 -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+          <table className="w-full min-w-[740px] text-left text-sm">
+            <caption className="sr-only">Contacts</caption>
+            <thead>
+              {table.getHeaderGroups().map((headerGroup) => (
+                <tr key={headerGroup.id} className="text-xs font-medium text-muted-foreground">
+                  {headerGroup.headers.map((header) => (
+                    <th key={header.id} scope="col" className={COLUMN_HEAD_CLASS[header.column.id]}>
+                      {header.isPlaceholder ? null : <table.FlexRender header={header} />}
+                    </th>
+                  ))}
                 </tr>
-              </thead>
-              <tbody>
-                {leads.map((lead) => (
-                  <tr
-                    key={lead.id}
-                    onClick={() => setSelectedLeadId(lead.id)}
-                    className="cursor-pointer transition-[background-color] duration-150 ease-out hover:bg-muted focus-within:bg-muted [&>td:first-child]:rounded-l-lg [&>td:last-child]:rounded-r-lg"
-                  >
-                    <td className="px-3 py-2.5">
-                      <button
-                        type="button"
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          setSelectedLeadId(lead.id);
-                        }}
-                        className="flex min-h-10 min-w-0 items-center gap-3 rounded-lg text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                      >
-                        <ClientAvatar
-                          seed={lead.email || lead.id}
-                          imageUrl={lead.avatarUrl}
-                          alt={lead.name}
-                          size={32}
-                          variant="profiles"
-                          shape="circle"
-                        />
-                        <span className="min-w-0">
-                          <span className="block truncate font-medium text-foreground">
-                            {lead.name}
-                          </span>
-                          {lead.email && (
-                            <span className="block truncate text-xs text-muted-foreground">
-                              {lead.email}
-                            </span>
-                          )}
-                        </span>
-                      </button>
+              ))}
+            </thead>
+            <tbody>
+              {table.getRowModel().rows.map((row) => (
+                <tr
+                  key={row.id}
+                  onClick={() => setSelectedLeadId(row.original.id)}
+                  className="group cursor-pointer"
+                >
+                  {row.getAllCells().map((cell) => (
+                    // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- cell content is rendered by the table adapter
+                    <td
+                      key={cell.id}
+                      className={cn(COLUMN_CELL_CLASS[cell.column.id], TABLE_CELL_CLASS)}
+                    >
+                      <table.FlexRender cell={cell} />
                     </td>
-                    <td className="px-3 py-2.5">
-                      <span className="text-xs text-muted-foreground tabular-nums">
-                        {lead.phone || "—"}
-                      </span>
-                    </td>
-                    <td className="px-3 py-2.5">
-                      <div className="flex items-center gap-1.5">
-                        <span className="max-w-full truncate text-foreground">
-                          {lead.serviceType || "—"}
-                        </span>
-                        <LeadUrgencyPill urgency={lead.urgency} />
-                      </div>
-                    </td>
-                    <td className="px-3 py-2.5">
-                      <LeadStatusPill status={lead.leadStatus} />
-                    </td>
-                    <td className="px-3 py-2.5">
-                      <span className="text-xs text-muted-foreground">
-                        {formatLeadSource(lead.source)}
-                      </span>
-                    </td>
-                    <td className="px-3 py-2.5 text-right">
-                      <span className="text-xs text-muted-foreground tabular-nums">
-                        {formatRelativeTime(lead.updatedAt)}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <div className="mt-3 space-y-0.5 md:hidden">
-            {leads.map((lead) => (
-              <button
-                key={lead.id}
-                type="button"
-                onClick={() => setSelectedLeadId(lead.id)}
-                className="flex min-h-11 w-full flex-col gap-1.5 rounded-xl px-2.5 py-2.5 text-left transition-[background-color,transform] duration-150 ease-out hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:scale-[0.99]"
-              >
-                <span className="flex items-center justify-between gap-3">
-                  <span className="flex min-w-0 items-center gap-3">
-                    <ClientAvatar
-                      seed={lead.email || lead.id}
-                      imageUrl={lead.avatarUrl}
-                      alt={lead.name}
-                      size={34}
-                      variant="profiles"
-                      shape="circle"
-                    />
-                    <span className="min-w-0">
-                      <span className="block truncate text-sm font-semibold text-foreground">
-                        {lead.name}
-                      </span>
-                      {lead.email && (
-                        <span className="block truncate text-xs text-muted-foreground">
-                          {lead.email}
-                        </span>
-                      )}
-                    </span>
-                  </span>
-                  <LeadStatusPill status={lead.leadStatus} className="shrink-0" />
-                </span>
-                <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground">
-                  {lead.phone && <span className="tabular-nums">{lead.phone}</span>}
-                  {lead.serviceType && <span className="text-foreground">{lead.serviceType}</span>}
-                  <LeadUrgencyPill urgency={lead.urgency} />
-                  <span className="ml-auto tabular-nums">{formatRelativeTime(lead.updatedAt)}</span>
-                </span>
-              </button>
-            ))}
-          </div>
-        </>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
 
       <LeadDetailSheet contactId={selectedLeadId} onClose={() => setSelectedLeadId(null)} />

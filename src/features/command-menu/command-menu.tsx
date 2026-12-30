@@ -4,7 +4,6 @@ import { useNavigate } from "@tanstack/react-router";
 import {
   BarChart3,
   BookOpen,
-  Bot,
   Clock,
   Inbox,
   Mail,
@@ -12,6 +11,7 @@ import {
   Plug,
   Search,
   Settings,
+  Sparkles,
   User,
   Users,
   type Hugeicon,
@@ -82,9 +82,9 @@ const NAV_ITEMS: Array<{
   },
   {
     id: "nav-agent",
-    label: "Widget",
+    label: "Spark",
     keywords: "spark cogni bot widget assistant",
-    icon: Bot,
+    icon: Sparkles,
     to: "/agent",
   },
   {
@@ -96,7 +96,7 @@ const NAV_ITEMS: Array<{
   },
   {
     id: "nav-insights",
-    label: "Dashboard",
+    label: "Insights",
     keywords: "analytics charts reports",
     icon: BarChart3,
     to: "/insights",

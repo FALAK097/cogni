@@ -348,7 +348,7 @@ export function PlaygroundPanel({
                   : "text-muted-foreground hover:bg-transparent hover:text-foreground",
               )}
             >
-              {mode ? "Widget" : "Chat"}
+              {mode ? "Spark" : "Chat"}
             </Button>
           ))}
         </fieldset>

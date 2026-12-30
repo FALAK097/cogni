@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
 
 import { ClientAvatar } from "@/components/brand/client-avatar";
@@ -19,7 +18,6 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { promoteWorkspaceStatus } from "@/features/workspaces/server/workspace-lifecycle";
 import {
   getAgentStudioData,
   publishAgent,
@@ -46,7 +44,6 @@ import {
 } from "@/features/agent/components/sections";
 import { PlaygroundPanel } from "@/features/agent/components/playground-panel";
 import { EmbedPanel } from "@/features/agent/components/embed-panel";
-import { SetupStrip } from "@/features/agent/components/setup-strip";
 import { normalizeHostname } from "@/features/widget/domain";
 import { cn } from "@/lib/utils";
 
@@ -106,7 +103,7 @@ function SectionNav({
 
   if (!vertical) {
     return (
-      <nav aria-label="Widget sections" className={cn("mb-5 lg:hidden", className)}>
+      <nav aria-label="Spark sections" className={cn("mb-5 lg:hidden", className)}>
         <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
           <ul className="flex w-max gap-1 rounded-xl bg-muted p-1">{buttons}</ul>
         </div>
@@ -115,7 +112,7 @@ function SectionNav({
   }
 
   return (
-    <nav aria-label="Widget sections" className={cn("min-w-0", className)}>
+    <nav aria-label="Spark sections" className={cn("min-w-0", className)}>
       <ul className="sticky top-[88px] space-y-1">{buttons}</ul>
     </nav>
   );
@@ -123,7 +120,6 @@ function SectionNav({
 
 export function AgentStudioPage({ initialData }: { initialData: AgentStudioData }) {
   const queryClient = useQueryClient();
-  const router = useRouter();
   const queryKey = ["agent", "studio", initialData.workspace.id] as const;
 
   const { data } = useQuery({
@@ -139,7 +135,6 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
   const [domainDraft, setDomainDraft] = useState("");
   const [publishOpen, setPublishOpen] = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);
-  const [isGoingLive, setIsGoingLive] = useState(false);
   const [activeSection, setActiveSection] = useState<SectionKey>("general");
   const [smallView, setSmallView] = useState<StudioView>("settings");
 
@@ -282,24 +277,6 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
     }
   }
 
-  async function handleGoLive() {
-    if (!canManage || isGoingLive) return;
-    setIsGoingLive(true);
-    try {
-      await promoteWorkspaceStatus({ data: { workspaceId: workspace.id, status: "LIVE" } });
-      queryClient.setQueryData<AgentStudioData>(queryKey, (prev) =>
-        prev ? { ...prev, isLive: true, workspace: { ...prev.workspace, status: "LIVE" } } : prev,
-      );
-      await queryClient.invalidateQueries({ queryKey });
-      await router.invalidate();
-      toast.success("Workspace activated.");
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not activate workspace.");
-    } finally {
-      setIsGoingLive(false);
-    }
-  }
-
   function handleAddDomain() {
     const normalized = normalizeHostname(domainDraft);
     if (!normalized) {
@@ -319,11 +296,6 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
       ...prev,
       authorizedDomains: prev.authorizedDomains.filter((item) => item !== domain),
     }));
-  }
-
-  function openInstall() {
-    setActiveSection("install");
-    setSmallView("settings");
   }
 
   const statusLabel =
@@ -346,7 +318,7 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
-                  Widget
+                  Spark
                 </h1>
                 <span
                   className={cn(
@@ -428,22 +400,6 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
           </div>
         </div>
       </header>
-
-      <SetupStrip
-        readySourceCount={data.readySourceCount}
-        published={Boolean(publication.current)}
-        publishedVersion={publication.current?.version ?? null}
-        hasUnpublishedChanges={publication.hasUnpublishedChanges}
-        hasEmbedDomain={data.hasEmbedDomain}
-        isLive={data.isLive}
-        canPublish={canManage}
-        publishing={busy}
-        onPublish={() => setPublishOpen(true)}
-        canGoLive={canManage}
-        goingLive={isGoingLive}
-        onGoLive={() => void handleGoLive()}
-        onOpenDomains={openInstall}
-      />
 
       <div className="mt-4 xl:hidden">
         <fieldset

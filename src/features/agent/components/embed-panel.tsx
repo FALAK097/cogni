@@ -68,7 +68,7 @@ export function EmbedPanel({
   const statusText = !currentVersion
     ? "Not published"
     : !enabled
-      ? "Widget disabled"
+      ? "Spark disabled"
       : !domainsCount
         ? "Add an authorized domain"
         : status.isError

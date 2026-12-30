@@ -1,20 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import {
-  listIntegrations,
-  listToolPolicies,
-  listWebhooks,
-} from "@/features/integrations/actions/server-fn";
+import { listIntegrations, listToolPolicies } from "@/features/integrations/actions/server-fn";
 import { IntegrationsPage } from "@/features/integrations/components/integrations-page";
 
 export const Route = createFileRoute("/_app/integrations")({
   loader: async () => {
-    const [overview, webhooks, toolPolicies] = await Promise.all([
-      listIntegrations(),
-      listWebhooks(),
-      listToolPolicies(),
-    ]);
-    return { overview, webhooks, toolPolicies };
+    const [overview, toolPolicies] = await Promise.all([listIntegrations(), listToolPolicies()]);
+    return { overview, toolPolicies };
   },
   component: IntegrationsRoute,
 });
@@ -24,7 +16,6 @@ function IntegrationsRoute() {
   return (
     <IntegrationsPage
       initialOverview={initialData.overview}
-      initialWebhooks={initialData.webhooks}
       initialToolPolicies={initialData.toolPolicies}
     />
   );

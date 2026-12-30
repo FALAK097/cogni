@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { and, asc, desc, eq, gt, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, isNull, or, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { upsertWorkspaceInvite } from "@/features/workspaces/server/members";
@@ -14,6 +14,7 @@ import { TRADE_VERTICALS, type TradeVertical } from "@/lib/brand";
 import { buildAppUrl } from "@/lib/email/layout";
 import { sendWorkspaceInviteEmail } from "@/lib/email/lifecycle";
 import {
+  domainEvent,
   user,
   workspace as workspaceTable,
   workspaceInvite,
@@ -68,6 +69,21 @@ export type WorkspaceSettingsData = {
   canManage: boolean;
   membershipId: string;
   currentUserId: string;
+};
+
+export type AuditEventRow = {
+  id: string;
+  type: string;
+  entityId: string | null;
+  payload: string;
+  createdAt: string;
+};
+
+export type AuditEventsResult = {
+  events: AuditEventRow[];
+  total: number;
+  hasMore: boolean;
+  types: string[];
 };
 
 function parseServiceAreas(raw: string): string[] {
@@ -476,6 +492,79 @@ export const changeMemberRole = createServerFn({ method: "POST" })
     if (!updated) throw new Error("Could not update member role.");
 
     return { ok: true };
+  });
+
+export const listAuditEvents = createServerFn({ method: "GET" })
+  .validator(
+    z.object({
+      search: z.string().trim().max(200).optional(),
+      type: z.string().trim().max(160).optional(),
+      limit: z.number().int().min(1).max(100).optional(),
+      offset: z.number().int().min(0).optional(),
+    }),
+  )
+  .handler(async ({ data }): Promise<AuditEventsResult> => {
+    const ctx = await requireDashboardContext();
+    const { db, workspace } = ctx;
+    const limit = data.limit ?? 25;
+    const offset = data.offset ?? 0;
+
+    const conditions = [eq(domainEvent.workspaceId, workspace.id)];
+    if (data.type) {
+      conditions.push(eq(domainEvent.type, data.type));
+    }
+    const needle = data.search?.trim().toLowerCase() ?? "";
+    if (needle) {
+      conditions.push(
+        or(
+          sql`instr(lower(${domainEvent.type}), ${needle}) > 0`,
+          sql`instr(lower(coalesce(${domainEvent.entityId}, '')), ${needle}) > 0`,
+          sql`instr(lower(${domainEvent.payload}), ${needle}) > 0`,
+        )!,
+      );
+    }
+    const where = and(...conditions);
+
+    const [rows, countRows, typeRows] = await Promise.all([
+      db
+        .select({
+          id: domainEvent.id,
+          type: domainEvent.type,
+          entityId: domainEvent.entityId,
+          payload: domainEvent.payload,
+          createdAt: domainEvent.createdAt,
+        })
+        .from(domainEvent)
+        .where(where)
+        .orderBy(desc(domainEvent.createdAt), desc(domainEvent.id))
+        .limit(limit)
+        .offset(offset),
+      db
+        .select({ count: sql<number>`count(*)` })
+        .from(domainEvent)
+        .where(where),
+      db
+        .selectDistinct({ type: domainEvent.type })
+        .from(domainEvent)
+        .where(eq(domainEvent.workspaceId, workspace.id))
+        .orderBy(asc(domainEvent.type)),
+    ]);
+
+    const total = Number(countRows[0]?.count ?? 0);
+    const events: AuditEventRow[] = rows.map((row) => ({
+      id: row.id,
+      type: row.type,
+      entityId: row.entityId ?? null,
+      payload: row.payload ?? "{}",
+      createdAt: row.createdAt,
+    }));
+
+    return {
+      events,
+      total,
+      hasMore: offset + rows.length < total,
+      types: typeRows.map((row) => row.type),
+    };
   });
 
 export const removeMember = createServerFn({ method: "POST" })
