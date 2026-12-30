@@ -552,14 +552,28 @@ export function OnboardingWizard({
     setPublishError(null);
     setPublishStage("prepare");
 
-    const trimmedName = displayName.trim();
-    const trimmedWelcome = welcomeMessage.trim();
-    const cleanedPrompts = starterPrompts
-      .map((prompt) => prompt.trim())
-      .filter((prompt) => prompt.length > 0)
-      .slice(0, 4);
-
     try {
+      await switchActiveWorkspace({ data: { workspaceId } });
+      let data = await getAgentStudioData();
+
+      const trimmedName = displayName.trim() || data.widget.displayName.trim();
+      const trimmedWelcome = welcomeMessage.trim() || data.widget.welcomeMessage.trim();
+      const localPrompts = starterPrompts
+        .map((prompt) => prompt.trim())
+        .filter((prompt) => prompt.length > 0)
+        .slice(0, 4);
+      const existingPrompts = (
+        data.widget.starterPrompts.length > 0 ? data.widget.starterPrompts : data.widget.suggestions
+      )
+        .map((prompt) => prompt.trim())
+        .filter((prompt) => prompt.length > 0)
+        .slice(0, 4);
+      const cleanedPrompts = starterPromptsTouchedRef.current
+        ? localPrompts
+        : localPrompts.length > 0
+          ? localPrompts
+          : existingPrompts;
+
       if (!trimmedName) throw new Error("Spark name is required.");
       if (trimmedName.length > 60) throw new Error("Spark name must be 60 characters or fewer.");
       if (!trimmedWelcome) throw new Error("Welcome message is required.");
@@ -569,9 +583,6 @@ export function OnboardingWizard({
       if (cleanedPrompts.some((prompt) => prompt.length > 120)) {
         throw new Error("Starter prompts must be 120 characters or fewer.");
       }
-
-      await switchActiveWorkspace({ data: { workspaceId } });
-      let data = await getAgentStudioData();
 
       const changedFields: AgentSettingsFieldKey[] = [];
       if (trimmedName !== data.widget.displayName) changedFields.push("displayName");
