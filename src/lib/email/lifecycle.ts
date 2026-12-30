@@ -186,6 +186,7 @@ export async function sendOnboardingCompleteEmails(
   ]);
   const { subject, html, text } = renderOnboardingCompleteEmail({
     workspaceName,
+    workspaceId,
     pagesCrawled: progress.pagesCrawled,
     chunksIndexed: progress.chunksIndexed,
     qaPairsCreated: progress.qaPairsCreated,

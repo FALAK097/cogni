@@ -12,28 +12,21 @@ const AUTH_SUBJECTS: Record<AuthEmailType, string> = {
 };
 
 const AUTH_HEADLINES: Record<AuthEmailType, string> = {
-  "email-verification": "Verify your email address",
+  "email-verification": "Verify your email",
   "forget-password": "Reset your password",
   "sign-in": "Sign in to Cogni",
   "change-email": "Confirm your new email",
 };
 
 const AUTH_INTROS: Record<AuthEmailType, string> = {
-  "email-verification":
-    "Enter this code to verify your email and finish creating your Cogni account.",
-  "forget-password": "Enter this code to choose a new password for your Cogni account.",
+  "email-verification": "Enter this code to finish creating your Cogni account.",
+  "forget-password": "Enter this code to set a new password for your Cogni account.",
   "sign-in": "Enter this code to sign in to your Cogni account.",
-  "change-email": "Enter this code to confirm your new email address for Cogni.",
+  "change-email": "Enter this code to confirm your new email address.",
 };
 
 function p(text: string): string {
   return `<p style="margin:0 0 12px;">${text}</p>`;
-}
-
-function listHtml(items: string[]): string {
-  return `<ul style="margin:0;padding-left:20px;color:#121a36;font-size:14px;line-height:1.7;">${items
-    .map((item) => `<li style="margin:0 0 6px;">${item}</li>`)
-    .join("")}</ul>`;
 }
 
 export function renderAuthOtpEmail(type: AuthEmailType, otp: string) {
@@ -41,13 +34,13 @@ export function renderAuthOtpEmail(type: AuthEmailType, otp: string) {
   const safeOtp = escapeEmailHtml(otp);
   const { html, text } = renderBrandedEmail({
     subject,
-    preheader: `Your Cogni code is ${otp}. It expires in ${OTP_EXPIRY_MINUTES} minutes.`,
+    preheader: `Your Cogni code is ${otp}.`,
     headline: AUTH_HEADLINES[type],
     bodyHtml: p(escapeEmailHtml(AUTH_INTROS[type])),
     bodyText: AUTH_INTROS[type],
-    calloutHtml: `<div style="text-align:center;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:32px;line-height:1.2;font-weight:600;letter-spacing:10px;color:#121a36;padding-left:10px;">${safeOtp}</div>`,
-    calloutText: `    ${otp}`,
-    secondaryNote: `This code expires in ${OTP_EXPIRY_MINUTES} minutes. Never share it with anyone. If you didn't request it, you can safely ignore this email.`,
+    calloutHtml: `<div style="font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:30px;line-height:1.2;font-weight:600;letter-spacing:8px;color:#121a36;">${safeOtp}</div>`,
+    calloutText: `Code: ${otp}`,
+    secondaryNote: `Expires in ${OTP_EXPIRY_MINUTES} minutes. If you didn't request this, you can ignore this email.`,
     category: "transactional",
   });
   return { subject, html, text };
@@ -59,28 +52,15 @@ export function renderWelcomeEmail(input: { name: string }) {
   const onboardingUrl = buildAppUrl("/onboarding?new=1");
   const { html, text } = renderBrandedEmail({
     subject,
-    preheader: "Turn your website into Spark, your AI support desk, in under a minute.",
-    headline: `Welcome to Cogni, ${safeName}`,
+    preheader: "Turn your website into Spark in under a minute.",
+    headline: "Welcome to Cogni",
     bodyHtml:
-      p("You're all set to build your AI support desk powered by Spark.") +
-      p("Here's how to launch in under a minute:"),
-    bodyText:
-      "You're all set to build your AI support desk powered by Spark.\n\nHere's how to launch in under a minute:",
-    calloutHtml: listHtml([
-      "<strong>Paste your website URL</strong> — Cogni extracts your services, hours, and brand.",
-      "<strong>Review Spark &amp; starter Q&amp;As</strong> — edit answers, tone, and escalation rules.",
-      "<strong>Embed one script tag</strong> — go live on your site with human handoff built in.",
-    ]),
-    calloutText: [
-      "1. Paste your website URL — Cogni extracts your services, hours, and brand.",
-      "2. Review Spark & starter Q&As — edit answers, tone, and escalation rules.",
-      "3. Embed one script tag — go live on your site with human handoff built in.",
-    ].join("\n"),
+      p(`Hi ${safeName},`) +
+      p(
+        "Your account is ready. Paste your website URL and Cogni will crawl your site, build Spark, and draft starter answers for you to review.",
+      ),
+    bodyText: `Hi ${input.name || "there"},\n\nYour account is ready. Paste your website URL and Cogni will crawl your site, build Spark, and draft starter answers for you to review.`,
     cta: { label: "Set up your workspace", url: onboardingUrl },
-    secondaryNote:
-      "Prefer to self-host? Cogni is MIT open source — grab the guide at " +
-      buildAppUrl("/guides/self-hosting-cogni") +
-      ".",
     category: "transactional",
   });
   return { subject, html, text };
@@ -93,7 +73,7 @@ export function renderWorkspaceInviteEmail(input: {
   inviteUrl: string;
   expiresAt: string;
 }) {
-  const roleLabel = input.role === "OWNER" ? "an Owner" : "a Member";
+  const roleLabel = input.role === "OWNER" ? "an owner" : "a member";
   const safeWorkspace = escapeEmailHtml(input.workspaceName);
   const safeInviter = escapeEmailHtml(input.inviterName);
   const expiryDate = new Date(input.expiresAt).toLocaleDateString("en-US", {
@@ -101,17 +81,17 @@ export function renderWorkspaceInviteEmail(input: {
     day: "numeric",
     year: "numeric",
   });
-  const subject = `You're invited to join ${input.workspaceName} on Cogni`;
+  const subject = `You're invited to ${input.workspaceName}`;
   const { html, text } = renderBrandedEmail({
     subject,
-    preheader: `${input.inviterName} invited you to ${input.workspaceName} on Cogni.`,
+    preheader: `${input.inviterName} invited you to ${input.workspaceName}.`,
     headline: `Join ${input.workspaceName}`,
     bodyHtml: p(
       `<strong>${safeInviter}</strong> invited you to join <strong>${safeWorkspace}</strong> as ${roleLabel} on Cogni.`,
     ),
     bodyText: `${input.inviterName} invited you to join ${input.workspaceName} as ${roleLabel} on Cogni.`,
     cta: { label: "Accept invitation", url: input.inviteUrl },
-    secondaryNote: `This invitation expires on ${expiryDate}. If you weren't expecting it, you can safely ignore this email.`,
+    secondaryNote: `Expires ${expiryDate}. If you weren't expecting this, ignore this email.`,
     category: "transactional",
   });
   return { subject, html, text };
@@ -126,17 +106,15 @@ export function renderInviteAcceptedEmail(input: {
   const settingsUrl = buildAppUrl("/settings?tab=members");
   const { html, text } = renderBrandedEmail({
     subject,
-    preheader: `${input.memberName} accepted your workspace invite.`,
-    headline: "New teammate joined",
+    preheader: `${input.memberName} accepted your invitation.`,
+    headline: "New teammate",
     bodyHtml: p(
       `<strong>${escapeEmailHtml(input.memberName)}</strong> (${escapeEmailHtml(
         input.memberEmail,
-      )}) accepted your invitation and joined <strong>${escapeEmailHtml(
-        input.workspaceName,
-      )}</strong>.`,
+      )}) joined <strong>${escapeEmailHtml(input.workspaceName)}</strong>.`,
     ),
-    bodyText: `${input.memberName} (${input.memberEmail}) accepted your invitation and joined ${input.workspaceName}.`,
-    cta: { label: "Manage team", url: settingsUrl },
+    bodyText: `${input.memberName} (${input.memberEmail}) joined ${input.workspaceName}.`,
+    cta: { label: "View team", url: settingsUrl },
     category: "transactional",
   });
   return { subject, html, text };
@@ -147,19 +125,16 @@ export function renderPasswordChangedEmail(input: { name: string }) {
   const signInUrl = buildAppUrl("/sign-in");
   const { html, text } = renderBrandedEmail({
     subject,
-    preheader: "Security confirmation for your Cogni account.",
+    preheader: "Security update for your Cogni account.",
     headline: "Password updated",
     bodyHtml: p(
       `Hi ${escapeEmailHtml(
         input.name.trim() || "there",
-      )}, the password for your Cogni account was just updated.`,
+      )}, the password for your Cogni account was changed.`,
     ),
-    bodyText: `Hi ${
-      input.name.trim() || "there"
-    }, the password for your Cogni account was just updated.`,
+    bodyText: `Hi ${input.name.trim() || "there"}, the password for your Cogni account was changed.`,
     cta: { label: "Sign in to Cogni", url: signInUrl },
-    secondaryNote:
-      "If you didn't make this change, reply to this email or contact hello@morrowoodstudio.dev right away.",
+    secondaryNote: "If you didn't make this change, reply to this email right away.",
     category: "transactional",
   });
   return { subject, html, text };
@@ -172,14 +147,16 @@ export function renderOnboardingEmail1(input: {
 }) {
   const safeName = escapeEmailHtml(input.name.trim() || "there");
   const subject = input.hasWorkspaceSite
-    ? "Review Spark's knowledge base before going live"
-    : "Train Spark on your website in 60 seconds";
+    ? "Fine-tune what Spark knows"
+    : "Turn your website into Spark";
   const targetUrl = input.hasWorkspaceSite
     ? buildAppUrl("/knowledge")
     : buildAppUrl("/onboarding?new=1");
   const { html, text } = renderBrandedEmail({
     subject,
-    preheader: "Crawl your site, add exact Q&As, and keep Spark grounded.",
+    preheader: input.hasWorkspaceSite
+      ? "Add exact Q&As for pricing, service areas, and emergency guidance."
+      : "Paste your website URL and Cogni builds Spark for you.",
     headline: input.hasWorkspaceSite
       ? "Fine-tune what Spark knows"
       : "Turn your website into Spark",
@@ -187,14 +164,16 @@ export function renderOnboardingEmail1(input: {
       p(`Hi ${safeName},`) +
       p(
         input.hasWorkspaceSite
-          ? "Your workspace is off to a great start. Adding exact Q&A pairs for pricing rules, service areas, and emergency guidance keeps every reply reliable."
-          : "Paste your public website URL and Cogni will crawl your pages, pull your services and hours, and draft Spark plus starter answers for review.",
+          ? "Add exact Q&A pairs for pricing, service areas, and emergency guidance to keep every reply accurate."
+          : "Paste your website URL and Cogni will crawl your pages, build Spark, and draft starter answers for review.",
       ),
-    bodyText: input.hasWorkspaceSite
-      ? `Hi ${input.name || "there"},\n\nAdd exact Q&A pairs for pricing rules, service areas, and emergency guidance to keep Spark reliable.`
-      : `Hi ${input.name || "there"},\n\nPaste your public website URL and Cogni will crawl your pages, pull your services and hours, and draft Spark plus starter answers for review.`,
+    bodyText: `Hi ${input.name || "there"},\n\n${
+      input.hasWorkspaceSite
+        ? "Add exact Q&A pairs for pricing, service areas, and emergency guidance to keep every reply accurate."
+        : "Paste your website URL and Cogni will crawl your pages, build Spark, and draft starter answers for review."
+    }`,
     cta: {
-      label: input.hasWorkspaceSite ? "Open Knowledge Base" : "Start website crawl",
+      label: input.hasWorkspaceSite ? "Open Knowledge Base" : "Start setup",
       url: targetUrl,
     },
     unsubscribeUrl: input.unsubscribeUrl,
@@ -205,27 +184,19 @@ export function renderOnboardingEmail1(input: {
 
 export function renderOnboardingEmail2(input: { name: string; unsubscribeUrl: string }) {
   const safeName = escapeEmailHtml(input.name.trim() || "there");
-  const subject = "Embed Spark and set up human handoff";
+  const subject = "Put Spark on your site";
   const agentUrl = buildAppUrl("/agent");
   const { html, text } = renderBrandedEmail({
     subject,
-    preheader: "Authorize your domain, publish your widget, and invite your team.",
+    preheader: "Authorize your domain, publish Spark, and set up human handoff.",
     headline: "Put Spark on your site",
     bodyHtml:
       p(`Hi ${safeName},`) +
-      p("Spark works best when visitors can reach it on your site and your team can step in fast."),
-    bodyText: `Hi ${input.name || "there"},\n\nSpark works best when visitors can reach it on your site and your team can step in fast.`,
-    calloutHtml: listHtml([
-      "<strong>Authorize your domain</strong> in Widget settings.",
-      "<strong>Publish your draft</strong> so visitors see your latest settings.",
-      "<strong>Set escalation keywords</strong> like &ldquo;human&rdquo; or &ldquo;emergency&rdquo; to hand threads into your shared inbox.",
-    ]),
-    calloutText: [
-      "1. Authorize your domain in Widget settings.",
-      "2. Publish your draft so visitors see your latest settings.",
-      '3. Set escalation keywords like "human" or "emergency" to hand threads into your shared inbox.',
-    ].join("\n"),
-    cta: { label: "Configure your widget", url: agentUrl },
+      p(
+        "Authorize your domain and publish Spark from Spark Studio. Add escalation keywords so visitors can reach your team when they ask for a human.",
+      ),
+    bodyText: `Hi ${input.name || "there"},\n\nAuthorize your domain and publish Spark from Spark Studio. Add escalation keywords so visitors can reach your team when they ask for a human.`,
+    cta: { label: "Open Spark Studio", url: agentUrl },
     unsubscribeUrl: input.unsubscribeUrl,
     category: "lifecycle",
   });
@@ -238,17 +209,15 @@ export function renderOnboardingEmail3(input: { name: string; unsubscribeUrl: st
   const integrationsUrl = buildAppUrl("/integrations");
   const { html, text } = renderBrandedEmail({
     subject,
-    preheader: "Link Slack, Gmail, Calendar, HubSpot and track unanswered questions.",
-    headline: "Automate follow-ups across your tools",
+    preheader: "Connect Slack, Gmail, Calendar, HubSpot, and more.",
+    headline: "Connect your tools",
     bodyHtml:
       p(`Hi ${safeName},`) +
       p(
-        "Connect apps like Slack, Gmail, Google Calendar, HubSpot, and WhatsApp in Integrations, and check Insights each week to turn unanswered questions into saved answers.",
+        "Connect Slack, Gmail, Google Calendar, HubSpot, and other tools from Integrations. Use Insights to turn unanswered questions into saved answers.",
       ),
-    bodyText: `Hi ${input.name || "there"},\n\nConnect apps like Slack, Gmail, Google Calendar, HubSpot, and WhatsApp in Integrations, and check Insights each week to turn unanswered questions into saved answers.`,
-    cta: { label: "Explore integrations", url: integrationsUrl },
-    secondaryNote:
-      "Have a question or want help tuning Spark? Just reply to this email — we read every message.",
+    bodyText: `Hi ${input.name || "there"},\n\nConnect Slack, Gmail, Google Calendar, HubSpot, and other tools from Integrations. Use Insights to turn unanswered questions into saved answers.`,
+    cta: { label: "Open Integrations", url: integrationsUrl },
     unsubscribeUrl: input.unsubscribeUrl,
     category: "lifecycle",
   });
@@ -260,32 +229,21 @@ export function renderWidgetInactive3dEmail(input: {
   workspaceName: string;
   unsubscribeUrl: string;
 }) {
-  const subject = `Your ${input.workspaceName} widget hasn't had its first conversation yet`;
+  const subject = `Your ${input.workspaceName} widget hasn't had its first conversation`;
   const agentUrl = buildAppUrl("/agent");
   const { html, text } = renderBrandedEmail({
     subject,
-    preheader: "A 3-step check to get Spark live on your website.",
+    preheader: "A quick check to get Spark live on your website.",
     headline: "Ready for your first conversation?",
     bodyHtml:
       p(`Hi ${escapeEmailHtml(input.name.trim() || "there")},`) +
       p(
-        `We noticed your widget for <strong>${escapeEmailHtml(
+        `Spark for <strong>${escapeEmailHtml(
           input.workspaceName,
-        )}</strong> was created 3 days ago, and no visitor conversations have come in yet.`,
-      ) +
-      p("Run through this quick checklist to go live:"),
-    bodyText: `Hi ${input.name || "there"},\n\nYour widget for ${input.workspaceName} was created 3 days ago and hasn't received its first conversation yet.`,
-    calloutHtml: listHtml([
-      "<strong>Authorize your domain</strong> (exact hostname or wildcard).",
-      "<strong>Click Publish</strong> in Widget settings so your draft is live.",
-      "<strong>Paste the script tag</strong> before your site's closing &lt;/body&gt; tag and send a test message.",
-    ]),
-    calloutText: [
-      "1. Authorize your domain (exact hostname or wildcard).",
-      "2. Click Publish in Widget settings so your draft is live.",
-      "3. Paste the script tag before your site's closing </body> tag and send a test message.",
-    ].join("\n"),
-    cta: { label: "Open Widget & embed snippet", url: agentUrl },
+        )}</strong> hasn't received a visitor message yet. Authorize your domain, publish Spark, and paste the embed snippet on your site.`,
+      ),
+    bodyText: `Hi ${input.name || "there"},\n\nSpark for ${input.workspaceName} hasn't received a visitor message yet. Authorize your domain, publish Spark, and paste the embed snippet on your site.`,
+    cta: { label: "Open Spark Studio", url: agentUrl },
     unsubscribeUrl: input.unsubscribeUrl,
     category: "lifecycle",
   });
@@ -299,24 +257,18 @@ export function renderWidgetInactive7dEmail(input: {
 }) {
   const subject = `Need a hand getting ${input.workspaceName} live?`;
   const agentUrl = buildAppUrl("/agent");
-  const guideUrl = buildAppUrl("/guides/ai-chatbot-for-local-business");
   const { html, text } = renderBrandedEmail({
     subject,
-    preheader: "It's been 7 days — reply if you'd like us to check your embed snippet.",
+    preheader: "Reply with your website URL and we'll check your embed.",
     headline: "Still need help going live?",
     bodyHtml:
       p(`Hi ${escapeEmailHtml(input.name.trim() || "there")},`) +
       p(
-        `It's been a week since you created your widget for <strong>${escapeEmailHtml(
+        `It's been a week since you set up <strong>${escapeEmailHtml(
           input.workspaceName,
-        )}</strong>, and we still haven't seen a live conversation.`,
-      ) +
-      p(
-        `Reply directly to this email with your website URL and we'll check your embed snippet and authorized domain settings. You can also read our <a href="${escapeEmailHtml(
-          guideUrl,
-        )}" style="color:#2f4bff;text-decoration:underline;">launch guide</a>.`,
+        )}</strong>. Reply to this email with your website URL and we'll check your embed snippet and domain settings.`,
       ),
-    bodyText: `Hi ${input.name || "there"},\n\nIt's been a week since you created your widget for ${input.workspaceName}, and no live conversation has arrived yet.\n\nReply directly with your website URL and we'll help check your embed snippet.\n\nLaunch guide: ${guideUrl}`,
+    bodyText: `Hi ${input.name || "there"},\n\nIt's been a week since you set up ${input.workspaceName}. Reply with your website URL and we'll check your embed snippet and domain settings.`,
     cta: { label: "Check widget setup", url: agentUrl },
     unsubscribeUrl: input.unsubscribeUrl,
     category: "lifecycle",
@@ -326,29 +278,28 @@ export function renderWidgetInactive7dEmail(input: {
 
 export function renderOnboardingCompleteEmail(input: {
   workspaceName: string;
+  workspaceId: string;
   pagesCrawled: number;
   chunksIndexed: number;
   qaPairsCreated: number;
 }) {
   const subject = `Spark is ready for ${input.workspaceName}`;
-  const agentUrl = buildAppUrl("/agent");
+  const resumeUrl = buildAppUrl(`/onboarding?resume=${encodeURIComponent(input.workspaceId)}`);
   const { html, text } = renderBrandedEmail({
     subject,
-    preheader: `Crawled ${input.pagesCrawled} pages and created ${input.qaPairsCreated} starter Q&As.`,
-    headline: "Your workspace is built",
+    preheader: `Review Spark for ${input.workspaceName}.`,
+    headline: "Spark is ready",
     bodyHtml: p(
-      `Cogni finished scanning your site and configuring Spark for <strong>${escapeEmailHtml(
+      `Cogni crawled ${input.pagesCrawled} ${input.pagesCrawled === 1 ? "page" : "pages"}, indexed ${input.chunksIndexed} ${
+        input.chunksIndexed === 1 ? "chunk" : "chunks"
+      }, and drafted ${input.qaPairsCreated} starter ${input.qaPairsCreated === 1 ? "Q&A" : "Q&As"} for <strong>${escapeEmailHtml(
         input.workspaceName,
       )}</strong>.`,
     ),
-    bodyText: `Cogni finished scanning your site and configuring Spark for ${input.workspaceName}.`,
-    calloutHtml: `<p style="margin:0;font-size:14px;line-height:1.8;color:#121a36;">
-      <strong>${input.pagesCrawled}</strong> pages crawled<br />
-      <strong>${input.chunksIndexed}</strong> knowledge chunks indexed<br />
-      <strong>${input.qaPairsCreated}</strong> starter Q&amp;A pairs drafted
-    </p>`,
-    calloutText: `${input.pagesCrawled} pages crawled\n${input.chunksIndexed} knowledge chunks indexed\n${input.qaPairsCreated} starter Q&A pairs drafted`,
-    cta: { label: "Review & publish Spark", url: agentUrl },
+    bodyText: `Cogni crawled ${input.pagesCrawled} ${input.pagesCrawled === 1 ? "page" : "pages"}, indexed ${input.chunksIndexed} ${
+      input.chunksIndexed === 1 ? "chunk" : "chunks"
+    }, and drafted ${input.qaPairsCreated} starter ${input.qaPairsCreated === 1 ? "Q&A" : "Q&As"} for ${input.workspaceName}.`,
+    cta: { label: "Review Spark", url: resumeUrl },
     category: "transactional",
   });
   return { subject, html, text };
@@ -373,17 +324,17 @@ export function renderOnboardingBounceEmail(input: {
   );
 
   if (!input.hasOnboardingRun) {
-    const subject = "Turn your website into Spark";
+    const subject = "Set up your Cogni workspace";
     const { html, text } = renderBrandedEmail({
       subject,
-      preheader: "Your Cogni account is ready — add your website to build Spark.",
-      headline: "Your workspace is waiting",
+      preheader: "Add your website and Cogni builds Spark for you.",
+      headline: "Your workspace is ready",
       bodyHtml:
         p(`Hi ${safeName},`) +
         p(
-          `You created your Cogni account, but <strong>${safeWorkspace}</strong> hasn't been set up yet. Paste your website URL and Cogni will crawl your pages, draft starter answers, and build Spark for review.`,
+          `Add your website to <strong>${safeWorkspace}</strong> and Cogni will crawl your pages, build Spark, and draft starter answers for review.`,
         ),
-      bodyText: `Hi ${input.name || "there"},\n\nYou created your Cogni account, but ${input.workspaceName} hasn't been set up yet. Paste your website URL and Cogni will crawl your pages, draft starter answers, and build Spark for review.`,
+      bodyText: `Hi ${input.name || "there"},\n\nAdd your website to ${input.workspaceName} and Cogni will crawl your pages, build Spark, and draft starter answers for review.`,
       cta: { label: "Set up your workspace", url: resumeUrl },
       unsubscribeUrl: input.unsubscribeUrl,
       category: "lifecycle",
@@ -392,17 +343,17 @@ export function renderOnboardingBounceEmail(input: {
   }
 
   if (input.planActive) {
-    const subject = `One step left: publish Spark for ${input.workspaceName}`;
+    const subject = `Publish Spark for ${input.workspaceName}`;
     const { html, text } = renderBrandedEmail({
       subject,
-      preheader: "Your workspace is active — publish Spark to get the embed snippet.",
-      headline: "Spark is ready to publish",
+      preheader: "Your workspace is active — publish Spark to go live.",
+      headline: "One step left",
       bodyHtml:
         p(`Hi ${safeName},`) +
         p(
-          `<strong>${safeWorkspace}</strong> is active and Spark is built, but it hasn't been published yet. Publish Spark to generate your embed snippet and go live on your site.`,
+          `<strong>${safeWorkspace}</strong> is active and Spark is built. Publish Spark to get your embed snippet and go live on your site.`,
         ),
-      bodyText: `Hi ${input.name || "there"},\n\n${input.workspaceName} is active and Spark is built, but it hasn't been published yet. Publish Spark to generate your embed snippet and go live.`,
+      bodyText: `Hi ${input.name || "there"},\n\n${input.workspaceName} is active and Spark is built. Publish Spark to get your embed snippet and go live.`,
       cta: { label: "Publish Spark", url: resumeUrl },
       unsubscribeUrl: input.unsubscribeUrl,
       category: "lifecycle",
@@ -410,17 +361,17 @@ export function renderOnboardingBounceEmail(input: {
     return { subject, html, text };
   }
 
-  const subject = `Your Spark workspace is ready — activate to publish`;
+  const subject = "Your Spark workspace is ready to activate";
   const { html, text } = renderBrandedEmail({
     subject,
-    preheader: `Cogni built Spark for ${input.workspaceName}. Choose a plan to publish it.`,
+    preheader: `Choose a plan to publish Spark for ${input.workspaceName}.`,
     headline: "Your Spark workspace is ready",
     bodyHtml:
       p(`Hi ${safeName},`) +
       p(
-        `Cogni finished scanning your site and configuring Spark for <strong>${safeWorkspace}</strong>. It's saved and waiting for you — choose a plan to activate the workspace and publish Spark.`,
+        `Cogni built Spark for <strong>${safeWorkspace}</strong>. Choose a plan to activate the workspace and publish Spark.`,
       ),
-    bodyText: `Hi ${input.name || "there"},\n\nCogni finished scanning your site and configuring Spark for ${input.workspaceName}. It's saved and waiting for you — choose a plan to activate the workspace and publish Spark.`,
+    bodyText: `Hi ${input.name || "there"},\n\nCogni built Spark for ${input.workspaceName}. Choose a plan to activate the workspace and publish Spark.`,
     cta: { label: "Continue setup", url: resumeUrl },
     unsubscribeUrl: input.unsubscribeUrl,
     category: "lifecycle",
@@ -443,7 +394,7 @@ export function renderPaymentBounceEmail(input: {
   const planText = input.planLabel
     ? `${input.planLabel}${input.intervalLabel ? ` (${input.intervalLabel})` : ""}`
     : null;
-  const subject = `Finish activating ${input.workspaceName} on Cogni`;
+  const subject = `Finish activating ${input.workspaceName}`;
   const targetUrl = isDemo
     ? buildAppUrl(`/onboarding?resume=${encodeURIComponent(input.workspaceId)}&step=activate`)
     : buildAppUrl("/billing");
@@ -458,7 +409,6 @@ export function renderPaymentBounceEmail(input: {
       ),
     bodyText: `Hi ${input.name || "there"},\n\nYour${planText ? ` ${planText}` : ""} checkout for ${input.workspaceName} wasn't completed, and you haven't been charged. Pick up where you left off to activate your workspace and publish Spark.`,
     cta: { label: isDemo ? "Choose a plan" : "Activate workspace", url: targetUrl },
-    secondaryNote: "Every paid plan includes a 7-day refund policy.",
     unsubscribeUrl: input.unsubscribeUrl,
     category: "lifecycle",
   });
@@ -472,15 +422,15 @@ export function renderFirstConversationEmail(input: {
   const subject = `Your first live conversation in ${input.workspaceName}`;
   const { html, text } = renderBrandedEmail({
     subject,
-    preheader: "Spark just received its first real visitor message.",
+    preheader: "Spark just received its first visitor message.",
     headline: "Your first live conversation is in",
     bodyHtml: p(
-      `Spark just received the first live customer message in <strong>${escapeEmailHtml(
+      `Spark received the first live customer message in <strong>${escapeEmailHtml(
         input.workspaceName,
-      )}</strong>. Open the shared inbox to review the thread, see citations, or jump in.`,
+      )}</strong>. Open the shared inbox to review the thread or jump in.`,
     ),
-    bodyText: `Spark just received the first live customer message in ${input.workspaceName}. Open the shared inbox to review the thread or jump in.`,
-    cta: { label: "Open Inbox", url: input.conversationUrl },
+    bodyText: `Spark received the first live customer message in ${input.workspaceName}. Open the shared inbox to review the thread or jump in.`,
+    cta: { label: "Open inbox", url: input.conversationUrl },
     category: "transactional",
   });
   return { subject, html, text };
@@ -503,11 +453,11 @@ export function renderEscalationAlertEmail(input: {
       )}</strong>.`,
     ),
     bodyText: `Spark paused and escalated a conversation in ${input.workspaceName}.`,
-    calloutHtml: `<p style="margin:0;font-size:14px;line-height:1.6;color:#121a36;">&ldquo;${escapeEmailHtml(
+    calloutHtml: `<p style="margin:0;font-size:15px;line-height:1.65;color:#121a36;">&ldquo;${escapeEmailHtml(
       preview || "Visitor requested human support.",
     )}&rdquo;</p>`,
     calloutText: `"${preview || "Visitor requested human support."}"`,
-    cta: { label: "Take over in Inbox", url: inboxUrl },
+    cta: { label: "Take over in inbox", url: inboxUrl },
     category: "transactional",
   });
   return { subject, html, text };
@@ -520,7 +470,7 @@ export function renderLeadCapturedEmail(input: {
   leadPhone?: string | null;
   urgency?: string | null;
 }) {
-  const subject = `New lead captured in ${input.workspaceName}`;
+  const subject = `New lead in ${input.workspaceName}`;
   const contactsUrl = buildAppUrl("/contacts");
   const details = [
     `Name: ${input.leadName}`,
@@ -533,16 +483,14 @@ export function renderLeadCapturedEmail(input: {
     preheader: `${input.leadName}${input.leadPhone ? ` · ${input.leadPhone}` : ""}`,
     headline: "New lead captured",
     bodyHtml: p(
-      `Spark collected contact details from a visitor in <strong>${escapeEmailHtml(
-        input.workspaceName,
-      )}</strong>.`,
+      `Spark captured a new lead in <strong>${escapeEmailHtml(input.workspaceName)}</strong>:`,
     ),
-    bodyText: `Spark collected contact details from a visitor in ${input.workspaceName}.`,
-    calloutHtml: `<p style="margin:0;font-size:14px;line-height:1.8;color:#121a36;">${details
+    bodyText: `Spark captured a new lead in ${input.workspaceName}:`,
+    calloutHtml: `<p style="margin:0;font-size:15px;line-height:1.8;color:#121a36;">${details
       .map((line) => escapeEmailHtml(line))
       .join("<br />")}</p>`,
     calloutText: details.join("\n"),
-    cta: { label: "View lead in Contacts", url: contactsUrl },
+    cta: { label: "View lead", url: contactsUrl },
     category: "transactional",
   });
   return { subject, html, text };
@@ -565,12 +513,14 @@ export function renderBillingEmail(
   },
 ) {
   const billingUrl = buildAppUrl("/billing");
-  const refundUrl = buildAppUrl("/refund-policy");
-  const selfHostUrl = buildAppUrl("/guides/self-hosting-cogni");
   const safeWorkspace = escapeEmailHtml(input.workspaceName);
-  const planDisplay = input.intervalLabel
-    ? `${input.planLabel} (${input.intervalLabel})`
-    : input.planLabel;
+  const planBase = input.planLabel || "Cogni";
+  const planDisplay =
+    planBase === "Cogni"
+      ? "Cogni"
+      : input.intervalLabel
+        ? `${planBase} (${input.intervalLabel})`
+        : planBase;
   const formattedEnd = input.periodEnd
     ? new Date(input.periodEnd).toLocaleDateString("en-US", {
         month: "short",
@@ -585,16 +535,15 @@ export function renderBillingEmail(
       subject,
       ...renderBrandedEmail({
         subject,
-        preheader: `${input.workspaceName} is now on Cogni ${planDisplay}.`,
+        preheader: `${input.workspaceName} is now active on ${planDisplay}.`,
         headline: `${planDisplay} is active`,
         bodyHtml: p(
-          `Thanks for subscribing! <strong>${safeWorkspace}</strong> is now active on <strong>${escapeEmailHtml(
+          `Thanks for subscribing. <strong>${safeWorkspace}</strong> is now active on <strong>${escapeEmailHtml(
             planDisplay,
           )}</strong>${formattedEnd ? `, with your next renewal on ${escapeEmailHtml(formattedEnd)}` : ""}.`,
         ),
         bodyText: `${input.workspaceName} is now active on ${planDisplay}${formattedEnd ? `, with your next renewal on ${formattedEnd}` : ""}.`,
         cta: { label: "Manage billing", url: billingUrl },
-        secondaryNote: `Every subscription includes a 7-day refund policy (${refundUrl}).`,
         category: "transactional",
       }),
     };
@@ -612,25 +561,24 @@ export function renderBillingEmail(
           `Your <strong>${escapeEmailHtml(planDisplay)}</strong> plan for <strong>${safeWorkspace}</strong> renewed${formattedEnd ? `. Next billing date: ${escapeEmailHtml(formattedEnd)}.` : "."}`,
         ),
         bodyText: `Your ${planDisplay} plan for ${input.workspaceName} renewed${formattedEnd ? `. Next billing date: ${formattedEnd}.` : "."}`,
-        cta: { label: "View billing details", url: billingUrl },
-        secondaryNote: `Need a refund? You're covered within 7 days of any charge (${refundUrl}).`,
+        cta: { label: "Manage billing", url: billingUrl },
         category: "transactional",
       }),
     };
   }
 
   if (kind === "payment-failed") {
-    const subject = `Action needed: payment failed for ${input.workspaceName}`;
+    const subject = `Payment failed for ${input.workspaceName}`;
     return {
       subject,
       ...renderBrandedEmail({
         subject,
-        preheader: "Update your payment method to avoid interruption.",
+        preheader: "Update your payment method to keep your workspace active.",
         headline: "Payment could not be processed",
         bodyHtml: p(
-          `We couldn't renew <strong>${escapeEmailHtml(planDisplay)}</strong> for <strong>${safeWorkspace}</strong>. Your workspace stays active during a 7-day grace period while you update your payment method.`,
+          `We couldn't renew <strong>${escapeEmailHtml(planDisplay)}</strong> for <strong>${safeWorkspace}</strong>. You have a 7-day grace period to update your payment method.`,
         ),
-        bodyText: `We couldn't renew ${planDisplay} for ${input.workspaceName}. Your workspace stays active during a 7-day grace period while you update your payment method.`,
+        bodyText: `We couldn't renew ${planDisplay} for ${input.workspaceName}. You have a 7-day grace period to update your payment method.`,
         cta: { label: "Update payment method", url: billingUrl },
         category: "transactional",
       }),
@@ -643,15 +591,13 @@ export function renderBillingEmail(
       subject,
       ...renderBrandedEmail({
         subject,
-        preheader: "Your refund has been issued via Dodo Payments.",
+        preheader: "Your refund has been issued.",
         headline: "Refund processed",
         bodyHtml: p(
-          `Your refund for <strong>${safeWorkspace}</strong> (${escapeEmailHtml(
-            planDisplay,
-          )}) has been issued via Dodo Payments back to your original payment method. Banks typically post funds within 5–10 business days.`,
+          `Your refund for <strong>${safeWorkspace}</strong> has been issued to your original payment method. Banks typically post funds within 5–10 business days.`,
         ),
-        bodyText: `Your refund for ${input.workspaceName} (${planDisplay}) has been issued via Dodo Payments back to your original payment method (typically 5–10 business days).`,
-        cta: { label: "Self-host for free (MIT)", url: selfHostUrl },
+        bodyText: `Your refund for ${input.workspaceName} has been issued to your original payment method. Banks typically post funds within 5–10 business days.`,
+        cta: { label: "Open billing", url: billingUrl },
         category: "transactional",
       }),
     };
@@ -662,14 +608,13 @@ export function renderBillingEmail(
     subject,
     ...renderBrandedEmail({
       subject,
-      preheader: "You can reactivate anytime or self-host Cogni for free.",
-      headline: "Your subscription was cancelled",
+      preheader: "Reactivate your workspace anytime.",
+      headline: "Your subscription ended",
       bodyHtml: p(
-        `The <strong>${escapeEmailHtml(planDisplay)}</strong> subscription for <strong>${safeWorkspace}</strong> is cancelled${formattedEnd ? ` (access ends ${escapeEmailHtml(formattedEnd)})` : ""}. Your workspace stays saved — reactivate anytime, or self-host Cogni for free under the MIT License.`,
+        `The <strong>${escapeEmailHtml(planDisplay)}</strong> subscription for <strong>${safeWorkspace}</strong> is cancelled${formattedEnd ? ` (access ends ${escapeEmailHtml(formattedEnd)})` : ""}. Your workspace is saved and can be reactivated anytime.`,
       ),
-      bodyText: `The ${planDisplay} subscription for ${input.workspaceName} is cancelled${formattedEnd ? ` (access ends ${formattedEnd})` : ""}. Your workspace stays saved — reactivate anytime: ${billingUrl} or self-host Cogni for free: ${selfHostUrl}`,
+      bodyText: `The ${planDisplay} subscription for ${input.workspaceName} is cancelled${formattedEnd ? ` (access ends ${formattedEnd})` : ""}. Your workspace is saved and can be reactivated anytime.`,
       cta: { label: "Reactivate workspace", url: billingUrl },
-      secondaryNote: `Self-hosting guide: ${selfHostUrl}`,
       category: "transactional",
     }),
   };
