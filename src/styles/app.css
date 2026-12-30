@@ -97,8 +97,8 @@
 /* Cogni 2026: pure white surfaces, Winkfold cobalt signal, apricot warmth, teal status. */
 :root,
 .light {
-  --surface-rail: #f5f4f1;
-  --surface-subtle: #faf9f6;
+  --surface-rail: #ffffff;
+  --surface-subtle: #ffffff;
   --pine-chrome: #121a36;
   --paper: #ffffff;
   --lime: #ff8a4c;
@@ -139,11 +139,11 @@
   --chart-4: #0f8f8a;
   --chart-5: #6d7cff;
   --radius: 0.75rem;
-  --sidebar: #f5f4f1;
+  --sidebar: #ffffff;
   --sidebar-foreground: #121a36;
   --sidebar-primary: #2f4bff;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #ffffff;
+  --sidebar-accent: #f4f6ff;
   --sidebar-accent-foreground: #121a36;
   --sidebar-border: transparent;
   --sidebar-ring: #2f4bff;
