@@ -4,7 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { CogniMascot } from "@/components/brand/cogni-mascot";
-import { ArrowLeft } from "@/components/icons";
+import { BillingPaywall } from "@/features/billing/components/billing-paywall";
 import {
   createWorkspaceFromWebsite,
   getOnboardingStatus,
@@ -70,7 +70,11 @@ function mapRunStatus(status: string): BuildStatus {
   return "RUNNING";
 }
 
-function deriveInitialState(flowState: OnboardingFlowState, forceNew: boolean): InitialWizardState {
+function deriveInitialState(
+  flowState: OnboardingFlowState,
+  forceNew: boolean,
+  initialStepRequest?: "activate" | "publish",
+): InitialWizardState {
   const workspace = forceNew
     ? null
     : (flowState.workspaces.find((entry) => entry.latestOnboarding !== null) ??
@@ -92,8 +96,17 @@ function deriveInitialState(flowState: OnboardingFlowState, forceNew: boolean): 
   };
 
   if (status === "COMPLETED") {
+    const planActive = flowState.selfHosted || workspace.plan !== "NONE";
+    let step: WizardStep = "ready";
+    if (workspace.status === "LIVE") {
+      step = planActive ? "ready" : "activate";
+    } else if (planActive) {
+      step = "publish";
+    } else if (initialStepRequest === "activate" || initialStepRequest === "publish") {
+      step = "activate";
+    }
     return {
-      step: "ready",
+      step,
       workspaceId: workspace.id,
       workspaceName: workspace.name,
       job,
@@ -111,16 +124,19 @@ function deriveInitialState(flowState: OnboardingFlowState, forceNew: boolean): 
 export function OnboardingWizard({
   flowState,
   forceNew,
+  initialStepRequest,
 }: {
   flowState: OnboardingFlowState;
   forceNew: boolean;
+  initialStepRequest?: "activate" | "publish";
 }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const [initial] = useState(() => deriveInitialState(flowState, forceNew));
+  const [initial] = useState(() => deriveInitialState(flowState, forceNew, initialStepRequest));
   const [step, setStep] = useState<WizardStep>(initial.step);
   const [workspaceId, setWorkspaceId] = useState<string | null>(initial.workspaceId);
   const [job, setJob] = useState<BuildJob | null>(initial.job);
+  const [activeWorkspaceSynced, setActiveWorkspaceSynced] = useState(initial.step !== "activate");
 
   const [websiteUrl, setWebsiteUrl] = useState("");
   const [businessName, setBusinessName] = useState("");
@@ -133,6 +149,8 @@ export function OnboardingWizard({
   const [startError, setStartError] = useState<string | null>(null);
   const [websiteError, setWebsiteError] = useState<string | null>(null);
   const [uploadErrors, setUploadErrors] = useState<string[]>([]);
+  const [isSavingDraft, setIsSavingDraft] = useState(false);
+  const savingDraftRef = useRef(false);
 
   const [isRetrying, setIsRetrying] = useState(false);
   const [buildActionError, setBuildActionError] = useState<string | null>(null);
@@ -148,7 +166,9 @@ export function OnboardingWizard({
   const reviewTouchedRef = useRef(false);
   const starterPromptsTouchedRef = useRef(false);
 
-  const [publishStage, setPublishStage] = useState<PublishStage>("prepare");
+  const [publishStage, setPublishStage] = useState<PublishStage>(
+    initial.step === "publish" ? "idle" : "prepare",
+  );
   const [publishError, setPublishError] = useState<string | null>(null);
   const [domainDraft, setDomainDraft] = useState("");
   const [domainError, setDomainError] = useState<string | null>(null);
@@ -223,6 +243,25 @@ export function OnboardingWizard({
       if (timer !== null) window.clearTimeout(timer);
     };
   }, [step, activeJobId, activeJobWorkspaceId, activeJobStatus]);
+
+  useEffect(() => {
+    if (step !== "activate" || activeWorkspaceSynced || !workspaceId) return;
+    let cancelled = false;
+    void switchActiveWorkspace({ data: { workspaceId } })
+      .then(() => {
+        if (!cancelled) setActiveWorkspaceSynced(true);
+      })
+      .catch((error) => {
+        if (cancelled) return;
+        toast.error(
+          error instanceof Error ? error.message : "Could not prepare this workspace for billing.",
+        );
+        setActiveWorkspaceSynced(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [step, activeWorkspaceSynced, workspaceId]);
 
   const loadReviewData = useCallback(
     async (targetWorkspaceId: string, shouldApply: () => boolean = () => true) => {
@@ -430,14 +469,7 @@ export function OnboardingWizard({
 
   async function handleRetryBuild() {
     if (!job || isRetrying) return;
-
-    if (job.status === "ERROR") {
-      setBuildActionError(null);
-      setJob((prev) => (prev ? { ...prev, status: "RUNNING", errorMessage: null } : prev));
-      return;
-    }
-
-    if (job.status !== "FAILED") return;
+    if (job.status !== "FAILED" && job.status !== "ERROR") return;
 
     setIsRetrying(true);
     setBuildActionError(null);
@@ -570,15 +602,6 @@ export function OnboardingWizard({
       }
       setStudio(data);
 
-      setPublishStage("live");
-      await promoteWorkspaceStatus({ data: { workspaceId, status: "LIVE" } });
-      data = {
-        ...data,
-        isLive: true,
-        workspace: { ...data.workspace, status: "LIVE" },
-      };
-      setStudio(data);
-
       setPublishStage("publish");
       if (!data.publication.current || data.publication.hasUnpublishedChanges) {
         const published = await publishAgent();
@@ -590,6 +613,15 @@ export function OnboardingWizard({
           published: true,
         };
       }
+      setStudio(data);
+
+      setPublishStage("live");
+      await promoteWorkspaceStatus({ data: { workspaceId, status: "LIVE" } });
+      data = {
+        ...data,
+        isLive: true,
+        workspace: { ...data.workspace, status: "LIVE" },
+      };
       data = await getAgentStudioData();
       setStudio(data);
       setPublishStage("done");
@@ -599,14 +631,18 @@ export function OnboardingWizard({
     }
   }
 
-  function handleContinueToPublish() {
-    if (!workspaceId) return;
+  async function handleContinueToPublish() {
+    if (!workspaceId || isSavingDraft || savingDraftRef.current) return;
     if (!studio) {
       setReadyError("Spark details are still loading.");
       return;
     }
     const trimmedName = displayName.trim();
     const trimmedWelcome = welcomeMessage.trim();
+    const cleanedPrompts = starterPrompts
+      .map((prompt) => prompt.trim())
+      .filter((prompt) => prompt.length > 0)
+      .slice(0, 4);
     if (!trimmedName) {
       setReadyError("Spark name is required.");
       return;
@@ -623,14 +659,76 @@ export function OnboardingWizard({
       setReadyError("Welcome message must be 240 characters or fewer.");
       return;
     }
-    if (starterPrompts.some((prompt) => prompt.trim().length > 120)) {
+    if (cleanedPrompts.some((prompt) => prompt.length > 120)) {
       setReadyError("Starter prompts must be 120 characters or fewer.");
       return;
     }
+
+    savingDraftRef.current = true;
+    setIsSavingDraft(true);
     setReadyError(null);
     setPublishError(null);
-    setPublishStage("prepare");
+    try {
+      await switchActiveWorkspace({ data: { workspaceId } });
+      let data = await getAgentStudioData();
+      const changedFields: AgentSettingsFieldKey[] = [];
+      if (trimmedName !== data.widget.displayName) changedFields.push("displayName");
+      if (trimmedWelcome !== data.widget.welcomeMessage) changedFields.push("welcomeMessage");
+      const promptsChanged = starterPromptsTouchedRef.current;
+      if (promptsChanged) changedFields.push("starterPrompts", "suggestions");
+      if (changedFields.length > 0) {
+        const form = formFromWidget(data.widget);
+        const saved = await saveAgentSettings({
+          data: {
+            ...buildAgentSettingsPayload({
+              ...form,
+              displayName: trimmedName,
+              welcomeMessage: trimmedWelcome,
+              starterPrompts: promptsChanged ? cleanedPrompts : form.starterPrompts,
+            }),
+            changedFields,
+          },
+        });
+        data = {
+          ...data,
+          widget: saved.widget,
+          publication: saved.publication,
+          hasEmbedDomain: saved.widget.authorizedDomains.length > 0,
+          published: saved.publication.current !== null,
+        };
+      }
+      setStudio(data);
+      void navigate({
+        to: "/onboarding",
+        search: { resume: workspaceId, step: "activate" },
+        replace: true,
+      });
+      setStep("activate");
+    } catch (error) {
+      setReadyError(
+        error instanceof Error ? error.message : "Could not save Spark details. Try again.",
+      );
+    } finally {
+      savingDraftRef.current = false;
+      setIsSavingDraft(false);
+    }
+  }
+
+  function handlePaywallContinue() {
+    if (!workspaceId) return;
+    setPublishError(null);
+    setPublishStage("idle");
+    void navigate({
+      to: "/onboarding",
+      search: { resume: workspaceId, step: "publish" },
+      replace: true,
+    });
     setStep("publish");
+  }
+
+  function handleStartPublish() {
+    setPublishError(null);
+    setPublishStage("prepare");
     void runPublishPipeline();
   }
 
@@ -741,6 +839,7 @@ export function OnboardingWizard({
         welcomeMessage={welcomeMessage}
         starterPrompts={starterPrompts}
         loading={reviewLoading}
+        isSaving={isSavingDraft}
         loadError={reviewLoadError}
         onRetryLoad={() => {
           setReviewLoading(true);
@@ -757,6 +856,20 @@ export function OnboardingWizard({
         warnings={job?.progress?.warnings ?? []}
       />
     );
+  } else if (step === "activate" && workspaceId) {
+    stepContent = activeWorkspaceSynced ? (
+      <BillingPaywall
+        workspaceName={activeWorkspaceRow?.name ?? "your workspace"}
+        stats={{ sources: stats.sources, qaPairs: stats.qaPairs }}
+        activeActionLabel="Continue to publish"
+        onActiveAction={handlePaywallContinue}
+        returnTo="onboarding"
+      />
+    ) : (
+      <output className="flex items-center gap-2 text-sm text-muted-foreground">
+        Preparing billing…
+      </output>
+    );
   } else if (step === "publish" && workspaceId) {
     stepContent = (
       <PublishStep
@@ -770,6 +883,7 @@ export function OnboardingWizard({
         onDomainDraftChange={handleDomainDraftChange}
         onAddDomain={(value) => void handleAddDomain(value)}
         onRetry={() => void runPublishPipeline()}
+        onStart={handleStartPublish}
       />
     );
   } else {
@@ -805,57 +919,21 @@ export function OnboardingWizard({
           to="/"
           className="inline-flex min-h-12 items-center gap-2.5 rounded-xl text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
         >
-          <CogniMascot size={42} mood="idle" />
-          <span className="text-xl font-semibold tracking-tight">{BRAND.name}</span>
+          <CogniMascot size={38} mood="idle" />
+          <span className="text-lg font-semibold tracking-tight">{BRAND.name}</span>
         </Link>
-        <Link
-          to="/inbox"
-          reloadDocument
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-xl px-2.5 text-sm font-medium text-muted-foreground transition-[color,background-color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
-        >
-          <ArrowLeft className="size-4" />
-          Workspace
-        </Link>
+        <span className="text-xs font-medium text-muted-foreground">Workspace setup</span>
       </header>
 
-      <main className="mx-auto grid w-full max-w-5xl gap-8 px-4 pb-20 pt-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start">
-        <div className="min-w-0">
-          <div className="mb-8">
-            <OnboardingStepper currentStep={step} />
-          </div>
-          {stepContent}
-          {step === "building" && job && (job.status === "RUNNING" || job.status === "QUEUED") && (
-            <button
-              type="button"
-              className="mt-5 min-h-11 rounded-xl px-1 text-sm font-medium text-primary transition-[opacity,transform] duration-150 ease-out hover:opacity-80 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
-              onClick={async () => {
-                try {
-                  await switchActiveWorkspace({ data: { workspaceId: job.workspaceId } });
-                  queryClient.clear();
-                  window.location.assign("/agent");
-                } catch {
-                  setBuildActionError("Could not open this workspace. Try again.");
-                }
-              }}
-            >
-              Open Spark while indexing
-            </button>
-          )}
+      <main className="mx-auto w-full max-w-5xl px-4 pb-16 pt-3 sm:px-6 sm:pt-5">
+        <div className="mb-7 max-w-3xl">
+          <OnboardingStepper currentStep={step} />
         </div>
-        <aside className="hidden lg:block">
-          <div className="sticky top-8 space-y-4 px-1 py-2">
-            <CogniMascot size={44} mood="happy" />
-            <p className="text-sm leading-relaxed text-foreground">
-              {step === "start"
-                ? "A workspace with Spark, shared inbox, knowledge base and dashboard."
-                : step === "building"
-                  ? "Your site is being turned into a working Spark assistant."
-                  : step === "ready"
-                    ? "Review the name, then publish the embed."
-                    : "Publish once and paste the script on your site."}
-            </p>
-          </div>
-        </aside>
+        <div
+          className={step === "activate" ? "w-full" : step === "ready" ? "max-w-4xl" : "max-w-3xl"}
+        >
+          {stepContent}
+        </div>
       </main>
     </div>
   );

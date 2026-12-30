@@ -12,6 +12,7 @@ import {
 import { createMcpTokenSecret } from "@/features/mcp/server/tokens";
 import { canManageWorkspace } from "@/lib/auth/permissions";
 import { requireDashboardContext } from "@/lib/auth/dashboard-context";
+import { getPlanDefinition } from "@/lib/billing/plans";
 import { mcpToken as mcpTokenTable, user as userTable } from "@/lib/db/schema";
 import { env } from "@/lib/env/server";
 import { emitDomainEvent } from "@/lib/events/domain-events";
@@ -104,6 +105,12 @@ export const createMcpToken = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const ctx = await requireDashboardContext();
     requireMcpOwner(ctx.membership.role);
+    const planDefinition = ctx.entitlement.selfHosted
+      ? null
+      : getPlanDefinition(ctx.entitlement.effectivePlan);
+    if (planDefinition && !planDefinition.limits.mcpAccess) {
+      throw new Error("API keys are available on the Growth plan.");
+    }
     const { db, workspace, session } = ctx;
 
     const [activeCountRow] = await db

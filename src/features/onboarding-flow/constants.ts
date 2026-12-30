@@ -16,9 +16,10 @@ export const TRADE_OPTIONS = TRADE_VERTICALS.map((value) => ({
 }));
 
 export const WIZARD_STEPS: { id: WizardStep; label: string }[] = [
-  { id: "start", label: "Start" },
+  { id: "start", label: "Business" },
   { id: "building", label: "Build" },
   { id: "ready", label: "Review" },
+  { id: "activate", label: "Activate" },
   { id: "publish", label: "Publish" },
 ];
 

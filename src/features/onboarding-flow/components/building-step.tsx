@@ -66,18 +66,18 @@ export function BuildingStep({
   const errorText = actionError ?? errorMessage ?? "The build stopped unexpectedly.";
 
   return (
-    <section aria-labelledby="onboarding-building-heading">
-      <div className="flex min-w-0 items-center gap-3.5">
-        <CogniMascot size={44} mood={isComplete ? "happy" : isFailed ? "idle" : "thinking"} />
+    <section aria-labelledby="onboarding-building-heading" aria-busy={!isFailed && !isComplete}>
+      <header className="flex items-center gap-3">
+        <CogniMascot size={40} mood={isComplete ? "happy" : isFailed ? "idle" : "thinking"} />
         <h1
           id="onboarding-building-heading"
-          className="text-2xl font-semibold tracking-[-0.03em] text-foreground sm:text-3xl"
+          className="text-lg font-semibold tracking-tight text-foreground"
         >
           {heading}
         </h1>
-      </div>
+      </header>
 
-      <div className="mt-7 flex items-center justify-between gap-3">
+      <div className="mt-7 flex items-baseline justify-between gap-3">
         <output
           aria-live="polite"
           className="min-w-0 truncate text-sm font-medium text-muted-foreground"
@@ -97,7 +97,7 @@ export function BuildingStep({
         className="mt-2 h-1.5 w-full appearance-none overflow-hidden rounded-full bg-muted [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-primary"
       />
 
-      <ol className="mt-6 space-y-0.5 rounded-2xl bg-muted p-2">
+      <ol className="mt-6 space-y-0.5 rounded-2xl bg-muted p-1.5">
         {BUILD_STEPS.map((item, index) => {
           const state =
             isComplete || index < activeIndex
@@ -120,7 +120,7 @@ export function BuildingStep({
               ) : state === "failed" ? (
                 <AlertCircle className="size-4 shrink-0 text-destructive" />
               ) : state === "active" ? (
-                <Loader2 className="size-4 shrink-0 animate-spin text-primary" />
+                <Loader2 className="size-4 shrink-0 animate-spin text-primary motion-reduce:animate-none" />
               ) : (
                 <Dot className="size-4 shrink-0 text-muted-foreground" />
               )}
@@ -142,15 +142,17 @@ export function BuildingStep({
         })}
       </ol>
 
-      <div className="mt-6 grid grid-cols-3 gap-3">
+      <div className="mt-4 grid grid-cols-3 gap-2.5">
         {[
           { label: "Pages", value: pagesCrawled },
           { label: "Chunks", value: chunksIndexed },
           { label: "Q&As", value: qaPairsCreated },
         ].map((stat) => (
-          <div key={stat.label} className="rounded-2xl bg-muted px-3.5 py-3.5">
-            <div className="text-2xl font-semibold text-foreground tabular-nums">{stat.value}</div>
-            <div className="mt-0.5 text-xs font-medium text-muted-foreground">{stat.label}</div>
+          <div key={stat.label} className="min-w-0 rounded-xl bg-muted px-3.5 py-3">
+            <div className="text-lg font-semibold text-foreground tabular-nums">{stat.value}</div>
+            <div className="mt-0.5 truncate text-xs font-medium text-muted-foreground">
+              {stat.label}
+            </div>
           </div>
         ))}
       </div>
@@ -172,7 +174,7 @@ export function BuildingStep({
       {!isFailed && actionError && (
         <p
           role="alert"
-          className="mt-5 rounded-xl bg-destructive/10 px-3.5 py-3 text-sm text-[#b23a33]"
+          className="mt-5 rounded-lg bg-destructive/10 px-3.5 py-3 text-sm leading-relaxed text-[#b23a33]"
         >
           {actionError}
         </p>
@@ -182,7 +184,7 @@ export function BuildingStep({
         <div className="mt-5 space-y-4">
           <p
             role="alert"
-            className="rounded-xl bg-destructive/10 px-3.5 py-3 text-sm text-[#b23a33]"
+            className="rounded-lg bg-destructive/10 px-3.5 py-3 text-sm leading-relaxed text-[#b23a33]"
           >
             {errorText}
           </p>
@@ -204,7 +206,7 @@ export function BuildingStep({
               className="min-h-11 w-full gap-2 rounded-xl px-5 text-sm font-semibold sm:w-auto"
             >
               {isRetrying ? (
-                <Loader2 className="size-4 animate-spin" />
+                <Loader2 className="size-4 animate-spin motion-reduce:animate-none" />
               ) : (
                 <RefreshCw className="size-4" />
               )}

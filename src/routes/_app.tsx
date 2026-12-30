@@ -1,6 +1,13 @@
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, Outlet, createFileRoute, useNavigate, useRouterState } from "@tanstack/react-router";
+import {
+  Link,
+  Outlet,
+  createFileRoute,
+  redirect,
+  useNavigate,
+  useRouterState,
+} from "@tanstack/react-router";
 import { formatDistanceToNow } from "date-fns";
 import { toast } from "sonner";
 
@@ -73,6 +80,12 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_app")({
   beforeLoad: async () => {
     const [session, sidebar] = await Promise.all([getAppShellSession(), getSidebarState()]);
+    if (session.activeWorkspace.status === "DEMO") {
+      throw redirect({ to: "/onboarding" });
+    }
+    if (!session.billing.active) {
+      throw redirect({ to: "/billing" });
+    }
     return { appSession: session, sidebarOpen: sidebar.sidebarOpen };
   },
   head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),

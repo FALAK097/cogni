@@ -13,6 +13,7 @@ import {
 import { normalizeHostnameForMatch, parseJsonArray } from "@/features/widget/domain";
 import { getRequestOrigin } from "@/features/widget/server/widget-utils";
 import { requireDashboardContext } from "@/lib/auth/dashboard-context";
+import { getWorkspaceEntitlement } from "@/lib/billing/access";
 
 export function resolveRequestHostname(request: Request) {
   const headerHostname = request.headers.get("x-widget-hostname");
@@ -43,6 +44,10 @@ export async function assertPublicWidgetAccess(
       columns: { status: true },
     });
     if (!workspaceRow || workspaceRow.status !== "LIVE") {
+      return { error: Response.json({ error: "Widget is unavailable." }, { status: 404 }) };
+    }
+    const entitlement = await getWorkspaceEntitlement(db, widget.workspaceId);
+    if (!entitlement.active) {
       return { error: Response.json({ error: "Widget is unavailable." }, { status: 404 }) };
     }
   }
@@ -156,7 +161,8 @@ export async function getAuthorizedVisitorSession(db: Db, publicKey: string, tok
     session.widget.workspace?.status === "LIVE" &&
     (await getPublishedWidgetConfig(db, session.widget)) !== null
   ) {
-    return session;
+    const entitlement = await getWorkspaceEntitlement(db, session.widget.workspace.id);
+    if (entitlement.active) return session;
   }
 
   return null;

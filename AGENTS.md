@@ -15,7 +15,7 @@ Customer website
        -> Agency & Client Dashboard (Inbox, Leads, Agent, Knowledge, Integrations, Insights)
 ```
 
-- **Public routes (only)**: `/`, `/sign-in`, `/privacy-policy`, `/terms`, `/invite/$token`, `/demo/$slug`, `/embed/$publicKey`. No public docs, changelog, support portal, self-serve sign-up, or billing.
+- **Public routes (only)**: `/`, `/sign-in`, `/sign-up`, `/privacy-policy`, `/terms`, `/invite/$token`, `/demo/$slug`, `/embed/$publicKey`. No public docs, changelog, or support portal.
 - **AI providers**: **OpenAI** (`gpt-6-luna` primary with prompt caching) and **OpenRouter** (`openrouter/free` fallback). No Google/Gemini dependencies.
 - **Globalized**: No country-specific locales, timezones, or phone regexes (`Intl.DateTimeFormat`, `libphonenumber-js/min` E.164, Cloudflare `cf.country`).
 

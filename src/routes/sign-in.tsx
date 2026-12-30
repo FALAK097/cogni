@@ -4,18 +4,13 @@ import { AuthScreen } from "@/features/auth/components/auth-screen";
 import { getPublicAuthFlags } from "@/features/auth/server-fn";
 import { seoHead } from "@/lib/seo";
 
-type SignInSearch = { invite?: string; plan?: string; interval?: string };
+type SignInSearch = { invite?: string };
 
 export const Route = createFileRoute("/sign-in")({
   validateSearch: (search: Record<string, unknown>): SignInSearch => {
     const invite = typeof search.invite === "string" ? search.invite.trim() : "";
-    const plan = search.plan === "starter" || search.plan === "growth" ? search.plan : undefined;
-    const interval =
-      search.interval === "monthly" || search.interval === "annual" ? search.interval : undefined;
     return {
       ...(invite.length > 0 && invite.length <= 128 ? { invite } : {}),
-      ...(plan ? { plan } : {}),
-      ...(interval ? { interval } : {}),
     };
   },
   loader: () => getPublicAuthFlags(),
@@ -33,12 +28,5 @@ export const Route = createFileRoute("/sign-in")({
 function SignInRoute() {
   const flags = Route.useLoaderData();
   const search = Route.useSearch();
-  return (
-    <AuthScreen
-      flags={flags}
-      invite={search.invite}
-      plan={search.plan}
-      interval={search.interval}
-    />
-  );
+  return <AuthScreen flags={flags} invite={search.invite} />;
 }

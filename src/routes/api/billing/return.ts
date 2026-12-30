@@ -13,7 +13,17 @@ export const Route = createFileRoute("/api/billing/return")({
       GET: async ({ request }) => {
         const url = new URL(request.url);
         const workspaceId = url.searchParams.get("workspaceId")?.trim() ?? "";
-        const redirectTarget = new URL("/settings?tab=billing&billing=updated", url.origin);
+        const rawReturnTo = url.searchParams.get("returnTo");
+        const returnTo =
+          rawReturnTo === "onboarding" || rawReturnTo === "billing" ? rawReturnTo : "settings";
+        const redirectTarget = new URL(
+          returnTo === "onboarding" && workspaceId
+            ? `/onboarding?resume=${encodeURIComponent(workspaceId)}&step=publish`
+            : returnTo === "billing"
+              ? "/billing?billing=updated"
+              : "/settings?tab=billing&billing=updated",
+          url.origin,
+        );
 
         try {
           const session = await getAuth().api.getSession({ headers: request.headers });

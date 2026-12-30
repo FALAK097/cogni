@@ -129,7 +129,7 @@ export type WorkspaceLifecycleRow = {
 
 export const listAccessibleWorkspaces = createServerFn({ method: "GET" }).handler(
   async (): Promise<WorkspaceLifecycleRow[]> => {
-    const ctx = await requireDashboardContext();
+    const ctx = await requireDashboardContext({ allowInactive: true });
     const { db } = ctx;
     const accessibleIds = ctx.memberships.map((entry) => entry.workspaceId);
     if (accessibleIds.length === 0) return [];
@@ -266,7 +266,7 @@ export const createWorkspaceFromWebsite = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ data }) => {
-    const ctx = await requireDashboardContext();
+    const ctx = await requireDashboardContext({ allowInactive: true });
     const { db } = ctx;
 
     const normalizedInputUrl = /^https?:\/\//i.test(data.websiteUrl)
@@ -285,7 +285,11 @@ export const createWorkspaceFromWebsite = createServerFn({ method: "POST" })
       .from(widgetTable)
       .where(eq(widgetTable.workspaceId, ctx.workspace.id))
       .limit(1);
-    const reuseStarterWorkspace = !ctx.workspace.websiteUrl && !existingWidget;
+    const reuseStarterWorkspace =
+      canManageWorkspace(ctx.membership.role) &&
+      ctx.workspace.status === "DEMO" &&
+      !ctx.workspace.websiteUrl &&
+      !existingWidget;
     const workspaceId = reuseStarterWorkspace ? ctx.workspace.id : randomUUID();
 
     // Validate and upload every file before creating the workspace so a bad
@@ -434,7 +438,7 @@ export const createWorkspaceFromWebsite = createServerFn({ method: "POST" })
 export const getOnboardingStatus = createServerFn({ method: "GET" })
   .validator(z.object({ workspaceId: z.string().min(1), workflowRunId: z.string().min(1) }))
   .handler(async ({ data }) => {
-    const ctx = await requireDashboardContext();
+    const ctx = await requireDashboardContext({ allowInactive: true });
     requireMembership(ctx, data.workspaceId);
     const { db } = ctx;
 
@@ -477,6 +481,16 @@ export const promoteWorkspaceStatus = createServerFn({ method: "POST" })
     });
     if (!ws) throw new Error("Workspace not found.");
 
+    if (data.status === "LIVE") {
+      const savedWidget = await db.query.widget.findFirst({
+        where: (fields, { eq: eqOp }) => eqOp(fields.workspaceId, ws.id),
+        columns: { publishedVersion: true },
+      });
+      if (!savedWidget || savedWidget.publishedVersion < 1) {
+        throw new Error("Publish Spark before going live.");
+      }
+    }
+
     const nowIso = new Date().toISOString();
     await db
       .update(workspaceTable)
@@ -490,7 +504,7 @@ export const promoteWorkspaceStatus = createServerFn({ method: "POST" })
 export const rerunWorkspaceOnboarding = createServerFn({ method: "POST" })
   .validator(z.object({ workspaceId: z.string().min(1) }))
   .handler(async ({ data }) => {
-    const ctx = await requireDashboardContext();
+    const ctx = await requireDashboardContext({ allowInactive: true });
     requireWorkspaceOwner(ctx, data.workspaceId);
     const { db } = ctx;
 
@@ -505,13 +519,33 @@ export const rerunWorkspaceOnboarding = createServerFn({ method: "POST" })
     const workflowRunId = randomUUID();
     const nowIso = new Date().toISOString();
 
+    const [previousRun] = await db
+      .select({ input: workflowRun.input })
+      .from(workflowRun)
+      .where(and(eq(workflowRun.workspaceId, ws.id), eq(workflowRun.name, "onboarding.crawl")))
+      .orderBy(desc(workflowRun.startedAt))
+      .limit(1);
+    let uploadedFileKeys: string[] = [];
+    if (previousRun?.input) {
+      try {
+        const parsed = JSON.parse(previousRun.input) as { uploadedFileKeys?: unknown };
+        if (Array.isArray(parsed.uploadedFileKeys)) {
+          uploadedFileKeys = parsed.uploadedFileKeys.filter(
+            (key): key is string => typeof key === "string" && key.length > 0,
+          );
+        }
+      } catch {
+        uploadedFileKeys = [];
+      }
+    }
+
     await db.insert(workflowRun).values({
       id: workflowRunId,
       workspaceId: ws.id,
       name: "onboarding.crawl",
       status: "QUEUED",
       idempotencyKey: `onboarding:${ws.id}:${workflowRunId}`,
-      input: JSON.stringify({ websiteUrl: safeUrl.href }),
+      input: JSON.stringify({ websiteUrl: safeUrl.href, uploadedFileKeys }),
       startedAt: nowIso,
     });
 
@@ -524,7 +558,7 @@ export const rerunWorkspaceOnboarding = createServerFn({ method: "POST" })
             workspaceId: ws.id,
             workflowRunId,
             websiteUrl: safeUrl.href,
-            uploadedFileKeys: [],
+            uploadedFileKeys,
           },
         });
         return { workflowRunId, mode: "workflow" as const, progress: null };
@@ -538,6 +572,7 @@ export const rerunWorkspaceOnboarding = createServerFn({ method: "POST" })
       workspaceId: ws.id,
       workflowRunId,
       websiteUrl: safeUrl.href,
+      uploadedFileKeys,
     });
     return { workflowRunId, mode: "inline" as const, progress };
   });

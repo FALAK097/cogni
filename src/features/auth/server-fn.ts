@@ -27,7 +27,7 @@ export const getPublicAuthFlags = createServerFn({ method: "GET" }).handler(asyn
 });
 
 export const getAppShellSession = createServerFn({ method: "GET" }).handler(async () => {
-  const ctx = await requireDashboardContext();
+  const ctx = await requireDashboardContext({ allowInactive: true });
   const workspaces = ctx.memberships
     .map((m) => ({
       id: m.workspace.id,
@@ -52,6 +52,11 @@ export const getAppShellSession = createServerFn({ method: "GET" }).handler(asyn
       image: ctx.session.user.image ?? null,
     },
     isAdmin: ctx.isAdmin,
+    billing: {
+      selfHosted: ctx.entitlement.selfHosted,
+      effectivePlan: ctx.entitlement.effectivePlan,
+      active: ctx.entitlement.active,
+    },
     activeWorkspace: {
       id: ctx.workspace.id,
       name: ctx.workspace.name,
@@ -70,7 +75,7 @@ export const getAppShellSession = createServerFn({ method: "GET" }).handler(asyn
 export const switchActiveWorkspace = createServerFn({ method: "POST" })
   .validator(z.object({ workspaceId: z.string().min(1) }))
   .handler(async ({ data }) => {
-    const ctx = await requireDashboardContext();
+    const ctx = await requireDashboardContext({ allowInactive: true });
     const match = ctx.memberships.find((m) => m.workspaceId === data.workspaceId);
     if (!match) {
       throw new Error("Workspace access denied.");

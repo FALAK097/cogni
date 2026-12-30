@@ -115,9 +115,6 @@ function AuthFooter() {
       <Link to="/terms" className={FOOTER_LINK_CLASS}>
         Terms
       </Link>
-      <Link to="/refund-policy" className={FOOTER_LINK_CLASS}>
-        Refund Policy
-      </Link>
     </nav>
   );
 }
@@ -143,21 +140,14 @@ function AuthAside() {
 export function AuthScreen({
   flags,
   invite,
-  plan,
-  interval,
+  initialScreen = "signin",
 }: {
   flags: AuthFlags;
   invite?: string;
-  plan?: string;
-  interval?: string;
+  initialScreen?: Screen;
 }) {
   const invitePath = invite ? `/invite/${encodeURIComponent(invite)}` : null;
-  const billingPath = plan
-    ? `/settings?tab=billing&plan=${encodeURIComponent(plan)}${
-        interval ? `&interval=${encodeURIComponent(interval)}` : ""
-      }`
-    : null;
-  const [screen, setScreen] = useState<Screen>("signin");
+  const [screen, setScreen] = useState<Screen>(initialScreen);
   const [verifyPurpose, setVerifyPurpose] = useState<VerifyPurpose>("signup");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -174,7 +164,6 @@ export function AuthScreen({
 
   function destinationFor(purpose: VerifyPurpose) {
     if (invitePath) return invitePath;
-    if (billingPath) return billingPath;
     return purpose === "signup" ? "/onboarding?new=1" : "/inbox";
   }
 
@@ -234,8 +223,8 @@ export function AuthScreen({
     setBusy("google");
     setFormError(null);
     try {
-      const callbackURL = invitePath ?? billingPath ?? "/inbox";
-      const newUserCallbackURL = invitePath ?? billingPath ?? "/onboarding?new=1";
+      const callbackURL = invitePath ?? "/inbox";
+      const newUserCallbackURL = invitePath ?? "/onboarding?new=1";
       const result = await authClient.signIn.social({
         provider: "google",
         callbackURL,

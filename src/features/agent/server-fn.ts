@@ -5,6 +5,7 @@ import { z } from "zod";
 import { agentSettingsInputSchema } from "@/features/agent/schema";
 import type { AgentSettingsFieldKey } from "@/features/agent/settings-fields";
 import { canManageWorkspace } from "@/lib/auth/permissions";
+import { PAID_PLAN_REQUIRED_MESSAGE } from "@/lib/billing/access";
 import { requireDashboardContext } from "@/lib/auth/dashboard-context";
 import { readWorkerEnv } from "@/lib/cloudflare/bindings";
 import {
@@ -68,8 +69,13 @@ export type PublishAgentResult = {
   publication: WidgetPublicationStatus;
 };
 
-async function requireAgentOwner() {
-  const ctx = await requireDashboardContext();
+async function requireAgentOwner(options: { allowOnboardingDraft?: boolean } = {}) {
+  const ctx = await requireDashboardContext(
+    options.allowOnboardingDraft ? { allowInactive: true } : {},
+  );
+  if (options.allowOnboardingDraft && !ctx.entitlement.active && ctx.workspace.status !== "DEMO") {
+    throw new Error(PAID_PLAN_REQUIRED_MESSAGE);
+  }
   if (!canManageWorkspace(ctx.membership.role)) {
     throw new Error("Only workspace owners can edit the agent.");
   }
@@ -85,7 +91,10 @@ function resolveAppHost(): string {
 
 export const getAgentStudioData = createServerFn({ method: "GET" }).handler(
   async (): Promise<AgentStudioData> => {
-    const ctx = await requireDashboardContext();
+    const ctx = await requireDashboardContext({ allowInactive: true });
+    if (!ctx.entitlement.active && ctx.workspace.status !== "DEMO") {
+      throw new Error(PAID_PLAN_REQUIRED_MESSAGE);
+    }
     const { db, workspace } = ctx;
 
     const saved = await ensureWorkspaceWidget(db, workspace.id);
@@ -130,7 +139,7 @@ export const saveAgentSettings = createServerFn({ method: "POST" })
       throw new Error(parsed.error.issues[0]?.message ?? "Invalid agent settings.");
     }
 
-    const ctx = await requireAgentOwner();
+    const ctx = await requireAgentOwner({ allowOnboardingDraft: true });
     const { db, workspace } = ctx;
     const saved = await ensureWorkspaceWidget(db, workspace.id);
     const input = parsed.data;

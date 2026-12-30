@@ -11,6 +11,7 @@ import {
 } from "@/features/widget/server/widget-service";
 import { parseJsonArray } from "@/features/widget/domain";
 import { requireDashboardContext } from "@/lib/auth/dashboard-context";
+import { getWorkspaceEntitlement } from "@/lib/billing/access";
 import { getDb } from "@/lib/db/client";
 
 export const getEmbedBootstrap = createServerFn({ method: "GET" })
@@ -46,6 +47,9 @@ export const getEmbedBootstrap = createServerFn({ method: "GET" })
     }
 
     if (!widget.isEnabled) return { ok: false as const, reason: "disabled" as const };
+
+    const entitlement = await getWorkspaceEntitlement(db, widget.workspaceId);
+    if (!entitlement.active) return { ok: false as const, reason: "disabled" as const };
 
     const allowedDomains = parseJsonArray(widget.authorizedDomains);
     if (!data.hostname || !validateEmbedHostname(data.hostname, allowedDomains)) {

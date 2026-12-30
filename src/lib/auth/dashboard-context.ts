@@ -3,6 +3,7 @@ import { getCookie, getRequestHeaders } from "@tanstack/react-start/server";
 
 import { ensureDefaultWorkspace } from "@/lib/auth/provision-workspace";
 import { getAuth, isAgencyAdminEmail } from "@/lib/auth/server";
+import { getWorkspaceEntitlement, PAID_PLAN_REQUIRED_MESSAGE } from "@/lib/billing/access";
 import { getDb } from "@/lib/db/client";
 
 export async function listUserWorkspaces(userId: string) {
@@ -28,7 +29,7 @@ export async function requireAuth() {
   return session;
 }
 
-export async function requireDashboardContext() {
+export async function requireDashboardContext(options: { allowInactive?: boolean } = {}) {
   const session = await requireAuth();
   const db = getDb();
 
@@ -46,8 +47,14 @@ export async function requireDashboardContext() {
     throw redirect({ to: "/sign-in" });
   }
 
+  const entitlement = await getWorkspaceEntitlement(db, membership.workspaceId);
+  if (!options.allowInactive && !entitlement.active) {
+    throw new Error(PAID_PLAN_REQUIRED_MESSAGE);
+  }
+
   return {
     db,
+    entitlement,
     membership,
     memberships,
     isAdmin: isAgencyAdminEmail(session.user.email),

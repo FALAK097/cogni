@@ -24,6 +24,7 @@ import { assertPublicHttpUrl } from "@/features/knowledge/server/safe-fetch";
 import { emitDomainEvent } from "@/lib/events/domain-events";
 
 import { canManageWorkspace } from "@/lib/auth/permissions";
+import { PAID_PLAN_REQUIRED_MESSAGE } from "@/lib/billing/access";
 import { requireDashboardContext } from "@/lib/auth/dashboard-context";
 import { deleteR2Object, putR2Object } from "@/lib/cloudflare/r2";
 import type { Db } from "@/lib/db/client";
@@ -125,7 +126,10 @@ export type KnowledgeTestResult = {
 };
 
 export const listWorkspaceKnowledge = createServerFn({ method: "GET" }).handler(async () => {
-  const ctx = await requireDashboardContext();
+  const ctx = await requireDashboardContext({ allowInactive: true });
+  if (!ctx.entitlement.active && ctx.workspace.status !== "DEMO") {
+    throw new Error(PAID_PLAN_REQUIRED_MESSAGE);
+  }
   const { db, workspace } = ctx;
 
   const [docs, qaRows, chunkCounts, currentRevisions, revisionCounts] = await Promise.all([

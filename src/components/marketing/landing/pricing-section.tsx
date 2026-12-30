@@ -58,7 +58,6 @@ export function PricingSection() {
             const isEnterprise = plan.id === "ENTERPRISE";
             const monthlyDisplay =
               interval === "annual" ? plan.annualMonthlyPriceUsd : plan.monthlyPriceUsd;
-            const planParam = plan.id === "STARTER" ? "starter" : "growth";
 
             return (
               <article
@@ -119,8 +118,7 @@ export function PricingSection() {
                     </a>
                   ) : (
                     <Link
-                      to="/sign-in"
-                      search={{ plan: planParam, interval }}
+                      to="/sign-up"
                       className={cn(
                         "group inline-flex h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
                         plan.featured

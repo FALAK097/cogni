@@ -60,7 +60,7 @@ export type WorkspaceBillingData = {
 };
 
 async function requireBillingOwner() {
-  const ctx = await requireDashboardContext();
+  const ctx = await requireDashboardContext({ allowInactive: true });
   if (!canManageWorkspace(ctx.membership.role)) {
     throw new Error("Only workspace owners can manage billing.");
   }
@@ -69,7 +69,7 @@ async function requireBillingOwner() {
 
 export const getWorkspaceBilling = createServerFn({ method: "GET" }).handler(
   async (): Promise<WorkspaceBillingData> => {
-    const ctx = await requireDashboardContext();
+    const ctx = await requireDashboardContext({ allowInactive: true });
     const summary = await getWorkspaceBillingSummary(ctx.db, ctx.workspace.id);
     const sub = summary.subscription;
 
@@ -101,6 +101,7 @@ export const getWorkspaceBilling = createServerFn({ method: "GET" }).handler(
 const checkoutInputSchema = z.object({
   plan: z.enum(PAID_PLANS),
   interval: z.enum(BILLING_INTERVALS),
+  returnTo: z.enum(["settings", "onboarding", "billing"]).optional(),
 });
 
 async function createPortalLink(customerId: string, workspaceId: string): Promise<string> {
@@ -277,7 +278,9 @@ export const createBillingCheckout = createServerFn({ method: "POST" })
             allow_discount_code: true,
           },
           return_url: buildAppUrl(
-            `/api/billing/return?workspaceId=${encodeURIComponent(workspace.id)}`,
+            `/api/billing/return?workspaceId=${encodeURIComponent(workspace.id)}&returnTo=${encodeURIComponent(
+              data.returnTo ?? "settings",
+            )}`,
           ),
         });
 
@@ -304,7 +307,7 @@ export const createBillingCheckout = createServerFn({ method: "POST" })
         return { checkoutUrl: checkout.checkout_url };
       } catch (error) {
         if (reservedIntentId && workspaceId && error instanceof DodoConfigurationError) {
-          const ctx = await requireDashboardContext().catch(() => null);
+          const ctx = await requireDashboardContext({ allowInactive: true }).catch(() => null);
           if (ctx) {
             await ctx.db
               .update(workspaceSubscription)

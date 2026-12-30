@@ -102,7 +102,7 @@ export function MarketingHeader({ variant = "landing" }: { variant?: "landing" |
               Sign in
             </Link>
             <Link
-              to="/sign-in"
+              to="/sign-up"
               className="group hidden min-h-10 items-center justify-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-primary-hover active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 lg:inline-flex"
             >
               Get started
@@ -150,7 +150,7 @@ export function MarketingHeader({ variant = "landing" }: { variant?: "landing" |
                   Sign in
                 </Link>
                 <Link
-                  to="/sign-in"
+                  to="/sign-up"
                   onClick={() => setMenuOpen(false)}
                   className="inline-flex h-12 w-full items-center justify-center gap-1.5 rounded-xl bg-primary text-sm font-semibold text-primary-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-primary-hover active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
                 >

@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { handleMcpJsonRpcMessage, type JsonRpcResponse } from "@/features/mcp/server/protocol";
 import { authenticateMcpToken, extractBearerToken } from "@/features/mcp/server/tokens";
+import { getWorkspaceEntitlement } from "@/lib/billing/access";
+import { getPlanDefinition } from "@/lib/billing/plans";
 import { logError } from "@/lib/logging/logger";
 import { checkRateLimits, getTrustedClientIp, type RateLimitResult } from "@/lib/rate-limit/shared";
 
@@ -115,6 +117,31 @@ export const Route = createFileRoute("/api/mcp")({
           );
         }
         if (!ctx) return unauthorizedResponse();
+
+        const entitlement = await getWorkspaceEntitlement(ctx.db, ctx.workspace.id);
+        if (!entitlement.active) {
+          return jsonResponse(
+            {
+              jsonrpc: "2.0",
+              id: null,
+              error: { code: -32001, message: "Activate a paid plan to use this workspace." },
+            },
+            402,
+          );
+        }
+        const planDefinition = entitlement.selfHosted
+          ? null
+          : getPlanDefinition(entitlement.effectivePlan);
+        if (planDefinition && !planDefinition.limits.mcpAccess) {
+          return jsonResponse(
+            {
+              jsonrpc: "2.0",
+              id: null,
+              error: { code: -32001, message: "MCP access is available on the Growth plan." },
+            },
+            403,
+          );
+        }
 
         const tokenLimit = await checkRateLimits([
           { key: `mcp:token:${ctx.token.id}`, limit: 120, windowMs: 60_000 },

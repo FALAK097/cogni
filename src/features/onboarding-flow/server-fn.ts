@@ -2,16 +2,24 @@ import { createServerFn } from "@tanstack/react-start";
 
 import { listAccessibleWorkspaces } from "@/features/workspaces/server/workspace-lifecycle";
 import type { OnboardingFlowState } from "@/features/onboarding-flow/types";
+import { getWorkspaceEntitlements } from "@/lib/billing/access";
+import { isSelfHostedMode } from "@/lib/billing/plans";
 import { requireDashboardContext } from "@/lib/auth/dashboard-context";
 
 export const getOnboardingFlowState = createServerFn({ method: "GET" }).handler(
   async (): Promise<OnboardingFlowState> => {
-    const ctx = await requireDashboardContext();
+    const ctx = await requireDashboardContext({ allowInactive: true });
 
     const workspaces = await listAccessibleWorkspaces();
+    const entitlements = await getWorkspaceEntitlements(
+      ctx.db,
+      workspaces.map((workspace) => workspace.id),
+    );
 
+    const activeWorkspace = workspaces.find((workspace) => workspace.id === ctx.workspace.id);
     return {
-      onboardingComplete: workspaces.some((workspace) => workspace.status === "LIVE"),
+      onboardingComplete: activeWorkspace?.status === "LIVE",
+      selfHosted: isSelfHostedMode(),
       activeWorkspaceId: ctx.workspace.id,
       workspaces: workspaces.map((workspace) => ({
         id: workspace.id,
@@ -21,6 +29,7 @@ export const getOnboardingFlowState = createServerFn({ method: "GET" }).handler(
         websiteUrl: workspace.websiteUrl,
         readySourceCount: workspace.readySourceCount,
         qaPairCount: workspace.qaPairCount,
+        plan: entitlements.get(workspace.id)?.effectivePlan ?? "NONE",
         latestOnboarding: workspace.latestOnboarding,
       })),
     };

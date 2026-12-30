@@ -1,21 +1,18 @@
-import { Link } from "@tanstack/react-router";
 import type { FormEvent } from "react";
 
 import { CogniMascot } from "@/components/brand/cogni-mascot";
 import {
   AlertTriangle,
   ArrowRight,
-  ExternalLink,
   FileText,
   Globe,
   Loader2,
   MessageSquare,
   RefreshCw,
 } from "@/components/icons";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { cn } from "@/lib/utils";
 
 export type ReadySourceSummary = {
   id: string;
@@ -33,10 +30,13 @@ export type ReadyQaSummary = {
 };
 
 const fieldControlClass =
-  "h-12 min-h-12 rounded-xl bg-muted px-3.5 text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/40 sm:h-11 sm:text-sm";
+  "h-12 min-h-12 w-full rounded-xl bg-muted px-3.5 text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/40 sm:h-11 sm:min-h-11 sm:text-sm";
 
 const textareaClass =
-  "min-h-20 w-full resize-y rounded-xl bg-muted px-3.5 py-2.5 text-base leading-relaxed text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 sm:text-sm";
+  "min-h-24 w-full resize-y rounded-xl bg-muted px-3.5 py-2.5 text-base leading-relaxed text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 sm:min-h-20 sm:text-sm";
+
+const errorClass =
+  "rounded-lg bg-destructive/10 px-3.5 py-2.5 text-sm leading-relaxed text-[#b23a33]";
 
 export function ReadyStep({
   stats,
@@ -44,6 +44,7 @@ export function ReadyStep({
   welcomeMessage,
   starterPrompts,
   loading,
+  isSaving = false,
   loadError,
   onRetryLoad,
   onDisplayNameChange,
@@ -60,6 +61,7 @@ export function ReadyStep({
   welcomeMessage: string;
   starterPrompts: string[];
   loading: boolean;
+  isSaving?: boolean;
   loadError: string | null;
   onRetryLoad: () => void;
   onDisplayNameChange: (value: string) => void;
@@ -82,29 +84,29 @@ export function ReadyStep({
   const hiddenQaCount = Math.max(0, qaPairs.length - visibleQaPairs.length);
 
   return (
-    <section aria-labelledby="onboarding-ready-heading">
-      <div className="flex items-center gap-3.5">
-        <CogniMascot size={44} mood="happy" />
+    <section aria-labelledby="onboarding-ready-heading" aria-busy={loading}>
+      <header className="flex items-center gap-3">
+        <CogniMascot size={40} mood="happy" />
         <h1
           id="onboarding-ready-heading"
-          className="text-2xl font-semibold tracking-[-0.03em] text-foreground sm:text-3xl"
+          className="text-lg font-semibold tracking-tight text-foreground"
         >
           Spark is ready
         </h1>
-      </div>
+      </header>
 
-      <div className="mt-8 space-y-7">
-        <div className="grid grid-cols-3 gap-3">
+      <div className="mt-6 space-y-7">
+        <div className="grid grid-cols-3 gap-2.5">
           {[
             { label: "Sources", value: stats.sources },
             { label: "Q&As", value: stats.qaPairs },
             { label: "Chunks", value: stats.chunks },
           ].map((stat) => (
-            <div key={stat.label} className="rounded-2xl bg-muted px-3.5 py-3.5">
-              <div className="text-2xl font-semibold text-foreground tabular-nums">
-                {stat.value}
+            <div key={stat.label} className="min-w-0 rounded-xl bg-muted px-3.5 py-3">
+              <div className="text-lg font-semibold text-foreground tabular-nums">{stat.value}</div>
+              <div className="mt-0.5 truncate text-xs font-medium text-muted-foreground">
+                {stat.label}
               </div>
-              <div className="mt-0.5 text-xs font-medium text-muted-foreground">{stat.label}</div>
             </div>
           ))}
         </div>
@@ -125,15 +127,12 @@ export function ReadyStep({
 
         {loading ? (
           <output className="flex items-center gap-2 rounded-xl bg-muted px-3.5 py-3 text-sm text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" />
+            <Loader2 className="size-4 animate-spin motion-reduce:animate-none" />
             Loading Spark…
           </output>
         ) : loadError ? (
           <div className="space-y-3">
-            <p
-              role="alert"
-              className="rounded-xl bg-destructive/10 px-3.5 py-3 text-sm text-[#b23a33]"
-            >
+            <p role="alert" className={errorClass}>
               {loadError}
             </p>
             <Button
@@ -147,50 +146,52 @@ export function ReadyStep({
             </Button>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-7">
+          <form onSubmit={handleSubmit} className="space-y-8">
             <div className="space-y-4">
-              <div className="space-y-1.5">
-                <Label
-                  htmlFor="onboarding-display-name"
-                  className="text-sm font-medium text-foreground"
-                >
-                  Spark name
-                </Label>
-                <Input
-                  id="onboarding-display-name"
-                  type="text"
-                  maxLength={60}
-                  autoComplete="off"
-                  placeholder="Spark name"
-                  value={displayName}
-                  disabled={loading}
-                  aria-required="true"
-                  onChange={(event) => onDisplayNameChange(event.target.value)}
-                  className={fieldControlClass}
-                />
-              </div>
+              <div className="grid gap-4 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-5">
+                <div className="space-y-2">
+                  <Label
+                    htmlFor="onboarding-display-name"
+                    className="text-sm font-medium text-foreground"
+                  >
+                    Spark name
+                  </Label>
+                  <Input
+                    id="onboarding-display-name"
+                    type="text"
+                    maxLength={60}
+                    autoComplete="off"
+                    placeholder="Spark name"
+                    value={displayName}
+                    disabled={loading}
+                    aria-required="true"
+                    onChange={(event) => onDisplayNameChange(event.target.value)}
+                    className={fieldControlClass}
+                  />
+                </div>
 
-              <div className="space-y-1.5">
-                <Label
-                  htmlFor="onboarding-welcome-message"
-                  className="text-sm font-medium text-foreground"
-                >
-                  Welcome message
-                </Label>
-                <textarea
-                  id="onboarding-welcome-message"
-                  rows={3}
-                  maxLength={240}
-                  value={welcomeMessage}
-                  disabled={loading}
-                  aria-required="true"
-                  onChange={(event) => onWelcomeMessageChange(event.target.value)}
-                  className={textareaClass}
-                />
+                <div className="space-y-2">
+                  <Label
+                    htmlFor="onboarding-welcome-message"
+                    className="text-sm font-medium text-foreground"
+                  >
+                    Welcome message
+                  </Label>
+                  <textarea
+                    id="onboarding-welcome-message"
+                    rows={3}
+                    maxLength={240}
+                    value={welcomeMessage}
+                    disabled={loading}
+                    aria-required="true"
+                    onChange={(event) => onWelcomeMessageChange(event.target.value)}
+                    className={textareaClass}
+                  />
+                </div>
               </div>
 
               <fieldset className="m-0 min-w-0 space-y-2 border-0 p-0">
-                <legend className="mb-1 text-sm font-medium text-foreground">
+                <legend className="mb-1 p-0 text-sm font-medium text-foreground">
                   Starter prompts
                 </legend>
                 <div className="grid gap-2.5 sm:grid-cols-2">
@@ -216,90 +217,73 @@ export function ReadyStep({
               </fieldset>
             </div>
 
-            <div className="space-y-3">
-              <div className="flex items-center justify-between gap-2">
+            <div className="grid gap-7 lg:grid-cols-2 lg:gap-6">
+              <div className="min-w-0 space-y-2.5">
                 <h2 className="text-sm font-semibold text-foreground">Indexed sources</h2>
-                {sources.length > 0 && (
-                  <Link
-                    to="/knowledge"
-                    className={cn(
-                      buttonVariants({ variant: "ghost", size: "sm" }),
-                      "min-h-11 gap-1.5 rounded-xl px-2.5 text-xs font-medium text-muted-foreground hover:text-foreground sm:min-h-8",
+                {visibleSources.length > 0 ? (
+                  <ul className="space-y-0.5 rounded-2xl bg-muted p-1.5">
+                    {visibleSources.map((source) => (
+                      <li
+                        key={source.id}
+                        className="flex min-h-11 items-center gap-2.5 rounded-xl px-2.5 py-2"
+                      >
+                        {source.sourceType === "URL" ? (
+                          <Globe className="size-4 shrink-0 text-muted-foreground" />
+                        ) : (
+                          <FileText className="size-4 shrink-0 text-muted-foreground" />
+                        )}
+                        <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
+                          {source.title}
+                        </span>
+                        <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                          {source.chunkCount} {source.chunkCount === 1 ? "chunk" : "chunks"}
+                        </span>
+                      </li>
+                    ))}
+                    {hiddenSourceCount > 0 && (
+                      <li className="px-2.5 py-1.5 text-xs text-muted-foreground tabular-nums">
+                        +{hiddenSourceCount} more
+                      </li>
                     )}
-                  >
-                    Manage
-                    <ExternalLink className="size-3.5" />
-                  </Link>
+                  </ul>
+                ) : (
+                  <p className="rounded-xl bg-muted px-3.5 py-3 text-sm text-muted-foreground">
+                    No sources indexed
+                  </p>
                 )}
               </div>
-              {visibleSources.length > 0 ? (
-                <ul className="space-y-0.5 rounded-2xl bg-muted p-2">
-                  {visibleSources.map((source) => (
-                    <li
-                      key={source.id}
-                      className="flex min-h-11 items-center gap-2.5 rounded-xl px-3 py-2"
-                    >
-                      {source.sourceType === "URL" ? (
-                        <Globe className="size-4 shrink-0 text-muted-foreground" />
-                      ) : (
-                        <FileText className="size-4 shrink-0 text-muted-foreground" />
-                      )}
-                      <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
-                        {source.title}
-                      </span>
-                      <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-                        {source.chunkCount} {source.chunkCount === 1 ? "chunk" : "chunks"}
-                      </span>
-                    </li>
-                  ))}
-                  {hiddenSourceCount > 0 && (
-                    <li className="px-3 py-1.5 text-xs text-muted-foreground tabular-nums">
-                      +{hiddenSourceCount} more
-                    </li>
-                  )}
-                </ul>
-              ) : (
-                <p className="rounded-xl bg-muted px-3.5 py-3 text-sm text-muted-foreground">
-                  No sources indexed
-                </p>
-              )}
-            </div>
 
-            <div className="space-y-3">
-              <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0 space-y-2.5">
                 <h2 className="text-sm font-semibold text-foreground">Generated Q&amp;As</h2>
+                {visibleQaPairs.length > 0 ? (
+                  <ul className="space-y-0.5 rounded-2xl bg-muted p-1.5">
+                    {visibleQaPairs.map((qa) => (
+                      <li key={qa.id} className="flex items-start gap-2.5 rounded-xl px-2.5 py-2.5">
+                        <MessageSquare className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium text-foreground">{qa.question}</p>
+                          <p className="mt-0.5 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+                            {qa.answer}
+                          </p>
+                        </div>
+                      </li>
+                    ))}
+                    {hiddenQaCount > 0 && (
+                      <li className="px-2.5 py-1.5 text-xs text-muted-foreground tabular-nums">
+                        +{hiddenQaCount} more
+                      </li>
+                    )}
+                  </ul>
+                ) : (
+                  <p className="rounded-xl bg-muted px-3.5 py-3 text-sm text-muted-foreground">
+                    No Q&amp;As generated
+                  </p>
+                )}
               </div>
-              {visibleQaPairs.length > 0 ? (
-                <ul className="space-y-0.5 rounded-2xl bg-muted p-2">
-                  {visibleQaPairs.map((qa) => (
-                    <li key={qa.id} className="flex items-start gap-2.5 rounded-xl px-3 py-2.5">
-                      <MessageSquare className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium text-foreground">{qa.question}</p>
-                        <p className="mt-0.5 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
-                          {qa.answer}
-                        </p>
-                      </div>
-                    </li>
-                  ))}
-                  {hiddenQaCount > 0 && (
-                    <li className="px-3 py-1.5 text-xs text-muted-foreground tabular-nums">
-                      +{hiddenQaCount} more
-                    </li>
-                  )}
-                </ul>
-              ) : (
-                <p className="rounded-xl bg-muted px-3.5 py-3 text-sm text-muted-foreground">
-                  No Q&amp;As generated
-                </p>
-              )}
             </div>
 
             {error && (
-              <p
-                role="alert"
-                className="rounded-xl bg-destructive/10 px-3.5 py-3 text-sm text-[#b23a33]"
-              >
+              <p role="alert" className={errorClass}>
                 {error}
               </p>
             )}
@@ -307,11 +291,21 @@ export function ReadyStep({
             <div className="flex justify-end">
               <Button
                 type="submit"
-                disabled={loading}
+                disabled={loading || isSaving}
+                aria-busy={isSaving}
                 className="min-h-12 w-full gap-2 rounded-xl px-6 text-sm font-semibold sm:w-auto"
               >
-                Continue to publish
-                <ArrowRight className="size-4" />
+                {isSaving ? (
+                  <>
+                    <Loader2 className="size-4 animate-spin motion-reduce:animate-none" />
+                    Saving…
+                  </>
+                ) : (
+                  <>
+                    Continue
+                    <ArrowRight className="size-4" />
+                  </>
+                )}
               </Button>
             </div>
           </form>

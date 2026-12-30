@@ -1,3 +1,5 @@
+import type { WorkspacePlan } from "@/lib/billing/plans";
+
 export type OnboardingStepKey =
   | "extract-brand"
   | "crawl-site"
@@ -33,16 +35,18 @@ export type OnboardingFlowWorkspace = {
   websiteUrl: string | null;
   readySourceCount: number;
   qaPairCount: number;
+  plan: WorkspacePlan;
   latestOnboarding: OnboardingRunSummary | null;
 };
 
 export type OnboardingFlowState = {
   onboardingComplete: boolean;
+  selfHosted: boolean;
   activeWorkspaceId: string;
   workspaces: OnboardingFlowWorkspace[];
 };
 
-export type WizardStep = "start" | "building" | "ready" | "publish";
+export type WizardStep = "start" | "building" | "ready" | "activate" | "publish";
 
 export type BuildStatus = "QUEUED" | "RUNNING" | "COMPLETED" | "FAILED" | "ERROR";
 
@@ -55,7 +59,7 @@ export type BuildJob = {
   errorMessage: string | null;
 };
 
-export type PublishStage = "prepare" | "live" | "publish" | "done";
+export type PublishStage = "idle" | "prepare" | "live" | "publish" | "done";
 
 export type OnboardingUploadFile = {
   id: string;
