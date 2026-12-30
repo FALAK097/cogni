@@ -129,7 +129,7 @@ export function IntegrationDrawer({
               )}
             </span>
             <div className="min-w-0">
-              <SheetTitle className="truncate text-base font-semibold tracking-[-0.01em]">
+              <SheetTitle className="truncate text-base font-semibold tracking-tight">
                 {pack.name}
               </SheetTitle>
               <SheetDescription className="mt-1 text-sm leading-relaxed text-muted-foreground">
@@ -144,7 +144,7 @@ export function IntegrationDrawer({
                   type="button"
                   aria-label={`Close ${pack.name}`}
                   onClick={() => onOpenChange(false)}
-                  className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none motion-reduce:active:scale-100 sm:size-10"
+                  className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none motion-reduce:active:scale-100 sm:size-9"
                 >
                   <X className="size-4" aria-hidden="true" />
                 </button>
@@ -154,11 +154,11 @@ export function IntegrationDrawer({
           </Tooltip>
         </SheetHeader>
 
-        <div className="space-y-7 px-6 pb-8">
+        <div className="space-y-6 px-6 pb-8">
           {failed && (
             <div
               role="alert"
-              className="rounded-xl bg-destructive/10 px-3.5 py-3 text-sm text-[#b23a33]"
+              className="rounded-xl bg-destructive-muted px-4 py-3 text-sm text-destructive-foreground"
             >
               <p>{pack.lastError ?? "Connection needs attention."}</p>
               {pack.connectedAccountId && (
@@ -166,7 +166,7 @@ export function IntegrationDrawer({
                   type="button"
                   disabled={!isOwner || busy}
                   onClick={() => testMutation.mutate(pack.slug)}
-                  className="mt-2 inline-flex min-h-11 items-center rounded-lg px-2 text-xs font-semibold text-[#b23a33] transition-[background-color,opacity,transform] duration-150 ease-out hover:bg-destructive/10 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none motion-reduce:active:scale-100 sm:min-h-9"
+                  className="mt-2 inline-flex min-h-11 items-center rounded-full px-2 text-xs font-semibold text-destructive-foreground transition-[background-color,opacity,transform] duration-150 ease-out hover:bg-destructive/15 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none motion-reduce:active:scale-100 sm:min-h-9"
                 >
                   {testing ? "Testing…" : "Test connection"}
                 </button>
@@ -187,19 +187,19 @@ export function IntegrationDrawer({
                     <p className="truncate text-sm font-semibold text-foreground">
                       {pack.displayName ?? pack.name}
                     </p>
-                    <p className="mt-1 inline-flex items-center gap-1.5 text-xs font-medium text-success">
-                      <span className="size-1.5 rounded-full bg-success" aria-hidden="true" />
+                    <p className="mt-1 inline-flex items-center gap-2 text-xs font-medium text-success-foreground">
+                      <span className="size-2 rounded-full bg-success" aria-hidden="true" />
                       Connected
                     </p>
                     {checkedLabel && (
-                      <p className="mt-1 text-[11px] text-muted-foreground">{checkedLabel}</p>
+                      <p className="mt-1 text-xs text-muted-foreground">{checkedLabel}</p>
                     )}
                   </div>
                   <button
                     type="button"
                     disabled={!isOwner || busy}
                     onClick={() => setConfirmDisconnect(true)}
-                    className="min-h-11 shrink-0 rounded-lg px-2 text-xs font-semibold text-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-destructive active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none motion-reduce:active:scale-100 sm:min-h-9"
+                    className="min-h-11 shrink-0 rounded-full px-2 text-xs font-semibold text-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-destructive-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none motion-reduce:active:scale-100 sm:min-h-9"
                   >
                     {disconnectMutation.isPending ? "Disconnecting…" : "Disconnect"}
                   </button>
@@ -208,7 +208,7 @@ export function IntegrationDrawer({
                   type="button"
                   disabled={!isOwner || busy}
                   onClick={() => testMutation.mutate(pack.slug)}
-                  className="mt-2 inline-flex min-h-11 items-center rounded-lg px-2 text-xs font-semibold text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-muted active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none motion-reduce:active:scale-100 sm:min-h-9"
+                  className="mt-2 inline-flex min-h-11 items-center rounded-full px-2 text-xs font-semibold text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-muted active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none motion-reduce:active:scale-100 sm:min-h-9"
                 >
                   {testing ? "Testing…" : "Test connection"}
                 </button>
@@ -230,7 +230,7 @@ export function IntegrationDrawer({
                   type="button"
                   disabled={!configured || !isOwner || busy || connecting}
                   onClick={() => connectMutation.mutate(pack.slug)}
-                  className="mt-3 min-h-11 w-full gap-2 rounded-xl text-sm font-semibold"
+                  className="mt-3 min-h-11 w-full gap-2 text-sm font-semibold"
                 >
                   {(connectMutation.isPending || connecting) && (
                     <Loader2
@@ -260,7 +260,7 @@ export function IntegrationDrawer({
                 {connected ? "No Spark actions for this app." : "Connect to enable Spark actions."}
               </p>
             ) : (
-              <div className="mt-2 space-y-0.5">
+              <div className="mt-2 space-y-1">
                 {!connected && (
                   <p className="px-3 pb-1 text-xs text-muted-foreground">
                     Connect to let Spark use these actions.
@@ -269,7 +269,7 @@ export function IntegrationDrawer({
                 {packTools.map((tool) => (
                   <div key={tool.toolName} className="rounded-xl px-3 py-3">
                     <div className="text-sm font-medium text-foreground">{tool.label}</div>
-                    <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
+                    <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
                       {tool.description ||
                         (tool.requiresConnection ? "Requires connection" : "No connection needed")}
                     </p>

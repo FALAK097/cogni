@@ -16,7 +16,7 @@ export function ApiKeysSettingsSection() {
   });
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-12">
       <McpSettingsSection />
 
       {webhooksQuery.isPending ? (

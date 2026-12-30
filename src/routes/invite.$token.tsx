@@ -27,7 +27,7 @@ export const Route = createFileRoute("/invite/$token")({
 
 function InviteShell({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-background px-4 py-10 text-foreground">
+    <div className="flex min-h-dvh items-center justify-center bg-background px-4 py-12 text-foreground">
       <main className="w-full max-w-sm text-center">{children}</main>
     </div>
   );
@@ -49,16 +49,14 @@ function InviteError() {
   return (
     <InviteShell>
       <CogniMascot size={40} mood="idle" trackCursor={false} className="mx-auto" />
-      <h1 className="mt-5 font-display text-2xl font-semibold tracking-[-0.02em] text-foreground">
-        Invitation unavailable
-      </h1>
+      <h1 className="mt-6 font-display text-heading-2 text-foreground">Invitation unavailable</h1>
       <p className="mt-3 text-sm text-muted-foreground">
         Something went wrong loading this invitation.
       </p>
       <Button
         type="button"
         size="lg"
-        className="mt-7 min-h-12 w-full rounded-xl text-sm font-semibold"
+        className="mt-8 min-h-12 w-full rounded-full text-sm font-semibold"
         onClick={() => void router.invalidate()}
       >
         Try again
@@ -116,16 +114,14 @@ function InvitePage() {
     return (
       <InviteShell>
         <CogniMascot size={40} mood="idle" trackCursor={false} className="mx-auto" />
-        <h1 className="mt-5 font-display text-2xl font-semibold tracking-[-0.02em] text-foreground">
-          Invitation unavailable
-        </h1>
+        <h1 className="mt-6 font-display text-heading-2 text-foreground">Invitation unavailable</h1>
         <p className="mt-3 text-sm text-muted-foreground">This invitation is invalid or expired.</p>
         {session ? (
           <Link
             to="/inbox"
             className={cn(
               buttonVariants({ variant: "ghost", size: "lg" }),
-              "mt-7 min-h-12 w-full rounded-xl text-sm font-semibold text-foreground",
+              "mt-8 min-h-12 w-full rounded-full text-sm font-semibold text-foreground",
             )}
           >
             Go to workspace
@@ -135,7 +131,7 @@ function InvitePage() {
             to="/sign-in"
             className={cn(
               buttonVariants({ variant: "ghost", size: "lg" }),
-              "mt-7 min-h-12 w-full rounded-xl text-sm font-semibold text-foreground",
+              "mt-8 min-h-12 w-full rounded-full text-sm font-semibold text-foreground",
             )}
           >
             Return to sign in
@@ -153,9 +149,7 @@ function InvitePage() {
   return (
     <InviteShell>
       <CogniMascot size={40} mood="happy" className="mx-auto" />
-      <h1 className="mt-5 font-display text-2xl font-semibold tracking-[-0.02em] text-foreground">
-        Workspace invitation
-      </h1>
+      <h1 className="mt-6 font-display text-heading-2 text-foreground">Workspace invitation</h1>
       <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
         Join <strong className="font-semibold text-foreground">{preview.workspaceName}</strong> as{" "}
         {roleArticle}.
@@ -170,7 +164,7 @@ function InvitePage() {
           <Button
             type="button"
             size="lg"
-            className="mt-7 min-h-12 w-full rounded-xl text-sm font-semibold"
+            className="mt-8 min-h-12 w-full rounded-full text-sm font-semibold"
             disabled={acceptMutation.isPending}
             aria-busy={acceptMutation.isPending}
             onClick={() => {
@@ -206,7 +200,7 @@ function InvitePage() {
           <Button
             type="button"
             size="lg"
-            className="mt-5 min-h-12 w-full rounded-xl text-sm font-semibold"
+            className="mt-6 min-h-12 w-full rounded-full text-sm font-semibold"
             disabled={switchingAccount}
             aria-busy={switchingAccount}
             onClick={() => void handleSwitchAccount()}
@@ -228,7 +222,7 @@ function InvitePage() {
             search={{ invite: token }}
             className={cn(
               buttonVariants({ size: "lg" }),
-              "mt-7 min-h-12 w-full rounded-xl text-sm font-semibold",
+              "mt-8 min-h-12 w-full rounded-full text-sm font-semibold",
             )}
           >
             Sign in to accept invitation

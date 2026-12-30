@@ -112,11 +112,11 @@ export function ChatMessageAvatar({
   return (
     <Avatar
       data-slot="chat-message-avatar"
-      className={cn("mt-0.5 size-8 shrink-0 select-none", className)}
+      className={cn("mt-1 size-8 shrink-0 select-none", className)}
       {...props}
     >
       {src ? <AvatarImage src={src} alt={alt} /> : null}
-      <AvatarFallback className="bg-muted text-[10px] font-medium text-muted-foreground">
+      <AvatarFallback className="bg-muted text-xs font-medium text-muted-foreground">
         {fallbackIcon ?? initials ?? ""}
       </AvatarFallback>
     </Avatar>
@@ -160,7 +160,7 @@ export function ChatMessageHeader({
         <span className="min-w-0 truncate font-medium text-foreground">{author}</span>
       ) : null}
       {isInternal ? (
-        <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-muted px-1.5 py-0.5 font-medium text-muted-foreground">
+        <span className="inline-flex shrink-0 items-center gap-1 rounded-sm bg-warning-muted px-2 py-1 text-xs font-medium text-warning-foreground">
           <FileText className="size-3" aria-hidden="true" />
           Internal note
         </span>
@@ -247,19 +247,19 @@ export function ChatAttachmentChip({
 
   const content = (
     <>
-      <span className="flex size-5 shrink-0 items-center justify-center text-muted-foreground">
+      <span className="flex size-6 shrink-0 items-center justify-center text-muted-foreground">
         {isImage ? (
-          <ImageIcon className="size-3.5" aria-hidden="true" />
+          <ImageIcon className="size-4" aria-hidden="true" />
         ) : (
-          <FileText className="size-3.5" aria-hidden="true" />
+          <FileText className="size-4" aria-hidden="true" />
         )}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-xs font-medium text-foreground group-hover:text-brand">
+        <span className="block truncate text-xs font-medium text-foreground group-hover:text-primary">
           {fileName}
         </span>
         {formattedSize || formattedDate ? (
-          <span className="block text-[11px] text-muted-foreground tabular-nums">
+          <span className="block text-xs text-muted-foreground tabular-nums">
             {formattedSize}
             {formattedSize && formattedDate ? " · " : ""}
             {formattedDate}
@@ -269,12 +269,12 @@ export function ChatAttachmentChip({
       {href ? (
         opensInNewTab ? (
           <ExternalLink
-            className="size-3.5 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground"
+            className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground"
             aria-hidden="true"
           />
         ) : (
           <Download
-            className="size-3.5 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground"
+            className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground"
             aria-hidden="true"
           />
         )
@@ -291,7 +291,7 @@ export function ChatAttachmentChip({
         aria-label={`${actionLabel} ${fileName}${formattedSize ? `, ${formattedSize}` : ""}${opensInNewTab ? " in a new tab" : ""}`}
         title={fileName}
         className={cn(
-          "group flex min-h-10 min-w-0 max-w-full items-center gap-2.5 rounded-lg bg-muted/50 px-2.5 py-1.5 text-left transition-colors hover:bg-muted/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+          "group flex min-h-10 min-w-0 max-w-full items-center gap-2 rounded-xl bg-surface-subtle px-3 py-2 text-left transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
           className,
         )}
         {...props}
@@ -306,7 +306,7 @@ export function ChatAttachmentChip({
       data-slot="chat-attachment-chip"
       title={fileName}
       className={cn(
-        "flex min-h-10 min-w-0 max-w-full items-center gap-2.5 rounded-lg bg-muted/50 px-2.5 py-1.5 text-left",
+        "flex min-h-10 min-w-0 max-w-full items-center gap-2 rounded-xl bg-surface-subtle px-3 py-2 text-left",
         className,
       )}
     >
@@ -337,32 +337,32 @@ export function ChatCitationChip({
     <details
       data-slot="chat-citation-chip"
       className={cn(
-        "group min-w-0 max-w-full rounded-lg bg-muted/50 transition-colors open:bg-muted/70",
+        "group min-w-0 max-w-full rounded-xl bg-surface-subtle transition-colors open:bg-muted",
         className,
       )}
     >
-      <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-foreground outline-none transition-colors hover:bg-muted/80 focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
-        <FileText className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+      <summary className="flex cursor-pointer list-none items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+        <FileText className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         <span className="min-w-0 flex-1 truncate">{title}</span>
-        <span className="shrink-0 text-[11px] font-normal text-muted-foreground group-open:hidden">
+        <span className="shrink-0 text-xs font-normal text-muted-foreground group-open:hidden">
           Preview
         </span>
         <ChevronDown
-          className="size-3.5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none"
+          className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none"
           aria-hidden="true"
         />
       </summary>
       {excerpt ? (
-        <p className="whitespace-pre-wrap border-t border-border/50 px-2.5 py-2 text-xs leading-relaxed break-words text-muted-foreground [overflow-wrap:anywhere]">
+        <p className="whitespace-pre-wrap px-3 py-2 text-xs leading-relaxed break-words text-muted-foreground [overflow-wrap:anywhere]">
           {excerpt}
         </p>
       ) : null}
-      <div className="flex items-center justify-between border-t border-border/40 px-2.5 py-1.5 text-[11px] text-muted-foreground">
+      <div className="flex items-center justify-between px-3 py-2 text-xs text-muted-foreground">
         <span>Source document</span>
         {href ? (
           <a
             href={href}
-            className="inline-flex items-center gap-1 font-medium text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="inline-flex items-center gap-1 font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             <span>Inspect in Knowledge</span>
             <ExternalLink className="size-3" aria-hidden="true" />
@@ -402,10 +402,10 @@ export function ChatFeedback({
       >
         <span
           className={cn(
-            "inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium select-none",
+            "inline-flex items-center gap-1 rounded-sm px-2 py-1 text-xs font-medium select-none",
             isPositive
-              ? "bg-emerald-500/10 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400"
-              : "bg-rose-500/10 text-rose-700 dark:bg-rose-500/15 dark:text-rose-400",
+              ? "bg-success-muted text-success-foreground"
+              : "bg-destructive-muted text-destructive-foreground",
           )}
         >
           {isPositive ? (
@@ -435,12 +435,11 @@ export function ChatFeedback({
         aria-pressed={feedback === "positive"}
         onClick={() => onFeedback?.("positive")}
         className={cn(
-          "inline-flex size-6 items-center justify-center rounded-md border border-border/50 text-xs transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-          feedback === "positive" &&
-            "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+          "inline-flex size-8 items-center justify-center rounded-full bg-surface-subtle text-xs transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+          feedback === "positive" && "bg-success-muted text-success-foreground",
         )}
       >
-        <ThumbsUp className="size-3" aria-hidden="true" />
+        <ThumbsUp className="size-4" aria-hidden="true" />
       </button>
       <button
         type="button"
@@ -448,12 +447,11 @@ export function ChatFeedback({
         aria-pressed={feedback === "negative"}
         onClick={() => onFeedback?.("negative")}
         className={cn(
-          "inline-flex size-6 items-center justify-center rounded-md border border-border/50 text-xs transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-          feedback === "negative" &&
-            "border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400",
+          "inline-flex size-8 items-center justify-center rounded-full bg-surface-subtle text-xs transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+          feedback === "negative" && "bg-destructive-muted text-destructive-foreground",
         )}
       >
-        <ThumbsDown className="size-3" aria-hidden="true" />
+        <ThumbsDown className="size-4" aria-hidden="true" />
       </button>
     </fieldset>
   );
@@ -474,7 +472,7 @@ export function ChatDateSeparator({ date, className, ...props }: ChatDateSeparat
       className={cn("flex items-center justify-center px-1 my-3 select-none", className)}
       {...props}
     >
-      <span className="shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
+      <span className="shrink-0 rounded-full px-3 py-1 text-xs font-medium text-muted-foreground">
         {formatDateMarker(date)}
       </span>
     </div>
@@ -505,9 +503,9 @@ export function ChatTypingIndicator({
       )}
       {...props}
     >
-      <span className="size-1.5 rounded-full bg-muted-foreground/60 motion-safe:animate-pulse [animation-delay:-0.3s]" />
-      <span className="size-1.5 rounded-full bg-muted-foreground/60 motion-safe:animate-pulse [animation-delay:-0.15s]" />
-      <span className="size-1.5 rounded-full bg-muted-foreground/60 motion-safe:animate-pulse" />
+      <span className="size-2 rounded-full bg-muted-foreground/60 motion-safe:animate-pulse [animation-delay:-0.3s]" />
+      <span className="size-2 rounded-full bg-muted-foreground/60 motion-safe:animate-pulse [animation-delay:-0.15s]" />
+      <span className="size-2 rounded-full bg-muted-foreground/60 motion-safe:animate-pulse" />
       <span className="sr-only">{agentName} is typing</span>
     </output>
   );

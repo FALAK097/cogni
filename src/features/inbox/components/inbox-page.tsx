@@ -558,7 +558,7 @@ export function InboxPage({
         {detailsOpen ? (
           <aside
             aria-label="Conversation details"
-            className="hidden w-[320px] shrink-0 bg-surface-subtle xl:flex"
+            className="hidden w-80 shrink-0 bg-surface-subtle xl:flex"
           >
             {selectedId && detail ? (
               <Inspector key={detail.id} detail={detail} onClose={() => updateDetailsOpen(false)} />
@@ -606,7 +606,7 @@ function ThreadMessage({
       <button
         type="button"
         onClick={onAction}
-        className="mt-3 min-h-11 rounded-full bg-muted px-4 text-sm font-medium text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-accent active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-9 md:text-xs"
+        className="mt-3 min-h-11 rounded-full bg-muted px-4 text-sm font-medium text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-accent active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-10 md:text-xs"
       >
         {actionLabel}
       </button>

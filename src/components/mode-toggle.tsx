@@ -25,7 +25,7 @@ export function ModeToggle() {
   const button = (
     <Button
       type="button"
-      className="relative size-11 shrink-0 hover:bg-accent sm:size-9"
+      className="relative size-11 shrink-0 hover:bg-hover-subtle sm:size-9"
       variant="ghost"
       size="icon"
       onClick={handleToggle}

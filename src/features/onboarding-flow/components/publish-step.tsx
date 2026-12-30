@@ -12,10 +12,10 @@ import type { PublishStage } from "@/features/onboarding-flow/types";
 import { cn } from "@/lib/utils";
 
 const errorClass =
-  "rounded-lg bg-destructive/10 px-3.5 py-3 text-sm leading-relaxed text-[#b23a33]";
+  "rounded-xl bg-destructive-muted px-4 py-3 text-sm leading-relaxed text-destructive-foreground";
 
 const fieldControlClass =
-  "h-12 min-h-12 min-w-0 flex-1 rounded-xl bg-muted px-3.5 text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/40 sm:h-11 sm:text-sm";
+  "h-12 min-h-12 min-w-0 flex-1 rounded-xl bg-muted px-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/40 sm:h-11 sm:text-sm";
 
 export function PublishStep({
   stage,
@@ -49,7 +49,7 @@ export function PublishStep({
           <CogniMascot size={40} mood="idle" />
           <h1
             id="onboarding-publish-heading"
-            className="text-lg font-semibold tracking-tight text-foreground"
+            className="font-display text-page-title text-foreground"
           >
             Publish paused
           </h1>
@@ -64,7 +64,7 @@ export function PublishStep({
             to="/agent"
             className={cn(
               buttonVariants({ variant: "ghost", size: "lg" }),
-              "min-h-11 w-full justify-center rounded-xl px-4 text-sm sm:w-auto",
+              "min-h-11 w-full justify-center rounded-full px-4 text-sm sm:w-auto",
             )}
           >
             Open Spark Studio
@@ -72,7 +72,7 @@ export function PublishStep({
           <Button
             type="button"
             onClick={onRetry}
-            className="min-h-11 w-full gap-2 rounded-xl px-5 text-sm font-semibold sm:w-auto"
+            className="min-h-11 w-full gap-2 rounded-full px-6 text-sm font-semibold sm:w-auto"
           >
             <RefreshCw className="size-4" />
             Retry
@@ -89,21 +89,17 @@ export function PublishStep({
           <CogniMascot size={40} mood="happy" />
           <h1
             id="onboarding-publish-heading"
-            className="text-lg font-semibold tracking-tight text-foreground"
+            className="font-display text-page-title text-foreground"
           >
             Ready to publish
           </h1>
         </header>
 
-        <p className="mt-5 max-w-xl text-sm leading-relaxed text-muted-foreground">
-          Your workspace is active. Publish Spark to generate the embed snippet for your site.
-        </p>
-
         <div className="mt-6">
           <Button
             type="button"
             onClick={onStart}
-            className="min-h-12 w-full gap-2 rounded-xl px-6 text-sm font-semibold sm:w-auto"
+            className="min-h-12 w-full gap-2 rounded-full px-6 text-sm font-semibold sm:w-auto"
           >
             Publish Spark
           </Button>
@@ -126,20 +122,20 @@ export function PublishStep({
             <CogniMascot size={40} mood="happy" />
             <h1
               id="onboarding-publish-heading"
-              className="text-lg font-semibold tracking-tight text-foreground"
+              className="font-display text-page-title text-foreground"
             >
               Spark is live
             </h1>
           </div>
           {version !== null && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-success-muted px-2.5 py-1 text-xs font-medium text-[#0b6f6b] tabular-nums">
+            <span className="inline-flex items-center gap-2 rounded-full bg-success-muted px-3 py-1 text-xs font-medium text-success-foreground tabular-nums">
               <Check className="size-3.5" />v{version}
             </span>
           )}
         </header>
 
-        <div className="mt-7 space-y-8">
-          <div className="space-y-2.5">
+        <div className="mt-8 space-y-8">
+          <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-sm font-semibold text-foreground">Embed snippet</h2>
               <CopyButton
@@ -150,7 +146,7 @@ export function PublishStep({
                 className="bg-muted text-foreground hover:bg-accent"
               />
             </div>
-            <pre className="overflow-x-auto rounded-xl bg-muted p-4 font-mono text-xs leading-relaxed break-all whitespace-pre-wrap text-foreground">
+            <pre className="overflow-x-auto rounded-xl bg-surface-subtle p-4 font-mono text-xs leading-relaxed break-all whitespace-pre-wrap text-foreground">
               <code>{snippet}</code>
             </pre>
           </div>
@@ -164,11 +160,11 @@ export function PublishStep({
             </div>
 
             {domains.length > 0 ? (
-              <ul className="space-y-1.5">
+              <ul className="space-y-2">
                 {domains.map((domain) => (
                   <li
                     key={domain}
-                    className="flex min-h-11 items-center gap-2 rounded-xl bg-muted px-3.5 py-2"
+                    className="flex min-h-11 items-center gap-2 rounded-xl bg-surface-subtle px-4 py-2"
                   >
                     <Check className="size-4 shrink-0 text-primary" />
                     <span className="min-w-0 truncate font-mono text-sm text-foreground">
@@ -178,7 +174,7 @@ export function PublishStep({
                 ))}
               </ul>
             ) : (
-              <p className="rounded-xl bg-tag-bg px-3.5 py-3 text-sm font-medium text-tag-fg">
+              <p className="rounded-xl bg-tag-bg px-4 py-3 text-sm font-medium text-tag-fg">
                 No domain authorized
               </p>
             )}
@@ -189,7 +185,7 @@ export function PublishStep({
                 variant="secondary"
                 disabled={isAddingDomain}
                 onClick={() => onAddDomain(suggestedMissing)}
-                className="min-h-11 gap-1.5 rounded-xl px-4 text-sm font-medium"
+                className="min-h-11 gap-2 rounded-full px-4 text-sm font-medium"
               >
                 {isAddingDomain ? (
                   <Loader2 className="size-4 animate-spin motion-reduce:animate-none" />
@@ -228,7 +224,7 @@ export function PublishStep({
                 type="submit"
                 variant="secondary"
                 disabled={isAddingDomain || !domainDraft.trim()}
-                className="min-h-11 shrink-0 gap-1.5 rounded-xl px-4 text-sm font-medium"
+                className="min-h-11 shrink-0 gap-2 rounded-full px-4 text-sm font-medium"
               >
                 {isAddingDomain ? (
                   <Loader2 className="size-4 animate-spin motion-reduce:animate-none" />
@@ -251,7 +247,7 @@ export function PublishStep({
               to="/inbox"
               className={cn(
                 buttonVariants({ variant: "default", size: "lg" }),
-                "min-h-12 w-full justify-center gap-2 rounded-xl px-5 text-sm font-semibold sm:w-auto",
+                "min-h-12 w-full justify-center gap-2 rounded-full px-6 text-sm font-semibold sm:w-auto",
               )}
             >
               <Inbox className="size-4" />
@@ -261,7 +257,7 @@ export function PublishStep({
               to="/agent"
               className={cn(
                 buttonVariants({ variant: "secondary", size: "lg" }),
-                "min-h-11 w-full justify-center gap-2 rounded-xl px-4 text-sm font-medium sm:w-auto",
+                "min-h-11 w-full justify-center gap-2 rounded-full px-4 text-sm font-medium sm:w-auto",
               )}
             >
               <Sliders className="size-4" />
@@ -286,7 +282,7 @@ export function PublishStep({
         <CogniMascot size={40} mood="thinking" />
         <h1
           id="onboarding-publish-heading"
-          className="text-lg font-semibold tracking-tight text-foreground"
+          className="font-display text-page-title text-foreground"
         >
           Publishing Spark
         </h1>
@@ -296,14 +292,14 @@ export function PublishStep({
         {activeLabel}
       </output>
 
-      <ol className="mt-4 space-y-0.5 rounded-2xl bg-muted p-1.5">
+      <ol className="mt-4 space-y-1 rounded-2xl bg-surface-subtle p-2">
         {PUBLISH_STEPS.map((item, index) => {
           const state = index < activeIndex ? "done" : index === activeIndex ? "active" : "pending";
           return (
             <li
               key={item.id}
               className={cn(
-                "flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm",
+                "flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm",
                 state === "active" && "bg-background",
               )}
             >

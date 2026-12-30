@@ -127,14 +127,14 @@ export function IntegrationsPage({
   }
 
   return (
-    <div className={cn(embedded ? "w-full min-w-0" : "w-full px-4 py-5 sm:px-6 sm:py-6")}>
+    <div className={cn(embedded ? "w-full min-w-0" : "w-full px-4 py-6 sm:px-6 lg:px-8")}>
       {showHeading ? (
-        <h1 className="text-lg font-semibold tracking-[-0.02em] text-foreground">Integrations</h1>
+        <h1 className="font-display text-page-title text-foreground">Integrations</h1>
       ) : null}
 
-      <div className={cn("relative max-w-md", showHeading ? "mt-5" : "mt-3")}>
+      <div className={cn("relative max-w-md", showHeading ? "mt-6" : "mt-3")}>
         <Search
-          className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
           aria-hidden="true"
         />
         <Input
@@ -143,7 +143,7 @@ export function IntegrationsPage({
           onChange={(event) => setSearch(event.target.value)}
           placeholder="Search integrations"
           aria-label="Search integrations"
-          className="h-11 min-h-11 rounded-xl bg-muted pr-11 pl-10 text-base [&::-webkit-search-cancel-button]:hidden sm:text-sm"
+          className="h-11 min-h-11 rounded-xl bg-muted pr-12 pl-12 text-base [&::-webkit-search-cancel-button]:hidden sm:h-10 sm:min-h-10 sm:text-sm"
         />
         {search ? (
           <Tooltip>
@@ -153,7 +153,7 @@ export function IntegrationsPage({
                   type="button"
                   aria-label="Clear search"
                   onClick={() => setSearch("")}
-                  className="absolute top-1/2 right-0 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-primary/[0.05] hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none motion-reduce:active:scale-100"
+                  className="absolute top-1/2 right-0 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-hover-subtle hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none motion-reduce:active:scale-100 sm:size-10"
                 >
                   <X className="size-4" aria-hidden="true" />
                 </button>
@@ -172,7 +172,7 @@ export function IntegrationsPage({
               type="button"
               variant="secondary"
               onClick={() => void overviewQuery.refetch()}
-              className="min-h-11 bg-muted px-4 text-sm text-foreground hover:bg-primary/[0.05] sm:min-h-10"
+              className="min-h-11 bg-muted px-4 text-sm text-foreground hover:bg-accent sm:min-h-10"
             >
               Try again
             </Button>
@@ -189,7 +189,7 @@ export function IntegrationsPage({
       ) : (
         <div className="mt-6 space-y-8">
           {grouped.length === 0 ? (
-            <output className="block py-10 text-sm text-muted-foreground">
+            <output className="block py-12 text-sm text-muted-foreground">
               {overview.packs.length === 0
                 ? "No integrations available."
                 : "No integrations found."}

@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 
 const INPUT_CLASS =
   "h-11 min-h-11 w-full rounded-lg bg-muted px-3 text-base text-foreground placeholder:text-muted-foreground sm:text-sm";
-const LABEL_CLASS = "mb-1.5 block text-xs font-medium text-muted-foreground";
+const LABEL_CLASS = "mb-2 block text-xs font-medium text-muted-foreground";
 
 function providerLabel(providerId: string) {
   if (providerId === "credential") return "Email & password";
@@ -109,7 +109,7 @@ export function AccountSection({
       >
         Profile
       </h2>
-      <div className="mt-3 rounded-xl bg-surface-subtle p-4 sm:p-5">
+      <div className="mt-3 rounded-xl bg-surface-subtle p-4 sm:p-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
           <div className="flex min-w-0 items-start gap-3">
             <ClientAvatar
@@ -126,12 +126,12 @@ export function AccountSection({
               </div>
               <div className="truncate text-xs text-muted-foreground">{currentUser.email}</div>
               {security ? (
-                <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                <div className="mt-2 flex flex-wrap items-center gap-2">
                   <span
                     className={cn(
-                      "rounded-md px-2 py-0.5 text-[11px] font-medium",
+                      "rounded-full px-2 py-1 text-xs font-medium",
                       security.emailVerified
-                        ? "bg-success-muted text-success"
+                        ? "bg-success-muted text-success-foreground"
                         : "bg-muted text-muted-foreground",
                     )}
                   >
@@ -140,7 +140,7 @@ export function AccountSection({
                   {security.providers.map((provider) => (
                     <span
                       key={provider}
-                      className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
+                      className="rounded-full bg-muted px-2 py-1 text-xs font-medium text-muted-foreground"
                     >
                       {providerLabel(provider)}
                     </span>
@@ -205,7 +205,7 @@ export function AccountSection({
             </Button>
           </form>
           {nameError ? (
-            <p id="account-name-error" role="alert" className="mt-1.5 text-xs text-destructive">
+            <p id="account-name-error" role="alert" className="mt-2 text-xs text-destructive">
               {nameError}
             </p>
           ) : null}
@@ -220,7 +220,7 @@ export function AccountSection({
           onRefetch={() => securityQuery.refetch()}
         />
 
-        <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-1">
+        <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-1">
           <Link
             to="/privacy-policy"
             className="inline-flex min-h-11 items-center rounded-md text-sm text-muted-foreground transition-[color] duration-150 ease-out hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"

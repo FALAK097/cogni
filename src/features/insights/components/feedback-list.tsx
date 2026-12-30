@@ -17,7 +17,7 @@ export function FeedbackList({ items }: { items: NegativeFeedbackItem[] }) {
   return (
     <section
       aria-labelledby="negative-feedback-heading"
-      className="rounded-xl bg-surface-subtle p-5"
+      className="rounded-2xl bg-surface-subtle p-6"
     >
       <h2 id="negative-feedback-heading" className="text-sm font-semibold text-foreground">
         Negative feedback
@@ -30,13 +30,13 @@ export function FeedbackList({ items }: { items: NegativeFeedbackItem[] }) {
           className="min-h-0 pt-4 pb-1"
         />
       ) : (
-        <ul className="mt-2 -mx-2 space-y-0.5">
+        <ul className="mt-3 -mx-2 space-y-1">
           {items.map((item, index) => (
             <li key={`${item.conversationId}-${item.feedbackAt}-${index}`}>
               <Link
                 to="/inbox"
                 search={{ c: item.conversationId }}
-                className="block min-h-11 rounded-lg px-2 py-2.5 transition-[background-color] duration-150 ease-out hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                className="block min-h-11 rounded-xl px-2 py-2 transition-[background-color] duration-150 ease-out hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="line-clamp-1 min-w-0 flex-1 text-sm font-medium text-foreground">
@@ -44,16 +44,16 @@ export function FeedbackList({ items }: { items: NegativeFeedbackItem[] }) {
                   </span>
                   <div className="flex shrink-0 items-center gap-2">
                     {item.reason && (
-                      <span className="rounded-md bg-tag-bg px-1.5 py-0.5 text-[11px] font-medium text-tag-fg">
+                      <span className="rounded-sm bg-warning-muted px-2 py-1 text-xs font-medium text-warning-foreground">
                         {item.reason}
                       </span>
                     )}
-                    <span className="text-[11px] text-muted-foreground tabular-nums">
+                    <span className="text-xs text-muted-foreground tabular-nums">
                       {formatFeedbackTime(item.feedbackAt)}
                     </span>
                   </div>
                 </div>
-                <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{item.response}</p>
+                <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{item.response}</p>
               </Link>
             </li>
           ))}

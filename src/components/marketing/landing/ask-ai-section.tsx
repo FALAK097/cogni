@@ -60,14 +60,11 @@ export function AskAiSection() {
   }
 
   return (
-    <section className="bg-background py-14 sm:py-20" aria-labelledby="ask-ai-heading">
-      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
+    <section className="bg-background py-16 sm:py-24" aria-labelledby="ask-ai-heading">
+      <div className="container-page">
+        <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
           <div className="max-w-md">
-            <h2
-              id="ask-ai-heading"
-              className="text-3xl leading-[1.08] font-semibold tracking-[-0.04em] text-foreground sm:text-4xl lg:text-[2.75rem]"
-            >
+            <h2 id="ask-ai-heading" className="font-display text-heading-1 text-foreground">
               Don&apos;t just take our word for it.
             </h2>
             <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
@@ -90,7 +87,7 @@ export function AskAiSection() {
                       ? `Copy question and open ${link.name} in a new tab`
                       : `Ask ${link.name} about Cogni (opens in a new tab)`
                   }
-                  className="group flex min-h-28 flex-col justify-between gap-6 rounded-2xl bg-muted/55 p-5 transition-[background-color,transform] duration-150 ease-out hover:bg-muted active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+                  className="group flex min-h-28 flex-col justify-between gap-6 rounded-2xl bg-surface-subtle p-6 transition-[background-color,transform] duration-150 ease-out hover:bg-muted active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
                 >
                   <span className="flex items-center gap-3">
                     <img

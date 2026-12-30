@@ -56,8 +56,8 @@ const INPUT_CLASS =
 const SELECT_TRIGGER_CLASS =
   "h-11 w-full min-w-0 rounded-xl border-0 bg-muted px-3 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=default]:h-11 sm:h-10 sm:text-sm";
 const TEXTAREA_CLASS =
-  "min-h-16 w-full rounded-xl bg-muted px-3 py-2.5 text-base shadow-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm";
-const LABEL_CLASS = "mb-1.5 block text-xs font-medium text-muted-foreground";
+  "min-h-16 w-full rounded-xl bg-muted px-3 py-3 text-base shadow-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm";
+const LABEL_CLASS = "mb-2 block text-xs font-medium text-muted-foreground";
 const TAG_PATTERN = /^[\p{L}\p{N}][\p{L}\p{N} ._-]{0,49}$/u;
 
 type CustomFieldDraft = {
@@ -83,7 +83,7 @@ export function LeadDetailSheet({
       <SheetContent
         side="right"
         showCloseButton={false}
-        className="flex flex-col gap-0 border-0 bg-surface-subtle p-0 shadow-none data-[side=right]:w-full data-[side=right]:border-l-0 data-[side=right]:sm:w-[480px] data-[side=right]:sm:max-w-[480px]"
+        className="flex flex-col gap-0 border-0 bg-surface-subtle p-0 shadow-none data-[side=right]:w-full data-[side=right]:border-l-0 data-[side=right]:sm:w-lg data-[side=right]:sm:max-w-lg"
       >
         {contactId ? <LeadDetailBody contactId={contactId} onClose={onClose} /> : null}
       </SheetContent>
@@ -285,7 +285,7 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
 
   return (
     <>
-      <SheetHeader className="flex-row items-center justify-between gap-3 space-y-0 p-5 pb-3">
+      <SheetHeader className="flex-row items-center justify-between gap-3 space-y-0 p-6 pb-3">
         <div className="flex min-w-0 items-center gap-3">
           <ClientAvatar
             seed={contact.email || contact.id}
@@ -309,7 +309,7 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
             type="button"
             variant="secondary"
             onClick={() => setMergeOpen(true)}
-            className="min-h-11 px-3.5 text-xs font-medium focus-visible:ring-ring sm:min-h-9"
+            className="min-h-11 px-4 text-xs font-medium focus-visible:ring-ring sm:min-h-9"
           >
             Merge
           </Button>
@@ -333,7 +333,7 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
         </div>
       </SheetHeader>
 
-      <div className="chat-scrollbar min-h-0 flex-1 space-y-7 overflow-y-auto px-5 pt-2 pb-8">
+      <div className="chat-scrollbar min-h-0 flex-1 space-y-8 overflow-y-auto px-6 pt-2 pb-8">
         <form id="lead-detail-form" onSubmit={handleSave} className="space-y-6">
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
@@ -468,11 +468,11 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
               Tags
             </span>
             {tags.length > 0 && (
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-2">
                 {tags.map((tag) => (
                   <span
                     key={tag}
-                    className="inline-flex max-w-full min-h-11 items-center gap-1 rounded-full bg-accent pr-0.5 pl-2.5 text-xs font-medium text-foreground sm:min-h-9 sm:pr-1"
+                    className="inline-flex max-w-full min-h-11 items-center gap-1 rounded-full bg-accent pr-1 pl-3 text-xs font-medium text-foreground sm:min-h-9 sm:pr-1"
                   >
                     <span className="min-w-0 truncate">{tag}</span>
                     <Tooltip>
@@ -517,7 +517,7 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
                 type="button"
                 variant="secondary"
                 onClick={handleAddTag}
-                className="min-h-11 px-3.5 text-sm focus-visible:ring-ring sm:min-h-10"
+                className="min-h-11 px-4 text-sm focus-visible:ring-ring sm:min-h-10"
               >
                 Add
               </Button>
@@ -576,7 +576,7 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
               variant="ghost"
               onClick={addCustomField}
               className={cn(
-                "gap-1.5 bg-muted px-3 text-xs font-medium text-foreground hover:bg-accent focus-visible:ring-ring",
+                "gap-2 bg-muted px-3 text-xs font-medium text-foreground hover:bg-accent focus-visible:ring-ring",
                 customFields.length > 0 ? "mt-2 min-h-11 sm:min-h-9" : "min-h-11 sm:min-h-9",
               )}
             >
@@ -596,14 +596,14 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
               <p className="mt-2 text-xs font-medium text-muted-foreground">No conversations</p>
             </div>
           ) : (
-            <div className="mt-2 space-y-1.5">
+            <div className="mt-2 space-y-2">
               {detail.conversations.map((entry) => (
                 <Link
                   key={entry.id}
                   to="/inbox"
                   search={{ c: entry.id }}
                   onClick={onClose}
-                  className="flex min-h-11 items-center gap-3 rounded-lg bg-muted px-3 py-2.5 transition-[background-color,transform] duration-150 ease-out hover:bg-accent active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  className="flex min-h-11 items-center gap-3 rounded-lg bg-muted px-3 py-3 transition-[background-color,transform] duration-150 ease-out hover:bg-accent active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
@@ -611,17 +611,17 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
                         {entry.subject}
                       </span>
                       {isUrgentLevel(entry.priority) && (
-                        <span className="shrink-0 rounded-md bg-tag-bg px-1.5 py-0.5 text-[10px] font-medium text-tag-fg">
+                        <span className="shrink-0 rounded-full bg-tag-bg px-2 py-1 text-xs font-medium text-tag-fg">
                           {humanizeToken(entry.priority)}
                         </span>
                       )}
                     </div>
                     {entry.preview && (
-                      <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">
+                      <p className="mt-1 line-clamp-1 text-xs text-muted-foreground">
                         {entry.preview}
                       </p>
                     )}
-                    <div className="mt-0.5 text-[11px] text-muted-foreground tabular-nums">
+                    <div className="mt-1 text-xs text-muted-foreground tabular-nums">
                       {humanizeToken(entry.status)} · {formatRelativeTime(entry.lastMessageAt)}
                     </div>
                   </div>
@@ -640,21 +640,21 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
             <h3 id="lead-tickets-heading" className="text-sm font-semibold text-foreground">
               Tickets
             </h3>
-            <div className="mt-2 space-y-1.5">
+            <div className="mt-2 space-y-2">
               {detail.tickets.map((entry) => (
                 <div
                   key={entry.id}
-                  className="flex items-center justify-between gap-3 rounded-lg bg-muted px-3 py-2.5"
+                  className="flex items-center justify-between gap-3 rounded-lg bg-muted px-3 py-3"
                 >
                   <div className="min-w-0">
                     <div className="truncate text-sm font-medium text-foreground">
                       {entry.title}
                     </div>
-                    <div className="text-[11px] text-muted-foreground">
+                    <div className="text-xs text-muted-foreground">
                       {humanizeToken(entry.status)} · {humanizeToken(entry.priority)}
                     </div>
                   </div>
-                  <span className="shrink-0 text-[11px] text-muted-foreground tabular-nums">
+                  <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
                     {formatRelativeTime(entry.updatedAt)}
                   </span>
                 </div>
@@ -695,13 +695,13 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
               <p className="mt-2 text-xs font-medium text-muted-foreground">No notes yet</p>
             </div>
           ) : (
-            <div className="mt-2 space-y-1.5">
+            <div className="mt-2 space-y-2">
               {detail.notes.map((note) => (
-                <div key={note.id} className="rounded-lg bg-muted px-3 py-2.5">
+                <div key={note.id} className="rounded-lg bg-muted px-3 py-3">
                   <p className="text-sm break-words whitespace-pre-wrap text-foreground">
                     {note.body}
                   </p>
-                  <div className="mt-1 text-[11px] text-muted-foreground">
+                  <div className="mt-1 text-xs text-muted-foreground">
                     {note.authorName} · {formatDateTime(note.createdAt)}
                   </div>
                 </div>
@@ -711,7 +711,7 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
         </section>
       </div>
 
-      <div className="flex shrink-0 items-center justify-between gap-2 bg-surface-subtle px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <div className="flex shrink-0 items-center justify-between gap-2 bg-surface-subtle px-6 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <Button
           type="button"
           variant="ghost"
@@ -736,7 +736,7 @@ function LeadEditor({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
             form="lead-detail-form"
             disabled={saveMutation.isPending}
             aria-busy={saveMutation.isPending}
-            className="min-h-11 gap-2 px-5 text-sm focus-visible:ring-ring sm:min-h-10"
+            className="min-h-11 gap-2 px-6 text-sm focus-visible:ring-ring sm:min-h-10"
           >
             {saveMutation.isPending && (
               <Loader2 className="size-4 animate-spin" aria-hidden="true" />

@@ -317,12 +317,12 @@ export function PlaygroundPanel({
           >
             Live preview
           </h2>
-          <p className="mt-0.5 truncate text-xs text-muted-foreground">{widget.displayName}</p>
+          <p className="mt-1 truncate text-xs text-muted-foreground">{widget.displayName}</p>
         </div>
         <span
           className={cn(
-            "inline-flex min-h-6 shrink-0 items-center rounded-full px-2.5 py-0.5 text-[11px] font-medium",
-            isDraft ? "bg-muted text-muted-foreground" : "bg-accent text-foreground",
+            "inline-flex h-6 shrink-0 items-center rounded-sm px-2 text-xs font-medium",
+            isDraft ? "bg-muted text-muted-foreground" : "bg-info-muted text-info-foreground",
           )}
         >
           {previewStatus}
@@ -331,7 +331,7 @@ export function PlaygroundPanel({
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
         <fieldset
-          className="inline-flex w-fit gap-0.5 rounded-full bg-muted p-1"
+          className="inline-flex w-fit gap-1 rounded-full bg-muted p-1"
           aria-label="Preview mode"
         >
           {[true, false].map((mode) => (
@@ -342,7 +342,7 @@ export function PlaygroundPanel({
               aria-pressed={styled === mode}
               onClick={() => setStyled(mode)}
               className={cn(
-                "min-h-11 rounded-full px-3.5 text-xs font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 sm:min-h-8",
+                "min-h-11 rounded-full px-3 text-xs font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 sm:min-h-8",
                 styled === mode
                   ? "bg-background text-foreground hover:bg-background"
                   : "text-muted-foreground hover:bg-transparent hover:text-foreground",
@@ -359,16 +359,16 @@ export function PlaygroundPanel({
           size="sm"
           disabled={isStreaming || isStarting}
           onClick={handleRestart}
-          className="min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground sm:min-h-9"
+          className="min-h-11 items-center gap-2 rounded-full px-3 text-xs font-medium text-muted-foreground hover:bg-hover-subtle hover:text-foreground sm:min-h-9"
         >
           <RotateCcw
-            className={cn("size-3.5", isStarting && "animate-spin motion-reduce:animate-none")}
+            className={cn("size-4", isStarting && "animate-spin motion-reduce:animate-none")}
           />
           Restart
         </Button>
       </div>
 
-      <div className="mt-3 flex min-h-0 flex-1 flex-col gap-2 rounded-2xl bg-muted p-2">
+      <div className="mt-3 flex min-h-0 flex-1 flex-col gap-2 rounded-2xl bg-surface-subtle p-2">
         <div
           style={
             styled
@@ -379,32 +379,32 @@ export function PlaygroundPanel({
           role="log"
           aria-label="Preview conversation"
           aria-busy={isStreaming || isStarting}
-          className="chat-scrollbar flex min-h-[240px] flex-1 flex-col gap-3 overflow-y-auto rounded-xl bg-muted p-3"
+          className="chat-scrollbar flex min-h-60 flex-1 flex-col gap-3 overflow-y-auto rounded-xl bg-surface-subtle p-3"
         >
           {messages.length === 0 ? (
             <>
-              <div className="flex items-start gap-2.5">
+              <div className="flex items-start gap-2">
                 <ClientAvatar
                   seed={workspace.slug}
                   imageUrl={avatar}
                   alt={workspace.name}
-                  size={26}
+                  size={24}
                   variant="bauhaus"
-                  className="mt-0.5"
+                  className="mt-1"
                 />
                 <p
                   style={botStyle}
-                  className="min-w-0 flex-1 rounded-xl px-3 py-2.5 text-sm leading-relaxed break-words whitespace-pre-wrap text-foreground"
+                  className="min-w-0 flex-1 rounded-xl px-3 py-2 text-sm leading-relaxed break-words whitespace-pre-wrap text-foreground"
                 >
                   {widget.welcomeMessage}
                 </p>
               </div>
 
               {isStarting ? (
-                <ThinkingDots className="pl-9" />
+                <ThinkingDots className="pl-8" />
               ) : (
                 starterPrompts.length > 0 && (
-                  <div className="grid gap-1.5 pl-9">
+                  <div className="grid gap-2 pl-8">
                     {starterPrompts.map((prompt) => (
                       <Button
                         key={prompt}
@@ -442,7 +442,7 @@ export function PlaygroundPanel({
                           : undefined
                       }
                       className={cn(
-                        "max-w-[85%] rounded-2xl rounded-br-md px-3.5 py-2.5 text-sm leading-relaxed break-words whitespace-pre-wrap text-foreground",
+                        "max-w-xs rounded-2xl rounded-br-sm px-4 py-2 text-sm leading-relaxed break-words whitespace-pre-wrap text-foreground",
                         styled ? "bg-muted" : "bg-background",
                       )}
                     >
@@ -453,18 +453,18 @@ export function PlaygroundPanel({
               }
 
               return (
-                <div key={message.id} className="flex items-start gap-2.5">
+                <div key={message.id} className="flex items-start gap-2">
                   <ClientAvatar
                     seed={workspace.slug}
                     imageUrl={avatar}
                     alt={workspace.name}
-                    size={26}
+                    size={24}
                     variant="bauhaus"
-                    className="mt-0.5"
+                    className="mt-1"
                   />
                   <div
                     style={botStyle}
-                    className="min-w-0 flex-1 rounded-xl px-3 py-2.5 text-sm leading-relaxed text-foreground"
+                    className="min-w-0 flex-1 rounded-xl px-3 py-2 text-sm leading-relaxed text-foreground"
                   >
                     {message.body ? (
                       <>
@@ -502,7 +502,7 @@ export function PlaygroundPanel({
         {error && (
           <div
             role="alert"
-            className="flex items-center justify-between gap-2 rounded-xl bg-destructive/10 px-3 py-2 text-xs text-[#b23a33]"
+            className="flex items-center justify-between gap-2 rounded-xl bg-destructive-muted px-3 py-2 text-xs text-destructive-foreground"
           >
             <span className="min-w-0 break-words">{error}</span>
             {!sessionId && !isStarting && (
@@ -511,7 +511,7 @@ export function PlaygroundPanel({
                 variant="ghost"
                 size="sm"
                 onClick={() => void startSession(null)}
-                className="min-h-11 shrink-0 rounded-lg px-2 font-medium text-foreground hover:bg-destructive/15 sm:min-h-8"
+                className="min-h-11 shrink-0 rounded-full px-2 font-medium text-foreground hover:bg-destructive/15 sm:min-h-8"
               >
                 Retry
               </Button>
@@ -524,7 +524,7 @@ export function PlaygroundPanel({
             event.preventDefault();
             void sendMessage(input);
           }}
-          className="flex items-end gap-2 rounded-xl bg-background p-1.5 transition-[box-shadow] duration-150 ease-out focus-within:ring-2 focus-within:ring-ring/50 motion-reduce:transition-none"
+          className="flex items-end gap-2 rounded-2xl bg-background p-2 transition-[box-shadow] duration-150 ease-out focus-within:ring-2 focus-within:ring-ring motion-reduce:transition-none"
         >
           <Textarea
             rows={1}
@@ -539,7 +539,7 @@ export function PlaygroundPanel({
             }}
             placeholder={widget.inputPlaceholder}
             aria-label="Message"
-            className="max-h-28 min-h-11 w-auto flex-1 resize-none rounded-xl border-0 bg-transparent px-3 py-2.5 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-0 disabled:opacity-50 sm:text-sm md:text-sm"
+            className="max-h-28 min-h-11 w-auto flex-1 resize-none rounded-xl border-0 bg-transparent px-3 py-2 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-0 disabled:opacity-50 sm:text-sm md:text-sm"
           />
           <Tooltip>
             <TooltipTrigger
@@ -550,7 +550,7 @@ export function PlaygroundPanel({
                   style={styled ? { backgroundColor: widget.primaryColor } : undefined}
                   aria-label="Send message"
                   disabled={composerDisabled || !input.trim()}
-                  className="size-11 min-h-11 min-w-11 shrink-0 rounded-xl"
+                  className="size-11 min-h-11 min-w-11 shrink-0 rounded-full"
                 >
                   <Send className="size-4" />
                 </Button>
@@ -569,15 +569,15 @@ function ThinkingDots({ className }: { className?: string }) {
     <output aria-label="Thinking" className={cn("inline-flex items-center gap-1", className)}>
       <span
         aria-hidden="true"
-        className="size-1.5 animate-pulse rounded-full bg-current motion-reduce:animate-none"
+        className="size-2 animate-pulse rounded-full bg-current motion-reduce:animate-none"
       />
       <span
         aria-hidden="true"
-        className="size-1.5 animate-pulse rounded-full bg-current [animation-delay:120ms] motion-reduce:animate-none"
+        className="size-2 animate-pulse rounded-full bg-current [animation-delay:120ms] motion-reduce:animate-none"
       />
       <span
         aria-hidden="true"
-        className="size-1.5 animate-pulse rounded-full bg-current [animation-delay:240ms] motion-reduce:animate-none"
+        className="size-2 animate-pulse rounded-full bg-current [animation-delay:240ms] motion-reduce:animate-none"
       />
     </output>
   );

@@ -21,7 +21,7 @@ export function MessageTimeline({ messages, aiName }: { messages: MessageJson[];
   return (
     <div
       ref={scrollRef}
-      className="chat-scrollbar min-h-0 flex-1 overflow-y-auto px-4 py-5 md:px-6"
+      className="chat-scrollbar min-h-0 flex-1 overflow-y-auto px-4 py-6 md:px-6"
     >
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-3">
         {messages.length === 0 ? (
@@ -35,10 +35,8 @@ export function MessageTimeline({ messages, aiName }: { messages: MessageJson[];
             return (
               <Fragment key={message.id}>
                 {showDay && dayLabel && (
-                  <div className="flex justify-center py-1">
-                    <span className="text-[11px] font-medium text-muted-foreground">
-                      {dayLabel}
-                    </span>
+                  <div className="flex justify-center py-2">
+                    <span className="text-xs font-medium text-muted-foreground">{dayLabel}</span>
                   </div>
                 )}
                 <MessageItem message={message} aiName={aiName} />
@@ -58,8 +56,8 @@ function MessageItem({ message, aiName }: { message: MessageJson; aiName: string
   if (isInternal) {
     return (
       <div className="flex justify-start">
-        <div className="max-w-[88%] rounded-xl bg-tag-bg px-3.5 py-2 text-tag-fg">
-          <div className="mb-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-medium">
+        <div className="max-w-full rounded-2xl bg-warning-muted px-4 py-2 text-warning-foreground sm:max-w-xl">
+          <div className="mb-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium">
             <span>Internal note</span>
             <span className="opacity-75">{message.authorName?.trim() || "Team"}</span>
             <span className="opacity-75 tabular-nums">{formatMessageTime(message.createdAt)}</span>
@@ -75,14 +73,14 @@ function MessageItem({ message, aiName }: { message: MessageJson; aiName: string
   if (isVisitor) {
     return (
       <div className="flex justify-end">
-        <div className="flex max-w-[85%] flex-col items-end gap-1">
-          <div className="rounded-2xl rounded-br-md bg-muted px-3.5 py-2 text-sm leading-relaxed text-foreground">
+        <div className="flex max-w-full flex-col items-end gap-1 sm:max-w-xl">
+          <div className="rounded-2xl rounded-br-sm bg-muted px-4 py-2 text-sm leading-relaxed text-foreground">
             <p className="break-words whitespace-pre-wrap [overflow-wrap:anywhere]">
               {message.body}
             </p>
             <MessageAttachments metadata={message.metadata} />
           </div>
-          <span className="pr-1 text-[11px] text-muted-foreground tabular-nums">
+          <span className="pr-1 text-xs text-muted-foreground tabular-nums">
             {formatMessageTime(message.createdAt)}
           </span>
         </div>
@@ -97,14 +95,14 @@ function MessageItem({ message, aiName }: { message: MessageJson; aiName: string
 
   return (
     <div className="flex justify-start">
-      <div className="min-w-0 max-w-[88%]">
+      <div className="min-w-0 max-w-full sm:max-w-xl">
         <div className="mb-1 flex items-baseline gap-2 px-1">
           <span className="text-xs font-medium text-foreground">{label}</span>
-          <span className="text-[11px] text-muted-foreground tabular-nums">
+          <span className="text-xs text-muted-foreground tabular-nums">
             {formatMessageTime(message.createdAt)}
           </span>
         </div>
-        <div className="rounded-2xl rounded-tl-md bg-muted px-3.5 py-2 text-sm leading-relaxed text-foreground">
+        <div className="rounded-2xl rounded-tl-sm bg-surface-subtle px-4 py-2 text-sm leading-relaxed text-foreground">
           <div className="min-w-0 break-words [overflow-wrap:anywhere] [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
             <Streamdown mode="static">{message.body}</Streamdown>
           </div>
@@ -122,7 +120,7 @@ function MessageAttachments({ metadata }: { metadata?: MessageJson["metadata"] }
   if (documents.length === 0) return null;
 
   return (
-    <div className="mt-2 flex flex-col gap-1.5">
+    <div className="mt-2 flex flex-col gap-2">
       {documents.map((document, index) => {
         const safeUrl = safeHttpUrl(document.fileUrl);
         const isImage = safeUrl ? isImageFile(document.fileName, document.fileUrl) : false;
@@ -136,14 +134,14 @@ function MessageAttachments({ metadata }: { metadata?: MessageJson["metadata"] }
                 className="max-h-56 w-auto max-w-full rounded-xl object-cover"
               />
             ) : (
-              <span className="flex min-w-0 items-center gap-1.5 text-xs font-medium">
-                <FileText className="size-3.5 shrink-0" aria-hidden="true" />
+              <span className="flex min-w-0 items-center gap-2 text-xs font-medium">
+                <FileText className="size-4 shrink-0" aria-hidden="true" />
                 <span className="truncate">{document.fileName}</span>
                 {safeUrl && <ExternalLink className="size-3 shrink-0" aria-hidden="true" />}
               </span>
             )}
             {document.description && (
-              <span className="mt-1 block text-[11px] text-muted-foreground">
+              <span className="mt-1 block text-xs text-muted-foreground">
                 {document.description}
               </span>
             )}
@@ -178,24 +176,24 @@ function MessageCitations({ citations }: { citations?: MessageCitation[] }) {
   if (!citations || citations.length === 0) return null;
 
   return (
-    <div className="mt-1.5 flex flex-col gap-1">
+    <div className="mt-2 flex flex-col gap-1">
       {citations.map((citation, index) => (
         <details
           key={`${citation.documentId}-${index}`}
           className="group max-w-full text-xs text-muted-foreground"
         >
-          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 outline-none focus-visible:ring-2 focus-visible:ring-ring md:min-h-8 [&::-webkit-details-marker]:hidden">
-            <FileText className="size-3.5 shrink-0" aria-hidden="true" />
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 outline-none focus-visible:ring-2 focus-visible:ring-ring md:min-h-8 [&::-webkit-details-marker]:hidden">
+            <FileText className="size-4 shrink-0" aria-hidden="true" />
             <span className="min-w-0 flex-1 truncate font-medium text-foreground">
               {citation.title}
             </span>
             <ChevronDown
-              className="size-3.5 shrink-0 transition-transform duration-150 ease-out group-open:rotate-180 motion-reduce:transition-none"
+              className="size-4 shrink-0 transition-transform duration-150 ease-out group-open:rotate-180 motion-reduce:transition-none"
               aria-hidden="true"
             />
           </summary>
           {citation.excerpt && (
-            <p className="mt-1 mb-1 pl-5 text-[11px] leading-relaxed break-words whitespace-pre-wrap text-muted-foreground [overflow-wrap:anywhere]">
+            <p className="mt-1 mb-1 pl-6 text-xs leading-relaxed break-words whitespace-pre-wrap text-muted-foreground [overflow-wrap:anywhere]">
               {citation.excerpt}
             </p>
           )}
@@ -209,11 +207,11 @@ function MessageFeedback({ feedback }: { feedback?: "positive" | "negative" | nu
   if (!feedback) return null;
 
   return (
-    <div className="mt-1.5 flex items-center gap-1.5 px-1 text-[11px] font-medium text-muted-foreground">
+    <div className="mt-2 flex items-center gap-2 px-1 text-xs font-medium text-muted-foreground">
       {feedback === "positive" ? (
-        <ThumbsUp className="size-3.5" aria-hidden="true" />
+        <ThumbsUp className="size-4" aria-hidden="true" />
       ) : (
-        <ThumbsDown className="size-3.5" aria-hidden="true" />
+        <ThumbsDown className="size-4" aria-hidden="true" />
       )}
       <span>{feedback === "positive" ? "Marked helpful" : "Marked not helpful"}</span>
     </div>

@@ -30,13 +30,13 @@ export type ReadyQaSummary = {
 };
 
 const fieldControlClass =
-  "h-12 min-h-12 w-full rounded-xl bg-muted px-3.5 text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/40 sm:h-11 sm:min-h-11 sm:text-sm";
+  "h-12 min-h-12 w-full rounded-xl bg-muted px-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/40 sm:h-11 sm:min-h-11 sm:text-sm";
 
 const textareaClass =
-  "min-h-24 w-full resize-y rounded-xl bg-muted px-3.5 py-2.5 text-base leading-relaxed text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 sm:min-h-20 sm:text-sm";
+  "min-h-24 w-full resize-y rounded-xl bg-muted px-3 py-3 text-base leading-relaxed text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 sm:min-h-20 sm:text-sm";
 
 const errorClass =
-  "rounded-lg bg-destructive/10 px-3.5 py-2.5 text-sm leading-relaxed text-[#b23a33]";
+  "rounded-xl bg-destructive-muted px-4 py-3 text-sm leading-relaxed text-destructive-foreground";
 
 export function ReadyStep({
   stats,
@@ -87,24 +87,21 @@ export function ReadyStep({
     <section aria-labelledby="onboarding-ready-heading" aria-busy={loading}>
       <header className="flex items-center gap-3">
         <CogniMascot size={40} mood="happy" />
-        <h1
-          id="onboarding-ready-heading"
-          className="text-lg font-semibold tracking-tight text-foreground"
-        >
+        <h1 id="onboarding-ready-heading" className="font-display text-page-title text-foreground">
           Spark is ready
         </h1>
       </header>
 
-      <div className="mt-6 space-y-7">
-        <div className="grid grid-cols-3 gap-2.5">
+      <div className="mt-6 space-y-8">
+        <div className="grid grid-cols-3 gap-3">
           {[
             { label: "Sources", value: stats.sources },
             { label: "Q&As", value: stats.qaPairs },
             { label: "Chunks", value: stats.chunks },
           ].map((stat) => (
-            <div key={stat.label} className="min-w-0 rounded-xl bg-muted px-3.5 py-3">
-              <div className="text-lg font-semibold text-foreground tabular-nums">{stat.value}</div>
-              <div className="mt-0.5 truncate text-xs font-medium text-muted-foreground">
+            <div key={stat.label} className="min-w-0 rounded-xl bg-surface-subtle px-4 py-3">
+              <div className="text-page-title text-foreground tabular-nums">{stat.value}</div>
+              <div className="mt-1 truncate text-xs font-medium text-muted-foreground">
                 {stat.label}
               </div>
             </div>
@@ -112,12 +109,12 @@ export function ReadyStep({
         </div>
 
         {warnings.length > 0 && (
-          <div className="rounded-xl bg-muted px-3.5 py-3">
-            <p className="flex items-center gap-2 text-sm font-medium text-foreground">
-              <AlertTriangle className="size-4 shrink-0 text-muted-foreground" />
+          <div className="rounded-xl bg-warning-muted px-4 py-3">
+            <p className="flex items-center gap-2 text-sm font-medium text-warning-foreground">
+              <AlertTriangle className="size-4 shrink-0" />
               Warnings
             </p>
-            <ul className="mt-2 space-y-1 pl-6 text-sm leading-relaxed text-muted-foreground">
+            <ul className="mt-2 space-y-1 pl-6 text-sm leading-relaxed text-warning-foreground">
               {warnings.map((warning, index) => (
                 <li key={`${warning}-${index}`}>{warning}</li>
               ))}
@@ -126,7 +123,7 @@ export function ReadyStep({
         )}
 
         {loading ? (
-          <output className="flex items-center gap-2 rounded-xl bg-muted px-3.5 py-3 text-sm text-muted-foreground">
+          <output className="flex items-center gap-2 rounded-xl bg-surface-subtle px-4 py-3 text-sm text-muted-foreground">
             <Loader2 className="size-4 animate-spin motion-reduce:animate-none" />
             Loading Spark…
           </output>
@@ -139,7 +136,7 @@ export function ReadyStep({
               type="button"
               variant="secondary"
               onClick={onRetryLoad}
-              className="min-h-11 gap-2 rounded-xl px-4 text-sm font-medium"
+              className="min-h-11 gap-2 rounded-full px-4 text-sm font-medium"
             >
               <RefreshCw className="size-4" />
               Retry
@@ -148,7 +145,7 @@ export function ReadyStep({
         ) : (
           <form onSubmit={handleSubmit} className="space-y-8">
             <div className="space-y-4">
-              <div className="grid gap-4 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-5">
+              <div className="grid gap-4 lg:grid-cols-2 lg:gap-6">
                 <div className="space-y-2">
                   <Label
                     htmlFor="onboarding-display-name"
@@ -194,7 +191,7 @@ export function ReadyStep({
                 <legend className="mb-1 p-0 text-sm font-medium text-foreground">
                   Starter prompts
                 </legend>
-                <div className="grid gap-2.5 sm:grid-cols-2">
+                <div className="grid gap-3 sm:grid-cols-2">
                   {starterPrompts.map((prompt, index) => (
                     <div key={index} className="space-y-1">
                       <Label htmlFor={`onboarding-starter-${index}`} className="sr-only">
@@ -217,15 +214,15 @@ export function ReadyStep({
               </fieldset>
             </div>
 
-            <div className="grid gap-7 lg:grid-cols-2 lg:gap-6">
-              <div className="min-w-0 space-y-2.5">
+            <div className="grid gap-8 lg:grid-cols-2 lg:gap-6">
+              <div className="min-w-0 space-y-3">
                 <h2 className="text-sm font-semibold text-foreground">Indexed sources</h2>
                 {visibleSources.length > 0 ? (
-                  <ul className="space-y-0.5 rounded-2xl bg-muted p-1.5">
+                  <ul className="space-y-1 rounded-2xl bg-surface-subtle p-2">
                     {visibleSources.map((source) => (
                       <li
                         key={source.id}
-                        className="flex min-h-11 items-center gap-2.5 rounded-xl px-2.5 py-2"
+                        className="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2"
                       >
                         {source.sourceType === "URL" ? (
                           <Globe className="size-4 shrink-0 text-muted-foreground" />
@@ -241,41 +238,41 @@ export function ReadyStep({
                       </li>
                     ))}
                     {hiddenSourceCount > 0 && (
-                      <li className="px-2.5 py-1.5 text-xs text-muted-foreground tabular-nums">
+                      <li className="px-3 py-2 text-xs text-muted-foreground tabular-nums">
                         +{hiddenSourceCount} more
                       </li>
                     )}
                   </ul>
                 ) : (
-                  <p className="rounded-xl bg-muted px-3.5 py-3 text-sm text-muted-foreground">
+                  <p className="rounded-xl bg-surface-subtle px-4 py-3 text-sm text-muted-foreground">
                     No sources indexed
                   </p>
                 )}
               </div>
 
-              <div className="min-w-0 space-y-2.5">
+              <div className="min-w-0 space-y-3">
                 <h2 className="text-sm font-semibold text-foreground">Generated Q&amp;As</h2>
                 {visibleQaPairs.length > 0 ? (
-                  <ul className="space-y-0.5 rounded-2xl bg-muted p-1.5">
+                  <ul className="space-y-1 rounded-2xl bg-surface-subtle p-2">
                     {visibleQaPairs.map((qa) => (
-                      <li key={qa.id} className="flex items-start gap-2.5 rounded-xl px-2.5 py-2.5">
-                        <MessageSquare className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                      <li key={qa.id} className="flex items-start gap-3 rounded-xl px-3 py-3">
+                        <MessageSquare className="mt-1 size-4 shrink-0 text-muted-foreground" />
                         <div className="min-w-0">
                           <p className="text-sm font-medium text-foreground">{qa.question}</p>
-                          <p className="mt-0.5 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+                          <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
                             {qa.answer}
                           </p>
                         </div>
                       </li>
                     ))}
                     {hiddenQaCount > 0 && (
-                      <li className="px-2.5 py-1.5 text-xs text-muted-foreground tabular-nums">
+                      <li className="px-3 py-2 text-xs text-muted-foreground tabular-nums">
                         +{hiddenQaCount} more
                       </li>
                     )}
                   </ul>
                 ) : (
-                  <p className="rounded-xl bg-muted px-3.5 py-3 text-sm text-muted-foreground">
+                  <p className="rounded-xl bg-surface-subtle px-4 py-3 text-sm text-muted-foreground">
                     No Q&amp;As generated
                   </p>
                 )}
@@ -293,7 +290,7 @@ export function ReadyStep({
                 type="submit"
                 disabled={loading || isSaving}
                 aria-busy={isSaving}
-                className="min-h-12 w-full gap-2 rounded-xl px-6 text-sm font-semibold sm:w-auto"
+                className="min-h-12 w-full gap-2 rounded-full px-6 text-sm font-semibold sm:w-auto"
               >
                 {isSaving ? (
                   <>

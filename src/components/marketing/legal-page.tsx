@@ -16,12 +16,12 @@ export function LegalPage({
   children: ReactNode;
 }) {
   return (
-    <div className="min-h-dvh bg-paper px-4 pt-6 pb-14 text-foreground sm:px-6 sm:pt-10">
+    <div className="min-h-dvh bg-paper px-4 pt-6 pb-16 text-foreground sm:px-6 sm:pt-12">
       <div className="mx-auto max-w-2xl">
         <header className="flex items-center justify-between gap-4">
           <Link
             to="/"
-            className="inline-flex min-h-11 items-center gap-2.5 text-foreground transition-opacity duration-150 ease-out hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="inline-flex min-h-11 items-center gap-3 text-foreground transition-opacity duration-150 ease-out hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             <CogniMascot size={44} mood="idle" />
             <span className="text-xl font-semibold tracking-tight">{BRAND.name}</span>
@@ -41,12 +41,12 @@ export function LegalPage({
             </h1>
             <p className="mt-2 text-sm text-muted-foreground">{effectiveDate}</p>
 
-            <div className="mt-9 space-y-8 sm:mt-10 sm:space-y-10">{children}</div>
+            <div className="mt-8 space-y-8 sm:mt-12 sm:space-y-12">{children}</div>
           </article>
         </main>
 
-        <footer className="mt-14 flex flex-col gap-2 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-end">
-          <nav aria-label="Legal" className="flex flex-wrap items-center gap-5">
+        <footer className="mt-16 flex flex-col gap-2 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-end">
+          <nav aria-label="Legal" className="flex flex-wrap items-center gap-6">
             <Link
               to="/"
               className="inline-flex min-h-11 items-center transition-colors duration-150 ease-out hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -84,9 +84,7 @@ export function LegalSection({ title, children }: { title: string; children: Rea
       <h2 className="font-display text-lg font-semibold tracking-tight text-foreground sm:text-xl">
         {title}
       </h2>
-      <div className="mt-2 space-y-3 text-[15px] leading-7 text-muted-foreground sm:text-base">
-        {children}
-      </div>
+      <div className="mt-2 space-y-3 text-base leading-7 text-muted-foreground">{children}</div>
     </section>
   );
 }

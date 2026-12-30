@@ -87,11 +87,7 @@ export function SectionHeader({
 export function IdentitySection({ form, setForm, canManage }: SectionProps) {
   return (
     <section aria-labelledby="agent-identity-heading" className="space-y-6">
-      <SectionHeader
-        id="agent-identity-heading"
-        title="General"
-        description="Name, greeting, and instructions."
-      />
+      <SectionHeader id="agent-identity-heading" title="General" />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Display name" htmlFor="agent-display-name">
@@ -173,11 +169,7 @@ export function IdentitySection({ form, setForm, canManage }: SectionProps) {
 export function BehaviorSection({ form, setForm, canManage }: SectionProps) {
   return (
     <section aria-labelledby="agent-behavior-heading" className="space-y-6">
-      <SectionHeader
-        id="agent-behavior-heading"
-        title="Behavior"
-        description="Escalation keywords and emergency contact."
-      />
+      <SectionHeader id="agent-behavior-heading" title="Behavior" />
 
       <Field label="Escalation keywords" htmlFor="agent-escalation-keywords">
         <Input
@@ -236,11 +228,7 @@ export function AppearanceSection({ form, setForm, canManage }: SectionProps) {
 
   return (
     <section aria-labelledby="agent-appearance-heading" className="space-y-6">
-      <SectionHeader
-        id="agent-appearance-heading"
-        title="Appearance"
-        description="Colors, avatar, and launcher position."
-      />
+      <SectionHeader id="agent-appearance-heading" title="Appearance" />
 
       <div className="space-y-3">
         <h3 className="text-xs font-semibold text-foreground">Theme</h3>
@@ -309,7 +297,7 @@ export function AppearanceSection({ form, setForm, canManage }: SectionProps) {
         </Field>
       )}
 
-      <div className="flex min-h-12 items-center justify-between gap-3 rounded-xl bg-muted px-3.5">
+      <div className="flex min-h-12 items-center justify-between gap-3 rounded-xl bg-muted px-4">
         <Label htmlFor="agent-openui" className="text-sm font-medium text-foreground">
           OpenUI
         </Label>
@@ -367,13 +355,9 @@ export function VisitorIntakeSection({ form, setForm, canManage }: SectionProps)
 
   return (
     <section aria-labelledby="agent-intake-heading" className="space-y-6">
-      <SectionHeader
-        id="agent-intake-heading"
-        title="Visitor intake"
-        description="Lead capture trigger and visitor fields."
-      />
+      <SectionHeader id="agent-intake-heading" title="Visitor intake" />
 
-      <div className="flex min-h-12 items-center justify-between gap-3 rounded-xl bg-muted px-3.5">
+      <div className="flex min-h-12 items-center justify-between gap-3 rounded-xl bg-muted px-4">
         <Label htmlFor="agent-lead-capture" className="text-sm font-medium text-foreground">
           Lead capture
         </Label>
@@ -436,12 +420,12 @@ export function VisitorIntakeSection({ form, setForm, canManage }: SectionProps)
 
       <div className="space-y-2">
         <h3 className="text-xs font-semibold text-foreground">Visitor fields</h3>
-        <div className="grid grid-cols-[minmax(0,1fr)_4.25rem_4.25rem] items-center gap-2 px-1 text-[11px] font-medium text-muted-foreground">
+        <div className="grid grid-cols-[minmax(0,1fr)_4.25rem_4.25rem] items-center gap-2 px-1 text-xs font-medium text-muted-foreground">
           <span>Field</span>
           <span className="text-center">Enabled</span>
           <span className="text-center">Required</span>
         </div>
-        <div className="space-y-0.5">
+        <div className="space-y-1">
           {VISITOR_FIELD_KEYS.map((key) => {
             const rule = capture.fields[key];
             const label = VISITOR_FIELD_LABELS[key];
@@ -489,7 +473,7 @@ export function VisitorIntakeSection({ form, setForm, canManage }: SectionProps)
             size="sm"
             disabled={!canManage || capture.customFields.length >= AGENT_MAX_CUSTOM_FIELDS}
             onClick={addCustomField}
-            className="min-h-11 gap-1.5 rounded-lg bg-muted px-2.5 text-xs font-medium text-foreground hover:bg-accent sm:min-h-9"
+            className="min-h-11 gap-2 rounded-full bg-muted px-3 text-xs font-medium text-foreground hover:bg-accent sm:min-h-9"
           >
             <Plus className="size-3.5" />
             Add field
@@ -532,7 +516,7 @@ export function VisitorIntakeSection({ form, setForm, canManage }: SectionProps)
                   >
                     <SelectTrigger
                       aria-label={`Custom field ${index + 1} type`}
-                      className="h-11 w-full min-w-0 rounded-xl border-0 bg-background px-3.5 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=default]:h-11 sm:h-9 sm:w-40 sm:text-sm sm:data-[size=default]:h-9"
+                      className="h-11 w-full min-w-0 rounded-xl border-0 bg-background px-3 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=default]:h-11 sm:h-9 sm:w-40 sm:text-sm sm:data-[size=default]:h-9"
                     >
                       <SelectValue />
                     </SelectTrigger>
@@ -632,11 +616,11 @@ export function DomainsSection({
       </h3>
 
       {form.authorizedDomains.length > 0 && (
-        <ul className="space-y-1.5">
+        <ul className="space-y-2">
           {form.authorizedDomains.map((domain) => (
             <li
               key={domain}
-              className="flex min-h-12 items-center justify-between gap-2 rounded-xl bg-muted px-3.5 py-1.5 sm:min-h-10"
+              className="flex min-h-12 items-center justify-between gap-2 rounded-xl bg-surface-subtle px-4 py-2 sm:min-h-10"
             >
               <span className="min-w-0 truncate font-mono text-sm text-foreground">{domain}</span>
               <span className="shrink-0 text-xs text-muted-foreground">
@@ -689,7 +673,7 @@ export function DomainsSection({
           variant="secondary"
           disabled={!canManage || !domainDraft.trim()}
           onClick={onAddDomain}
-          className="min-h-11 shrink-0 gap-1.5 rounded-xl px-4 transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 sm:min-h-9 sm:px-3"
+          className="min-h-11 shrink-0 gap-2 rounded-full px-4 transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 sm:min-h-9 sm:px-3"
         >
           <Plus className="size-4" />
           Add

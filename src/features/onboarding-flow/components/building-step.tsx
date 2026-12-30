@@ -71,13 +71,13 @@ export function BuildingStep({
         <CogniMascot size={40} mood={isComplete ? "happy" : isFailed ? "idle" : "thinking"} />
         <h1
           id="onboarding-building-heading"
-          className="text-lg font-semibold tracking-tight text-foreground"
+          className="font-display text-page-title text-foreground"
         >
           {heading}
         </h1>
       </header>
 
-      <div className="mt-7 flex items-baseline justify-between gap-3">
+      <div className="mt-8 flex items-baseline justify-between gap-3">
         <output
           aria-live="polite"
           className="min-w-0 truncate text-sm font-medium text-muted-foreground"
@@ -94,10 +94,10 @@ export function BuildingStep({
         aria-label="Spark build progress"
         value={percent}
         max={100}
-        className="mt-2 h-1.5 w-full appearance-none overflow-hidden rounded-full bg-muted [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-primary"
+        className="mt-2 h-2 w-full appearance-none overflow-hidden rounded-full bg-muted [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-primary"
       />
 
-      <ol className="mt-6 space-y-0.5 rounded-2xl bg-muted p-1.5">
+      <ol className="mt-6 space-y-1 rounded-2xl bg-surface-subtle p-2">
         {BUILD_STEPS.map((item, index) => {
           const state =
             isComplete || index < activeIndex
@@ -111,7 +111,7 @@ export function BuildingStep({
             <li
               key={item.id}
               className={cn(
-                "flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm",
+                "flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm",
                 state === "active" && "bg-background",
               )}
             >
@@ -142,15 +142,15 @@ export function BuildingStep({
         })}
       </ol>
 
-      <div className="mt-4 grid grid-cols-3 gap-2.5">
+      <div className="mt-4 grid grid-cols-3 gap-3">
         {[
           { label: "Pages", value: pagesCrawled },
           { label: "Chunks", value: chunksIndexed },
           { label: "Q&As", value: qaPairsCreated },
         ].map((stat) => (
-          <div key={stat.label} className="min-w-0 rounded-xl bg-muted px-3.5 py-3">
-            <div className="text-lg font-semibold text-foreground tabular-nums">{stat.value}</div>
-            <div className="mt-0.5 truncate text-xs font-medium text-muted-foreground">
+          <div key={stat.label} className="min-w-0 rounded-xl bg-surface-subtle px-4 py-3">
+            <div className="text-page-title text-foreground tabular-nums">{stat.value}</div>
+            <div className="mt-1 truncate text-xs font-medium text-muted-foreground">
               {stat.label}
             </div>
           </div>
@@ -158,12 +158,12 @@ export function BuildingStep({
       </div>
 
       {warnings.length > 0 && (
-        <div className="mt-5 rounded-xl bg-muted px-3.5 py-3">
-          <p className="flex items-center gap-2 text-sm font-medium text-foreground">
-            <AlertTriangle className="size-4 shrink-0 text-muted-foreground" />
+        <div className="mt-6 rounded-xl bg-warning-muted px-4 py-3">
+          <p className="flex items-center gap-2 text-sm font-medium text-warning-foreground">
+            <AlertTriangle className="size-4 shrink-0" />
             Warnings
           </p>
-          <ul className="mt-2 space-y-1 pl-6 text-sm leading-relaxed text-muted-foreground">
+          <ul className="mt-2 space-y-1 pl-6 text-sm leading-relaxed text-warning-foreground">
             {warnings.map((warning, index) => (
               <li key={`${warning}-${index}`}>{warning}</li>
             ))}
@@ -174,17 +174,17 @@ export function BuildingStep({
       {!isFailed && actionError && (
         <p
           role="alert"
-          className="mt-5 rounded-lg bg-destructive/10 px-3.5 py-3 text-sm leading-relaxed text-[#b23a33]"
+          className="mt-6 rounded-xl bg-destructive-muted px-4 py-3 text-sm leading-relaxed text-destructive-foreground"
         >
           {actionError}
         </p>
       )}
 
       {isFailed && (
-        <div className="mt-5 space-y-4">
+        <div className="mt-6 space-y-4">
           <p
             role="alert"
-            className="rounded-lg bg-destructive/10 px-3.5 py-3 text-sm leading-relaxed text-[#b23a33]"
+            className="rounded-xl bg-destructive-muted px-4 py-3 text-sm leading-relaxed text-destructive-foreground"
           >
             {errorText}
           </p>
@@ -194,7 +194,7 @@ export function BuildingStep({
               variant="ghost"
               disabled={isRetrying}
               onClick={onBack}
-              className="min-h-11 w-full gap-1.5 rounded-xl px-4 text-sm sm:w-auto"
+              className="min-h-11 w-full gap-2 rounded-full px-4 text-sm sm:w-auto"
             >
               <ArrowLeft className="size-4" />
               Back
@@ -203,7 +203,7 @@ export function BuildingStep({
               type="button"
               disabled={isRetrying}
               onClick={onRetry}
-              className="min-h-11 w-full gap-2 rounded-xl px-5 text-sm font-semibold sm:w-auto"
+              className="min-h-11 w-full gap-2 rounded-full px-6 text-sm font-semibold sm:w-auto"
             >
               {isRetrying ? (
                 <Loader2 className="size-4 animate-spin motion-reduce:animate-none" />

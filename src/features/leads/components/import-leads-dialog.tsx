@@ -254,7 +254,7 @@ export function ImportLeadsDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="gap-4 rounded-xl bg-popover p-5 sm:max-w-md"
+        className="gap-4 rounded-xl bg-popover p-6 sm:max-w-md"
       >
         <DialogHeader className="flex-row items-center justify-between gap-3 space-y-0">
           <div className="min-w-0">
@@ -288,7 +288,7 @@ export function ImportLeadsDialog({
           <div>
             <Label
               htmlFor="contacts-import-file"
-              className="mb-1.5 text-xs font-medium text-muted-foreground"
+              className="mb-2 text-xs font-medium text-muted-foreground"
             >
               CSV file
             </Label>
@@ -319,9 +319,9 @@ export function ImportLeadsDialog({
           </div>
 
           {fileName && (
-            <div className="rounded-lg bg-muted px-3 py-2.5 text-sm text-foreground">
+            <div className="rounded-lg bg-muted px-3 py-3 text-sm text-foreground">
               <div className="truncate text-xs text-muted-foreground">{fileName}</div>
-              <div className="mt-0.5 tabular-nums">
+              <div className="mt-1 tabular-nums">
                 {rows.length === 0 ? (
                   <span className="font-medium text-destructive">No valid rows</span>
                 ) : (
@@ -350,7 +350,7 @@ export function ImportLeadsDialog({
               disabled={rows.length === 0 || busy}
               aria-busy={mutation.isPending}
               onClick={() => mutation.mutate()}
-              className="min-h-11 gap-2 px-5 text-sm focus-visible:ring-ring sm:min-h-10"
+              className="min-h-11 gap-2 px-6 text-sm focus-visible:ring-ring sm:min-h-10"
             >
               {mutation.isPending && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
               Import

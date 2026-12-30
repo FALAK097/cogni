@@ -101,13 +101,13 @@ export function KnowledgeGaps({ gaps }: { gaps: KnowledgeGapSummary }) {
   const items = tabItems(gaps, tab);
 
   return (
-    <section aria-labelledby="knowledge-gaps-heading" className="rounded-xl bg-surface-subtle p-5">
+    <section aria-labelledby="knowledge-gaps-heading" className="rounded-2xl bg-surface-subtle p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="knowledge-gaps-heading" className="text-sm font-semibold text-foreground">
           Knowledge gaps
         </h2>
         <div
-          className="-mx-1 flex items-center gap-0.5 overflow-x-auto rounded-full bg-muted p-0.5"
+          className="-mx-1 flex items-center gap-1 overflow-x-auto rounded-full bg-muted p-1"
           role="tablist"
           aria-label="Knowledge gap status"
         >
@@ -129,7 +129,7 @@ export function KnowledgeGaps({ gaps }: { gaps: KnowledgeGapSummary }) {
                   "min-h-11 shrink-0 rounded-full px-3 text-xs font-medium sm:min-h-8",
                   active
                     ? "bg-background text-foreground hover:bg-background"
-                    : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground",
+                    : "text-muted-foreground hover:bg-hover-subtle hover:text-foreground",
                 )}
               >
                 {entry.label} {tabCount(gaps, entry.value)}
@@ -154,7 +154,7 @@ export function KnowledgeGaps({ gaps }: { gaps: KnowledgeGapSummary }) {
             className="min-h-0 pt-6 pb-2"
           />
         ) : (
-          <ul className="mt-2 -mx-2 space-y-0.5">
+          <ul className="mt-3 -mx-2 space-y-1">
             {items.map((gap) => {
               const rowBusy = busy?.question === gap.question;
               const busyStatus = rowBusy ? busy?.status : undefined;
@@ -163,13 +163,13 @@ export function KnowledgeGaps({ gaps }: { gaps: KnowledgeGapSummary }) {
                 <li
                   key={gap.question}
                   aria-busy={rowBusy || undefined}
-                  className="flex flex-col gap-2.5 rounded-lg px-2 py-3 transition-[background-color] duration-150 ease-out hover:bg-muted sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+                  className="flex flex-col gap-3 rounded-xl px-2 py-3 transition-[background-color] duration-150 ease-out hover:bg-muted sm:flex-row sm:items-center sm:justify-between sm:gap-4"
                 >
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium break-words text-foreground">
                       {gap.question}
                     </p>
-                    <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
+                    <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                       <span className="font-medium text-foreground tabular-nums">
                         {gap.count} {gap.count === 1 ? "ask" : "asks"}
                       </span>
@@ -177,9 +177,9 @@ export function KnowledgeGaps({ gaps }: { gaps: KnowledgeGapSummary }) {
                         <span
                           key={signal}
                           className={cn(
-                            "rounded-md px-1.5 py-0.5 font-medium",
+                            "rounded-sm px-2 py-1 font-medium",
                             signal === "UNANSWERED"
-                              ? "bg-tag-bg text-tag-fg"
+                              ? "bg-warning-muted text-warning-foreground"
                               : "bg-muted text-muted-foreground",
                           )}
                         >
@@ -197,7 +197,7 @@ export function KnowledgeGaps({ gaps }: { gaps: KnowledgeGapSummary }) {
                           type="button"
                           disabled={busy !== null}
                           onClick={() => setAnswerTarget(gap)}
-                          className="min-h-11 px-3.5 text-xs font-medium sm:min-h-9"
+                          className="min-h-11 px-4 text-xs font-medium sm:min-h-9"
                         >
                           Add answer
                         </Button>
@@ -210,7 +210,7 @@ export function KnowledgeGaps({ gaps }: { gaps: KnowledgeGapSummary }) {
                         >
                           {busyStatus === "RESOLVED" && (
                             <Loader2
-                              className="size-3.5 animate-spin motion-reduce:animate-none"
+                              className="size-4 animate-spin motion-reduce:animate-none"
                               aria-hidden="true"
                             />
                           )}
@@ -225,7 +225,7 @@ export function KnowledgeGaps({ gaps }: { gaps: KnowledgeGapSummary }) {
                         >
                           {busyStatus === "IGNORED" && (
                             <Loader2
-                              className="size-3.5 animate-spin motion-reduce:animate-none"
+                              className="size-4 animate-spin motion-reduce:animate-none"
                               aria-hidden="true"
                             />
                           )}
@@ -242,7 +242,7 @@ export function KnowledgeGaps({ gaps }: { gaps: KnowledgeGapSummary }) {
                       >
                         {busyStatus === "OPEN" && (
                           <Loader2
-                            className="size-3.5 animate-spin motion-reduce:animate-none"
+                            className="size-4 animate-spin motion-reduce:animate-none"
                             aria-hidden="true"
                           />
                         )}

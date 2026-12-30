@@ -12,10 +12,6 @@ const CONFIG_SNIPPET = `{
   }
 }`;
 
-const SURFACE_STYLE = {
-  backgroundColor: "color-mix(in oklab, var(--muted) 86%, var(--lime) 14%)",
-} as const;
-
 const POINTS = [
   {
     icon: Code,
@@ -36,13 +32,13 @@ const POINTS = [
 
 export function AgentReadySection() {
   return (
-    <section className="bg-background py-14 sm:py-20" aria-labelledby="agent-ready-heading">
-      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
-        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
+    <section className="bg-background py-16 sm:py-24" aria-labelledby="agent-ready-heading">
+      <div className="container-page">
+        <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
           <div>
             <h2
               id="agent-ready-heading"
-              className="max-w-[15ch] text-3xl leading-[1.08] font-semibold tracking-[-0.04em] text-foreground sm:text-4xl lg:text-[2.75rem]"
+              className="max-w-lg font-display text-heading-1 text-foreground"
             >
               Agent-first. MCP included.
             </h2>
@@ -50,12 +46,12 @@ export function AgentReadySection() {
               Your workspace is available to the AI tools your team already runs — not just the
               browser dashboard.
             </p>
-            <ul className="mt-7 space-y-5">
+            <ul className="mt-8 space-y-6">
               {POINTS.map((point) => {
                 const Icon = point.icon;
                 return (
                   <li key={point.title} className="flex items-start gap-3">
-                    <Icon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+                    <Icon className="mt-1 size-4 shrink-0 text-primary" aria-hidden="true" />
                     <div>
                       <h3 className="text-sm font-semibold text-foreground sm:text-base">
                         {point.title}
@@ -68,7 +64,7 @@ export function AgentReadySection() {
                 );
               })}
             </ul>
-            <div className="mt-7 flex flex-col gap-2.5 sm:flex-row sm:items-center">
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
               <a
                 href="/mcp"
                 className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-primary-hover active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
@@ -90,7 +86,7 @@ export function AgentReadySection() {
             </div>
           </div>
 
-          <div className="rounded-[28px] p-5 sm:p-7" style={SURFACE_STYLE}>
+          <div className="rounded-3xl bg-surface-warm p-6 sm:p-8">
             <CopyCommand command={CONFIG_SNIPPET} label="Copy MCP client config" prompt={false} />
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
               Create a token in Settings → MCP, replace{" "}

@@ -42,7 +42,7 @@ function UsageStat({
     typeof limit === "number" && limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : null;
 
   return (
-    <div className="rounded-xl bg-muted/60 p-4">
+    <div className="rounded-2xl bg-surface-subtle p-4">
       <div className="flex items-baseline justify-between gap-2">
         <span className="text-xs font-medium text-muted-foreground">{label}</span>
         <span className="font-mono text-sm font-semibold text-foreground">
@@ -51,7 +51,7 @@ function UsageStat({
         </span>
       </div>
       {ratio !== null ? (
-        <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-background">
+        <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-background">
           <div className="h-full rounded-full bg-primary" style={{ width: `${ratio}%` }} />
         </div>
       ) : null}
@@ -194,7 +194,7 @@ export function BillingSection({
             variant="secondary"
             disabled={reconcileMutation.isPending}
             onClick={() => reconcileMutation.mutate()}
-            className="min-h-11 gap-2 rounded-xl bg-muted text-sm text-foreground hover:bg-accent sm:min-h-10"
+            className="min-h-11 gap-2 rounded-full bg-muted text-sm text-foreground hover:bg-accent sm:min-h-10"
           >
             <RefreshCw
               className={cn("size-4", reconcileMutation.isPending && "animate-spin")}
@@ -206,7 +206,7 @@ export function BillingSection({
       </div>
 
       {data.selfHosted ? (
-        <div className="rounded-2xl bg-muted/50 p-5 sm:p-6">
+        <div className="rounded-2xl bg-surface-subtle p-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-base font-semibold text-foreground">
@@ -220,7 +220,7 @@ export function BillingSection({
             <div className="flex flex-wrap gap-2">
               <a
                 href="/guides/self-hosting-cogni"
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-background px-4 text-sm font-medium text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-accent active:scale-[0.97]"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-background px-4 text-sm font-medium text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-accent active:scale-[0.97]"
               >
                 Self-hosting guide
               </a>
@@ -228,14 +228,14 @@ export function BillingSection({
                 href={GITHUB_URL}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-primary-hover active:scale-[0.97]"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-primary-hover active:scale-[0.97]"
               >
                 GitHub
-                <ExternalLink className="size-3.5" aria-hidden="true" />
+                <ExternalLink className="size-4" aria-hidden="true" />
               </a>
             </div>
           </div>
-          <div className="mt-5 grid gap-3 sm:grid-cols-3">
+          <div className="mt-6 grid gap-3 sm:grid-cols-3">
             <UsageStat
               label="Conversations (this month)"
               used={data.usage.monthlyConversations}
@@ -247,7 +247,7 @@ export function BillingSection({
         </div>
       ) : (
         <>
-          <div className="rounded-2xl bg-muted/50 p-5 sm:p-6">
+          <div className="rounded-2xl bg-surface-subtle p-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="text-base font-semibold text-foreground">{data.planLabel}</p>
@@ -269,7 +269,7 @@ export function BillingSection({
                   variant="secondary"
                   disabled={portalMutation.isPending}
                   onClick={() => portalMutation.mutate()}
-                  className="min-h-11 gap-2 rounded-xl bg-background px-4 text-sm font-medium text-foreground hover:bg-accent"
+                  className="min-h-11 gap-2 rounded-full bg-background px-4 text-sm font-medium text-foreground hover:bg-accent"
                 >
                   {portalMutation.isPending ? (
                     <Loader2 className="size-4 animate-spin" aria-hidden="true" />
@@ -281,7 +281,7 @@ export function BillingSection({
               ) : null}
             </div>
 
-            <div className="mt-5 grid gap-3 sm:grid-cols-3">
+            <div className="mt-6 grid gap-3 sm:grid-cols-3">
               <UsageStat
                 label="Conversations (this month)"
                 used={data.usage.monthlyConversations}
@@ -354,22 +354,20 @@ export function BillingSection({
                 <div
                   key={plan.id}
                   className={cn(
-                    "flex flex-col rounded-2xl p-5",
-                    isHighlighted ? "bg-muted" : "bg-muted/45",
+                    "flex flex-col rounded-2xl p-6",
+                    isHighlighted ? "bg-muted" : "bg-surface-subtle",
                   )}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="text-base font-semibold text-foreground">{plan.name}</h3>
                     {isCurrent ? (
-                      <span className="text-xs font-semibold text-success">Current</span>
+                      <span className="text-xs font-semibold text-success-foreground">Current</span>
                     ) : plan.featured ? (
                       <span className="text-xs font-semibold text-primary">Popular</span>
                     ) : null}
                   </div>
                   <div className="mt-3 flex items-baseline gap-1">
-                    <span className="text-xl font-semibold tracking-tight text-foreground">
-                      {price}
-                    </span>
+                    <span className="text-heading-2 text-foreground">{price}</span>
                     {plan.id !== "ENTERPRISE" ? (
                       <span className="text-sm text-muted-foreground">/mo</span>
                     ) : null}
@@ -384,24 +382,21 @@ export function BillingSection({
                   <ul className="mt-4 space-y-2 text-xs text-muted-foreground">
                     {plan.features.map((feature) => (
                       <li key={feature} className="flex items-start gap-2">
-                        <Check
-                          className="mt-0.5 size-3.5 shrink-0 text-primary"
-                          aria-hidden="true"
-                        />
+                        <Check className="mt-1 size-4 shrink-0 text-primary" aria-hidden="true" />
                         <span>{feature}</span>
                       </li>
                     ))}
                   </ul>
-                  <div className="mt-auto pt-5">
+                  <div className="mt-auto pt-6">
                     {plan.id === "ENTERPRISE" ? (
                       <a
                         href={`mailto:hello@morrowoodstudio.dev?subject=${encodeURIComponent(
                           `${BRAND.name} Enterprise`,
                         )}`}
-                        className="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-background text-sm font-medium text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-accent active:scale-[0.97]"
+                        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-background text-sm font-medium text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-accent active:scale-[0.97]"
                       >
                         Contact us
-                        <ArrowRight className="size-3.5" aria-hidden="true" />
+                        <ArrowRight className="size-4" aria-hidden="true" />
                       </a>
                     ) : (
                       <Button
@@ -420,7 +415,7 @@ export function BillingSection({
                           });
                         }}
                         className={cn(
-                          "h-11 w-full gap-1.5 rounded-xl text-sm font-semibold",
+                          "h-11 w-full gap-2 rounded-full text-sm font-semibold",
                           isHighlighted
                             ? "bg-primary text-primary-foreground hover:bg-primary-hover"
                             : "bg-background text-foreground hover:bg-accent",

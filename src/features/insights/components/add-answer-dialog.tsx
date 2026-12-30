@@ -19,8 +19,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { createAnswerFromGap } from "@/features/insights/server-fn";
 import { hashKnowledgeGapQuestionClient, INSIGHTS_QUERY_KEY } from "@/features/insights/utils";
 
-const FIELD_CLASS = "min-h-11 w-full rounded-lg px-3 text-base sm:text-sm";
-const LABEL_CLASS = "mb-1.5 text-xs font-medium text-muted-foreground";
+const FIELD_CLASS = "min-h-11 w-full rounded-xl px-3 text-base sm:text-sm";
+const LABEL_CLASS = "mb-2 text-xs font-medium text-muted-foreground";
 
 type AnswerInput = {
   questionHash: string;
@@ -95,7 +95,7 @@ export function AddAnswerDialog({
       <DialogContent
         showCloseButton={false}
         initialFocus={answerRef}
-        className="max-h-[90dvh] gap-4 overflow-y-auto rounded-2xl bg-popover p-5 ring-0 sm:max-w-md"
+        className="max-h-[90dvh] gap-4 overflow-y-auto rounded-2xl bg-popover p-6 ring-0 sm:max-w-md"
       >
         <DialogHeader className="flex-row items-center justify-between gap-3 space-y-0">
           <div className="min-w-0">
@@ -203,7 +203,7 @@ export function AddAnswerDialog({
             <Button
               type="submit"
               disabled={!canSave}
-              className="min-h-11 gap-1.5 px-4 text-sm font-medium sm:min-h-10"
+              className="min-h-11 gap-2 px-4 text-sm font-medium sm:min-h-10"
             >
               {mutation.isPending && (
                 <Loader2

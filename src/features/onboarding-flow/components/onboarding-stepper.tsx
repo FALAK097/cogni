@@ -7,7 +7,7 @@ export function OnboardingStepper({ currentStep }: { currentStep: WizardStep }) 
 
   return (
     <nav aria-label="Onboarding progress">
-      <ol className="flex items-center gap-1.5 sm:gap-2">
+      <ol className="flex items-center gap-2">
         {WIZARD_STEPS.map((item, index) => {
           const state =
             index < currentIndex ? "complete" : index === currentIndex ? "current" : "upcoming";

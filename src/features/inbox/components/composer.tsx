@@ -239,10 +239,10 @@ export function Composer({
             id="composer-saved-replies"
             data-inbox-overlay="true"
             aria-label="Saved replies"
-            className="absolute right-0 bottom-full left-auto z-30 m-0 mb-2 w-72 max-w-[calc(100vw-2rem)] rounded-xl border-0 bg-muted p-1.5 shadow-none"
+            className="absolute right-0 bottom-full left-auto z-30 m-0 mb-2 w-72 max-w-[calc(100vw-2rem)] rounded-2xl border-0 bg-popover p-2 shadow-popover"
           >
             {filteredReplies.length === 0 ? (
-              <p className="px-2.5 py-2 text-xs text-muted-foreground">No matching saved replies</p>
+              <p className="px-3 py-2 text-xs text-muted-foreground">No matching saved replies</p>
             ) : (
               <ul aria-label="Saved replies" className="chat-scrollbar max-h-56 overflow-y-auto">
                 {filteredReplies.map((macro, index) => {
@@ -257,16 +257,16 @@ export function Composer({
                         onMouseEnter={() => setActiveIndex(index)}
                         onClick={() => applySavedReply(macro)}
                         className={cn(
-                          "flex min-h-11 w-full cursor-pointer flex-col items-start justify-center rounded-lg px-2.5 py-2 text-left transition-[background-color,color] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-9",
+                          "flex min-h-11 w-full cursor-pointer flex-col items-start justify-center rounded-xl px-3 py-2 text-left transition-[background-color,color] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-9",
                           active
                             ? "bg-primary text-primary-foreground hover:bg-primary-hover"
-                            : "text-foreground hover:bg-background",
+                            : "text-foreground hover:bg-muted",
                         )}
                       >
                         <span className="w-full truncate text-xs font-medium">{macro.name}</span>
                         <span
                           className={cn(
-                            "w-full truncate text-[11px]",
+                            "w-full truncate text-xs",
                             active ? "text-primary-foreground/80" : "text-muted-foreground",
                           )}
                         >
@@ -300,7 +300,7 @@ export function Composer({
               Reply
               {mode === "reply" && (
                 <span
-                  className="absolute inset-x-2 bottom-0.5 h-0.5 rounded-full bg-primary"
+                  className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-primary"
                   aria-hidden="true"
                 />
               )}
@@ -319,14 +319,14 @@ export function Composer({
               Note
               {mode === "note" && (
                 <span
-                  className="absolute inset-x-2 bottom-0.5 h-0.5 rounded-full bg-primary"
+                  className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-primary"
                   aria-hidden="true"
                 />
               )}
             </button>
           </fieldset>
 
-          <div className="flex items-center gap-0.5">
+          <div className="flex items-center gap-1">
             <Tooltip>
               <TooltipTrigger
                 render={
@@ -338,9 +338,9 @@ export function Composer({
                     aria-controls={showSavedRepliesPanel ? "composer-saved-replies" : undefined}
                     disabled={!hasSavedReplies}
                     onClick={toggleSavedReplies}
-                    className="inline-flex h-11 w-11 cursor-pointer items-center justify-center gap-1.5 rounded-full text-xs font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-primary/[0.06] hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:active:scale-100 md:h-8 md:w-auto md:px-2.5"
+                    className="inline-flex h-11 w-11 cursor-pointer items-center justify-center gap-2 rounded-full text-xs font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-hover-subtle hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:active:scale-100 md:h-8 md:w-auto md:px-3"
                   >
-                    <BookOpen className="size-4 md:size-3.5" aria-hidden="true" />
+                    <BookOpen className="size-4" aria-hidden="true" />
                     <span className="hidden md:inline">Saved replies</span>
                   </button>
                 }
@@ -359,12 +359,12 @@ export function Composer({
                     aria-label={draftMutation.isPending ? "Drafting reply" : "Draft reply"}
                     aria-busy={draftMutation.isPending}
                     onClick={() => draftMutation.mutate()}
-                    className="inline-flex h-11 w-11 cursor-pointer items-center justify-center gap-1.5 rounded-full text-xs font-medium text-muted-foreground transition-[background-color,color,transform,opacity] duration-150 ease-out hover:bg-primary/[0.06] hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:active:scale-100 md:h-8 md:w-auto md:px-2.5"
+                    className="inline-flex h-11 w-11 cursor-pointer items-center justify-center gap-2 rounded-full text-xs font-medium text-muted-foreground transition-[background-color,color,transform,opacity] duration-150 ease-out hover:bg-hover-subtle hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:active:scale-100 md:h-8 md:w-auto md:px-3"
                   >
                     {draftMutation.isPending ? (
-                      <Loader2 className="size-4 animate-spin md:size-3.5" aria-hidden="true" />
+                      <Loader2 className="size-4 animate-spin" aria-hidden="true" />
                     ) : (
-                      <Sparkles className="size-4 md:size-3.5" aria-hidden="true" />
+                      <Sparkles className="size-4" aria-hidden="true" />
                     )}
                     <span className="hidden md:inline">
                       {draftMutation.isPending ? "Drafting…" : "Draft reply"}
@@ -380,17 +380,17 @@ export function Composer({
         </div>
 
         {draftMutation.isError && (
-          <p role="alert" className="px-1 text-xs text-destructive">
+          <p role="alert" className="px-1 text-xs text-destructive-foreground">
             Draft unavailable. Try again.
           </p>
         )}
 
         {draft && (
-          <div aria-live="polite" className="rounded-xl bg-muted px-3 py-2.5">
+          <div aria-live="polite" className="rounded-2xl bg-surface-subtle px-4 py-3">
             <p className="text-sm leading-relaxed break-words whitespace-pre-wrap text-foreground [overflow-wrap:anywhere]">
               {draft}
             </p>
-            <div className="mt-2 flex items-center gap-1.5">
+            <div className="mt-2 flex items-center gap-2">
               <button
                 type="button"
                 onClick={handleUseDraft}
@@ -401,7 +401,7 @@ export function Composer({
               <button
                 type="button"
                 onClick={() => setDraft(null)}
-                className="min-h-11 cursor-pointer rounded-full px-3 text-xs font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-primary/[0.06] hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:active:scale-100 md:min-h-8"
+                className="min-h-11 cursor-pointer rounded-full px-3 text-xs font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-hover-subtle hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:active:scale-100 md:min-h-8"
               >
                 Discard
               </button>
@@ -424,7 +424,7 @@ export function Composer({
                 ? `saved-reply-${filteredReplies[activeReplyIndex]?.id ?? ""}`
                 : undefined
             }
-            className="chat-scrollbar max-h-40 min-h-11 flex-1 resize-none overflow-y-auto rounded-2xl border-0 bg-muted px-4 py-2.5 text-base leading-relaxed text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring md:text-sm"
+            className="chat-scrollbar max-h-40 min-h-11 flex-1 resize-none overflow-y-auto rounded-2xl border-0 bg-muted px-4 py-2 text-base leading-relaxed text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring md:text-sm"
           />
           <Tooltip>
             <TooltipTrigger
@@ -439,7 +439,7 @@ export function Composer({
                     "flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full transition-[background-color,transform,opacity] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:active:scale-100",
                     mode === "reply"
                       ? "bg-primary text-primary-foreground hover:bg-primary-hover"
-                      : "bg-tag-bg text-tag-fg hover:bg-tag-bg/80",
+                      : "bg-warning-muted text-warning-foreground hover:bg-warning-muted/80",
                   )}
                 >
                   {sendMutation.isPending ? (

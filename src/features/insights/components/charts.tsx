@@ -14,18 +14,18 @@ import type { SatisfactionPoint, TimeSeriesPoint } from "@/features/analytics/ty
 import { formatDayLabel } from "../utils";
 
 const TOOLTIP_CONTENT_STYLE = {
-  background: "var(--accent)",
+  background: "var(--popover)",
   border: "none",
-  borderRadius: 10,
-  boxShadow: "none",
-  padding: "8px 10px",
+  borderRadius: 12,
+  boxShadow: "var(--elevation-popover)",
+  padding: "8px 12px",
   fontSize: 12,
 } as const;
 
 const TOOLTIP_LABEL_STYLE = {
   color: "var(--muted-foreground)",
-  fontSize: 11,
-  marginBottom: 2,
+  fontSize: 12,
+  marginBottom: 4,
 } as const;
 
 const TOOLTIP_ITEM_STYLE = {
@@ -33,10 +33,10 @@ const TOOLTIP_ITEM_STYLE = {
   padding: 0,
 } as const;
 
-const AXIS_TICK = { fill: "var(--muted-foreground)", fontSize: 11 } as const;
-const CHART_HEIGHT_CLASS = "mt-3 h-[200px] w-full sm:h-[240px]";
+const AXIS_TICK = { fill: "var(--muted-foreground)", fontSize: 12 } as const;
+const CHART_HEIGHT_CLASS = "mt-4 h-52 w-full sm:h-60";
 const CHART_EMPTY_CLASS =
-  "flex h-[200px] items-center justify-center text-sm text-muted-foreground sm:h-[240px]";
+  "flex h-52 items-center justify-center text-sm text-muted-foreground sm:h-60";
 
 export function ConversationsChart({ data }: { data: TimeSeriesPoint[] }) {
   const hasData = data.length > 0;
@@ -44,7 +44,7 @@ export function ConversationsChart({ data }: { data: TimeSeriesPoint[] }) {
   return (
     <section
       aria-labelledby="conversations-chart-heading"
-      className="rounded-xl bg-surface-subtle p-5"
+      className="rounded-2xl bg-surface-subtle p-6"
     >
       <h2 id="conversations-chart-heading" className="text-sm font-semibold text-foreground">
         Conversations
@@ -108,15 +108,16 @@ export function SatisfactionChart({ data }: { data: SatisfactionPoint[] }) {
   return (
     <section
       aria-labelledby="satisfaction-chart-heading"
-      className="rounded-xl bg-surface-subtle p-5"
+      className="rounded-2xl bg-surface-subtle p-6"
     >
       <h2 id="satisfaction-chart-heading" className="text-sm font-semibold text-foreground">
-        AI answer feedback
+        Spark feedback
       </h2>
       {hasScores ? (
         <>
           <p className="sr-only">
-            Average AI answer score over time, {data.length} {data.length === 1 ? "day" : "days"}.
+            Average Spark feedback score over time, {data.length}{" "}
+            {data.length === 1 ? "day" : "days"}.
           </p>
           <div className={CHART_HEIGHT_CLASS} aria-hidden="true">
             <ResponsiveContainer width="100%" height="100%">

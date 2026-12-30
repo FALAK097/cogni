@@ -46,12 +46,12 @@ export function PendingApprovals({
           <div
             key={approval.id}
             aria-busy={pendingForApproval}
-            className="rounded-xl bg-tag-bg px-4 py-3 text-tag-fg"
+            className="rounded-2xl bg-warning-muted px-4 py-3 text-warning-foreground"
           >
             <div className="flex items-start gap-2">
-              <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              <AlertTriangle className="mt-1 size-4 shrink-0" aria-hidden="true" />
               <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-semibold">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold">
                   <span>Approval needed</span>
                   <span className="font-medium opacity-80">
                     {formatEnumLabel(approval.actionType)}
@@ -64,14 +64,14 @@ export function PendingApprovals({
                   {approval.summary}
                 </p>
                 {canApprove ? (
-                  <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       disabled={mutation.isPending}
                       onClick={() =>
                         mutation.mutate({ approvalId: approval.id, decision: "approve" })
                       }
-                      className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground transition-[background-color,transform,opacity] duration-150 ease-out hover:bg-primary-hover active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:active:scale-100 md:min-h-9 md:text-xs"
+                      className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground transition-[background-color,transform,opacity] duration-150 ease-out hover:bg-primary-hover active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:active:scale-100 md:min-h-9 md:text-xs"
                     >
                       {approving && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
                       Approve
@@ -82,7 +82,7 @@ export function PendingApprovals({
                       onClick={() =>
                         mutation.mutate({ approvalId: approval.id, decision: "reject" })
                       }
-                      className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full bg-foreground/10 px-4 text-sm font-medium text-foreground transition-[background-color,transform,opacity] duration-150 ease-out hover:bg-foreground/15 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:active:scale-100 md:min-h-9 md:text-xs"
+                      className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-foreground/10 px-4 text-sm font-medium text-foreground transition-[background-color,transform,opacity] duration-150 ease-out hover:bg-foreground/15 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:active:scale-100 md:min-h-9 md:text-xs"
                     >
                       {pendingForApproval && !approving && (
                         <Loader2 className="size-4 animate-spin" aria-hidden="true" />

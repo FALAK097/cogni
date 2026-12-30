@@ -40,8 +40,7 @@ const ROLE_OPTIONS = [
   { value: "MEMBER", label: "Member" },
   { value: "OWNER", label: "Owner" },
 ] as const;
-const ROLE_PILL_CLASS =
-  "rounded-md bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground";
+const ROLE_PILL_CLASS = "rounded-full bg-muted px-2 py-1 text-xs font-medium text-muted-foreground";
 
 export function TeamSection({ data }: { data: WorkspaceSettingsData }) {
   const queryClient = useQueryClient();
@@ -174,14 +173,14 @@ export function TeamSection({ data }: { data: WorkspaceSettingsData }) {
         Members
       </h2>
 
-      <div className="mt-3 rounded-xl bg-surface-subtle p-4 sm:p-5">
-        <div className="-mx-2 space-y-0.5">
+      <div className="mt-3 rounded-xl bg-surface-subtle p-4 sm:p-6">
+        <div className="-mx-2 space-y-1">
           {data.members.map((member) => {
             const isSelf = member.id === data.membershipId;
             return (
               <div
                 key={member.id}
-                className="flex flex-col gap-2 rounded-lg px-2 py-2.5 transition-[background-color] duration-150 ease-out hover:bg-muted sm:flex-row sm:items-center sm:justify-between sm:gap-3"
+                className="flex flex-col gap-2 rounded-lg px-2 py-3 transition-[background-color] duration-150 ease-out hover:bg-muted sm:flex-row sm:items-center sm:justify-between sm:gap-3"
               >
                 <div className="flex min-w-0 items-center gap-3">
                   <ClientAvatar
@@ -267,7 +266,7 @@ export function TeamSection({ data }: { data: WorkspaceSettingsData }) {
         </div>
 
         {data.canManage && (
-          <div className="mt-5">
+          <div className="mt-6">
             <h3 className="text-xs font-medium text-muted-foreground">Invite member</h3>
             <form onSubmit={handleInvite} className="mt-2 flex flex-col gap-2 sm:flex-row">
               <Input
@@ -323,9 +322,9 @@ export function TeamSection({ data }: { data: WorkspaceSettingsData }) {
             </form>
 
             {createdInvite && (
-              <div className="mt-2 flex flex-col gap-2 rounded-lg bg-muted px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+              <div className="mt-2 flex flex-col gap-2 rounded-lg bg-muted px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                 <div className="min-w-0">
-                  <div className="text-[11px] font-medium text-muted-foreground">
+                  <div className="text-xs font-medium text-muted-foreground">
                     Invite link for {createdInvite.email}
                   </div>
                   <div
@@ -340,7 +339,7 @@ export function TeamSection({ data }: { data: WorkspaceSettingsData }) {
                     type="button"
                     variant="ghost"
                     onClick={() => void copyUrl(createdInvite.url)}
-                    className="min-h-11 gap-1.5 bg-background px-3 text-xs font-medium text-foreground hover:bg-accent sm:min-h-9"
+                    className="min-h-11 gap-2 bg-background px-3 text-xs font-medium text-foreground hover:bg-accent sm:min-h-9"
                   >
                     <Copy className="size-3.5" aria-hidden="true" />
                     Copy link
@@ -350,7 +349,7 @@ export function TeamSection({ data }: { data: WorkspaceSettingsData }) {
                     variant="ghost"
                     aria-label="Dismiss invite link"
                     onClick={() => setCreatedInvite(null)}
-                    className="min-h-11 px-2.5 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-foreground sm:min-h-9"
+                    className="min-h-11 px-3 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-foreground sm:min-h-9"
                   >
                     Dismiss
                   </Button>
@@ -361,16 +360,16 @@ export function TeamSection({ data }: { data: WorkspaceSettingsData }) {
         )}
 
         {data.canManage && (
-          <div className="mt-5">
+          <div className="mt-6">
             <h3 className="text-xs font-medium text-muted-foreground">Pending invites</h3>
             {data.invites.length === 0 ? (
               <p className="mt-2 text-xs text-muted-foreground">No pending invites.</p>
             ) : (
-              <div className="-mx-2 mt-1 space-y-0.5">
+              <div className="-mx-2 mt-1 space-y-1">
                 {data.invites.map((invite) => (
                   <div
                     key={invite.id}
-                    className="flex flex-col gap-2 rounded-lg px-2 py-2.5 transition-[background-color] duration-150 ease-out hover:bg-muted sm:flex-row sm:items-center sm:justify-between sm:gap-3"
+                    className="flex flex-col gap-2 rounded-lg px-2 py-3 transition-[background-color] duration-150 ease-out hover:bg-muted sm:flex-row sm:items-center sm:justify-between sm:gap-3"
                   >
                     <div className="min-w-0">
                       <div className="truncate text-sm font-medium text-foreground">

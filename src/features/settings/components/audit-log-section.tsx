@@ -62,10 +62,10 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 const STATUS_CLASS: Record<string, string> = {
-  COMPLETED: "bg-success-muted text-[#0b6f6b]",
-  FAILED: "bg-destructive/10 text-[#b23a33]",
-  PENDING: "bg-tag-bg text-tag-fg",
-  RUNNING: "bg-tag-bg text-tag-fg",
+  COMPLETED: "bg-success-muted text-success-foreground",
+  FAILED: "bg-destructive-muted text-destructive-foreground",
+  PENDING: "bg-warning-muted text-warning-foreground",
+  RUNNING: "bg-warning-muted text-warning-foreground",
   NOT_SENT: "bg-muted text-muted-foreground",
   UNKNOWN: "bg-muted text-muted-foreground",
 };
@@ -251,7 +251,7 @@ export function AuditLogSection() {
       <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
         <div className="relative min-w-0 flex-1 sm:max-w-md">
           <Search
-            className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
             aria-hidden="true"
           />
           <Input
@@ -260,7 +260,7 @@ export function AuditLogSection() {
             onChange={(event) => setSearchInput(event.target.value)}
             placeholder="Search audit log"
             aria-label="Search audit log"
-            className="h-11 min-h-11 w-full rounded-xl bg-muted pr-11 pl-10 text-base [&::-webkit-search-cancel-button]:hidden sm:text-sm"
+            className="h-11 min-h-11 w-full rounded-xl bg-muted pr-12 pl-8 text-base [&::-webkit-search-cancel-button]:hidden sm:text-sm"
           />
           {searchInput ? (
             <button
@@ -331,7 +331,7 @@ export function AuditLogSection() {
           className="mt-4 rounded-2xl bg-surface-subtle"
         />
       ) : (
-        <div className="mt-4 space-y-0.5">
+        <div className="mt-4 space-y-1">
           {events.map((event) => {
             const rowKey = `${event.kind}:${event.id}`;
             const isExpanded = expanded.has(rowKey);
@@ -351,17 +351,17 @@ export function AuditLogSection() {
                   type="button"
                   aria-expanded={isExpanded}
                   onClick={() => toggleExpanded(rowKey)}
-                  className="flex min-h-11 w-full cursor-pointer items-start gap-2.5 rounded-xl px-3 py-3 text-left transition-[background-color] duration-150 ease-out hover:bg-primary/[0.05] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  className="flex min-h-11 w-full cursor-pointer items-start gap-3 rounded-xl px-3 py-3 text-left transition-[background-color] duration-150 ease-out hover:bg-hover-subtle focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
                   <ChevronRight
                     className={cn(
-                      "mt-0.5 size-4 shrink-0 text-muted-foreground transition-[transform] duration-150 ease-out motion-reduce:transition-none",
+                      "mt-1 size-4 shrink-0 text-muted-foreground transition-[transform] duration-150 ease-out motion-reduce:transition-none",
                       isExpanded && "rotate-90",
                     )}
                     aria-hidden="true"
                   />
                   <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0">
                       <span className="flex min-w-0 flex-wrap items-center gap-2">
                         <span className="text-sm font-medium text-foreground">
                           {isAction ? actionTypeLabel : humanizeEventType(event.type)}
@@ -369,7 +369,7 @@ export function AuditLogSection() {
                         {status ? (
                           <span
                             className={cn(
-                              "rounded-md px-1.5 py-0.5 text-[11px] font-medium",
+                              "rounded-full px-2 py-1 text-xs font-medium",
                               STATUS_CLASS[status] ?? "bg-muted text-muted-foreground",
                             )}
                           >
@@ -385,11 +385,11 @@ export function AuditLogSection() {
                         {formatRelative(event.createdAt)}
                       </time>
                     </div>
-                    <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground">
+                    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                       {isAction ? (
                         <span>{providerLabel}</span>
                       ) : event.entityId ? (
-                        <span className="max-w-[16rem] truncate font-mono">{event.entityId}</span>
+                        <span className="max-w-64 truncate font-mono">{event.entityId}</span>
                       ) : (
                         <span>No entity</span>
                       )}
@@ -404,7 +404,7 @@ export function AuditLogSection() {
                 </button>
 
                 {isExpanded ? (
-                  <div className="px-3 pb-3 pl-[2.375rem]">
+                  <div className="px-3 pb-3 pl-12">
                     <dl className="grid gap-x-4 gap-y-2 text-xs sm:grid-cols-2">
                       {isAction ? (
                         <>
@@ -454,13 +454,13 @@ export function AuditLogSection() {
                         </>
                       )}
                     </dl>
-                    <pre className="mt-3 max-h-72 overflow-auto rounded-xl bg-surface-subtle p-3 font-mono text-[11px] leading-relaxed break-words whitespace-pre-wrap text-foreground">
+                    <pre className="mt-3 max-h-72 overflow-auto rounded-xl bg-surface-subtle p-3 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap text-foreground">
                       {formatRawPayload(event.payload)}
                     </pre>
                     {resultRaw ? (
                       <div className="mt-3">
-                        <div className="text-[11px] font-medium text-muted-foreground">Result</div>
-                        <pre className="mt-1 max-h-72 overflow-auto rounded-xl bg-surface-subtle p-3 font-mono text-[11px] leading-relaxed break-words whitespace-pre-wrap text-foreground">
+                        <div className="text-xs font-medium text-muted-foreground">Result</div>
+                        <pre className="mt-1 max-h-72 overflow-auto rounded-xl bg-surface-subtle p-3 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap text-foreground">
                           {resultRaw}
                         </pre>
                       </div>

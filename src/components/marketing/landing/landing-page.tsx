@@ -113,9 +113,7 @@ function SectionHeading({
 }) {
   return (
     <div className={cn("max-w-2xl", align === "center" && "mx-auto text-center")}>
-      <h2 className="text-3xl leading-[1.08] font-semibold tracking-[-0.04em] text-foreground sm:text-4xl lg:text-[2.75rem]">
-        {title}
-      </h2>
+      <h2 className="font-display text-heading-1 text-foreground">{title}</h2>
       {body && (
         <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">{body}</p>
       )}
@@ -197,19 +195,15 @@ function Hero() {
         <SignalDither className="absolute inset-0 size-full" />
       </div>
 
-      <div className="relative z-10 mx-auto max-w-[1200px] px-4 pt-12 pb-7 sm:px-6 sm:pt-16 sm:pb-8 lg:px-8 lg:pt-20">
-        <div className="max-w-[1020px]">
-          <p className="inline-flex items-center gap-2 text-sm font-semibold text-foreground">
-            <Sparkles className="size-4 text-primary" aria-hidden="true" />
-            AI support for local businesses
-          </p>
-          <h1 className="mt-5 max-w-[15ch] text-[2.9rem] leading-[0.96] font-semibold tracking-[-0.06em] text-foreground sm:text-[4.25rem] lg:text-[5.4rem]">
+      <div className="container-page relative z-10 pt-12 pb-8 sm:pt-16 lg:pt-24">
+        <div className="max-w-4xl">
+          <h1 className="max-w-3xl font-display text-display text-foreground">
             The support desk that answers and books.
           </h1>
-          <p className="mt-6 max-w-[42rem] text-base leading-relaxed text-muted-foreground sm:text-lg">
-            Cogni turns your website into Spark, your trained AI support assistant, with a shared
-            inbox and knowledge base built for local businesses. Answer customers, capture leads and
-            book jobs from one place.
+          <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+            Cogni turns your website into Spark, a trained AI support assistant, with a shared inbox
+            and knowledge base built for local businesses. Plans from $29/mo, or self-host free
+            under MIT.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
             <Link
@@ -228,15 +222,15 @@ function Hero() {
           </div>
         </div>
 
-        <div className="mt-12 sm:mt-16 lg:mt-20">
-          <div className="relative overflow-hidden rounded-[26px] bg-background p-2.5 shadow-[0_24px_70px_rgba(18,26,54,0.08)] sm:rounded-[32px] sm:p-3.5">
+        <div className="mt-12 sm:mt-16">
+          <div className="relative overflow-hidden rounded-3xl bg-surface-subtle p-3 sm:p-4">
             <HeroImageDither className="z-0" />
-            <div className="relative z-10 overflow-hidden rounded-[20px] bg-background sm:rounded-[24px]">
+            <div className="relative z-10 overflow-hidden rounded-2xl bg-background">
               <div
                 ref={tabListRef}
                 role="tablist"
                 aria-label="Product previews"
-                className="flex items-center gap-1 overflow-x-auto bg-muted/60 px-2 pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:px-3"
+                className="flex items-center gap-2 overflow-x-auto bg-muted/60 px-2 pt-2 no-scrollbar sm:px-3"
               >
                 {HERO_PREVIEWS.map((preview, index) => {
                   const Icon = preview.icon;
@@ -256,9 +250,9 @@ function Hero() {
                       onClick={() => setActivePreview(preview.id)}
                       onKeyDown={(event) => handleTabKeyDown(event, index)}
                       className={cn(
-                        "relative inline-flex min-h-12 shrink-0 cursor-pointer items-center gap-2 rounded-t-2xl px-3.5 text-sm font-medium transition-[background-color,color] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 sm:px-5 sm:text-[15px]",
+                        "relative inline-flex min-h-12 shrink-0 cursor-pointer items-center gap-2 rounded-t-2xl px-4 text-sm font-medium transition-[background-color,color] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 sm:px-6",
                         active
-                          ? "bg-background font-semibold text-foreground after:absolute after:inset-x-4 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary"
+                          ? "bg-background font-semibold text-foreground after:absolute after:inset-x-4 after:bottom-0 after:h-1 after:rounded-full after:bg-primary"
                           : "text-muted-foreground hover:bg-background/60 hover:text-foreground",
                       )}
                     >
@@ -303,44 +297,11 @@ function Hero() {
   );
 }
 
-function ShiftSection() {
-  return (
-    <section className="bg-background py-14 sm:py-16">
-      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
-        <div className="grid gap-8 sm:grid-cols-3 sm:gap-10">
-          {[
-            {
-              title: "Answers in seconds",
-              body: "Every visitor gets a useful reply from your own services, hours and policies.",
-            },
-            {
-              title: "One shared inbox",
-              body: "Spark and teammates work the same thread with takeover, labels, priority and snooze.",
-            },
-            {
-              title: "Always improving",
-              body: "See unanswered questions, fix the knowledge base once and improve the next answer.",
-            },
-          ].map((item) => (
-            <div key={item.title}>
-              <h3 className="text-lg font-semibold tracking-[-0.02em] text-foreground">
-                {item.title}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.body}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 const FEATURES = [
   {
     id: "spark",
     href: "/features/ai-customer-support",
     linkLabel: "Explore AI customer support",
-    icon: Sparkles,
     title: "Spark knows your business.",
     body: "Point Cogni at your website. Spark learns your services, brand and policies, then stays tied to the sources it used.",
     image: "/assets/product/agent.png",
@@ -349,22 +310,17 @@ const FEATURES = [
       {
         icon: Sparkles,
         title: "Learns from your site",
-        body: "Crawls your pages, extracts services and hours, and drafts starter answers you can edit.",
+        body: "Crawls pages, extracts services and hours, and drafts editable starter answers.",
       },
       {
         icon: Globe,
         title: "Answers with sources",
-        body: "Every answer can cite the page, document or Q&A it came from, so customers and teams can verify it.",
+        body: "Cites the page, document or Q&A behind every answer.",
       },
       {
         icon: Zap,
         title: "Books and escalates",
-        body: "Captures lead details, offers appointment windows and hands the thread to a teammate when a person should step in.",
-      },
-      {
-        icon: Bot,
-        title: "Stays in your control",
-        body: "Set instructions, escalation keywords, model and behavior. Pause Spark per conversation at any time.",
+        body: "Captures leads, offers slots and hands threads to teammates.",
       },
     ],
   },
@@ -372,7 +328,6 @@ const FEATURES = [
     id: "inbox",
     href: "/features/shared-inbox",
     linkLabel: "Explore shared inbox",
-    icon: Inbox,
     title: "Every conversation in one calm place.",
     body: "A fast shared inbox built for real support work. Jump between threads, see context and act without losing your place.",
     image: "/assets/product/inbox.png",
@@ -381,22 +336,17 @@ const FEATURES = [
       {
         icon: Inbox,
         title: "Spark and people together",
-        body: "Pause Spark, take over, resume and assign conversations with one click or shortcut.",
+        body: "Pause Spark, take over, resume and assign threads in one click.",
       },
       {
         icon: Users,
         title: "Context at a glance",
-        body: "Contact details, lead history, source, labels, priority and conversation state live beside the thread.",
+        body: "Contact details, lead history, labels and priority sit beside the thread.",
       },
       {
         icon: Check,
         title: "Macros and automation",
-        body: "Bundle a reply, label, priority, snooze or close action and run it in one step.",
-      },
-      {
-        icon: ShieldCheck,
-        title: "Every record scoped",
-        body: "Workspace membership is checked on every read and write, including search and attachments.",
+        body: "Run a reply, label, priority, snooze or close in one step.",
       },
     ],
   },
@@ -404,26 +354,25 @@ const FEATURES = [
     id: "knowledge",
     href: "/features/knowledge-base",
     linkLabel: "Explore knowledge base",
-    icon: BookOpen,
     title: "Answers with receipts.",
-    body: "Add pages, PDFs, documents, notes and saved Q&A. Cogni retrieves the right snippets and searches website and document content together.",
+    body: "Add pages, PDFs, documents, notes and saved Q&A. Cogni retrieves the right snippets across web and document sources together.",
     image: "/assets/product/knowledge.png",
     alt: "Cogni knowledge base listing sources, status, chunks and Q&A pairs",
     points: [
       {
         icon: Globe,
         title: "Web pages and sitemaps",
-        body: "Import a page or crawl a sitemap, then keep sources fresh with scheduled syncs.",
+        body: "Import a page or crawl a sitemap with scheduled syncs.",
       },
       {
         icon: Check,
         title: "Documents and Q&A",
-        body: "Upload PDF, DOCX, TXT and Markdown files or write exact answers your team relies on.",
+        body: "Upload PDF, DOCX, TXT and Markdown files or write exact answers.",
       },
       {
         icon: Sparkles,
         title: "Knowledge gaps",
-        body: "See the questions Cogni could not answer and turn them into sources or saved answers.",
+        body: "Spot unanswered questions and turn them into saved answers.",
       },
     ],
   },
@@ -431,26 +380,25 @@ const FEATURES = [
     id: "widget",
     href: "/features/ai-chat-widget",
     linkLabel: "Explore AI chat widget",
-    icon: Sparkles,
     title: "A widget that looks like your site.",
-    body: "Match colors, bubbles, typography, radius and avatar to your brand. Preview every draft before you publish a version.",
+    body: "Match colors, bubbles, typography, radius and avatar to your brand. Preview every draft before you publish.",
     image: "/assets/product/widget.png",
     alt: "Cogni widget customization with appearance settings and live chat preview",
     points: [
       {
         icon: Sparkles,
         title: "Draft preview",
-        body: "See your current settings, starter prompts and citations in the live widget preview.",
+        body: "Inspect settings, starter prompts and citations before going live.",
       },
       {
         icon: Globe,
         title: "Authorized domains",
-        body: "Publish only on domains you allow, with exact or wildcard host checks.",
+        body: "Allow exact or wildcard hosts before the widget loads.",
       },
       {
         icon: Lock,
         title: "Stable embed",
-        body: "One script tag on your site; the chat UI loads in a same-origin iframe with a closed Shadow DOM launcher.",
+        body: "One script tag mounting an isolated iframe with a Shadow DOM launcher.",
       },
     ],
   },
@@ -458,26 +406,25 @@ const FEATURES = [
     id: "insights",
     href: "/features/analytics",
     linkLabel: "Explore support analytics",
-    icon: Bot,
     title: "Know what customers keep asking.",
-    body: "Conversation volume, Spark resolution, feedback and common questions in one clear view. Filter by date and compare periods.",
+    body: "Conversation volume, Spark resolution, feedback and common questions in one view. Filter by date and compare periods.",
     image: "/assets/product/insights.png",
     alt: "Cogni analytics dashboard with Spark resolution rate, conversation trends and customer satisfaction",
     points: [
       {
         icon: Bot,
         title: "Spark resolution rate",
-        body: "See how many Spark-handled conversations closed without a human and what still needs a teammate.",
+        body: "Track how many threads Spark closes without a human.",
       },
       {
         icon: Sparkles,
         title: "CSAT and feedback",
-        body: "Collect ratings and comments after closed conversations and review low scores.",
+        body: "Collect ratings and comments after closed conversations.",
       },
       {
         icon: Inbox,
         title: "Sources and questions",
-        body: "Break down where conversations came from and which questions repeat most.",
+        body: "See where traffic starts and which questions repeat most.",
       },
     ],
   },
@@ -485,26 +432,25 @@ const FEATURES = [
     id: "integrations",
     href: "/features/integrations",
     linkLabel: "Explore integrations",
-    icon: Plug,
     title: "Connect the tools you already use.",
-    body: "Turn on Composio integrations, connect accounts and control which actions Spark can run automatically or with approval.",
+    body: "Turn on Composio integrations, connect accounts and control which actions Spark runs automatically or with approval.",
     image: "/assets/product/integrations.png",
     alt: "Cogni integrations grid with app logos, connected states and action controls",
     points: [
       {
         icon: Plug,
         title: "Connected accounts",
-        body: "Link Gmail, Google Calendar, Slack, HubSpot, Discord, WhatsApp, Notion and more.",
+        body: "Link Gmail, Google Calendar, Slack, HubSpot, WhatsApp, Notion and more.",
       },
       {
         icon: ShieldCheck,
         title: "Tool policies",
-        body: "Choose which actions Spark can run automatically and which need approval.",
+        body: "Approve actions individually or let Spark run them automatically.",
       },
       {
         icon: Zap,
         title: "Webhooks and automations",
-        body: "Keep every connected tool and team workflow in sync with the conversation.",
+        body: "Keep external tools in sync with every conversation.",
       },
     ],
   },
@@ -512,24 +458,19 @@ const FEATURES = [
 
 function DefinitionSection() {
   return (
-    <section className="bg-background py-10 sm:py-14">
-      <div className="mx-auto grid max-w-[1200px] gap-6 px-4 sm:px-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16 lg:px-8">
-        <h2 className="text-3xl leading-[1.08] font-semibold tracking-[-0.04em] text-foreground sm:text-4xl">
-          What is Cogni?
-        </h2>
+    <section className="bg-background py-12 sm:py-16">
+      <div className="container-page grid gap-6 lg:grid-cols-2 lg:gap-16">
+        <h2 className="font-display text-heading-1 text-foreground">What is Cogni?</h2>
         <div className="space-y-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
           <p>
             <strong className="font-semibold text-foreground">
               Cogni is an AI support desk for local businesses.
             </strong>{" "}
-            It turns your website into Spark, a trained AI support assistant that answers customer
-            questions using your own services, hours and policies, then captures leads, offers
-            booking prompts and hands conversations to your team in a shared inbox.
+            It turns your website into Spark, a trained assistant that answers from your services,
+            hours and policies, captures leads and hands threads to your team in a shared inbox.
           </p>
           <p>
-            Unlike a standalone chatbot, Cogni combines the website widget, AI assistant, knowledge
-            base and shared inbox in one workspace — so unanswered questions become knowledge
-            improvements and your team can take over at any time. Explore{" "}
+            Explore{" "}
             <a
               href="/features/ai-customer-support"
               className="font-medium text-primary underline underline-offset-4 hover:opacity-80"
@@ -573,86 +514,76 @@ function FeatureGrid() {
   ];
   return (
     <section className="bg-background py-16 sm:py-24">
-      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
+      <div className="container-page">
         <SectionHeading
           title="Everything your front desk needs."
-          body="Spark, the shared inbox and your knowledge base work as one system — built to answer, capture and hand off without switching tools."
+          body="Spark, the shared inbox and your knowledge base work as one system."
         />
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-          {FEATURES.map((feature) => {
-            const Icon = feature.icon;
-            return (
-              <article
-                key={feature.id}
-                id={feature.id}
-                className="scroll-mt-24 flex min-w-0 flex-col rounded-[28px] bg-muted/35 p-3 sm:p-4"
-              >
-                <div className="relative overflow-hidden rounded-[20px] bg-background">
-                  <img
-                    src={feature.image}
-                    alt={feature.alt}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-auto w-full object-contain"
-                  />
-                  <DitherCorners />
-                </div>
-                <div className="flex flex-1 flex-col px-2 pt-5 pb-1 sm:px-3 sm:pb-2">
-                  <div className="flex items-start gap-2">
-                    <Icon className="mt-1 size-4 shrink-0 text-primary" aria-hidden="true" />
-                    <h3 className="text-lg leading-snug font-semibold tracking-[-0.02em] text-foreground">
-                      {feature.title}
-                    </h3>
+        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {FEATURES.map((feature) => (
+            <article
+              key={feature.id}
+              id={feature.id}
+              className="scroll-mt-24 flex min-w-0 flex-col rounded-3xl bg-surface-subtle p-4"
+            >
+              <div className="relative overflow-hidden rounded-2xl bg-background">
+                <img
+                  src={feature.image}
+                  alt={feature.alt}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-auto w-full object-contain"
+                />
+                <DitherCorners />
+              </div>
+              <div className="flex flex-1 flex-col px-2 pt-6 pb-2">
+                <h3 className="text-lg leading-snug font-semibold tracking-[-0.02em] text-foreground">
+                  {feature.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{feature.body}</p>
+                <ul className="mt-4 space-y-3">
+                  {feature.points.map((point) => {
+                    const PointIcon = point.icon;
+                    return (
+                      <li key={point.title} className="flex items-start gap-2">
+                        <PointIcon
+                          className="mt-1 size-4 shrink-0 text-primary"
+                          aria-hidden="true"
+                        />
+                        <p className="text-sm leading-relaxed text-muted-foreground">
+                          <span className="font-medium text-foreground">{point.title}.</span>{" "}
+                          {point.body}
+                        </p>
+                      </li>
+                    );
+                  })}
+                </ul>
+                {feature.id === "integrations" && (
+                  <div className="mt-6 flex flex-wrap items-center gap-4">
+                    {integrationLogos.map((logo) => (
+                      <img
+                        key={logo.name}
+                        src={logo.src}
+                        alt={logo.name}
+                        title={logo.name}
+                        width={24}
+                        height={24}
+                        loading="lazy"
+                        className="h-6 w-auto max-w-16 object-contain"
+                      />
+                    ))}
                   </div>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                    {feature.body}
-                  </p>
-                  <ul className="mt-4 space-y-2.5">
-                    {feature.points.map((point) => {
-                      const PointIcon = point.icon;
-                      return (
-                        <li key={point.title} className="flex items-start gap-2">
-                          <PointIcon
-                            className="mt-0.5 size-3.5 shrink-0 text-primary"
-                            aria-hidden="true"
-                          />
-                          <p className="text-[13px] leading-relaxed text-muted-foreground">
-                            <span className="font-medium text-foreground">{point.title}.</span>{" "}
-                            {point.body}
-                          </p>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                  {feature.id === "integrations" && (
-                    <div className="mt-5 space-y-4">
-                      <div className="flex flex-wrap items-center gap-x-3.5 gap-y-3">
-                        {integrationLogos.map((logo) => (
-                          <img
-                            key={logo.name}
-                            src={logo.src}
-                            alt={logo.name}
-                            title={logo.name}
-                            width={24}
-                            height={24}
-                            loading="lazy"
-                            className="h-6 w-auto max-w-16 object-contain"
-                          />
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                  <a
-                    href={feature.href}
-                    className="mt-auto inline-flex min-h-10 items-center gap-1.5 pt-4 text-sm font-semibold text-primary transition-opacity duration-150 ease-out hover:opacity-80"
-                  >
-                    {feature.linkLabel}
-                    <ArrowRight className="size-4" aria-hidden="true" />
-                  </a>
-                </div>
-              </article>
-            );
-          })}
+                )}
+                <a
+                  href={feature.href}
+                  className="mt-auto inline-flex min-h-11 items-center gap-2 pt-4 text-sm font-semibold text-primary transition-opacity duration-150 ease-out hover:opacity-80"
+                >
+                  {feature.linkLabel}
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </a>
+              </div>
+            </article>
+          ))}
         </div>
       </div>
     </section>
@@ -665,17 +596,17 @@ function LandingFaqSection() {
 
 export function ClosingCta() {
   return (
-    <section className="bg-background py-6 sm:py-8">
-      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
-        <div className="relative isolate overflow-hidden rounded-[28px] bg-muted sm:rounded-[36px]">
+    <section className="bg-background py-8">
+      <div className="container-page">
+        <div className="relative isolate overflow-hidden rounded-3xl bg-muted">
           <div className="pointer-events-none absolute inset-0 -z-10">
             <ClosingDither className="absolute inset-0 size-full" />
           </div>
-          <div className="relative flex flex-col items-start justify-between gap-8 px-6 py-10 sm:px-10 sm:py-12 lg:flex-row lg:items-center lg:px-12 lg:py-14">
+          <div className="relative flex flex-col items-start justify-between gap-8 px-6 py-12 sm:px-8 sm:py-12 lg:flex-row lg:items-center lg:px-12 lg:py-16">
             <div className="flex min-w-0 items-start gap-4">
               <CogniMascot size={56} mood="idle" />
               <div>
-                <h2 className="max-w-xl text-3xl leading-[1.05] font-semibold tracking-[-0.04em] text-foreground sm:text-4xl">
+                <h2 className="max-w-xl font-display text-heading-1 text-foreground">
                   Put your front desk to work.
                 </h2>
                 <p className="mt-3 max-w-xl text-sm leading-relaxed text-foreground/90 sm:text-base">
@@ -787,8 +718,8 @@ const footerLinkClass =
 export function LandingFooter() {
   return (
     <footer className="bg-background">
-      <div className="mx-auto max-w-[1200px] px-4 pt-12 pb-10 sm:px-6 sm:pt-14 lg:px-8">
-        <div className="grid gap-10 pb-12 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.65fr)_minmax(0,0.65fr)_minmax(0,0.65fr)_minmax(0,1.05fr)] lg:gap-8">
+      <div className="container-page pt-12 pb-12 sm:pt-16">
+        <div className="grid gap-12 pb-12 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.65fr)_minmax(0,0.65fr)_minmax(0,0.65fr)_minmax(0,1.05fr)] lg:gap-8">
           <div className="max-w-sm">
             <MarketingLogo />
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
@@ -805,7 +736,7 @@ export function LandingFooter() {
                     target={social.href.startsWith("http") ? "_blank" : undefined}
                     rel={social.href.startsWith("http") ? "noreferrer" : undefined}
                     aria-label={social.label}
-                    className="inline-flex size-10 cursor-pointer items-center justify-center text-muted-foreground transition-[color,transform] duration-150 ease-out hover:text-foreground active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+                    className="inline-flex size-11 cursor-pointer items-center justify-center text-muted-foreground transition-[color,transform] duration-150 ease-out hover:text-foreground active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
                   >
                     <Icon className="size-5" aria-hidden="true" />
                   </a>
@@ -816,10 +747,10 @@ export function LandingFooter() {
 
           {FOOTER_COLUMNS.map((column) => (
             <nav key={column.title} aria-label={`${column.title} links`}>
-              <h2 className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
+              <h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                 {column.title}
               </h2>
-              <ul className="mt-3 space-y-0.5">
+              <ul className="mt-3 space-y-1">
                 {column.links.map((link) => {
                   const isCompany = "companyLink" in link && link.companyLink;
                   const isAccent = "accent" in link && link.accent;
@@ -914,7 +845,6 @@ export function LandingPage() {
       <MarketingHeader variant="landing" />
       <main id="main">
         <Hero />
-        <ShiftSection />
         <DefinitionSection />
         <FeatureGrid />
         <PricingSection />

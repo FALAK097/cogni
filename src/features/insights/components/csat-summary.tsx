@@ -34,14 +34,14 @@ export function CsatSummary({
   });
 
   return (
-    <section aria-labelledby="csat-summary-heading" className="rounded-xl bg-surface-subtle p-5">
+    <section aria-labelledby="csat-summary-heading" className="rounded-2xl bg-surface-subtle p-6">
       <h2 id="csat-summary-heading" className="text-sm font-semibold text-foreground">
         Customer satisfaction
       </h2>
       {isError && (
         <button
           type="button"
-          className="mt-2 min-h-11 text-sm text-destructive underline sm:min-h-0"
+          className="mt-2 min-h-11 text-sm text-destructive-foreground underline sm:min-h-0"
           onClick={() => void refetch()}
         >
           {data ? "Couldn’t refresh ratings. Retry" : "Couldn’t load ratings. Retry"}
@@ -54,7 +54,7 @@ export function CsatSummary({
           aria-busy="true"
         >
           <Skeleton className="h-8 w-24 rounded-lg" />
-          <Skeleton className="h-3 w-32 rounded-md" />
+          <Skeleton className="h-3 w-32 rounded-sm" />
           <Skeleton className="h-16 w-full rounded-lg" />
         </output>
       ) : data.total === 0 || data.average === null ? (
@@ -62,8 +62,8 @@ export function CsatSummary({
       ) : (
         <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
           <div>
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-lg font-semibold tracking-tight text-foreground tabular-nums">
+            <div className="flex items-baseline gap-2">
+              <span className="text-heading-2 text-foreground tabular-nums">
                 {Math.round((100 * (data.distribution[4] + data.distribution[5])) / data.total)}%
               </span>
               <span className="text-sm font-medium text-muted-foreground tabular-nums">
@@ -74,21 +74,21 @@ export function CsatSummary({
               Average {data.average.toFixed(1)} / 5 · {formatCount(data.total)}{" "}
               {data.total === 1 ? "response" : "responses"}
             </div>
-            <ul className="mt-4 space-y-2.5" aria-label="Rating distribution">
+            <ul className="mt-4 space-y-3" aria-label="Rating distribution">
               {[5, 4, 3, 2, 1].map((rating) => {
                 const count = data.distribution[rating as 1 | 2 | 3 | 4 | 5];
                 const percent = data.total > 0 ? (count / data.total) * 100 : 0;
                 return (
                   <li
                     key={rating}
-                    className="flex items-center gap-2.5"
+                    className="flex items-center gap-3"
                     aria-label={`${rating} of 5: ${count} ${count === 1 ? "response" : "responses"}`}
                   >
-                    <span className="w-5 shrink-0 text-xs text-muted-foreground tabular-nums">
+                    <span className="w-6 shrink-0 text-xs text-muted-foreground tabular-nums">
                       {rating}
                     </span>
                     <div
-                      className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-muted"
+                      className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-muted"
                       aria-hidden="true"
                     >
                       <div
@@ -98,7 +98,7 @@ export function CsatSummary({
                         }}
                       />
                     </div>
-                    <span className="w-8 shrink-0 text-right text-[11px] text-muted-foreground tabular-nums">
+                    <span className="w-8 shrink-0 text-right text-xs text-muted-foreground tabular-nums">
                       {count}
                     </span>
                   </li>
@@ -111,18 +111,18 @@ export function CsatSummary({
             {data.comments.length === 0 ? (
               <p className="mt-2 text-sm text-muted-foreground">No comments yet.</p>
             ) : (
-              <ul className="mt-2 space-y-2.5">
+              <ul className="mt-2 space-y-3">
                 {data.comments.slice(0, 4).map((entry) => (
-                  <li key={entry.id} className="py-0.5">
+                  <li key={entry.id} className="py-1">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-medium text-foreground tabular-nums">
                         {entry.rating} / 5
                       </span>
-                      <span className="text-[11px] text-muted-foreground tabular-nums">
+                      <span className="text-xs text-muted-foreground tabular-nums">
                         {formatRelativeDate(entry.createdAt)}
                       </span>
                     </div>
-                    <p className="mt-0.5 text-sm break-words whitespace-pre-wrap text-muted-foreground">
+                    <p className="mt-1 text-sm break-words whitespace-pre-wrap text-muted-foreground">
                       {entry.comment}
                     </p>
                   </li>

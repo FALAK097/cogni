@@ -117,9 +117,9 @@ const TYPE_FILTERS: { value: TypeFilter; label: string }[] = [
 ];
 
 const INPUT_CLASS =
-  "h-11 min-h-11 w-full rounded-xl bg-muted px-3.5 text-base text-foreground sm:h-10 sm:min-h-10 sm:text-sm";
+  "h-11 min-h-11 w-full rounded-xl bg-muted px-3 text-base text-foreground sm:h-10 sm:min-h-10 sm:text-sm";
 const TEXTAREA_CLASS =
-  "min-h-24 w-full rounded-xl bg-muted px-3.5 py-2.5 text-base text-foreground sm:text-sm";
+  "min-h-24 w-full rounded-xl bg-muted px-3 py-2 text-base text-foreground sm:text-sm";
 const LABEL_CLASS = "text-xs font-medium text-muted-foreground";
 const TAB_CLASS =
   "min-h-11 shrink-0 rounded-full px-3 text-sm font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] sm:min-h-8 sm:text-xs";
@@ -164,11 +164,13 @@ function sourceStatusLabel(status: string, staleProcessing = false): string {
 }
 
 function sourceStatusClass(status: string, staleProcessing = false): string {
-  if (status === "PROCESSING" && staleProcessing) return "bg-destructive/10 text-[#b23a33]";
-  if (status === "READY") return "bg-success-muted text-[#0b6f6b]";
-  if (status === "PROCESSING") return "bg-accent text-primary";
-  if (status === "FAILED") return "bg-destructive/10 text-[#b23a33]";
-  return "bg-accent text-muted-foreground";
+  if (status === "PROCESSING" && staleProcessing) {
+    return "bg-destructive-muted text-destructive-foreground";
+  }
+  if (status === "READY") return "bg-success-muted text-success-foreground";
+  if (status === "PROCESSING") return "bg-info-muted text-info-foreground";
+  if (status === "FAILED") return "bg-destructive-muted text-destructive-foreground";
+  return "bg-muted text-muted-foreground";
 }
 
 function sourceTypeLabel(sourceType: string): string {
@@ -326,28 +328,28 @@ const sourceMainColumn = sourceHelper.display({
     return (
       <div className="flex min-w-0 items-start gap-2">
         {isUrl ? (
-          <Globe className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <Globe className="mt-1 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         ) : (
-          <FileText className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <FileText className="mt-1 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         )}
         <div className="min-w-0">
           <button
             type="button"
-            className="block max-w-full truncate rounded-md text-left text-sm font-medium text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="block max-w-full truncate rounded-lg text-left text-sm font-medium text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             onClick={() => meta.onOpenSource(doc.id)}
           >
             {doc.title}
           </button>
           {doc.sourceUrl && (
-            <p className="truncate text-[11px] text-muted-foreground" title={doc.sourceUrl}>
+            <p className="truncate text-xs text-muted-foreground" title={doc.sourceUrl}>
               {doc.sourceUrl}
             </p>
           )}
           {doc.errorMessage && (
             <p
               className={cn(
-                "line-clamp-1 text-[11px] break-words",
-                doc.status === "FAILED" ? "text-destructive" : "text-muted-foreground",
+                "line-clamp-1 text-xs break-words",
+                doc.status === "FAILED" ? "text-destructive-foreground" : "text-muted-foreground",
               )}
             >
               {doc.errorMessage}
@@ -380,7 +382,7 @@ const sourceStatusColumn = sourceHelper.display({
     return (
       <span
         className={cn(
-          "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium whitespace-nowrap",
+          "inline-flex h-6 items-center gap-1 rounded-sm px-2 text-xs font-medium whitespace-nowrap",
           sourceStatusClass(doc.status, staleProcessing),
         )}
       >
@@ -430,7 +432,7 @@ const sourceActionsColumn = sourceHelper.display({
     const toggling = meta.togglingSourceId === doc.id;
     const rowBusy = meta.actionBusy;
     return (
-      <div className="flex items-center justify-end gap-0.5">
+      <div className="flex items-center justify-end gap-1">
         {showResync && (
           <Tooltip>
             <TooltipTrigger
@@ -489,7 +491,7 @@ const sourceActionsColumn = sourceHelper.display({
                 aria-label={`Delete ${doc.title}`}
                 disabled={rowBusy}
                 onClick={() => meta.onRequestDelete(doc)}
-                className="size-9 rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive sm:size-8"
+                className="size-9 rounded-full text-muted-foreground hover:bg-destructive-muted hover:text-destructive-foreground sm:size-8"
               >
                 <Trash2 className="size-4" />
               </Button>
@@ -520,7 +522,7 @@ const qaQuestionColumn = qaHelper.display({
         </p>
         <p
           className={cn(
-            "mt-0.5 line-clamp-2 text-xs break-words whitespace-pre-wrap",
+            "mt-1 line-clamp-2 text-xs break-words whitespace-pre-wrap",
             item.enabled ? "text-muted-foreground" : "text-muted-foreground/70",
           )}
           title={item.answer}
@@ -537,7 +539,7 @@ const qaCategoryColumn = qaHelper.display({
   id: "category",
   header: "Category",
   cell: ({ row }) => (
-    <span className="inline-flex rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium whitespace-nowrap text-muted-foreground">
+    <span className="inline-flex h-6 items-center rounded-sm bg-muted px-2 text-xs font-medium whitespace-nowrap text-muted-foreground">
       {row.original.category}
     </span>
   ),
@@ -555,8 +557,10 @@ const qaEnabledColumn = qaHelper.display({
       return (
         <span
           className={cn(
-            "inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium whitespace-nowrap",
-            item.enabled ? "bg-success-muted text-[#0b6f6b]" : "bg-accent text-muted-foreground",
+            "inline-flex h-6 items-center rounded-sm px-2 text-xs font-medium whitespace-nowrap",
+            item.enabled
+              ? "bg-success-muted text-success-foreground"
+              : "bg-muted text-muted-foreground",
           )}
         >
           {item.enabled ? "Enabled" : "Disabled"}
@@ -573,7 +577,7 @@ const qaEnabledColumn = qaHelper.display({
           disabled={qaBusy}
           onCheckedChange={(checked) => meta.onToggle(item, checked)}
         />
-        <span className="w-6 text-[11px] font-medium text-muted-foreground">
+        <span className="w-6 text-xs font-medium text-muted-foreground">
           {item.enabled ? "On" : "Off"}
         </span>
         {toggling && (
@@ -594,7 +598,7 @@ const qaActionsColumn = qaHelper.display({
     const item = row.original;
     const qaBusy = meta.togglingQaId !== null;
     return (
-      <div className="flex items-center justify-end gap-0.5">
+      <div className="flex items-center justify-end gap-1">
         <Tooltip>
           <TooltipTrigger
             render={
@@ -623,7 +627,7 @@ const qaActionsColumn = qaHelper.display({
                 aria-label={`Delete Q&A: ${item.question}`}
                 disabled={qaBusy}
                 onClick={() => meta.onRequestDelete(item)}
-                className="size-9 rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive sm:size-8"
+                className="size-9 rounded-full text-muted-foreground hover:bg-destructive-muted hover:text-destructive-foreground sm:size-8"
               >
                 <Trash2 className="size-4" />
               </Button>
@@ -1371,20 +1375,18 @@ function KnowledgePage() {
   }
 
   return (
-    <div className="w-full px-4 py-4 sm:px-6 sm:py-5">
+    <div className="w-full px-4 py-6 sm:px-6 lg:px-8">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
-          <h1 className="font-display text-lg font-semibold tracking-tight text-foreground">
-            Knowledge Base
-          </h1>
+          <h1 className="font-display text-page-title text-foreground">Knowledge Base</h1>
           {!data.canManage && (
-            <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+            <span className="inline-flex h-6 items-center rounded-sm bg-muted px-2 text-xs font-medium text-muted-foreground">
               Read only
             </span>
           )}
           {isFetching && (
             <Loader2
-              className="size-3.5 animate-spin text-muted-foreground"
+              className="size-4 animate-spin text-muted-foreground"
               aria-label="Refreshing knowledge"
             />
           )}
@@ -1393,7 +1395,7 @@ function KnowledgePage() {
           <Button
             type="button"
             size="sm"
-            className="min-h-11 gap-1.5 rounded-full px-3.5 text-sm sm:min-h-8 sm:text-xs"
+            className="min-h-11 gap-2 rounded-full px-4 text-sm sm:min-h-9 sm:text-xs"
             onClick={openComposer}
           >
             <Plus className="size-4" />
@@ -1402,11 +1404,11 @@ function KnowledgePage() {
         )}
       </div>
 
-      <div className="-mx-1 mt-3 flex items-center overflow-x-auto px-1">
+      <div className="-mx-1 mt-4 flex items-center overflow-x-auto px-1">
         <div
           role="tablist"
           aria-label="Knowledge views"
-          className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-muted p-1"
+          className="inline-flex shrink-0 items-center gap-1 rounded-full bg-muted p-1"
         >
           {tabItems.map((item, index) => {
             const active = tab === item.value;
@@ -1440,14 +1442,14 @@ function KnowledgePage() {
       {isError && (
         <div
           role="alert"
-          className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-destructive/10 px-3 py-2 text-xs text-[#b23a33]"
+          className="mt-4 flex items-center justify-between gap-2 rounded-xl bg-destructive-muted px-3 py-2 text-xs text-destructive-foreground"
         >
           <span>Could not refresh knowledge.</span>
           <Button
             type="button"
             variant="ghost"
             onClick={() => void refetch()}
-            className="min-h-11 rounded-full px-2.5 text-xs text-[#b23a33] hover:bg-destructive/10 sm:min-h-8"
+            className="min-h-11 rounded-full px-3 text-xs text-destructive-foreground hover:bg-destructive/15 sm:min-h-8"
           >
             Retry
           </Button>
@@ -1460,18 +1462,18 @@ function KnowledgePage() {
         aria-labelledby={`knowledge-tab-${tab.toLowerCase()}`}
       >
         {tab === "SOURCES" && (
-          <section className="mt-3 space-y-2" aria-label="Sources">
+          <section className="mt-4 space-y-3" aria-label="Sources">
             {data.documents.length > 0 && (
               <>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <div className="relative min-w-[180px] flex-1 basis-52">
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="relative min-w-48 flex-1 basis-52">
                     <Search
                       className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
                       aria-hidden="true"
                     />
                     <Input
                       type="search"
-                      className="h-11 min-h-11 w-full rounded-xl bg-muted pr-10 pl-9 text-base sm:h-9 sm:min-h-9 sm:text-sm"
+                      className="h-11 min-h-11 w-full rounded-xl bg-muted pr-12 pl-8 text-base sm:h-10 sm:min-h-10 sm:text-sm"
                       aria-label="Search sources"
                       placeholder="Search sources"
                       value={search}
@@ -1508,16 +1510,16 @@ function KnowledgePage() {
                   >
                     <SelectTrigger
                       aria-label="Filter sources by status"
-                      className="h-11 w-auto min-w-[7rem] flex-1 rounded-xl border-0 bg-muted px-2.5 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=default]:h-11 sm:h-9 sm:w-32 sm:flex-none sm:text-xs sm:data-[size=default]:h-9"
+                      className="h-11 w-auto min-w-28 flex-1 rounded-xl border-0 bg-muted px-3 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=default]:h-11 sm:h-10 sm:w-32 sm:flex-none sm:text-xs sm:data-[size=default]:h-10"
                     >
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="rounded-xl bg-muted">
+                    <SelectContent>
                       {sourceStatusOptions.map((option) => (
                         <SelectItem
                           key={option.value}
                           value={option.value}
-                          className="min-h-11 rounded-lg focus:bg-background sm:min-h-8"
+                          className="min-h-11 sm:min-h-9"
                         >
                           {option.label}
                         </SelectItem>
@@ -1537,16 +1539,16 @@ function KnowledgePage() {
                   >
                     <SelectTrigger
                       aria-label="Filter sources by type"
-                      className="h-11 w-auto min-w-[6rem] flex-1 rounded-xl border-0 bg-muted px-2.5 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=default]:h-11 sm:h-9 sm:w-28 sm:flex-none sm:text-xs sm:data-[size=default]:h-9"
+                      className="h-11 w-auto min-w-24 flex-1 rounded-xl border-0 bg-muted px-3 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=default]:h-11 sm:h-10 sm:w-28 sm:flex-none sm:text-xs sm:data-[size=default]:h-10"
                     >
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="rounded-xl bg-muted">
+                    <SelectContent>
                       {TYPE_FILTERS.map((option) => (
                         <SelectItem
                           key={option.value}
                           value={option.value}
-                          className="min-h-11 rounded-lg focus:bg-background sm:min-h-8"
+                          className="min-h-11 sm:min-h-9"
                         >
                           {option.label}
                         </SelectItem>
@@ -1565,16 +1567,16 @@ function KnowledgePage() {
                   >
                     <SelectTrigger
                       aria-label="Sort sources"
-                      className="h-11 w-auto min-w-[8rem] flex-1 rounded-xl border-0 bg-muted px-2.5 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=default]:h-11 sm:h-9 sm:w-36 sm:flex-none sm:text-xs sm:data-[size=default]:h-9"
+                      className="h-11 w-auto min-w-32 flex-1 rounded-xl border-0 bg-muted px-3 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=default]:h-11 sm:h-10 sm:w-36 sm:flex-none sm:text-xs sm:data-[size=default]:h-10"
                     >
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="rounded-xl bg-muted">
+                    <SelectContent>
                       {SORT_OPTIONS.map((option) => (
                         <SelectItem
                           key={option.value}
                           value={option.value}
-                          className="min-h-11 rounded-lg focus:bg-background sm:min-h-8"
+                          className="min-h-11 sm:min-h-9"
                         >
                           {option.label}
                         </SelectItem>
@@ -1586,7 +1588,7 @@ function KnowledgePage() {
                       type="button"
                       variant="ghost"
                       onClick={resetSourceFilters}
-                      className="min-h-11 rounded-full px-2.5 text-xs font-medium sm:min-h-9"
+                      className="min-h-11 rounded-full px-3 text-xs font-medium sm:min-h-9"
                     >
                       Reset
                     </Button>
@@ -1602,7 +1604,7 @@ function KnowledgePage() {
                               aria-label="Sync all sources"
                               disabled={syncableDocuments.length === 0 || actionBusy}
                               onClick={() => void handleSyncMany(data.documents)}
-                              className="min-h-11 rounded-full px-2.5 text-xs font-medium sm:min-h-9"
+                              className="min-h-11 rounded-full px-3 text-xs font-medium sm:min-h-9"
                             >
                               {bulkBusy === "sync" ? (
                                 <Loader2 className="size-4 animate-spin" />
@@ -1621,7 +1623,7 @@ function KnowledgePage() {
                         aria-pressed={selectionMode}
                         disabled={bulkBusy !== null}
                         onClick={toggleSelectionMode}
-                        className="min-h-11 rounded-full px-2.5 text-xs font-medium sm:min-h-9"
+                        className="min-h-11 rounded-full px-3 text-xs font-medium sm:min-h-9"
                       >
                         {selectionMode ? "Done" : "Select"}
                       </Button>
@@ -1632,21 +1634,21 @@ function KnowledgePage() {
                 {syncProgress && (
                   <output
                     aria-live="polite"
-                    className="flex items-center gap-1.5 text-xs text-muted-foreground"
+                    className="flex items-center gap-2 text-xs text-muted-foreground"
                   >
-                    <Loader2 className="size-3.5 animate-spin" />
+                    <Loader2 className="size-4 animate-spin" />
                     {syncProgress}
                   </output>
                 )}
 
                 {data.canManage && selectionMode && (
-                  <div className="flex flex-wrap items-center gap-1.5 rounded-xl bg-muted px-2.5 py-1.5">
+                  <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-surface-subtle px-3 py-2">
                     <Button
                       type="button"
                       variant="ghost"
                       disabled={pageDocs.length === 0}
                       onClick={togglePageSelection}
-                      className="min-h-11 rounded-full px-2.5 text-xs font-medium sm:min-h-8"
+                      className="min-h-11 rounded-full px-3 text-xs font-medium sm:min-h-8"
                     >
                       {pageAllSelected
                         ? "Clear page"
@@ -1660,7 +1662,7 @@ function KnowledgePage() {
                     >
                       {selectedDocs.length} selected
                     </span>
-                    <div className="ml-auto flex flex-wrap items-center gap-0.5">
+                    <div className="ml-auto flex flex-wrap items-center gap-1">
                       <Button
                         type="button"
                         variant="ghost"
@@ -1670,7 +1672,7 @@ function KnowledgePage() {
                           !selectedDocs.some(canResyncSource)
                         }
                         onClick={() => void handleSyncMany(selectedDocs)}
-                        className="min-h-11 rounded-full px-2.5 text-xs font-medium sm:min-h-8"
+                        className="min-h-11 rounded-full px-3 text-xs font-medium sm:min-h-8"
                       >
                         Sync
                       </Button>
@@ -1679,7 +1681,7 @@ function KnowledgePage() {
                         variant="ghost"
                         disabled={selectedDocs.length === 0 || actionBusy}
                         onClick={() => void handleBulkSetEnabled(true)}
-                        className="min-h-11 rounded-full px-2.5 text-xs font-medium sm:min-h-8"
+                        className="min-h-11 rounded-full px-3 text-xs font-medium sm:min-h-8"
                       >
                         Enable
                       </Button>
@@ -1688,7 +1690,7 @@ function KnowledgePage() {
                         variant="ghost"
                         disabled={selectedDocs.length === 0 || actionBusy}
                         onClick={() => void handleBulkSetEnabled(false)}
-                        className="min-h-11 rounded-full px-2.5 text-xs font-medium sm:min-h-8"
+                        className="min-h-11 rounded-full px-3 text-xs font-medium sm:min-h-8"
                       >
                         Disable
                       </Button>
@@ -1706,7 +1708,7 @@ function KnowledgePage() {
                             } for answers.`,
                           })
                         }
-                        className="min-h-11 rounded-full px-2.5 text-xs font-medium text-[#b23a33] hover:bg-destructive/10 sm:min-h-8"
+                        className="min-h-11 rounded-full px-3 text-xs font-medium text-destructive-foreground hover:bg-destructive-muted sm:min-h-8"
                       >
                         Delete
                       </Button>
@@ -1722,7 +1724,7 @@ function KnowledgePage() {
                 icon={BookOpen}
                 title="No sources indexed."
                 titleAs="h2"
-                className="min-h-[180px] rounded-xl bg-muted"
+                className="min-h-48 rounded-2xl bg-surface-subtle"
               >
                 <Button
                   disabled={!data.canManage}
@@ -1740,7 +1742,7 @@ function KnowledgePage() {
                 icon={Search}
                 title="No matching sources."
                 titleAs="h2"
-                className="min-h-[120px] rounded-xl bg-muted"
+                className="min-h-32 rounded-2xl bg-surface-subtle"
               >
                 <Button
                   type="button"
@@ -1762,13 +1764,13 @@ function KnowledgePage() {
                   >
                     <thead>
                       {sourceTable.getHeaderGroups().map((group) => (
-                        <tr key={group.id} className="text-[11px] text-muted-foreground">
+                        <tr key={group.id} className="text-xs text-muted-foreground">
                           {group.headers.map((header) => (
                             <th
                               key={header.id}
                               scope="col"
                               className={cn(
-                                "px-2 py-1.5 text-left font-medium",
+                                "px-3 py-2 text-left font-medium",
                                 header.column.columnDef.meta?.headerClassName,
                               )}
                             >
@@ -1787,13 +1789,13 @@ function KnowledgePage() {
                           <tr
                             key={row.id}
                             aria-busy={rowBusy || undefined}
-                            className="transition-[background-color] duration-150 ease-out hover:bg-primary/[0.04]"
+                            className="transition-[background-color] duration-150 ease-out hover:bg-hover-subtle"
                           >
                             {row.getAllCells().map((cell) => (
                               <td
                                 key={cell.id}
                                 className={cn(
-                                  "px-2 py-2 align-middle",
+                                  "px-3 py-2 align-middle",
                                   cell.column.columnDef.meta?.cellClassName,
                                 )}
                               >
@@ -1808,14 +1810,14 @@ function KnowledgePage() {
                 </div>
 
                 {pageCount > 1 && (
-                  <div className="flex items-center justify-between gap-2 pt-1">
+                  <div className="flex items-center justify-between gap-2 pt-2">
                     <Button
                       type="button"
                       variant="ghost"
                       size="sm"
                       disabled={!currentPage}
                       onClick={() => setPage(currentPage - 1)}
-                      className="min-h-11 rounded-full px-2.5 text-xs font-medium sm:min-h-8"
+                      className="min-h-11 rounded-full px-3 text-xs font-medium sm:min-h-8"
                     >
                       <ChevronLeft className="size-4" />
                       Previous
@@ -1829,7 +1831,7 @@ function KnowledgePage() {
                       size="sm"
                       disabled={currentPage + 1 === pageCount}
                       onClick={() => setPage(currentPage + 1)}
-                      className="min-h-11 rounded-full px-2.5 text-xs font-medium sm:min-h-8"
+                      className="min-h-11 rounded-full px-3 text-xs font-medium sm:min-h-8"
                     >
                       Next
                       <ChevronRight className="size-4" />
@@ -1842,9 +1844,9 @@ function KnowledgePage() {
         )}
 
         {tab === "QA" && (
-          <section className="mt-3 space-y-2" aria-label="Q&A">
+          <section className="mt-4 space-y-3" aria-label="Q&A">
             {data.qaPairs.length > 0 && (
-              <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                 <div className="relative min-w-0 flex-1">
                   <Search
                     className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
@@ -1852,7 +1854,7 @@ function KnowledgePage() {
                   />
                   <Input
                     type="search"
-                    className="h-11 min-h-11 w-full rounded-xl bg-muted pr-10 pl-9 text-base sm:h-9 sm:min-h-9 sm:text-sm"
+                    className="h-11 min-h-11 w-full rounded-xl bg-muted pr-12 pl-8 text-base sm:h-10 sm:min-h-10 sm:text-sm"
                     aria-label="Search Q&A"
                     placeholder="Search Q&A"
                     value={qaSearch}
@@ -1886,16 +1888,16 @@ function KnowledgePage() {
                   >
                     <SelectTrigger
                       aria-label="Filter Q&A category"
-                      className="h-11 w-full min-w-0 rounded-xl border-0 bg-muted px-2.5 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=default]:h-11 sm:h-9 sm:w-44 sm:text-xs sm:data-[size=default]:h-9"
+                      className="h-11 w-full min-w-0 rounded-xl border-0 bg-muted px-3 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=default]:h-11 sm:h-10 sm:w-44 sm:text-xs sm:data-[size=default]:h-10"
                     >
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="rounded-xl bg-muted">
+                    <SelectContent>
                       {qaCategoryOptions.map((option) => (
                         <SelectItem
                           key={option.value}
                           value={option.value}
-                          className="min-h-11 rounded-lg focus:bg-background sm:min-h-8"
+                          className="min-h-11 sm:min-h-9"
                         >
                           {option.label}
                         </SelectItem>
@@ -1911,7 +1913,7 @@ function KnowledgePage() {
                 icon={BookOpen}
                 title="No Q&A pairs yet."
                 titleAs="h2"
-                className="min-h-[180px] rounded-xl bg-muted"
+                className="min-h-48 rounded-2xl bg-surface-subtle"
               >
                 <Button
                   disabled={!data.canManage}
@@ -1932,7 +1934,7 @@ function KnowledgePage() {
                 icon={Search}
                 title="No matching Q&A."
                 titleAs="h2"
-                className="min-h-[120px] rounded-xl bg-muted"
+                className="min-h-32 rounded-2xl bg-surface-subtle"
               >
                 <Button
                   type="button"
@@ -1956,13 +1958,13 @@ function KnowledgePage() {
                 >
                   <thead>
                     {qaTable.getHeaderGroups().map((group) => (
-                      <tr key={group.id} className="text-[11px] text-muted-foreground">
+                      <tr key={group.id} className="text-xs text-muted-foreground">
                         {group.headers.map((header) => (
                           <th
                             key={header.id}
                             scope="col"
                             className={cn(
-                              "px-2 py-1.5 text-left font-medium",
+                              "px-3 py-2 text-left font-medium",
                               header.column.columnDef.meta?.headerClassName,
                             )}
                           >
@@ -1977,13 +1979,13 @@ function KnowledgePage() {
                       <tr
                         key={row.id}
                         aria-busy={togglingQaId === row.original.id || undefined}
-                        className="transition-[background-color] duration-150 ease-out hover:bg-primary/[0.04]"
+                        className="transition-[background-color] duration-150 ease-out hover:bg-hover-subtle"
                       >
                         {row.getAllCells().map((cell) => (
                           <td
                             key={cell.id}
                             className={cn(
-                              "px-2 py-2 align-middle",
+                              "px-3 py-2 align-middle",
                               cell.column.columnDef.meta?.cellClassName,
                             )}
                           >
@@ -2000,7 +2002,7 @@ function KnowledgePage() {
         )}
 
         {tab === "TEST" && (
-          <section className="mt-3 space-y-3" aria-label="Test retrieval">
+          <section className="mt-4 space-y-4" aria-label="Test retrieval">
             <form
               onSubmit={(event) => void handleTestSubmit(event)}
               className="flex flex-col gap-2 sm:flex-row"
@@ -2017,7 +2019,7 @@ function KnowledgePage() {
               <Button
                 type="submit"
                 disabled={testPending}
-                className="min-h-11 gap-2 rounded-full px-4 text-sm sm:min-h-9"
+                className="min-h-11 gap-2 rounded-full px-4 text-sm sm:min-h-10"
               >
                 {testPending ? (
                   <Loader2 className="size-4 animate-spin" />
@@ -2031,7 +2033,7 @@ function KnowledgePage() {
             {testError && (
               <p
                 role="alert"
-                className="rounded-xl bg-destructive/10 px-3 py-2 text-xs text-[#b23a33]"
+                className="rounded-xl bg-destructive-muted px-3 py-2 text-xs text-destructive-foreground"
               >
                 {testError}
               </p>
@@ -2040,14 +2042,14 @@ function KnowledgePage() {
             {testPending ? (
               <output
                 aria-live="polite"
-                className="flex min-h-[120px] items-center justify-center gap-2 rounded-xl bg-muted text-xs text-muted-foreground"
+                className="flex min-h-32 items-center justify-center gap-2 rounded-2xl bg-surface-subtle text-xs text-muted-foreground"
               >
                 <Loader2 className="size-4 animate-spin" />
                 Searching sources…
               </output>
             ) : testResult ? (
               testResult.outcome === "matches" ? (
-                <div className="space-y-2">
+                <div className="space-y-3">
                   <p aria-live="polite" className="text-xs break-words text-muted-foreground">
                     <span className="font-medium text-foreground">“{testResult.query}”</span>
                     {" · "}
@@ -2064,9 +2066,9 @@ function KnowledgePage() {
                       return (
                         <li
                           key={match.matchId || `${match.documentId}-${index}`}
-                          className="rounded-lg px-2.5 py-2 transition-[background-color] duration-150 ease-out hover:bg-primary/[0.04]"
+                          className="rounded-xl px-3 py-2 transition-[background-color] duration-150 ease-out hover:bg-hover-subtle"
                         >
-                          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                          <div className="flex min-w-0 flex-wrap items-center gap-2">
                             <span className="text-xs font-medium text-muted-foreground tabular-nums">
                               {index + 1}
                             </span>
@@ -2074,7 +2076,7 @@ function KnowledgePage() {
                               <button
                                 type="button"
                                 onClick={() => setSelected(linkedDoc.id)}
-                                className="min-h-11 max-w-full truncate rounded-lg text-left text-sm font-medium text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:min-h-0 sm:py-0.5"
+                                className="min-h-11 max-w-full truncate rounded-lg text-left text-sm font-medium text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:min-h-0 sm:py-1"
                               >
                                 {match.title}
                               </button>
@@ -2083,11 +2085,11 @@ function KnowledgePage() {
                                 {match.title}
                               </span>
                             )}
-                            <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                            <span className="inline-flex h-6 items-center rounded-sm bg-muted px-2 text-xs font-medium text-muted-foreground">
                               {sourceTypeLabel(match.sourceType)}
                             </span>
                             {match.revisionNumber !== null && (
-                              <span className="text-[11px] text-muted-foreground">
+                              <span className="text-xs text-muted-foreground">
                                 Rev {match.revisionNumber}
                               </span>
                             )}
@@ -2097,8 +2099,8 @@ function KnowledgePage() {
                               {match.sourceUrl}
                             </p>
                           )}
-                          <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
-                            <span className="rounded-full bg-muted px-2 py-0.5 font-medium text-foreground">
+                          <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                            <span className="inline-flex h-6 items-center rounded-sm bg-muted px-2 font-medium text-foreground">
                               {formatMatchScore(match)}
                             </span>
                             <span>{formatMatchLanes(match.matchLanes)}</span>
@@ -2126,7 +2128,7 @@ function KnowledgePage() {
                       ? "Add a source and wait for indexing, then test again."
                       : "Nothing in the knowledge base matched this question."
                   }
-                  className="min-h-[120px] rounded-xl bg-muted"
+                  className="min-h-32 rounded-2xl bg-surface-subtle"
                 />
               )
             ) : (
@@ -2135,21 +2137,21 @@ function KnowledgePage() {
                 icon={Search}
                 title="Ask a question to test retrieval."
                 titleAs="h2"
-                className="min-h-[120px] rounded-xl bg-muted"
+                className="min-h-32 rounded-2xl bg-surface-subtle"
               />
             )}
           </section>
         )}
 
         {data.canManage && tab === "SUGGESTIONS" && (
-          <section className="mt-3">
+          <section className="mt-4">
             {suggestions.isError ? (
               <EmptyState
                 mode="pane"
                 isError
                 title="Could not load suggestions."
                 titleAs="h2"
-                className="min-h-[180px]"
+                className="min-h-48"
               >
                 <Button
                   type="button"
@@ -2165,7 +2167,7 @@ function KnowledgePage() {
             ) : (
               <output
                 aria-live="polite"
-                className="flex min-h-[160px] items-center justify-center rounded-xl bg-muted text-xs text-muted-foreground"
+                className="flex min-h-40 items-center justify-center rounded-2xl bg-surface-subtle text-xs text-muted-foreground"
               >
                 Loading suggestions…
               </output>
@@ -2191,7 +2193,7 @@ function KnowledgePage() {
         >
           <DialogContent
             showCloseButton={false}
-            className="max-h-[90dvh] gap-5 overflow-y-auto sm:max-w-xl"
+            className="max-h-[90dvh] gap-6 overflow-y-auto sm:max-w-xl"
           >
             <div className="flex items-center justify-between gap-3">
               <DialogTitle>
@@ -2226,7 +2228,7 @@ function KnowledgePage() {
 
             {tab === "SOURCES" && (
               <div className="flex flex-col gap-4">
-                <div className="inline-flex w-fit max-w-full flex-wrap items-center gap-0.5 rounded-full bg-muted p-1">
+                <div className="inline-flex w-fit max-w-full flex-wrap items-center gap-1 rounded-full bg-muted p-1">
                   <Button
                     type="button"
                     variant="ghost"
@@ -2323,7 +2325,7 @@ function KnowledgePage() {
                             cancelBatch.current = true;
                             setUploadProgress("Finishing current file…");
                           }}
-                          className="min-h-11 rounded-full px-2.5 text-xs font-medium sm:min-h-8"
+                          className="min-h-11 rounded-full px-3 text-xs font-medium sm:min-h-8"
                         >
                           Stop after current file
                         </Button>
@@ -2332,7 +2334,7 @@ function KnowledgePage() {
                     {uploadErrors.length > 0 && (
                       <ul
                         role="alert"
-                        className="space-y-1 rounded-lg bg-background px-3 py-2 text-xs text-destructive"
+                        className="space-y-1 rounded-xl bg-background px-3 py-2 text-xs text-destructive-foreground"
                       >
                         {uploadErrors.map((error, index) => (
                           <li key={`${index}-${error}`} className="break-words">
@@ -2347,7 +2349,7 @@ function KnowledgePage() {
                     onSubmit={(event) => void handleAddSourceSubmit(event)}
                     className="space-y-4"
                   >
-                    <div className="space-y-1.5">
+                    <div className="space-y-2">
                       <Label htmlFor="knowledge-title" className={LABEL_CLASS}>
                         {sourceMode === "TEXT" ? "Title" : "Title (optional)"}
                       </Label>
@@ -2366,7 +2368,7 @@ function KnowledgePage() {
                       />
                     </div>
                     {sourceMode === "TEXT" ? (
-                      <div className="space-y-1.5">
+                      <div className="space-y-2">
                         <Label htmlFor="knowledge-text" className={LABEL_CLASS}>
                           Content
                         </Label>
@@ -2383,7 +2385,7 @@ function KnowledgePage() {
                         />
                       </div>
                     ) : (
-                      <div className="space-y-1.5">
+                      <div className="space-y-2">
                         <Label htmlFor="knowledge-url" className={LABEL_CLASS}>
                           {sourceMode === "SITEMAP" ? "Sitemap URL" : "Page URL"}
                         </Label>
@@ -2410,7 +2412,7 @@ function KnowledgePage() {
                     {composerError && (
                       <p
                         role="alert"
-                        className="rounded-xl bg-destructive/10 px-3 py-2 text-xs break-words text-[#b23a33]"
+                        className="rounded-xl bg-destructive-muted px-3 py-2 text-xs break-words text-destructive-foreground"
                       >
                         {composerError}
                       </p>
@@ -2430,7 +2432,7 @@ function KnowledgePage() {
                       <Button
                         type="submit"
                         disabled={busy}
-                        className="min-h-11 gap-2 rounded-full px-5 text-sm sm:min-h-10"
+                        className="min-h-11 gap-2 rounded-full px-6 text-sm sm:min-h-10"
                       >
                         {busy && <Loader2 className="size-4 animate-spin" />}
                         Index
@@ -2441,7 +2443,7 @@ function KnowledgePage() {
                 {sourceMode === "FILE" && composerError && (
                   <p
                     role="alert"
-                    className="rounded-xl bg-destructive/10 px-3 py-2 text-xs break-words text-[#b23a33]"
+                    className="rounded-xl bg-destructive-muted px-3 py-2 text-xs break-words text-destructive-foreground"
                   >
                     {composerError}
                   </p>
@@ -2451,7 +2453,7 @@ function KnowledgePage() {
 
             {tab === "QA" && (
               <form onSubmit={(event) => void handleSaveQa(event)} className="space-y-4">
-                <div className="space-y-1.5">
+                <div className="space-y-2">
                   <Label htmlFor="knowledge-qa-question" className={LABEL_CLASS}>
                     Question
                   </Label>
@@ -2467,7 +2469,7 @@ function KnowledgePage() {
                     className={INPUT_CLASS}
                   />
                 </div>
-                <div className="space-y-1.5">
+                <div className="space-y-2">
                   <Label htmlFor="knowledge-qa-answer" className={LABEL_CLASS}>
                     Answer
                   </Label>
@@ -2484,7 +2486,7 @@ function KnowledgePage() {
                   />
                 </div>
                 <div className="flex flex-wrap items-end justify-between gap-3">
-                  <div className="min-w-44 flex-1 space-y-1.5 sm:max-w-56">
+                  <div className="min-w-44 flex-1 space-y-2 sm:max-w-56">
                     <Label htmlFor="knowledge-qa-category" className={LABEL_CLASS}>
                       Category
                     </Label>
@@ -2523,7 +2525,7 @@ function KnowledgePage() {
                 {composerError && (
                   <p
                     role="alert"
-                    className="rounded-xl bg-destructive/10 px-3 py-2 text-xs break-words text-[#b23a33]"
+                    className="rounded-xl bg-destructive-muted px-3 py-2 text-xs break-words text-destructive-foreground"
                   >
                     {composerError}
                   </p>
@@ -2544,7 +2546,7 @@ function KnowledgePage() {
                   <Button
                     type="submit"
                     disabled={busy}
-                    className="min-h-11 gap-2 rounded-full px-5 text-sm sm:min-h-10"
+                    className="min-h-11 gap-2 rounded-full px-6 text-sm sm:min-h-10"
                   >
                     {busy && <Loader2 className="size-4 animate-spin" />}
                     Save
@@ -2633,7 +2635,7 @@ function SourceInspector({
     >
       <DialogContent
         showCloseButton={false}
-        className="max-h-[90dvh] gap-5 overflow-y-auto sm:max-w-2xl"
+        className="max-h-[90dvh] gap-6 overflow-y-auto sm:max-w-2xl"
       >
         <div className="flex items-start justify-between gap-3">
           <DialogTitle className="min-w-0 break-words">{doc.title}</DialogTitle>
@@ -2655,41 +2657,41 @@ function SourceInspector({
             <TooltipContent side="top">Close source details</TooltipContent>
           </Tooltip>
         </div>
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <span
             className={cn(
-              "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium",
+              "inline-flex h-6 items-center gap-1 rounded-sm px-2 text-xs font-medium",
               sourceStatusClass(doc.status, staleProcessing),
             )}
           >
             {staleProcessing && <AlertTriangle className="size-3" />}
             {sourceStatusLabel(doc.status, staleProcessing)}
           </span>
-          <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+          <span className="inline-flex h-6 items-center rounded-sm bg-muted px-2 text-xs font-medium text-muted-foreground">
             {sourceTypeLabel(doc.sourceType)}
           </span>
           {doc.sourceUrl && <span className="min-w-0 break-all">{doc.sourceUrl}</span>}
           <span aria-hidden="true">·</span>
           <span>Updated {formatShortDate(doc.updatedAt)}</span>
         </div>
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-xs sm:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-4 text-xs sm:grid-cols-4">
           <div className="min-w-0">
             <dt className="text-muted-foreground">Last sync</dt>
-            <dd className="mt-0.5 font-medium break-words text-foreground">
+            <dd className="mt-1 font-medium break-words text-foreground">
               {doc.lastSyncedAt ? formatDateTime(doc.lastSyncedAt) : "Never"}
             </dd>
           </div>
           <div className="min-w-0">
             <dt className="text-muted-foreground">Next sync</dt>
-            <dd className="mt-0.5 font-medium break-words text-foreground">{nextSyncLabel}</dd>
+            <dd className="mt-1 font-medium break-words text-foreground">{nextSyncLabel}</dd>
           </div>
           <div className="min-w-0">
             <dt className="text-muted-foreground">Chunks</dt>
-            <dd className="mt-0.5 font-medium text-foreground tabular-nums">{doc.chunkCount}</dd>
+            <dd className="mt-1 font-medium text-foreground tabular-nums">{doc.chunkCount}</dd>
           </div>
           <div className="min-w-0">
             <dt className="text-muted-foreground">Revision</dt>
-            <dd className="mt-0.5 font-medium text-foreground">{revisionLabel}</dd>
+            <dd className="mt-1 font-medium text-foreground">{revisionLabel}</dd>
           </div>
         </dl>
         {doc.errorMessage && (
@@ -2698,7 +2700,7 @@ function SourceInspector({
             className={cn(
               "rounded-xl px-3 py-2 text-xs break-words whitespace-pre-wrap",
               doc.status === "FAILED"
-                ? "bg-destructive/10 text-[#b23a33]"
+                ? "bg-destructive-muted text-destructive-foreground"
                 : "bg-muted text-muted-foreground",
             )}
           >
@@ -2729,7 +2731,7 @@ function SourceInspector({
           >
             <Input
               aria-label="Source name"
-              className="h-11 min-h-11 flex-1 rounded-xl bg-muted px-3.5 text-base sm:text-sm"
+              className="h-11 min-h-11 flex-1 rounded-xl bg-muted px-3 text-base sm:h-10 sm:min-h-10 sm:text-sm"
               maxLength={140}
               value={title}
               onChange={(event) => setTitle(event.target.value)}
@@ -2746,14 +2748,14 @@ function SourceInspector({
           </form>
         )}
         {query.isError ? (
-          <div className="flex items-center justify-between gap-3 rounded-xl bg-destructive/10 px-3 py-2 text-xs text-[#b23a33]">
+          <div className="flex items-center justify-between gap-3 rounded-xl bg-destructive-muted px-3 py-2 text-xs text-destructive-foreground">
             <span>Could not load content.</span>
             <Button
               type="button"
               variant="ghost"
               size="sm"
               onClick={() => void query.refetch()}
-              className="min-h-11 rounded-full px-2.5 text-xs text-[#b23a33] hover:bg-destructive/10 sm:min-h-8"
+              className="min-h-11 rounded-full px-3 text-xs text-destructive-foreground hover:bg-destructive/15 sm:min-h-8"
             >
               Retry
             </Button>
@@ -2768,14 +2770,14 @@ function SourceInspector({
             {query.data.chunks.map((chunk) => (
               <p
                 key={chunk.id}
-                className="rounded-xl bg-muted px-3.5 py-3 text-sm leading-relaxed break-words whitespace-pre-wrap text-foreground"
+                className="rounded-xl bg-muted px-4 py-3 text-sm leading-relaxed break-words whitespace-pre-wrap text-foreground"
               >
                 {chunk.content}
               </p>
             ))}
           </div>
         ) : (
-          <p className="rounded-xl bg-muted px-3.5 py-3 text-sm text-muted-foreground">
+          <p className="rounded-xl bg-muted px-4 py-3 text-sm text-muted-foreground">
             No indexed content.
           </p>
         )}

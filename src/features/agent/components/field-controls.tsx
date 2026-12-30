@@ -6,13 +6,13 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { cn } from "@/lib/utils";
 
 export const tonalInputClass =
-  "h-11 w-full rounded-xl border-0 bg-muted px-3.5 text-base text-foreground placeholder:text-muted-foreground focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:h-9 sm:text-sm md:text-sm";
+  "h-11 w-full rounded-xl border-0 bg-muted px-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:h-10 sm:text-sm md:text-sm";
 
 export const insetInputClass =
-  "h-11 w-full rounded-xl border-0 bg-background px-3.5 text-base text-foreground placeholder:text-muted-foreground focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:h-9 sm:text-sm md:text-sm";
+  "h-11 w-full rounded-xl border-0 bg-background px-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:h-10 sm:text-sm md:text-sm";
 
 export const tonalTextareaClass =
-  "min-h-24 w-full rounded-xl border-0 bg-muted px-3.5 py-2.5 text-base leading-relaxed text-foreground placeholder:text-muted-foreground focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:text-sm";
+  "min-h-24 w-full rounded-xl border-0 bg-muted px-3 py-2 text-base leading-relaxed text-foreground placeholder:text-muted-foreground focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:text-sm";
 
 export function Field({
   label,
@@ -26,7 +26,7 @@ export function Field({
   className?: string;
 }) {
   return (
-    <div className={cn("space-y-1.5", className)}>
+    <div className={cn("space-y-2", className)}>
       <Label htmlFor={htmlFor} className="text-xs font-medium text-muted-foreground">
         {label}
       </Label>
@@ -45,8 +45,8 @@ export function FieldGroup({
   className?: string;
 }) {
   return (
-    <fieldset className={cn("m-0 min-w-0 space-y-1.5 border-0 p-0", className)}>
-      <legend className="mb-1.5 block text-xs font-medium text-muted-foreground">{label}</legend>
+    <fieldset className={cn("m-0 min-w-0 space-y-2 border-0 p-0", className)}>
+      <legend className="mb-2 block text-xs font-medium text-muted-foreground">{label}</legend>
       {children}
     </fieldset>
   );

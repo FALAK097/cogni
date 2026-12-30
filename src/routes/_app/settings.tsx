@@ -97,12 +97,10 @@ function SettingsPage() {
   });
 
   return (
-    <div className="w-full px-4 py-5 sm:px-6 sm:py-6">
-      <h1 className="font-display text-lg font-semibold tracking-tight text-foreground">
-        Settings
-      </h1>
+    <div className="w-full px-4 py-6 sm:px-6 lg:px-8">
+      <h1 className="font-display text-page-title text-foreground">Settings</h1>
 
-      <div className="mt-6 grid gap-5 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8">
+      <div className="mt-6 grid gap-6 lg:grid-cols-[224px_minmax(0,1fr)] lg:gap-8">
         <nav aria-label="Settings sections" className="min-w-0">
           <ul className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:sticky lg:top-6 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0 lg:pb-0">
             {SECTIONS.map((section) => {
@@ -115,10 +113,10 @@ function SettingsPage() {
                     aria-current={isActive ? "page" : undefined}
                     onClick={() => setActive(section.id)}
                     className={cn(
-                      "flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm font-medium transition-[background-color,color] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                      "flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-left text-sm transition-[background-color,color] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                       isActive
-                        ? "bg-primary/[0.06] text-foreground"
-                        : "text-muted-foreground hover:bg-primary/[0.05] hover:text-foreground",
+                        ? "bg-active-subtle font-semibold text-foreground"
+                        : "font-medium text-muted-foreground hover:bg-hover-subtle hover:text-foreground",
                     )}
                   >
                     <Icon
@@ -136,7 +134,7 @@ function SettingsPage() {
         <div className="min-w-0">
           {active === "profile" && <AccountSection currentUser={data.currentUser} />}
           {active === "workspace" && (
-            <div className="space-y-10">
+            <div className="space-y-12">
               <WorkspaceProfileSection
                 key={data.workspace.updatedAt}
                 profile={data.workspace}

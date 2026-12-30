@@ -46,7 +46,7 @@ export function CopyButton({
       variant="ghost"
       onClick={() => void handleCopy()}
       className={cn(
-        "min-h-11 shrink-0 gap-1.5 rounded-xl px-3 text-xs font-medium transition-[transform,background-color,color] duration-150 ease-out active:scale-[0.97] sm:min-h-9",
+        "min-h-11 shrink-0 gap-2 rounded-full px-3 text-xs font-medium transition-[transform,background-color,color] duration-150 ease-out active:scale-[0.97] sm:min-h-9",
         className,
       )}
     >

@@ -39,9 +39,10 @@ import {
   Delete01Icon,
   Delete02Icon,
   Download01Icon,
-  EyeIcon,
   File01Icon,
+  FileCodeIcon,
   FileDownIcon,
+  FileSpreadsheetIcon,
   FileUpIcon,
   FilterIcon,
   FlashIcon,
@@ -108,7 +109,10 @@ import {
   Target01Icon,
   ThumbsDownIcon,
   ThumbsUpIcon,
+  Tick02Icon,
+  TradeUpIcon,
   TwitterIcon,
+  UnfoldMoreIcon,
   Upload01Icon,
   UserAdd01Icon,
   UserCheck01Icon,
@@ -117,13 +121,15 @@ import {
   UserRemove01Icon,
   UserSettings01Icon,
   VideoReplayIcon,
+  ViewIcon,
+  ViewOffSlashIcon,
   VolumeHighIcon,
   VolumeMuteIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import type { SVGProps, ComponentType, ComponentProps } from "react";
 
-const DEFAULT_ICON_STROKE_WIDTH = 1.5;
+const DEFAULT_ICON_STROKE_WIDTH = 1.75;
 
 export type Hugeicon = ComponentType<SVGProps<SVGSVGElement> & { size?: number }>;
 
@@ -174,10 +180,10 @@ export const Calendar = createIcon(Calendar01Icon, "Calendar");
 export const CalendarClock = createIcon(Calendar01Icon, "CalendarClock");
 export const CalendarMinus2 = createIcon(Calendar01Icon, "CalendarMinus2");
 export const ChartNoAxesCombined = createIcon(Chart01Icon, "ChartNoAxesCombined");
-export const Check = createIcon(CheckmarkCircle01Icon, "Check");
+export const Check = createIcon(Tick02Icon, "Check");
 export const CheckCircle = createIcon(CheckmarkCircle01Icon, "CheckCircle");
 export const CheckCircle2 = createIcon(CheckmarkCircle02Icon, "CheckCircle2");
-export const CheckIcon = createIcon(CheckmarkCircle01Icon, "CheckIcon");
+export const CheckIcon = createIcon(Tick02Icon, "CheckIcon");
 export const ChevronDown = createIcon(ArrowDown01Icon, "ChevronDown");
 export const ChevronDownIcon = createIcon(ArrowDown01Icon, "ChevronDownIcon");
 export const ChevronLeft = createIcon(ArrowLeft01Icon, "ChevronLeft");
@@ -201,13 +207,13 @@ export const DownloadIcon = createIcon(Download01Icon, "DownloadIcon");
 export const Ellipsis = createIcon(MoreHorizontalIcon, "Ellipsis");
 export const ExternalLink = createIcon(ArrowUpRight01Icon, "ExternalLink");
 export const ExternalLinkIcon = createIcon(ArrowUpRight01Icon, "ExternalLinkIcon");
-export const Eye = createIcon(EyeIcon, "Eye");
-export const EyeOff = createIcon(EyeIcon, "EyeOff");
+export const Eye = createIcon(ViewIcon, "Eye");
+export const EyeOff = createIcon(ViewOffSlashIcon, "EyeOff");
 export const FastForwardIcon = createIcon(Forward01Icon, "FastForwardIcon");
 export const File = createIcon(File01Icon, "File");
-export const FileCode = createIcon(File01Icon, "FileCode");
+export const FileCode = createIcon(FileCodeIcon, "FileCode");
 export const FileDown = createIcon(FileDownIcon, "FileDown");
-export const FileSpreadsheet = createIcon(File01Icon, "FileSpreadsheet");
+export const FileSpreadsheet = createIcon(FileSpreadsheetIcon, "FileSpreadsheet");
 export const FileText = createIcon(File01Icon, "FileText");
 export const FileUp = createIcon(FileUpIcon, "FileUp");
 export const Filter = createIcon(FilterIcon, "Filter");
@@ -295,8 +301,9 @@ export const ThumbsDown = createIcon(ThumbsDownIcon, "ThumbsDown");
 export const ThumbsUp = createIcon(ThumbsUpIcon, "ThumbsUp");
 export const Trash = createIcon(Delete01Icon, "Trash");
 export const Trash2 = createIcon(Delete02Icon, "Trash2");
-export const TrendingUp = createIcon(Chart01Icon, "TrendingUp");
+export const TrendingUp = createIcon(TradeUpIcon, "TrendingUp");
 export const Twitter = createIcon(TwitterIcon, "Twitter");
+export const UnfoldMore = createIcon(UnfoldMoreIcon, "UnfoldMore");
 export const Upload = createIcon(Upload01Icon, "Upload");
 export const User = createIcon(UserIcon, "User");
 export const UserCheck = createIcon(UserCheck01Icon, "UserCheck");

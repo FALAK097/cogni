@@ -96,7 +96,7 @@ export function LabelAddControl({
               aria-expanded={open}
               aria-label="Add label"
               onClick={() => setOpen((previous) => !previous)}
-              className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1 rounded-full px-2 text-[11px] font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted/60 hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:active:scale-100 md:min-h-7"
+              className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1 rounded-full px-2 text-xs font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-hover-subtle hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:active:scale-100 md:min-h-8"
             >
               <Plus className="size-3" aria-hidden="true" />
               Label
@@ -111,9 +111,9 @@ export function LabelAddControl({
           open
           data-inbox-overlay="true"
           aria-label="Add label"
-          className="absolute top-full right-auto left-0 z-40 m-0 mt-1.5 w-64 max-w-[calc(100vw-2rem)] rounded-xl border-0 bg-muted p-2 shadow-none"
+          className="absolute top-full right-auto left-0 z-40 m-0 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-2xl border-0 bg-popover p-2 shadow-popover"
         >
-          <form onSubmit={submit} className="flex items-center gap-1.5">
+          <form onSubmit={submit} className="flex items-center gap-2">
             <Input
               ref={inputRef}
               type="text"
@@ -122,7 +122,7 @@ export function LabelAddControl({
               onChange={(event) => setValue(event.target.value)}
               placeholder="Add label"
               aria-label="New label"
-              className="h-11 min-h-11 min-w-0 flex-1 rounded-xl border-0 bg-background px-3 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring md:h-9 md:min-h-9 md:text-sm"
+              className="h-11 min-h-11 min-w-0 flex-1 rounded-xl border-0 bg-muted px-3 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring md:h-9 md:min-h-9 md:text-sm"
             />
             <button
               type="submit"
@@ -134,14 +134,14 @@ export function LabelAddControl({
           </form>
 
           {suggestions.length > 0 && (
-            <div className="chat-scrollbar mt-1.5 max-h-44 overflow-y-auto">
+            <div className="chat-scrollbar mt-2 max-h-44 overflow-y-auto">
               {suggestions.map((label) => (
                 <button
                   key={label}
                   type="button"
                   disabled={addMutation.isPending}
                   onClick={() => addSuggestion(label)}
-                  className="flex min-h-11 w-full cursor-pointer items-center rounded-lg px-2.5 text-left text-xs font-medium text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-background active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:active:scale-100 md:min-h-8"
+                  className="flex min-h-11 w-full cursor-pointer items-center rounded-xl px-3 text-left text-xs font-medium text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-hover-subtle active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:active:scale-100 md:min-h-8"
                 >
                   <span className="truncate">{label}</span>
                 </button>
