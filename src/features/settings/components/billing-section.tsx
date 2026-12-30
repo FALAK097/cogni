@@ -138,7 +138,7 @@ export function BillingSection({
       <section aria-labelledby="settings-billing-heading">
         <h2
           id="settings-billing-heading"
-          className="font-display text-lg font-semibold tracking-tight text-foreground"
+          className="font-display text-base font-semibold tracking-tight text-foreground"
         >
           Billing
         </h2>
@@ -155,7 +155,7 @@ export function BillingSection({
       <section aria-labelledby="settings-billing-heading">
         <h2
           id="settings-billing-heading"
-          className="font-display text-lg font-semibold tracking-tight text-foreground"
+          className="font-display text-base font-semibold tracking-tight text-foreground"
         >
           Billing
         </h2>
@@ -184,7 +184,7 @@ export function BillingSection({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2
           id="settings-billing-heading"
-          className="font-display text-lg font-semibold tracking-tight text-foreground"
+          className="font-display text-base font-semibold tracking-tight text-foreground"
         >
           Billing
         </h2>
@@ -367,7 +367,7 @@ export function BillingSection({
                     ) : null}
                   </div>
                   <div className="mt-3 flex items-baseline gap-1">
-                    <span className="text-3xl font-semibold tracking-tight text-foreground">
+                    <span className="text-xl font-semibold tracking-tight text-foreground">
                       {price}
                     </span>
                     {plan.id !== "ENTERPRISE" ? (

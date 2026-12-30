@@ -105,7 +105,7 @@ export function AccountSection({
     <section aria-labelledby="settings-profile-heading">
       <h2
         id="settings-profile-heading"
-        className="font-display text-lg font-semibold tracking-tight text-foreground"
+        className="font-display text-base font-semibold tracking-tight text-foreground"
       >
         Profile
       </h2>

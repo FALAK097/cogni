@@ -3,7 +3,7 @@
 import { Plug } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import type { IntegrationPackRow } from "@/features/integrations/actions/server-fn";
-import type { ToolPolicyItem } from "@/features/integrations/components/tool-policies-section";
+import type { ToolPolicyItem } from "@/features/integrations/components/tool-policy-types";
 
 const ICON_BY_SLUG: Record<string, string> = {
   googlecalendar: "/assets/icons/google-calendar.svg",
@@ -88,18 +88,7 @@ export function integrationProvider(slug: string) {
 
 function actionSummary(packTools: ToolPolicyItem[]) {
   if (packTools.length === 0) return "No Spark actions";
-  const enabled = packTools.filter((tool) => tool.enabled);
-  const approval = enabled.filter((tool) => tool.executionMode === "APPROVAL").length;
-  const mode =
-    enabled.length === 0
-      ? "Disabled"
-      : approval === enabled.length
-        ? "Approval required"
-        : approval === 0
-          ? "Auto"
-          : `${approval} ${approval === 1 ? "needs" : "need"} approval`;
-  const count = `${packTools.length} Spark ${packTools.length === 1 ? "action" : "actions"}`;
-  return `${count} · ${mode}`;
+  return `${packTools.length} Spark ${packTools.length === 1 ? "action" : "actions"}`;
 }
 
 export function IntegrationGrid({
@@ -116,7 +105,7 @@ export function IntegrationGrid({
   onSelect: (pack: IntegrationPackRow) => void;
 }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {packs.map((pack) => {
         const icon = integrationIcon(pack.slug);
         const provider = integrationProvider(pack.slug);
@@ -165,9 +154,6 @@ export function IntegrationGrid({
                   <span className="size-1.5 rounded-full bg-destructive" aria-hidden="true" />
                   Error
                 </span>
-              )}
-              {!connected && !connecting && !failed && (
-                <span className="text-[11px] font-medium text-muted-foreground">Not connected</span>
               )}
             </div>
             <div className="mt-4 flex-1">

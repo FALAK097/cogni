@@ -15,22 +15,19 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { Switch } from "@/components/ui/switch";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { IntegrationPackRow } from "@/features/integrations/actions/server-fn";
 import {
   disconnectIntegration,
-  saveToolPolicy,
   startIntegrationConnect,
   testIntegrationConnection,
 } from "@/features/integrations/actions/server-fn";
-import type { ToolPolicyItem } from "@/features/integrations/components/tool-policies-section";
+import type { ToolPolicyItem } from "@/features/integrations/components/tool-policy-types";
 import {
   integrationDescription,
   integrationIcon,
   integrationProvider,
 } from "@/features/integrations/components/integration-grid";
-import { cn } from "@/lib/utils";
 
 function formatLastChecked(value: string | null) {
   if (!value) return null;
@@ -38,13 +35,6 @@ function formatLastChecked(value: string | null) {
   if (Number.isNaN(date.getTime())) return null;
   return `Checked ${formatDistanceToNow(date, { addSuffix: true })}`;
 }
-
-type PolicyInput = {
-  provider: string;
-  toolName: string;
-  enabled: boolean;
-  executionMode: "AUTO" | "APPROVAL";
-};
 
 export function IntegrationDrawer({
   pack,
@@ -88,16 +78,6 @@ export function IntegrationDrawer({
       toast.error(error instanceof Error ? error.message : "Could not disconnect."),
   });
 
-  const policyMutation = useMutation({
-    mutationFn: (input: PolicyInput) => saveToolPolicy({ data: input }),
-    onSuccess: async () => {
-      toast.success("Policy saved.");
-      await queryClient.invalidateQueries({ queryKey: ["integrations", "toolPolicies"] });
-    },
-    onError: (error) =>
-      toast.error(error instanceof Error ? error.message : "Could not save policy."),
-  });
-
   const testMutation = useMutation({
     mutationFn: (toolkit: string) => testIntegrationConnection({ data: { toolkit } }),
     onSuccess: async (result) => {
@@ -126,18 +106,6 @@ export function IntegrationDrawer({
   const checkedLabel = formatLastChecked(pack.lastHealthCheckAt);
   const icon = integrationIcon(pack.slug);
 
-  function togglePolicy(
-    tool: ToolPolicyItem,
-    patch: Partial<Pick<PolicyInput, "enabled" | "executionMode">>,
-  ) {
-    policyMutation.mutate({
-      provider: tool.provider,
-      toolName: tool.toolName,
-      enabled: patch.enabled ?? tool.enabled,
-      executionMode: patch.executionMode ?? tool.executionMode,
-    });
-  }
-
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
@@ -161,7 +129,7 @@ export function IntegrationDrawer({
               )}
             </span>
             <div className="min-w-0">
-              <SheetTitle className="truncate text-lg font-semibold tracking-[-0.02em]">
+              <SheetTitle className="truncate text-base font-semibold tracking-[-0.01em]">
                 {pack.name}
               </SheetTitle>
               <SheetDescription className="mt-1 text-sm leading-relaxed text-muted-foreground">
@@ -289,9 +257,7 @@ export function IntegrationDrawer({
             </h3>
             {packTools.length === 0 ? (
               <p className="mt-3 rounded-xl bg-surface-subtle p-4 text-sm text-muted-foreground">
-                {connected
-                  ? "No configurable actions for this app."
-                  : "Connect to enable Spark actions."}
+                {connected ? "No Spark actions for this app." : "Connect to enable Spark actions."}
               </p>
             ) : (
               <div className="mt-2 space-y-0.5">
@@ -300,74 +266,15 @@ export function IntegrationDrawer({
                     Connect to let Spark use these actions.
                   </p>
                 )}
-                {packTools.map((tool) => {
-                  const pending =
-                    policyMutation.isPending &&
-                    policyMutation.variables?.provider === tool.provider &&
-                    policyMutation.variables?.toolName === tool.toolName;
-                  const disabled = !isOwner || policyMutation.isPending;
-                  return (
-                    <div
-                      key={tool.toolName}
-                      className="flex flex-col gap-2.5 rounded-xl px-3 py-3 sm:flex-row sm:items-center sm:justify-between"
-                    >
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5 text-sm font-medium text-foreground">
-                          <span className="truncate">{tool.label}</span>
-                          {pending && (
-                            <Loader2
-                              className="size-3 shrink-0 animate-spin text-muted-foreground motion-reduce:animate-none"
-                              aria-hidden="true"
-                            />
-                          )}
-                        </div>
-                        <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
-                          {tool.description ||
-                            (tool.requiresConnection
-                              ? "Requires connection"
-                              : "No connection needed")}
-                        </p>
-                      </div>
-                      <div className="flex shrink-0 flex-wrap items-center gap-2 self-end sm:self-auto">
-                        <fieldset className="m-0 min-w-0 border-0 p-0">
-                          <legend className="sr-only">{tool.label} execution mode</legend>
-                          <div className="flex items-center gap-0.5 rounded-xl bg-muted p-0.5">
-                            {(["AUTO", "APPROVAL"] as const).map((mode) => {
-                              const active = tool.executionMode === mode;
-                              return (
-                                <button
-                                  key={mode}
-                                  type="button"
-                                  aria-pressed={active}
-                                  disabled={disabled}
-                                  onClick={() => {
-                                    if (active) return;
-                                    togglePolicy(tool, { executionMode: mode });
-                                  }}
-                                  className={cn(
-                                    "inline-flex min-h-11 items-center rounded-lg px-2.5 text-[11px] font-semibold transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none motion-reduce:active:scale-100 sm:min-h-9",
-                                    active
-                                      ? "bg-background text-foreground"
-                                      : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground",
-                                  )}
-                                >
-                                  {mode === "AUTO" ? "Auto" : "Approval"}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </fieldset>
-                        <Switch
-                          aria-label={`Enable ${tool.label}`}
-                          className="after:-inset-y-[13px]"
-                          checked={tool.enabled}
-                          disabled={disabled}
-                          onCheckedChange={(checked) => togglePolicy(tool, { enabled: checked })}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
+                {packTools.map((tool) => (
+                  <div key={tool.toolName} className="rounded-xl px-3 py-3">
+                    <div className="text-sm font-medium text-foreground">{tool.label}</div>
+                    <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
+                      {tool.description ||
+                        (tool.requiresConnection ? "Requires connection" : "No connection needed")}
+                    </p>
+                  </div>
+                ))}
               </div>
             )}
           </section>

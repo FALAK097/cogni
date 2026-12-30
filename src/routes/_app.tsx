@@ -564,7 +564,7 @@ function AppShell() {
         <SidebarRail />
       </Sidebar>
 
-      <SidebarInset className="min-w-0 overflow-hidden bg-background shadow-none ring-0 md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-2xl">
+      <SidebarInset className="min-w-0 w-full overflow-hidden bg-background shadow-none ring-0 md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-2xl">
         <header className="flex h-12 shrink-0 items-center gap-2 px-4 sm:px-6">
           <SidebarTrigger className="-ml-1 size-11 shrink-0 text-muted-foreground md:size-8" />
           <Breadcrumb className="min-w-0">
@@ -700,7 +700,7 @@ function AppShell() {
             <ModeToggle />
           </div>
         </header>
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="min-h-0 w-full min-w-0 flex-1 overflow-y-auto">
           <Outlet />
         </div>
       </SidebarInset>

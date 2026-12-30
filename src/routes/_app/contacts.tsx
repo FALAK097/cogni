@@ -233,10 +233,10 @@ function ContactsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6">
+    <div className="w-full px-4 py-4 sm:px-6 sm:py-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
-          <h1 className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+          <h1 className="font-display text-lg font-semibold tracking-tight text-foreground">
             Contacts
           </h1>
           {isFetching && (

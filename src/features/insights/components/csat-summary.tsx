@@ -63,7 +63,7 @@ export function CsatSummary({
         <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
           <div>
             <div className="flex items-baseline gap-1.5">
-              <span className="text-2xl font-semibold tracking-tight text-foreground tabular-nums sm:text-[28px]">
+              <span className="text-lg font-semibold tracking-tight text-foreground tabular-nums">
                 {Math.round((100 * (data.distribution[4] + data.distribution[5])) / data.total)}%
               </span>
               <span className="text-sm font-medium text-muted-foreground tabular-nums">

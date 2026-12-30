@@ -304,7 +304,7 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
   const busy = saveMutation.isPending || isPublishing;
 
   return (
-    <div className="mx-auto max-w-[1380px] px-4 pb-12 sm:px-6 lg:px-8">
+    <div className="w-full px-4 pb-10 sm:px-6 lg:px-8">
       <header className="sticky top-0 z-30 -mx-4 bg-background px-4 pt-5 pb-3 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
           <div className="flex min-w-0 items-center gap-3">
@@ -317,7 +317,7 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
             />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
+                <h1 className="font-display text-lg font-semibold tracking-tight text-foreground">
                   Spark
                 </h1>
                 <span

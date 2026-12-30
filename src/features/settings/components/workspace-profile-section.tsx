@@ -175,7 +175,7 @@ export function WorkspaceProfileSection({
     <section aria-labelledby="settings-workspace-heading">
       <h2
         id="settings-workspace-heading"
-        className="font-display text-lg font-semibold tracking-tight text-foreground"
+        className="font-display text-base font-semibold tracking-tight text-foreground"
       >
         Workspace
       </h2>

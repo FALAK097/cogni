@@ -88,10 +88,10 @@ export function InsightsPage({
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
+    <div className="w-full px-4 py-5 sm:px-6 sm:py-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
+          <h1 className="font-display text-lg font-semibold tracking-tight text-foreground">
             Insights
           </h1>
           {isFetching && (

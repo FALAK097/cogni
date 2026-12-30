@@ -4,7 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-import { Search, X } from "@/components/icons";
+import { Loader2, Search, X } from "@/components/icons";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
@@ -19,6 +20,7 @@ import {
   integrationProvider,
 } from "@/features/integrations/components/integration-grid";
 import { IntegrationDrawer } from "@/features/integrations/components/integration-drawer";
+import { cn } from "@/lib/utils";
 
 const CALLBACK_RESULTS: Record<string, { kind: "success" | "error"; message: string }> = {
   connected: { kind: "success", message: "Integration connected." },
@@ -40,31 +42,39 @@ const GROUP_ORDER = [
 
 export function IntegrationsPage({
   initialOverview,
-  initialToolPolicies,
+  embedded = false,
+  showHeading = true,
+  handleCallbackResults = true,
 }: {
-  initialOverview: Awaited<ReturnType<typeof listIntegrations>>;
-  initialToolPolicies: Awaited<ReturnType<typeof listToolPolicies>>;
+  initialOverview?: Awaited<ReturnType<typeof listIntegrations>>;
+  embedded?: boolean;
+  showHeading?: boolean;
+  handleCallbackResults?: boolean;
 }) {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
-  const { data: overview } = useQuery({
+  const overviewQuery = useQuery({
     queryKey: ["integrations", "overview"],
     queryFn: () => listIntegrations(),
     initialData: initialOverview,
     staleTime: 30_000,
   });
 
-  const { data: policiesData } = useQuery({
+  const policiesQuery = useQuery({
     queryKey: ["integrations", "toolPolicies"],
     queryFn: () => listToolPolicies(),
-    initialData: initialToolPolicies,
     staleTime: 30_000,
+    retry: false,
   });
 
+  const overview = overviewQuery.data;
+  const tools = useMemo(() => policiesQuery.data?.tools ?? [], [policiesQuery.data]);
+
   useEffect(() => {
+    if (!handleCallbackResults) return;
     const params = new URLSearchParams(window.location.search);
     const result = params.get("result");
     if (!result) return;
@@ -78,17 +88,18 @@ export function IntegrationsPage({
     params.delete("slug");
     const query = params.toString();
     window.history.replaceState({}, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
-  }, [queryClient]);
+  }, [handleCallbackResults, queryClient]);
 
   const normalizedSearch = search.trim().toLowerCase();
+  const packs = useMemo(() => overview?.packs ?? [], [overview]);
   const filteredPacks = useMemo(
     () =>
-      overview.packs.filter((pack) => {
+      packs.filter((pack) => {
         if (!normalizedSearch) return true;
         const provider = integrationProvider(pack.slug);
         const actionLabels =
-          provider && policiesData
-            ? policiesData.tools
+          provider && tools.length > 0
+            ? tools
                 .filter((tool) => tool.provider === provider)
                 .map((tool) => `${tool.label} ${tool.description}`)
                 .join(" ")
@@ -100,14 +111,14 @@ export function IntegrationsPage({
           .toLowerCase()
           .includes(normalizedSearch);
       }),
-    [normalizedSearch, overview.packs, policiesData],
+    [normalizedSearch, packs, tools],
   );
   const grouped = GROUP_ORDER.map((group) => ({
     group,
     packs: filteredPacks.filter((pack) => integrationGroup(pack.slug) === group),
   })).filter((entry) => entry.packs.length > 0);
   const selectedPack = selectedSlug
-    ? (overview.packs.find((pack) => pack.slug === selectedSlug) ?? null)
+    ? (packs.find((pack) => pack.slug === selectedSlug) ?? null)
     : null;
 
   function openPack(pack: IntegrationPackRow) {
@@ -116,10 +127,12 @@ export function IntegrationsPage({
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
-      <h1 className="text-2xl font-semibold tracking-[-0.03em] text-foreground">Integrations</h1>
+    <div className={cn(embedded ? "w-full min-w-0" : "w-full px-4 py-5 sm:px-6 sm:py-6")}>
+      {showHeading ? (
+        <h1 className="text-lg font-semibold tracking-[-0.02em] text-foreground">Integrations</h1>
+      ) : null}
 
-      <div className="relative mt-5 max-w-md">
+      <div className={cn("relative max-w-md", showHeading ? "mt-5" : "mt-3")}>
         <Search
           className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
           aria-hidden="true"
@@ -132,7 +145,7 @@ export function IntegrationsPage({
           aria-label="Search integrations"
           className="h-11 min-h-11 rounded-xl bg-muted pr-11 pl-10 text-base [&::-webkit-search-cancel-button]:hidden sm:text-sm"
         />
-        {search && (
+        {search ? (
           <Tooltip>
             <TooltipTrigger
               render={
@@ -140,7 +153,7 @@ export function IntegrationsPage({
                   type="button"
                   aria-label="Clear search"
                   onClick={() => setSearch("")}
-                  className="absolute top-1/2 right-0 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-foreground/10 hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none motion-reduce:active:scale-100"
+                  className="absolute top-1/2 right-0 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-primary/[0.05] hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none motion-reduce:active:scale-100"
                 >
                   <X className="size-4" aria-hidden="true" />
                 </button>
@@ -148,42 +161,68 @@ export function IntegrationsPage({
             />
             <TooltipContent side="bottom">Clear search</TooltipContent>
           </Tooltip>
-        )}
+        ) : null}
       </div>
 
-      <div className="mt-6 space-y-8">
-        {grouped.length === 0 ? (
-          <output className="block py-10 text-sm text-muted-foreground">
-            No integrations found.
-          </output>
+      {!overview ? (
+        overviewQuery.isError ? (
+          <div className="mt-6 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+            <span>Could not load integrations.</span>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => void overviewQuery.refetch()}
+              className="min-h-11 bg-muted px-4 text-sm text-foreground hover:bg-primary/[0.05] sm:min-h-10"
+            >
+              Try again
+            </Button>
+          </div>
         ) : (
-          grouped.map((entry) => {
-            const headingId = `integrations-${entry.group.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
-            return (
-              <section key={entry.group} aria-labelledby={headingId}>
-                <h2 id={headingId} className="mb-3 text-xs font-semibold text-muted-foreground">
-                  {entry.group}
-                </h2>
-                <IntegrationGrid
-                  packs={entry.packs}
-                  configured={overview.configured}
-                  isOwner={overview.isOwner}
-                  tools={policiesData.tools}
-                  onSelect={openPack}
-                />
-              </section>
-            );
-          })
-        )}
-      </div>
+          <output className="mt-6 flex items-center gap-2 text-sm text-muted-foreground">
+            <Loader2
+              className="size-4 animate-spin motion-reduce:animate-none"
+              aria-hidden="true"
+            />
+            Loading integrations…
+          </output>
+        )
+      ) : (
+        <div className="mt-6 space-y-8">
+          {grouped.length === 0 ? (
+            <output className="block py-10 text-sm text-muted-foreground">
+              {overview.packs.length === 0
+                ? "No integrations available."
+                : "No integrations found."}
+            </output>
+          ) : (
+            grouped.map((entry) => {
+              const headingId = `integrations-${entry.group.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+              return (
+                <section key={entry.group} aria-labelledby={headingId}>
+                  <h2 id={headingId} className="mb-3 text-xs font-semibold text-muted-foreground">
+                    {entry.group}
+                  </h2>
+                  <IntegrationGrid
+                    packs={entry.packs}
+                    configured={overview.configured}
+                    isOwner={overview.isOwner}
+                    tools={tools}
+                    onSelect={openPack}
+                  />
+                </section>
+              );
+            })
+          )}
+        </div>
+      )}
 
       <IntegrationDrawer
         pack={selectedPack}
         open={drawerOpen}
         onOpenChange={setDrawerOpen}
-        configured={overview.configured}
-        isOwner={overview.isOwner}
-        tools={policiesData.tools}
+        configured={overview?.configured ?? false}
+        isOwner={overview?.isOwner ?? false}
+        tools={tools}
       />
     </div>
   );

@@ -15,6 +15,7 @@ import { buildAppUrl } from "@/lib/email/layout";
 import { sendWorkspaceInviteEmail } from "@/lib/email/lifecycle";
 import {
   domainEvent,
+  integrationAction,
   user,
   workspace as workspaceTable,
   workspaceInvite,
@@ -73,10 +74,16 @@ export type WorkspaceSettingsData = {
 
 export type AuditEventRow = {
   id: string;
+  kind: "event" | "integration_action";
   type: string;
   entityId: string | null;
   payload: string;
   createdAt: string;
+  provider: string | null;
+  actionType: string | null;
+  status: string | null;
+  errorMessage: string | null;
+  result: string | null;
 };
 
 export type AuditEventsResult = {
@@ -508,14 +515,17 @@ export const listAuditEvents = createServerFn({ method: "GET" })
     const { db, workspace } = ctx;
     const limit = data.limit ?? 25;
     const offset = data.offset ?? 0;
-
-    const conditions = [eq(domainEvent.workspaceId, workspace.id)];
-    if (data.type) {
-      conditions.push(eq(domainEvent.type, data.type));
-    }
+    const typeFilter = data.type;
     const needle = data.search?.trim().toLowerCase() ?? "";
+    const actionAuditType = "integration_action";
+    const wantsEvents = !typeFilter || typeFilter !== actionAuditType;
+    const wantsActions = !typeFilter || typeFilter === actionAuditType;
+    const fetchSize = offset + limit;
+
+    const eventConditions = [eq(domainEvent.workspaceId, workspace.id)];
+    if (typeFilter) eventConditions.push(eq(domainEvent.type, typeFilter));
     if (needle) {
-      conditions.push(
+      eventConditions.push(
         or(
           sql`instr(lower(${domainEvent.type}), ${needle}) > 0`,
           sql`instr(lower(coalesce(${domainEvent.entityId}, '')), ${needle}) > 0`,
@@ -523,47 +533,119 @@ export const listAuditEvents = createServerFn({ method: "GET" })
         )!,
       );
     }
-    const where = and(...conditions);
 
-    const [rows, countRows, typeRows] = await Promise.all([
-      db
-        .select({
-          id: domainEvent.id,
-          type: domainEvent.type,
-          entityId: domainEvent.entityId,
-          payload: domainEvent.payload,
-          createdAt: domainEvent.createdAt,
-        })
-        .from(domainEvent)
-        .where(where)
-        .orderBy(desc(domainEvent.createdAt), desc(domainEvent.id))
-        .limit(limit)
-        .offset(offset),
-      db
-        .select({ count: sql<number>`count(*)` })
-        .from(domainEvent)
-        .where(where),
-      db
-        .selectDistinct({ type: domainEvent.type })
-        .from(domainEvent)
-        .where(eq(domainEvent.workspaceId, workspace.id))
-        .orderBy(asc(domainEvent.type)),
-    ]);
+    const actionConditions = [eq(integrationAction.workspaceId, workspace.id)];
+    if (needle) {
+      actionConditions.push(
+        or(
+          sql`instr(lower(${integrationAction.provider}), ${needle}) > 0`,
+          sql`instr(lower(${integrationAction.actionType}), ${needle}) > 0`,
+          sql`instr(lower(${integrationAction.status}), ${needle}) > 0`,
+          sql`instr(lower(coalesce(${integrationAction.errorMessage}, '')), ${needle}) > 0`,
+          sql`instr(lower(${integrationAction.payload}), ${needle}) > 0`,
+          sql`instr(lower(coalesce(${integrationAction.result}, '')), ${needle}) > 0`,
+        )!,
+      );
+    }
 
-    const total = Number(countRows[0]?.count ?? 0);
-    const events: AuditEventRow[] = rows.map((row) => ({
-      id: row.id,
-      type: row.type,
-      entityId: row.entityId ?? null,
-      payload: row.payload ?? "{}",
-      createdAt: row.createdAt,
-    }));
+    const eventWhere = wantsEvents ? and(...eventConditions) : sql`0 = 1`;
+    const actionWhere = wantsActions ? and(...actionConditions) : sql`0 = 1`;
+
+    const [eventRows, actionRows, eventCountRows, actionCountRows, eventTypeRows, actionExists] =
+      await Promise.all([
+        db
+          .select({
+            id: domainEvent.id,
+            type: domainEvent.type,
+            entityId: domainEvent.entityId,
+            payload: domainEvent.payload,
+            createdAt: domainEvent.createdAt,
+          })
+          .from(domainEvent)
+          .where(eventWhere)
+          .orderBy(desc(domainEvent.createdAt), desc(domainEvent.id))
+          .limit(fetchSize),
+        db
+          .select({
+            id: integrationAction.id,
+            provider: integrationAction.provider,
+            actionType: integrationAction.actionType,
+            status: integrationAction.status,
+            payload: integrationAction.payload,
+            result: integrationAction.result,
+            errorMessage: integrationAction.errorMessage,
+            createdAt: integrationAction.createdAt,
+          })
+          .from(integrationAction)
+          .where(actionWhere)
+          .orderBy(desc(integrationAction.createdAt), desc(integrationAction.id))
+          .limit(fetchSize),
+        db
+          .select({ count: sql<number>`count(*)` })
+          .from(domainEvent)
+          .where(eventWhere),
+        db
+          .select({ count: sql<number>`count(*)` })
+          .from(integrationAction)
+          .where(actionWhere),
+        db
+          .selectDistinct({ type: domainEvent.type })
+          .from(domainEvent)
+          .where(eq(domainEvent.workspaceId, workspace.id))
+          .orderBy(asc(domainEvent.type)),
+        db
+          .select({ id: integrationAction.id })
+          .from(integrationAction)
+          .where(eq(integrationAction.workspaceId, workspace.id))
+          .limit(1),
+      ]);
+
+    const combined: AuditEventRow[] = [
+      ...eventRows.map((row) => ({
+        id: row.id,
+        kind: "event" as const,
+        type: row.type,
+        entityId: row.entityId ?? null,
+        payload: row.payload ?? "{}",
+        createdAt: row.createdAt,
+        provider: null,
+        actionType: null,
+        status: null,
+        errorMessage: null,
+        result: null,
+      })),
+      ...actionRows.map((row) => ({
+        id: row.id,
+        kind: "integration_action" as const,
+        type: actionAuditType,
+        entityId: `${row.provider}:${row.actionType}`,
+        payload: row.payload ?? "{}",
+        createdAt: row.createdAt,
+        provider: row.provider,
+        actionType: row.actionType,
+        status: row.status,
+        errorMessage: row.errorMessage ?? null,
+        result: row.result ?? null,
+      })),
+    ];
+
+    combined.sort((a, b) => {
+      if (a.createdAt !== b.createdAt) return b.createdAt.localeCompare(a.createdAt);
+      return b.id.localeCompare(a.id);
+    });
+
+    const page = combined.slice(offset, offset + limit);
+    const total = Number(eventCountRows[0]?.count ?? 0) + Number(actionCountRows[0]?.count ?? 0);
+    const types = [
+      ...eventTypeRows.map((row) => row.type),
+      ...(actionExists.length > 0 ? [actionAuditType] : []),
+    ].sort();
 
     return {
-      events,
+      events: page,
       total,
-      hasMore: offset + rows.length < total,
-      types: typeRows.map((row) => row.type),
+      hasMore: offset + page.length < total,
+      types,
     };
   });
 

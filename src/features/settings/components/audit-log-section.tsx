@@ -15,7 +15,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { listAuditEvents } from "@/features/settings/server-fn";
+import {
+  ACTION_OUTCOME_UNKNOWN_MESSAGE,
+  getActionStatusForDisplay,
+} from "@/features/integrations/action-recovery";
+import { listAuditEvents, type AuditEventRow } from "@/features/settings/server-fn";
 import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 25;
@@ -48,6 +52,24 @@ const TYPE_ACRONYMS: Record<string, string> = {
   qa: "QA",
 };
 
+const STATUS_LABEL: Record<string, string> = {
+  COMPLETED: "Completed",
+  FAILED: "Failed",
+  PENDING: "Pending",
+  RUNNING: "Running",
+  NOT_SENT: "Not sent",
+  UNKNOWN: "Unknown",
+};
+
+const STATUS_CLASS: Record<string, string> = {
+  COMPLETED: "bg-success-muted text-[#0b6f6b]",
+  FAILED: "bg-destructive/10 text-[#b23a33]",
+  PENDING: "bg-tag-bg text-tag-fg",
+  RUNNING: "bg-tag-bg text-tag-fg",
+  NOT_SENT: "bg-muted text-muted-foreground",
+  UNKNOWN: "bg-muted text-muted-foreground",
+};
+
 function humanizeEventType(value: string): string {
   const words = value
     .trim()
@@ -61,6 +83,10 @@ function humanizeEventType(value: string): string {
   return words
     .map((word, index) => (index === 0 ? word.charAt(0).toUpperCase() + word.slice(1) : word))
     .join(" ");
+}
+
+function auditTypeLabel(value: string): string {
+  return value === "integration_action" ? "Integration actions" : humanizeEventType(value);
 }
 
 function humanizeKey(key: string): string {
@@ -143,6 +169,20 @@ function formatRawPayload(payload: string): string {
   }
 }
 
+function formatRawJson(raw: string | null): string | null {
+  if (!raw || !raw.trim()) return null;
+  try {
+    return JSON.stringify(JSON.parse(raw), null, 2);
+  } catch {
+    return raw;
+  }
+}
+
+function actionStatus(event: AuditEventRow): string {
+  const status = event.status ?? "UNKNOWN";
+  return getActionStatusForDisplay(status, event.provider ?? "", event.actionType ?? undefined);
+}
+
 export function AuditLogSection() {
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
@@ -182,10 +222,10 @@ export function AuditLogSection() {
   const typeOptions = useMemo(() => {
     const options = [
       { value: "all", label: "All events" },
-      ...types.map((type) => ({ value: type, label: humanizeEventType(type) })),
+      ...types.map((type) => ({ value: type, label: auditTypeLabel(type) })),
     ];
     if (typeFilter !== "all" && !types.includes(typeFilter)) {
-      options.push({ value: typeFilter, label: humanizeEventType(typeFilter) });
+      options.push({ value: typeFilter, label: auditTypeLabel(typeFilter) });
     }
     return options;
   }, [typeFilter, types]);
@@ -203,7 +243,7 @@ export function AuditLogSection() {
     <section aria-labelledby="settings-audit-heading">
       <h2
         id="settings-audit-heading"
-        className="font-display text-lg font-semibold tracking-tight text-foreground"
+        className="font-display text-base font-semibold tracking-tight text-foreground"
       >
         Audit log
       </h2>
@@ -293,14 +333,24 @@ export function AuditLogSection() {
       ) : (
         <div className="mt-4 space-y-0.5">
           {events.map((event) => {
-            const isExpanded = expanded.has(event.id);
+            const rowKey = `${event.kind}:${event.id}`;
+            const isExpanded = expanded.has(rowKey);
+            const isAction = event.kind === "integration_action";
+            const status = isAction ? actionStatus(event) : null;
             const summary = payloadSummary(parseAuditPayload(event.payload));
+            const errorMessage = isAction
+              ? (event.errorMessage ??
+                (status === "UNKNOWN" ? ACTION_OUTCOME_UNKNOWN_MESSAGE : null))
+              : null;
+            const resultRaw = isAction ? formatRawJson(event.result) : null;
+            const actionTypeLabel = isAction ? humanizeEventType(event.actionType ?? "action") : "";
+            const providerLabel = isAction ? humanizeEventType(event.provider ?? "") : "";
             return (
-              <article key={event.id} className="rounded-xl">
+              <article key={rowKey} className="rounded-xl">
                 <button
                   type="button"
                   aria-expanded={isExpanded}
-                  onClick={() => toggleExpanded(event.id)}
+                  onClick={() => toggleExpanded(rowKey)}
                   className="flex min-h-11 w-full cursor-pointer items-start gap-2.5 rounded-xl px-3 py-3 text-left transition-[background-color] duration-150 ease-out hover:bg-primary/[0.05] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
                   <ChevronRight
@@ -312,8 +362,20 @@ export function AuditLogSection() {
                   />
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-                      <span className="text-sm font-medium text-foreground">
-                        {humanizeEventType(event.type)}
+                      <span className="flex min-w-0 flex-wrap items-center gap-2">
+                        <span className="text-sm font-medium text-foreground">
+                          {isAction ? actionTypeLabel : humanizeEventType(event.type)}
+                        </span>
+                        {status ? (
+                          <span
+                            className={cn(
+                              "rounded-md px-1.5 py-0.5 text-[11px] font-medium",
+                              STATUS_CLASS[status] ?? "bg-muted text-muted-foreground",
+                            )}
+                          >
+                            {STATUS_LABEL[status] ?? humanizeEventType(status)}
+                          </span>
+                        ) : null}
                       </span>
                       <time
                         dateTime={event.createdAt}
@@ -324,41 +386,85 @@ export function AuditLogSection() {
                       </time>
                     </div>
                     <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground">
-                      {event.entityId ? (
+                      {isAction ? (
+                        <span>{providerLabel}</span>
+                      ) : event.entityId ? (
                         <span className="max-w-[16rem] truncate font-mono">{event.entityId}</span>
                       ) : (
                         <span>No entity</span>
                       )}
                       {summary ? <span className="min-w-0 break-words">{summary}</span> : null}
                     </div>
+                    {errorMessage ? (
+                      <div className="mt-1 text-xs break-words text-destructive">
+                        {errorMessage}
+                      </div>
+                    ) : null}
                   </div>
                 </button>
 
                 {isExpanded ? (
                   <div className="px-3 pb-3 pl-[2.375rem]">
                     <dl className="grid gap-x-4 gap-y-2 text-xs sm:grid-cols-2">
-                      <div className="min-w-0">
-                        <dt className="text-muted-foreground">Event</dt>
-                        <dd className="font-mono break-all text-foreground">{event.type}</dd>
-                      </div>
-                      <div className="min-w-0">
-                        <dt className="text-muted-foreground">Entity</dt>
-                        <dd className="font-mono break-all text-foreground">
-                          {event.entityId ?? "—"}
-                        </dd>
-                      </div>
-                      <div className="min-w-0">
-                        <dt className="text-muted-foreground">Timestamp</dt>
-                        <dd className="text-foreground">{formatExact(event.createdAt)}</dd>
-                      </div>
-                      <div className="min-w-0">
-                        <dt className="text-muted-foreground">Event ID</dt>
-                        <dd className="font-mono break-all text-foreground">{event.id}</dd>
-                      </div>
+                      {isAction ? (
+                        <>
+                          <div className="min-w-0">
+                            <dt className="text-muted-foreground">Integration</dt>
+                            <dd className="break-all text-foreground">{providerLabel}</dd>
+                          </div>
+                          <div className="min-w-0">
+                            <dt className="text-muted-foreground">Action</dt>
+                            <dd className="break-all text-foreground">{actionTypeLabel}</dd>
+                          </div>
+                          <div className="min-w-0">
+                            <dt className="text-muted-foreground">Status</dt>
+                            <dd className="text-foreground">
+                              {STATUS_LABEL[status ?? ""] ?? status}
+                            </dd>
+                          </div>
+                          <div className="min-w-0">
+                            <dt className="text-muted-foreground">Timestamp</dt>
+                            <dd className="text-foreground">{formatExact(event.createdAt)}</dd>
+                          </div>
+                          <div className="min-w-0 sm:col-span-2">
+                            <dt className="text-muted-foreground">Action ID</dt>
+                            <dd className="font-mono break-all text-foreground">{event.id}</dd>
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <div className="min-w-0">
+                            <dt className="text-muted-foreground">Event</dt>
+                            <dd className="font-mono break-all text-foreground">{event.type}</dd>
+                          </div>
+                          <div className="min-w-0">
+                            <dt className="text-muted-foreground">Entity</dt>
+                            <dd className="font-mono break-all text-foreground">
+                              {event.entityId ?? "—"}
+                            </dd>
+                          </div>
+                          <div className="min-w-0">
+                            <dt className="text-muted-foreground">Timestamp</dt>
+                            <dd className="text-foreground">{formatExact(event.createdAt)}</dd>
+                          </div>
+                          <div className="min-w-0">
+                            <dt className="text-muted-foreground">Event ID</dt>
+                            <dd className="font-mono break-all text-foreground">{event.id}</dd>
+                          </div>
+                        </>
+                      )}
                     </dl>
                     <pre className="mt-3 max-h-72 overflow-auto rounded-xl bg-surface-subtle p-3 font-mono text-[11px] leading-relaxed break-words whitespace-pre-wrap text-foreground">
                       {formatRawPayload(event.payload)}
                     </pre>
+                    {resultRaw ? (
+                      <div className="mt-3">
+                        <div className="text-[11px] font-medium text-muted-foreground">Result</div>
+                        <pre className="mt-1 max-h-72 overflow-auto rounded-xl bg-surface-subtle p-3 font-mono text-[11px] leading-relaxed break-words whitespace-pre-wrap text-foreground">
+                          {resultRaw}
+                        </pre>
+                      </div>
+                    ) : null}
                   </div>
                 ) : null}
               </article>

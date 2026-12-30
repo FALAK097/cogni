@@ -76,7 +76,7 @@ export function SectionHeader({
 }) {
   return (
     <div className="space-y-1">
-      <h2 id={id} className="font-display text-lg font-semibold tracking-tight text-foreground">
+      <h2 id={id} className="font-display text-base font-semibold tracking-tight text-foreground">
         {title}
       </h2>
       {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}

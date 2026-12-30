@@ -43,7 +43,7 @@ function resolveMcpEndpointUrl() {
 
 function requireMcpOwner(role: string) {
   if (!canManageWorkspace(role)) {
-    throw new Error("Only workspace owners can manage MCP tokens.");
+    throw new Error("Only workspace owners can manage API keys.");
   }
 }
 
@@ -111,7 +111,7 @@ export const createMcpToken = createServerFn({ method: "POST" })
       .from(mcpTokenTable)
       .where(and(eq(mcpTokenTable.workspaceId, workspace.id), isNull(mcpTokenTable.revokedAt)));
     if ((activeCountRow?.count ?? 0) >= 25) {
-      throw new Error("Up to 25 active MCP tokens are allowed. Revoke one first.");
+      throw new Error("Up to 25 active API keys are allowed. Revoke one first.");
     }
 
     const scopes = normalizeMcpScopes(data.scopes);
@@ -172,7 +172,7 @@ export const revokeMcpToken = createServerFn({ method: "POST" })
       .from(mcpTokenTable)
       .where(and(eq(mcpTokenTable.id, data.tokenId), eq(mcpTokenTable.workspaceId, workspace.id)))
       .limit(1);
-    if (!existing) throw new Error("MCP token not found.");
+    if (!existing) throw new Error("API key not found.");
     if (existing.revokedAt) {
       return { ok: true as const, revokedAt: existing.revokedAt };
     }

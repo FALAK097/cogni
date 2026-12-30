@@ -169,7 +169,7 @@ export function TeamSection({ data }: { data: WorkspaceSettingsData }) {
     <section aria-labelledby="settings-team-heading">
       <h2
         id="settings-team-heading"
-        className="font-display text-lg font-semibold tracking-tight text-foreground"
+        className="font-display text-base font-semibold tracking-tight text-foreground"
       >
         Members
       </h2>

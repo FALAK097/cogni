@@ -87,7 +87,7 @@ export function KpiStrip({ kpis }: { kpis: DashboardAnalytics["kpis"] }) {
         <div key={item.label} className="min-w-0">
           <div className="truncate text-xs font-medium text-muted-foreground">{item.label}</div>
           <div className="mt-1 flex flex-wrap items-baseline gap-x-1.5">
-            <span className="text-2xl font-semibold tracking-tight text-foreground tabular-nums sm:text-[28px]">
+            <span className="text-lg font-semibold tracking-tight text-foreground tabular-nums">
               {item.value}
             </span>
             {item.suffix && (

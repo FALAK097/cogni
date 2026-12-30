@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 
 import { Copy, KeyRound, Loader2, Plus, Trash2, X } from "@/components/icons";
@@ -17,7 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { MCP_TOOL_CATALOG, type McpScope } from "@/features/mcp/constants";
+import type { McpScope } from "@/features/mcp/constants";
 import {
   createMcpToken,
   listMcpTokens,
@@ -33,6 +34,8 @@ const SELECT_TRIGGER_CLASS =
 const LABEL_CLASS = "mb-1.5 block text-xs font-medium text-muted-foreground";
 const SECONDARY_BUTTON_CLASS =
   "min-h-11 gap-2 bg-muted px-4 text-sm text-foreground hover:bg-accent sm:min-h-10";
+const ICON_BUTTON_CLASS =
+  "size-11 min-h-11 shrink-0 bg-muted text-foreground hover:bg-accent sm:size-10 sm:min-h-10";
 
 const ACCESS_OPTIONS = [
   { value: "read", label: "Read only" },
@@ -52,7 +55,7 @@ function buildClientConfig(endpointUrl: string, token?: string) {
         cogni: {
           url: endpointUrl,
           headers: {
-            Authorization: `Bearer ${token ?? "<YOUR_TOKEN>"}`,
+            Authorization: `Bearer ${token ?? "<YOUR_API_KEY>"}`,
           },
         },
       },
@@ -114,11 +117,11 @@ export function McpSettingsSection() {
       setTokenName("");
       setAccess("read");
       setFormOpen(false);
-      toast.success("MCP token created.");
+      toast.success("API key created.");
       await queryClient.invalidateQueries({ queryKey: ["settings", "mcp"] });
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : "Could not create MCP token.");
+      toast.error(error instanceof Error ? error.message : "Could not create API key.");
     },
   });
 
@@ -127,12 +130,12 @@ export function McpSettingsSection() {
     onSuccess: async (_result, tokenId) => {
       setTokenToRevoke(null);
       if (createdToken?.record.id === tokenId) setCreatedToken(null);
-      toast.success("MCP token revoked.");
+      toast.success("API key revoked.");
       await queryClient.invalidateQueries({ queryKey: ["settings", "mcp"] });
     },
     onError: (error) => {
       setTokenToRevoke(null);
-      toast.error(error instanceof Error ? error.message : "Could not revoke MCP token.");
+      toast.error(error instanceof Error ? error.message : "Could not revoke API key.");
     },
   });
 
@@ -153,32 +156,46 @@ export function McpSettingsSection() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2
           id="settings-mcp-heading"
-          className="font-display text-lg font-semibold tracking-tight text-foreground"
+          className="font-display text-base font-semibold tracking-tight text-foreground"
         >
-          MCP
+          API keys
         </h2>
-        {data?.canManage && !formOpen ? (
-          <Button
-            type="button"
-            onClick={() => setFormOpen(true)}
-            className="min-h-11 gap-2 px-4 text-sm sm:min-h-10"
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Link
+            to="/mcp"
+            className="inline-flex min-h-11 items-center rounded-lg px-3 text-xs font-medium text-muted-foreground transition-[background-color,color] duration-150 ease-out hover:bg-primary/[0.05] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:min-h-9"
           >
-            <Plus className="size-4" aria-hidden="true" />
-            Create token
-          </Button>
-        ) : null}
+            View docs
+          </Link>
+          <Link
+            to="/guides"
+            className="inline-flex min-h-11 items-center rounded-lg px-3 text-xs font-medium text-muted-foreground transition-[background-color,color] duration-150 ease-out hover:bg-primary/[0.05] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:min-h-9"
+          >
+            Guides
+          </Link>
+          {data?.canManage && !formOpen ? (
+            <Button
+              type="button"
+              onClick={() => setFormOpen(true)}
+              className="min-h-11 gap-2 px-4 text-sm sm:min-h-9"
+            >
+              <Plus className="size-4" aria-hidden="true" />
+              Create API key
+            </Button>
+          ) : null}
+        </div>
       </div>
 
       {settingsQuery.isPending && !data ? (
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-          Loading MCP settings…
+          Loading API keys…
         </div>
       ) : null}
 
       {settingsQuery.isError && !data ? (
         <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
-          <span>Could not load MCP settings.</span>
+          <span>Could not load API keys.</span>
           <Button
             type="button"
             variant="secondary"
@@ -191,39 +208,51 @@ export function McpSettingsSection() {
       ) : null}
 
       {data && !data.canManage ? (
-        <p className="text-sm text-muted-foreground">
-          Only workspace owners can manage MCP tokens.
-        </p>
+        <p className="text-sm text-muted-foreground">Only workspace owners can manage API keys.</p>
       ) : null}
 
       {data?.canManage ? (
         <>
           <div>
-            <h3 className="text-sm font-semibold text-foreground">Endpoint</h3>
-            <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
+            <h3 className="text-sm font-semibold text-foreground">Connection</h3>
+            <div className="mt-2 flex items-center gap-2">
               <code className="min-h-11 flex-1 truncate rounded-lg bg-muted px-3 py-2.5 font-mono text-xs text-foreground">
                 {endpointUrl}
               </code>
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => void copyText(endpointUrl, "Endpoint")}
-                className={SECONDARY_BUTTON_CLASS}
-              >
-                <Copy className="size-4" aria-hidden="true" />
-                Copy endpoint
-              </Button>
-            </div>
-            <div className="mt-2">
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => void copyText(buildClientConfig(endpointUrl), "Client config")}
-                className={SECONDARY_BUTTON_CLASS}
-              >
-                <Copy className="size-4" aria-hidden="true" />
-                Copy client config
-              </Button>
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="icon"
+                      aria-label="Copy endpoint"
+                      onClick={() => void copyText(endpointUrl, "Endpoint")}
+                      className={ICON_BUTTON_CLASS}
+                    >
+                      <Copy className="size-4" aria-hidden="true" />
+                    </Button>
+                  }
+                />
+                <TooltipContent side="top">Copy endpoint</TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="icon"
+                      aria-label="Copy client config"
+                      onClick={() => void copyText(buildClientConfig(endpointUrl), "Client config")}
+                      className={ICON_BUTTON_CLASS}
+                    >
+                      <Copy className="size-4" aria-hidden="true" />
+                    </Button>
+                  }
+                />
+                <TooltipContent side="top">Copy client config</TooltipContent>
+              </Tooltip>
             </div>
           </div>
 
@@ -232,10 +261,10 @@ export function McpSettingsSection() {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h3 className="text-sm font-semibold text-foreground">
-                    Token created · {createdToken.record.name}
+                    API key created · {createdToken.record.name}
                   </h3>
                   <p className="mt-0.5 text-xs text-muted-foreground">
-                    Copy this token now. It won&apos;t be shown again.
+                    Copy this key now. It won&apos;t be shown again.
                   </p>
                 </div>
                 <Tooltip>
@@ -245,7 +274,7 @@ export function McpSettingsSection() {
                         type="button"
                         variant="ghost"
                         size="icon"
-                        aria-label="Dismiss token"
+                        aria-label="Dismiss API key"
                         onClick={() => setCreatedToken(null)}
                         className="size-11 shrink-0 sm:size-9"
                       >
@@ -253,38 +282,51 @@ export function McpSettingsSection() {
                       </Button>
                     }
                   />
-                  <TooltipContent side="top">Dismiss token</TooltipContent>
+                  <TooltipContent side="top">Dismiss</TooltipContent>
                 </Tooltip>
               </div>
               <div className="mt-3 flex items-center gap-2 rounded-lg bg-background px-3 py-2">
                 <code className="min-w-0 flex-1 break-all font-mono text-xs text-foreground">
                   {createdToken.token}
                 </code>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  aria-label="Copy token"
-                  onClick={() => void copyText(createdToken.token, "Token")}
-                  className="min-h-11 shrink-0 bg-muted px-3 text-xs text-foreground hover:bg-accent sm:min-h-8"
-                >
-                  <Copy className="size-4" aria-hidden="true" />
-                  Copy
-                </Button>
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="icon"
+                        aria-label="Copy API key"
+                        onClick={() => void copyText(createdToken.token, "API key")}
+                        className="size-11 shrink-0 bg-muted text-foreground hover:bg-accent sm:size-8 sm:min-h-8"
+                      >
+                        <Copy className="size-4" aria-hidden="true" />
+                      </Button>
+                    }
+                  />
+                  <TooltipContent side="top">Copy API key</TooltipContent>
+                </Tooltip>
               </div>
               <div className="mt-3">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-medium text-muted-foreground">Client config</span>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => void copyText(createdConfig, "Client config")}
-                    className="min-h-11 bg-muted px-3 text-xs text-foreground hover:bg-accent sm:min-h-8"
-                  >
-                    <Copy className="size-4" aria-hidden="true" />
-                    Copy config
-                  </Button>
+                  <Tooltip>
+                    <TooltipTrigger
+                      render={
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          size="icon"
+                          aria-label="Copy client config"
+                          onClick={() => void copyText(createdConfig, "Client config")}
+                          className="size-11 bg-muted text-foreground hover:bg-accent sm:size-8 sm:min-h-8"
+                        >
+                          <Copy className="size-4" aria-hidden="true" />
+                        </Button>
+                      }
+                    />
+                    <TooltipContent side="top">Copy client config</TooltipContent>
+                  </Tooltip>
                 </div>
                 <pre className="chat-scrollbar mt-2 max-h-56 overflow-auto rounded-lg bg-background p-3 font-mono text-xs leading-relaxed text-foreground">
                   {createdConfig}
@@ -298,7 +340,7 @@ export function McpSettingsSection() {
               <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_180px]">
                 <div>
                   <Label htmlFor="mcp-token-name" className={LABEL_CLASS}>
-                    Name
+                    Key name
                   </Label>
                   <Input
                     id="mcp-token-name"
@@ -328,7 +370,7 @@ export function McpSettingsSection() {
                         <SelectItem
                           key={option.value}
                           value={option.value}
-                          className="focus:bg-foreground/10 focus:text-foreground"
+                          className="focus:bg-primary/[0.08] focus:text-foreground"
                         >
                           {option.label}
                         </SelectItem>
@@ -351,7 +393,7 @@ export function McpSettingsSection() {
                   ) : (
                     <KeyRound className="size-4" aria-hidden="true" />
                   )}
-                  Create token
+                  Create API key
                 </Button>
                 <Button
                   type="button"
@@ -371,15 +413,15 @@ export function McpSettingsSection() {
           ) : null}
 
           <div>
-            <h3 className="text-sm font-semibold text-foreground">Tokens</h3>
+            <h3 className="text-sm font-semibold text-foreground">Keys</h3>
             {tokens.length === 0 ? (
-              <p className="mt-2 text-sm text-muted-foreground">No MCP tokens yet.</p>
+              <p className="mt-2 text-sm text-muted-foreground">No API keys yet.</p>
             ) : (
               <ul className="mt-1 space-y-1">
                 {tokens.map((token) => (
                   <li
                     key={token.id}
-                    className="flex flex-col gap-2 rounded-lg px-2 py-3 transition-[background-color] duration-150 ease-out hover:bg-muted sm:flex-row sm:items-center sm:justify-between"
+                    className="flex flex-col gap-2 rounded-lg px-2 py-3 transition-[background-color] duration-150 ease-out hover:bg-primary/[0.04] sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
@@ -417,41 +459,6 @@ export function McpSettingsSection() {
               </ul>
             )}
           </div>
-
-          <div>
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="text-sm font-semibold text-foreground">Tools</h3>
-              <span className="text-xs text-muted-foreground">{MCP_TOOL_CATALOG.length}</span>
-            </div>
-            <div className="mt-2 space-y-4">
-              {(["read", "write"] as const).map((scope) => {
-                const tools = MCP_TOOL_CATALOG.filter((tool) => tool.scope === scope);
-                return (
-                  <div key={scope}>
-                    <h4 className="text-xs font-medium text-muted-foreground">
-                      {scope === "read" ? "Read tools" : "Write tools"}
-                    </h4>
-                    <ul className="mt-1 space-y-1">
-                      {tools.map((tool) => (
-                        <li
-                          key={tool.name}
-                          className="rounded-lg px-2 py-2 transition-[background-color] duration-150 ease-out hover:bg-muted"
-                        >
-                          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                            <code className="font-mono text-xs font-medium text-foreground">
-                              {tool.name}
-                            </code>
-                            <span className="text-[11px] text-muted-foreground">{tool.title}</span>
-                          </div>
-                          <p className="mt-0.5 text-xs text-muted-foreground">{tool.description}</p>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
         </>
       ) : null}
 
@@ -460,10 +467,10 @@ export function McpSettingsSection() {
         onOpenChange={(open) => {
           if (!open) setTokenToRevoke(null);
         }}
-        title="Revoke MCP token"
+        title="Revoke API key"
         description={
           tokenToRevoke
-            ? `Revoke "${tokenToRevoke.name}"? Clients using this token will lose access immediately.`
+            ? `Revoke "${tokenToRevoke.name}"? Clients using this key will lose access immediately.`
             : ""
         }
         confirmLabel="Revoke"

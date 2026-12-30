@@ -97,8 +97,10 @@ function SettingsPage() {
   });
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-8 sm:py-8">
-      <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">Settings</h1>
+    <div className="w-full px-4 py-5 sm:px-6 sm:py-6">
+      <h1 className="font-display text-lg font-semibold tracking-tight text-foreground">
+        Settings
+      </h1>
 
       <div className="mt-6 grid gap-5 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8">
         <nav aria-label="Settings sections" className="min-w-0">

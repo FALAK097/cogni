@@ -165,7 +165,7 @@ export function WebhooksSection({
       <div className="flex items-center justify-between gap-3">
         <h2
           id="webhooks-heading"
-          className="font-display text-lg font-semibold tracking-tight text-foreground"
+          className="font-display text-base font-semibold tracking-tight text-foreground"
         >
           Custom webhooks
         </h2>
