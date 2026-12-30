@@ -5,7 +5,6 @@ import { formatDistanceToNow } from "date-fns";
 import { toast } from "sonner";
 
 import { ClientAvatar } from "@/components/brand/client-avatar";
-import { CogniMascot } from "@/components/brand/cogni-mascot";
 import {
   BarChart3,
   Bell,
@@ -49,7 +48,6 @@ import {
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarHeader,
   SidebarInset,
   SidebarMenu,
@@ -245,60 +243,53 @@ function AppShell() {
     );
   }
 
-  const navGroups = [
+  const navItems = [
     {
-      label: "Support",
-      items: [
-        {
-          to: "/inbox" as const,
-          label: "Conversations",
-          icon: <Inbox className="size-4" aria-hidden="true" />,
-          active: pathname.startsWith("/inbox"),
-        },
-        {
-          to: "/contacts" as const,
-          label: "Contacts",
-          icon: <Users className="size-4" aria-hidden="true" />,
-          active: pathname.startsWith("/contacts"),
-        },
-      ],
+      to: "/inbox" as const,
+      label: "Conversations",
+      icon: <Inbox className="size-4" aria-hidden="true" />,
+      active: pathname.startsWith("/inbox"),
+      hidden: false,
     },
     {
-      label: "Spark",
-      items: [
-        {
-          to: "/knowledge" as const,
-          label: "Knowledge Base",
-          icon: <BookOpen className="size-4" aria-hidden="true" />,
-          active: pathname.startsWith("/knowledge"),
-        },
-        {
-          to: "/agent" as const,
-          label: "Widget",
-          icon: <Bot className="size-4" aria-hidden="true" />,
-          active: pathname.startsWith("/agent"),
-        },
-        {
-          to: "/integrations" as const,
-          label: "Integrations",
-          icon: <Plug className="size-4" aria-hidden="true" />,
-          active: pathname.startsWith("/integrations"),
-          hidden: !showIntegrations,
-        },
-      ],
+      to: "/contacts" as const,
+      label: "Contacts",
+      icon: <Users className="size-4" aria-hidden="true" />,
+      active: pathname.startsWith("/contacts"),
+      hidden: false,
     },
     {
-      label: "Insights",
-      items: [
-        {
-          to: "/insights" as const,
-          label: "Dashboard",
-          icon: <BarChart3 className="size-4" aria-hidden="true" />,
-          active: pathname.startsWith("/insights"),
-        },
-      ],
+      to: "/knowledge" as const,
+      label: "Knowledge Base",
+      icon: <BookOpen className="size-4" aria-hidden="true" />,
+      active: pathname.startsWith("/knowledge"),
+      hidden: false,
+    },
+    {
+      to: "/agent" as const,
+      label: "Widget",
+      icon: <Bot className="size-4" aria-hidden="true" />,
+      active: pathname.startsWith("/agent"),
+      hidden: false,
+    },
+    {
+      to: "/integrations" as const,
+      label: "Integrations",
+      icon: <Plug className="size-4" aria-hidden="true" />,
+      active: pathname.startsWith("/integrations"),
+      hidden: !showIntegrations,
+    },
+    {
+      to: "/insights" as const,
+      label: "Dashboard",
+      icon: <BarChart3 className="size-4" aria-hidden="true" />,
+      active: pathname.startsWith("/insights"),
+      hidden: false,
     },
   ];
+  const visibleNavItems = navItems.filter((item) => !item.hidden);
+  const sidebarItemClassName =
+    "min-h-11 rounded-xl px-2.5 text-muted-foreground transition-[width,height,padding,background-color,color] duration-150 ease-out data-active:bg-sidebar-accent data-active:font-semibold data-active:text-foreground data-active:[&_svg]:text-primary md:min-h-9";
 
   return (
     <>
@@ -317,7 +308,7 @@ function AppShell() {
                               <SidebarMenuButton
                                 size="lg"
                                 aria-label={`Workspace: ${appSession.activeWorkspace.name}. Switch workspace`}
-                                className="h-auto min-h-12 rounded-xl px-2 py-2 data-popup-open:bg-sidebar-accent group-data-[collapsible=icon]:size-11! group-data-[collapsible=icon]:min-h-11! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:py-0"
+                                className="h-auto min-h-12 rounded-xl px-2 py-2 transition-[width,height,padding,background-color] duration-150 ease-out data-popup-open:bg-sidebar-accent group-data-[collapsible=icon]:size-11! group-data-[collapsible=icon]:min-h-11! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:py-0"
                               >
                                 <ClientAvatar
                                   seed={
@@ -422,7 +413,7 @@ function AppShell() {
                       type="button"
                       onClick={() => setOpenMobile(false)}
                       aria-label="Close navigation"
-                      className="flex size-11 shrink-0 items-center justify-center rounded-xl text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 active:scale-[0.97]"
+                      className="flex size-11 shrink-0 items-center justify-center rounded-xl text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-sidebar-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 active:scale-[0.97]"
                     >
                       <X className="size-4" aria-hidden="true" />
                     </button>
@@ -438,14 +429,14 @@ function AppShell() {
           <SidebarContent className="min-h-0 flex-1">
             <SidebarGroup className="px-2 py-1">
               <SidebarGroupContent>
-                <SidebarMenu>
+                <SidebarMenu className="gap-1">
                   <SidebarMenuItem>
                     <SidebarMenuButton
                       type="button"
                       onClick={openCommandMenu}
                       aria-keyshortcuts="Meta+K Control+K"
                       tooltip="Search"
-                      className="min-h-11 rounded-xl px-2.5 text-muted-foreground md:min-h-9"
+                      className={sidebarItemClassName}
                     >
                       <Search className="size-4" aria-hidden="true" />
                       <span>Search</span>
@@ -457,51 +448,35 @@ function AppShell() {
                       </kbd>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
+                  {visibleNavItems.map((item) => (
+                    <SidebarMenuItem key={item.to}>
+                      <SidebarMenuButton
+                        render={<Link to={item.to} />}
+                        isActive={item.active}
+                        tooltip={item.label}
+                        onClick={() => setOpenMobile(false)}
+                        className={sidebarItemClassName}
+                      >
+                        {item.icon}
+                        <span>{item.label}</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
-
-            {navGroups.map((group) => {
-              const visibleItems = group.items.filter((item) => !("hidden" in item && item.hidden));
-              if (visibleItems.length === 0) return null;
-              return (
-                <SidebarGroup key={group.label} className="px-2 py-1">
-                  <SidebarGroupLabel className="h-7 px-2.5 text-[11px] font-semibold tracking-wide text-muted-foreground/80">
-                    {group.label}
-                  </SidebarGroupLabel>
-                  <SidebarGroupContent>
-                    <SidebarMenu className="gap-0.5">
-                      {visibleItems.map((item) => (
-                        <SidebarMenuItem key={item.to}>
-                          <SidebarMenuButton
-                            render={<Link to={item.to} />}
-                            isActive={item.active}
-                            tooltip={item.label}
-                            onClick={() => setOpenMobile(false)}
-                            className="min-h-11 rounded-xl px-2.5 text-muted-foreground data-active:bg-accent data-active:text-foreground md:min-h-9"
-                          >
-                            {item.icon}
-                            <span>{item.label}</span>
-                          </SidebarMenuButton>
-                        </SidebarMenuItem>
-                      ))}
-                    </SidebarMenu>
-                  </SidebarGroupContent>
-                </SidebarGroup>
-              );
-            })}
           </SidebarContent>
 
           <SidebarGroup className="px-2 py-1">
             <SidebarGroupContent>
-              <SidebarMenu>
+              <SidebarMenu className="gap-1">
                 <SidebarMenuItem>
                   <SidebarMenuButton
                     render={<Link to="/settings" />}
                     isActive={pathname.startsWith("/settings")}
                     tooltip="Settings"
                     onClick={() => setOpenMobile(false)}
-                    className="min-h-11 rounded-xl px-2.5 text-muted-foreground data-active:bg-accent data-active:text-foreground md:min-h-9"
+                    className={sidebarItemClassName}
                   >
                     <Settings className="size-4" aria-hidden="true" />
                     <span>Settings</span>
@@ -524,7 +499,7 @@ function AppShell() {
                           <SidebarMenuButton
                             size="lg"
                             aria-label={`${appSession.user.name}. Account menu`}
-                            className="h-auto min-h-12 rounded-xl px-2 py-2 data-popup-open:bg-sidebar-accent group-data-[collapsible=icon]:size-11! group-data-[collapsible=icon]:min-h-11! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:py-0"
+                            className="h-auto min-h-12 rounded-xl px-2 py-2 transition-[width,height,padding,background-color] duration-150 ease-out data-popup-open:bg-sidebar-accent group-data-[collapsible=icon]:size-11! group-data-[collapsible=icon]:min-h-11! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:py-0"
                           >
                             <ClientAvatar
                               seed={appSession.user.email}
@@ -559,26 +534,19 @@ function AppShell() {
                   align="start"
                   side="top"
                   sideOffset={6}
-                  className="w-60 rounded-2xl bg-popover p-1.5 "
+                  className="w-64 rounded-2xl bg-popover p-1.5"
                 >
                   <DropdownMenuGroup>
-                    <DropdownMenuLabel className="truncate px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">
+                    <DropdownMenuLabel className="truncate px-2.5 py-2 text-xs font-medium text-muted-foreground">
                       {appSession.user.email}
                     </DropdownMenuLabel>
-                    <DropdownMenuItem
-                      onClick={() => void navigate({ to: "/onboarding", search: { new: true } })}
-                      className="min-h-11 gap-2.5 rounded-xl px-2.5 sm:min-h-10"
-                    >
-                      <CogniMascot size={22} mood="idle" trackCursor={false} />
-                      Set up a workspace
-                    </DropdownMenuItem>
                   </DropdownMenuGroup>
                   <DropdownMenuSeparator className="bg-muted" />
                   <DropdownMenuGroup>
                     <DropdownMenuItem
                       disabled={signingOut}
                       onClick={() => void handleSignOut()}
-                      className="min-h-11 gap-2.5 rounded-xl px-2.5 text-muted-foreground sm:min-h-10"
+                      className="min-h-11 gap-2.5 rounded-xl px-2.5 text-muted-foreground hover:bg-transparent hover:text-destructive focus:bg-transparent focus:text-destructive focus-visible:ring-2 focus-visible:ring-ring/40 data-[highlighted]:bg-transparent data-[highlighted]:text-destructive [&_svg]:text-current sm:min-h-10"
                     >
                       {signingOut ? (
                         <Loader2 className="size-4 animate-spin" aria-hidden="true" />
@@ -629,7 +597,7 @@ function AppShell() {
                               ? `Notifications, ${unreadCount} unread`
                               : "Notifications"
                           }
-                          className="relative flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 active:scale-[0.95] sm:size-9"
+                          className="relative flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-primary/[0.06] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 active:scale-[0.95] sm:size-9"
                         >
                           <Bell className="size-4" aria-hidden="true" />
                           {unreadCount > 0 ? (
@@ -660,7 +628,7 @@ function AppShell() {
                       disabled={markingAll}
                       aria-busy={markingAll}
                       onClick={() => void handleMarkAllRead()}
-                      className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-muted-foreground transition-colors duration-150 ease-out hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50 sm:min-h-8"
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-muted-foreground transition-colors duration-150 ease-out hover:bg-primary/[0.06] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50 sm:min-h-8"
                     >
                       {markingAll ? (
                         <Loader2 className="size-3 animate-spin" aria-hidden="true" />
@@ -681,7 +649,7 @@ function AppShell() {
                       <button
                         type="button"
                         onClick={() => void notificationsQuery.refetch()}
-                        className="mt-2 min-h-11 rounded-lg px-2 text-xs font-medium text-foreground underline underline-offset-2 hover:bg-muted sm:min-h-8"
+                        className="mt-2 min-h-11 rounded-lg px-2 text-xs font-medium text-foreground underline underline-offset-2 hover:bg-primary/[0.06] sm:min-h-8"
                       >
                         Try again
                       </button>
@@ -697,7 +665,7 @@ function AppShell() {
                         onClick={() => void handleNotificationClick(item.id, item.type)}
                         className={cn(
                           "flex min-h-11 w-full flex-col items-start gap-0.5 rounded-xl px-2.5 py-2 text-left",
-                          !item.readAt && "bg-muted",
+                          !item.readAt && "bg-primary/[0.05]",
                         )}
                       >
                         <span className="flex w-full items-center gap-2">

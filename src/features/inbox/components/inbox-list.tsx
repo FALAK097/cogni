@@ -74,7 +74,7 @@ const CHANNEL_OPTIONS: Array<{ value: InboxChannel; label: string }> = [
 ];
 
 const BULK_BUTTON_CLASS =
-  "inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted/60 hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-45 motion-reduce:active:scale-100 md:min-h-8";
+  "inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-primary/[0.05] hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-45 motion-reduce:active:scale-100 md:min-h-8";
 
 const DROPDOWN_CONTENT_CLASS =
   "w-56 rounded-xl border-0 bg-muted p-1.5 text-popover-foreground shadow-none";
@@ -106,6 +106,7 @@ export type InboxListProps = {
   searchInputRef: RefObject<HTMLInputElement | null>;
   selectedId: string | null;
   onSelect: (id: string) => void;
+  onPrefetch: (id: string) => void;
   selectionMode: boolean;
   onToggleSelectionMode: () => void;
   selectedIds: ReadonlySet<string>;
@@ -149,6 +150,7 @@ export function InboxList({
   searchInputRef,
   selectedId,
   onSelect,
+  onPrefetch,
   selectionMode,
   onToggleSelectionMode,
   selectedIds,
@@ -206,7 +208,7 @@ export function InboxList({
     <section
       aria-label="Conversations"
       className={cn(
-        "h-full min-h-0 min-w-0 flex-col bg-background md:w-[304px] md:shrink-0 xl:w-[340px]",
+        "h-full min-h-0 min-w-0 flex-col bg-surface-subtle md:w-[304px] md:shrink-0 xl:w-[340px]",
         className,
       )}
     >
@@ -230,7 +232,7 @@ export function InboxList({
                         <button
                           type="button"
                           aria-label="More inbox options"
-                          className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted/60 hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:active:scale-100 md:size-8"
+                          className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-primary/[0.05] hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:active:scale-100 md:size-8"
                         >
                           <MoreHorizontal className="size-4" aria-hidden="true" />
                         </button>
@@ -307,7 +309,7 @@ export function InboxList({
                             : "Filters and saved views"
                         }
                         className={cn(
-                          "relative flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted/60 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:active:scale-100 md:size-9",
+                          "relative flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl transition-[background-color,color,transform] duration-150 ease-out hover:bg-primary/[0.05] active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:active:scale-100 md:size-9",
                           hasActiveFilters
                             ? "text-foreground"
                             : "text-muted-foreground hover:text-foreground",
@@ -610,6 +612,7 @@ export function InboxList({
                 item={item}
                 active={item.id === selectedId}
                 onSelect={onSelect}
+                onPrefetch={onPrefetch}
                 selectionMode={selectionMode}
                 selected={selectedIds.has(item.id)}
                 onToggleSelect={onToggleSelect}
@@ -620,7 +623,7 @@ export function InboxList({
                 type="button"
                 disabled={isLoadingMore}
                 onClick={onLoadMore}
-                className="mt-1 flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full px-4 text-xs font-medium text-muted-foreground transition-[background-color,color,transform,opacity] duration-150 ease-out hover:bg-muted/60 hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:active:scale-100 md:min-h-9"
+                className="mt-1 flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full px-4 text-xs font-medium text-muted-foreground transition-[background-color,color,transform,opacity] duration-150 ease-out hover:bg-primary/[0.05] hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:active:scale-100 md:min-h-9"
               >
                 {isLoadingMore && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
                 Load more
@@ -990,6 +993,7 @@ function ConversationRow({
   item,
   active,
   onSelect,
+  onPrefetch,
   selectionMode,
   selected,
   onToggleSelect,
@@ -997,6 +1001,7 @@ function ConversationRow({
   item: InboxListItem;
   active: boolean;
   onSelect: (id: string) => void;
+  onPrefetch: (id: string) => void;
   selectionMode: boolean;
   selected: boolean;
   onToggleSelect: (id: string) => void;
@@ -1070,7 +1075,7 @@ function ConversationRow({
       <div
         className={cn(
           "flex min-h-[60px] w-full items-start gap-1 rounded-lg px-1 py-2 transition-[background-color] duration-150 ease-out",
-          selected ? "bg-muted" : "hover:bg-muted/50",
+          selected ? "bg-primary/[0.07]" : "hover:bg-primary/[0.04]",
         )}
       >
         <span className="flex size-11 shrink-0 items-start justify-center pt-1.5">
@@ -1100,10 +1105,13 @@ function ConversationRow({
     <button
       type="button"
       onClick={() => onSelect(item.id)}
+      onMouseEnter={() => onPrefetch(item.id)}
+      onFocus={() => onPrefetch(item.id)}
+      onTouchStart={() => onPrefetch(item.id)}
       aria-current={active ? "true" : undefined}
       className={cn(
         "relative flex min-h-[60px] w-full cursor-pointer items-start gap-2.5 rounded-lg px-2.5 py-2 text-left transition-[background-color,transform] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:scale-[0.97] motion-reduce:active:scale-100",
-        active ? "bg-muted" : "hover:bg-muted/50",
+        active ? "bg-primary/[0.07]" : "hover:bg-primary/[0.04]",
       )}
     >
       {active && (

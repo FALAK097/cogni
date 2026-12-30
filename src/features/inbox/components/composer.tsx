@@ -338,7 +338,7 @@ export function Composer({
                     aria-controls={showSavedRepliesPanel ? "composer-saved-replies" : undefined}
                     disabled={!hasSavedReplies}
                     onClick={toggleSavedReplies}
-                    className="inline-flex h-11 w-11 cursor-pointer items-center justify-center gap-1.5 rounded-full text-xs font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted/60 hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:active:scale-100 md:h-8 md:w-auto md:px-2.5"
+                    className="inline-flex h-11 w-11 cursor-pointer items-center justify-center gap-1.5 rounded-full text-xs font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-primary/[0.06] hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:active:scale-100 md:h-8 md:w-auto md:px-2.5"
                   >
                     <BookOpen className="size-4 md:size-3.5" aria-hidden="true" />
                     <span className="hidden md:inline">Saved replies</span>
@@ -359,7 +359,7 @@ export function Composer({
                     aria-label={draftMutation.isPending ? "Drafting reply" : "Draft reply"}
                     aria-busy={draftMutation.isPending}
                     onClick={() => draftMutation.mutate()}
-                    className="inline-flex h-11 w-11 cursor-pointer items-center justify-center gap-1.5 rounded-full text-xs font-medium text-muted-foreground transition-[background-color,color,transform,opacity] duration-150 ease-out hover:bg-muted/60 hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:active:scale-100 md:h-8 md:w-auto md:px-2.5"
+                    className="inline-flex h-11 w-11 cursor-pointer items-center justify-center gap-1.5 rounded-full text-xs font-medium text-muted-foreground transition-[background-color,color,transform,opacity] duration-150 ease-out hover:bg-primary/[0.06] hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:active:scale-100 md:h-8 md:w-auto md:px-2.5"
                   >
                     {draftMutation.isPending ? (
                       <Loader2 className="size-4 animate-spin md:size-3.5" aria-hidden="true" />
@@ -401,7 +401,7 @@ export function Composer({
               <button
                 type="button"
                 onClick={() => setDraft(null)}
-                className="min-h-11 cursor-pointer rounded-full px-3 text-xs font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted/60 hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:active:scale-100 md:min-h-8"
+                className="min-h-11 cursor-pointer rounded-full px-3 text-xs font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-primary/[0.06] hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:active:scale-100 md:min-h-8"
               >
                 Discard
               </button>

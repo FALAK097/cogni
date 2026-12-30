@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 export type TooltipSide = "top" | "right" | "bottom" | "left";
 
 export const INBOX_ICON_BUTTON_CLASS =
-  "relative flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-muted/60 hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-45 motion-reduce:active:scale-100 md:size-9";
+  "relative flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-primary/[0.06] hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-45 motion-reduce:active:scale-100 md:size-9";
 
 export function InboxIconButton({
   label,
@@ -60,10 +60,10 @@ export function Pill({
     <span
       className={cn(
         "inline-flex shrink-0 items-center rounded-md px-2 py-0.5 text-[11px] leading-4 font-medium",
-        tone === "muted" && "bg-muted text-muted-foreground",
+        tone === "muted" && "bg-primary/[0.05] text-muted-foreground",
         tone === "tag" && "bg-tag-bg text-tag-fg",
-        tone === "primary" && "bg-accent text-primary",
-        tone === "accent" && "bg-accent text-foreground",
+        tone === "primary" && "bg-primary/10 text-primary",
+        tone === "accent" && "bg-primary/[0.07] text-foreground",
         tone === "plain" && "text-muted-foreground",
         className,
       )}

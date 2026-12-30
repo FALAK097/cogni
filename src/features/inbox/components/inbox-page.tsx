@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
@@ -24,6 +24,30 @@ import { ConversationThread } from "./conversation-thread";
 import { InboxList } from "./inbox-list";
 import { Inspector } from "./inspector";
 import { ShortcutHelpDialog } from "./shortcut-help-dialog";
+
+const DETAILS_OPEN_STORAGE_KEY = "cogni.inbox.detailsOpen";
+const DETAILS_OPEN_EVENT = "cogni:inbox-details-open";
+
+function subscribeDetailsOpen(callback: () => void) {
+  window.addEventListener("storage", callback);
+  window.addEventListener(DETAILS_OPEN_EVENT, callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener(DETAILS_OPEN_EVENT, callback);
+  };
+}
+
+function getDetailsOpenSnapshot() {
+  try {
+    return window.localStorage.getItem(DETAILS_OPEN_STORAGE_KEY) !== "false";
+  } catch {
+    return true;
+  }
+}
+
+function getDetailsOpenServerSnapshot() {
+  return true;
+}
 
 export function InboxPage({
   selectedId,
@@ -58,8 +82,34 @@ export function InboxPage({
   const [selectionMode, setSelectionMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const detailsOpen = useSyncExternalStore(
+    subscribeDetailsOpen,
+    getDetailsOpenSnapshot,
+    getDetailsOpenServerSnapshot,
+  );
+  const [detailsSheetOpen, setDetailsSheetOpen] = useState(false);
+  const autoSelectedRef = useRef(false);
   const markedReadRef = useRef<string | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+
+  function updateDetailsOpen(next: boolean) {
+    try {
+      window.localStorage.setItem(DETAILS_OPEN_STORAGE_KEY, String(next));
+      window.dispatchEvent(new Event(DETAILS_OPEN_EVENT));
+    } catch {
+      // Ignore storage access failures; the state still applies for this session.
+    }
+  }
+
+  function handleDetailsClick() {
+    const isDesktop =
+      typeof window !== "undefined" && window.matchMedia("(min-width: 1280px)").matches;
+    if (isDesktop) {
+      updateDetailsOpen(!detailsOpen);
+      return;
+    }
+    setDetailsSheetOpen(true);
+  }
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -193,10 +243,19 @@ export function InboxPage({
     },
     enabled: Boolean(selectedId),
     refetchInterval: selectedId ? 5_000 : false,
-    staleTime: 2_000,
+    staleTime: 5_000,
   });
 
   const detail = detailQuery.data ?? null;
+
+  function prefetchConversation(id: string) {
+    if (!id) return;
+    void queryClient.prefetchQuery({
+      queryKey: inboxKeys.detail(id),
+      queryFn: () => getInboxConversation({ data: { conversationId: id } }),
+      staleTime: 5_000,
+    });
+  }
 
   useEffect(() => {
     if (!detail) return;
@@ -225,6 +284,13 @@ export function InboxPage({
   const listLoading = listQuery.isPending;
   const visibleIds = new Set(conversations.map((conversation) => conversation.id));
   const visibleSelectedIds = new Set([...selectedIds].filter((id) => visibleIds.has(id)));
+
+  useEffect(() => {
+    if (selectedId || autoSelectedRef.current || listLoading || conversations.length === 0) return;
+    if (typeof window === "undefined" || !window.matchMedia("(min-width: 768px)").matches) return;
+    autoSelectedRef.current = true;
+    onSelectConversation(conversations[0]!.id);
+  }, [conversations, listLoading, onSelectConversation, selectedId]);
 
   useEffect(() => {
     if (selectedId) return;
@@ -290,7 +356,10 @@ export function InboxPage({
             : Math.max(0, currentIndex - 1);
       }
       const nextConversation = conversations[nextIndex];
-      if (nextConversation) onSelectConversation(nextConversation.id);
+      if (nextConversation) {
+        setDetailsSheetOpen(false);
+        onSelectConversation(nextConversation.id);
+      }
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
@@ -411,7 +480,11 @@ export function InboxPage({
           onSearchChange={handleSearchChange}
           searchInputRef={searchInputRef}
           selectedId={selectedId}
-          onSelect={(id) => onSelectConversation(id)}
+          onSelect={(id) => {
+            setDetailsSheetOpen(false);
+            onSelectConversation(id);
+          }}
+          onPrefetch={prefetchConversation}
           selectionMode={selectionMode}
           onToggleSelectionMode={handleToggleSelectionMode}
           selectedIds={visibleSelectedIds}
@@ -448,7 +521,14 @@ export function InboxPage({
               <ConversationThread
                 key={detail.id}
                 detail={detail}
-                onBack={() => onSelectConversation(null)}
+                onBack={() => {
+                  setDetailsSheetOpen(false);
+                  onSelectConversation(null);
+                }}
+                detailsOpen={detailsOpen}
+                detailsSheetOpen={detailsSheetOpen}
+                onDetailsSheetOpenChange={setDetailsSheetOpen}
+                onDetailsClick={handleDetailsClick}
               />
             ) : detailQuery.isError ? (
               <ThreadMessage
@@ -464,7 +544,10 @@ export function InboxPage({
               <ThreadMessage
                 text="Conversation not found."
                 actionLabel="Back to inbox"
-                onAction={() => onSelectConversation(null)}
+                onAction={() => {
+                  setDetailsSheetOpen(false);
+                  onSelectConversation(null);
+                }}
               />
             )
           ) : (
@@ -472,16 +555,18 @@ export function InboxPage({
           )}
         </section>
 
-        <aside
-          aria-label="Conversation details"
-          className="hidden w-[304px] shrink-0 bg-background xl:flex"
-        >
-          {selectedId && detail ? (
-            <Inspector key={detail.id} detail={detail} />
-          ) : (
-            <div className="h-full w-full bg-background" aria-hidden="true" />
-          )}
-        </aside>
+        {detailsOpen ? (
+          <aside
+            aria-label="Conversation details"
+            className="hidden w-[320px] shrink-0 bg-surface-subtle xl:flex"
+          >
+            {selectedId && detail ? (
+              <Inspector key={detail.id} detail={detail} onClose={() => updateDetailsOpen(false)} />
+            ) : (
+              <div className="h-full w-full bg-surface-subtle" aria-hidden="true" />
+            )}
+          </aside>
+        ) : null}
       </div>
       <ShortcutHelpDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
     </>
