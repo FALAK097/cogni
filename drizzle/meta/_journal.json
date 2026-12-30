@@ -29,6 +29,13 @@
       "when": 1798526833280,
       "tag": "0003_mcp_tokens",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1798613756971,
+      "tag": "0004_billing_and_platform_emails",
+      "breakpoints": true
     }
   ]
 }

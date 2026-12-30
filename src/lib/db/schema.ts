@@ -29,6 +29,7 @@ export const user = sqliteTable(
     email: text().notNull(),
     emailVerified: integer({ mode: "boolean" }).default(false).notNull(),
     image: text(),
+    marketingEmailsOptOut: integer({ mode: "boolean" }).default(false).notNull(),
     createdAt: integer({ mode: "timestamp_ms" }).default(epochMsDefault).notNull(),
     updatedAt: integer({ mode: "timestamp_ms" }).notNull(),
   },
@@ -1635,5 +1636,73 @@ export const mcpToken = sqliteTable(
     uniqueIndex("mcp_token_tokenHash_key").on(table.tokenHash),
     index("mcp_token_workspaceId_revokedAt_idx").on(table.workspaceId, table.revokedAt),
     index("mcp_token_createdByUserId_idx").on(table.createdByUserId),
+  ],
+);
+
+export const workspaceSubscription = sqliteTable(
+  "workspace_subscription",
+  {
+    id: text().primaryKey().notNull(),
+    workspaceId: text()
+      .notNull()
+      .references(() => workspace.id, { onDelete: "cascade", onUpdate: "cascade" }),
+    plan: text().default("NONE").notNull(),
+    status: text().default("INACTIVE").notNull(),
+    interval: text(),
+    dodoCustomerId: text(),
+    dodoSubscriptionId: text(),
+    dodoProductId: text(),
+    currentPeriodStart: timestampString(),
+    currentPeriodEnd: timestampString(),
+    pastDueEndsAt: timestampString(),
+    cancelAtPeriodEnd: integer({ mode: "boolean" }).default(false).notNull(),
+    lastEventAt: timestampString(),
+    checkoutIntentId: text(),
+    checkoutPlan: text(),
+    checkoutInterval: text(),
+    checkoutUrl: text(),
+    checkoutSessionId: text(),
+    checkoutUrlExpiresAt: timestampString(),
+    checkoutCreationStartedAt: timestampString(),
+    checkoutPendingUntil: timestampString(),
+    createdAt: timestampString().default(isoNowDefault).notNull(),
+    updatedAt: timestampString().notNull(),
+  },
+  (table) => [
+    uniqueIndex("workspace_subscription_workspaceId_key").on(table.workspaceId),
+    index("workspace_subscription_dodoSubscriptionId_idx").on(table.dodoSubscriptionId),
+  ],
+);
+
+export const dodoWebhookReceipt = sqliteTable("dodo_webhook_receipt", {
+  webhookId: text().primaryKey().notNull(),
+  eventType: text().notNull(),
+  workspaceId: text(),
+  processedAt: timestampString().default(isoNowDefault).notNull(),
+});
+
+export const emailDeliveryLog = sqliteTable(
+  "email_delivery_log",
+  {
+    id: text().primaryKey().notNull(),
+    dedupeKey: text().notNull(),
+    emailType: text().notNull(),
+    recipientEmail: text().notNull(),
+    userId: text().references(() => user.id, { onDelete: "set null", onUpdate: "cascade" }),
+    workspaceId: text().references(() => workspace.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    widgetId: text().references(() => widget.id, { onDelete: "set null", onUpdate: "cascade" }),
+    status: text().default("SENT").notNull(),
+    providerMessageId: text(),
+    errorMessage: text(),
+    sentAt: timestampString(),
+    createdAt: timestampString().default(isoNowDefault).notNull(),
+  },
+  (table) => [
+    uniqueIndex("email_delivery_log_dedupeKey_key").on(table.dedupeKey),
+    index("email_delivery_log_userId_emailType_idx").on(table.userId, table.emailType),
+    index("email_delivery_log_workspaceId_emailType_idx").on(table.workspaceId, table.emailType),
   ],
 );

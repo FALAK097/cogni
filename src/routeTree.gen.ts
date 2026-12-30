@@ -14,6 +14,7 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as LeadsRouteImport } from './routes/leads'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
+import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AppAgentRouteImport } from './routes/_app/agent'
@@ -45,6 +46,7 @@ import { Route as FeaturesSharedInboxRouteImport } from './routes/features.share
 import { Route as GuidesIndexRouteImport } from './routes/guides.index'
 import { Route as GuidesAiChatbotForLocalBusinessRouteImport } from './routes/guides.ai-chatbot-for-local-business'
 import { Route as GuidesAiCustomerSupportForLocalBusinessesRouteImport } from './routes/guides.ai-customer-support-for-local-businesses'
+import { Route as GuidesSelfHostingCogniRouteImport } from './routes/guides.self-hosting-cogni'
 import { Route as InviteTokenRouteImport } from './routes/invite.$token'
 import { Route as UseCasesIndexRouteImport } from './routes/use-cases.index'
 import { Route as UseCasesElectricalRouteImport } from './routes/use-cases.electrical'
@@ -52,8 +54,11 @@ import { Route as UseCasesHvacRouteImport } from './routes/use-cases.hvac'
 import { Route as UseCasesPlumbingRouteImport } from './routes/use-cases.plumbing'
 import { Route as UseCasesRoofingRouteImport } from './routes/use-cases.roofing'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiBillingReturnRouteImport } from './routes/api/billing/return'
+import { Route as ApiEmailUnsubscribeRouteImport } from './routes/api/email/unsubscribe'
 import { Route as ApiFilesSplatRouteImport } from './routes/api/files/$'
 import { Route as ApiIntegrationsCallbackRouteImport } from './routes/api/integrations/callback'
+import { Route as ApiWebhooksDodoRouteImport } from './routes/api/webhooks/dodo'
 import { Route as ApiWidgetPublicKeyChatRouteImport } from './routes/api/widget.$publicKey.chat'
 import { Route as ApiWidgetPublicKeyConfigRouteImport } from './routes/api/widget.$publicKey.config'
 import { Route as ApiWidgetPublicKeyCsatRouteImport } from './routes/api/widget.$publicKey.csat'
@@ -84,6 +89,11 @@ const OnboardingRoute = OnboardingRouteImport.update({
 const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
   id: '/privacy-policy',
   path: '/privacy-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RefundPolicyRoute = RefundPolicyRouteImport.update({
+  id: '/refund-policy',
+  path: '/refund-policy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SignInRoute = SignInRouteImport.update({
@@ -244,6 +254,11 @@ const GuidesAiCustomerSupportForLocalBusinessesRoute =
     path: '/guides/ai-customer-support-for-local-businesses',
     getParentRoute: () => rootRouteImport,
   } as any)
+const GuidesSelfHostingCogniRoute = GuidesSelfHostingCogniRouteImport.update({
+  id: '/guides/self-hosting-cogni',
+  path: '/guides/self-hosting-cogni',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const InviteTokenRoute = InviteTokenRouteImport.update({
   id: '/invite/$token',
   path: '/invite/$token',
@@ -279,6 +294,16 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiBillingReturnRoute = ApiBillingReturnRouteImport.update({
+  id: '/api/billing/return',
+  path: '/api/billing/return',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiEmailUnsubscribeRoute = ApiEmailUnsubscribeRouteImport.update({
+  id: '/api/email/unsubscribe',
+  path: '/api/email/unsubscribe',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiFilesSplatRoute = ApiFilesSplatRouteImport.update({
   id: '/api/files/$',
   path: '/api/files/$',
@@ -287,6 +312,11 @@ const ApiFilesSplatRoute = ApiFilesSplatRouteImport.update({
 const ApiIntegrationsCallbackRoute = ApiIntegrationsCallbackRouteImport.update({
   id: '/api/integrations/callback',
   path: '/api/integrations/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiWebhooksDodoRoute = ApiWebhooksDodoRouteImport.update({
+  id: '/api/webhooks/dodo',
+  path: '/api/webhooks/dodo',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiWidgetPublicKeyChatRoute = ApiWidgetPublicKeyChatRouteImport.update({
@@ -335,6 +365,7 @@ export interface FileRoutesByFullPath {
   '/leads': typeof LeadsRoute
   '/onboarding': typeof OnboardingRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
+  '/refund-policy': typeof RefundPolicyRoute
   '/sign-in': typeof SignInRoute
   '/terms': typeof TermsRoute
   '/agent': typeof AppAgentRoute
@@ -363,6 +394,7 @@ export interface FileRoutesByFullPath {
   '/features/shared-inbox': typeof FeaturesSharedInboxRoute
   '/guides/ai-chatbot-for-local-business': typeof GuidesAiChatbotForLocalBusinessRoute
   '/guides/ai-customer-support-for-local-businesses': typeof GuidesAiCustomerSupportForLocalBusinessesRoute
+  '/guides/self-hosting-cogni': typeof GuidesSelfHostingCogniRoute
   '/invite/$token': typeof InviteTokenRoute
   '/use-cases/electrical': typeof UseCasesElectricalRoute
   '/use-cases/hvac': typeof UseCasesHvacRoute
@@ -373,8 +405,11 @@ export interface FileRoutesByFullPath {
   '/guides/': typeof GuidesIndexRoute
   '/use-cases/': typeof UseCasesIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/billing/return': typeof ApiBillingReturnRoute
+  '/api/email/unsubscribe': typeof ApiEmailUnsubscribeRoute
   '/api/files/$': typeof ApiFilesSplatRoute
   '/api/integrations/callback': typeof ApiIntegrationsCallbackRoute
+  '/api/webhooks/dodo': typeof ApiWebhooksDodoRoute
   '/api/widget/$publicKey/chat': typeof ApiWidgetPublicKeyChatRoute
   '/api/widget/$publicKey/config': typeof ApiWidgetPublicKeyConfigRoute
   '/api/widget/$publicKey/csat': typeof ApiWidgetPublicKeyCsatRoute
@@ -388,6 +423,7 @@ export interface FileRoutesByTo {
   '/leads': typeof LeadsRoute
   '/onboarding': typeof OnboardingRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
+  '/refund-policy': typeof RefundPolicyRoute
   '/sign-in': typeof SignInRoute
   '/terms': typeof TermsRoute
   '/agent': typeof AppAgentRoute
@@ -416,6 +452,7 @@ export interface FileRoutesByTo {
   '/features/shared-inbox': typeof FeaturesSharedInboxRoute
   '/guides/ai-chatbot-for-local-business': typeof GuidesAiChatbotForLocalBusinessRoute
   '/guides/ai-customer-support-for-local-businesses': typeof GuidesAiCustomerSupportForLocalBusinessesRoute
+  '/guides/self-hosting-cogni': typeof GuidesSelfHostingCogniRoute
   '/invite/$token': typeof InviteTokenRoute
   '/use-cases/electrical': typeof UseCasesElectricalRoute
   '/use-cases/hvac': typeof UseCasesHvacRoute
@@ -426,8 +463,11 @@ export interface FileRoutesByTo {
   '/guides': typeof GuidesIndexRoute
   '/use-cases': typeof UseCasesIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/billing/return': typeof ApiBillingReturnRoute
+  '/api/email/unsubscribe': typeof ApiEmailUnsubscribeRoute
   '/api/files/$': typeof ApiFilesSplatRoute
   '/api/integrations/callback': typeof ApiIntegrationsCallbackRoute
+  '/api/webhooks/dodo': typeof ApiWebhooksDodoRoute
   '/api/widget/$publicKey/chat': typeof ApiWidgetPublicKeyChatRoute
   '/api/widget/$publicKey/config': typeof ApiWidgetPublicKeyConfigRoute
   '/api/widget/$publicKey/csat': typeof ApiWidgetPublicKeyCsatRoute
@@ -443,6 +483,7 @@ export interface FileRoutesById {
   '/leads': typeof LeadsRoute
   '/onboarding': typeof OnboardingRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
+  '/refund-policy': typeof RefundPolicyRoute
   '/sign-in': typeof SignInRoute
   '/terms': typeof TermsRoute
   '/_app/agent': typeof AppAgentRoute
@@ -471,6 +512,7 @@ export interface FileRoutesById {
   '/features/shared-inbox': typeof FeaturesSharedInboxRoute
   '/guides/ai-chatbot-for-local-business': typeof GuidesAiChatbotForLocalBusinessRoute
   '/guides/ai-customer-support-for-local-businesses': typeof GuidesAiCustomerSupportForLocalBusinessesRoute
+  '/guides/self-hosting-cogni': typeof GuidesSelfHostingCogniRoute
   '/invite/$token': typeof InviteTokenRoute
   '/use-cases/electrical': typeof UseCasesElectricalRoute
   '/use-cases/hvac': typeof UseCasesHvacRoute
@@ -481,8 +523,11 @@ export interface FileRoutesById {
   '/guides/': typeof GuidesIndexRoute
   '/use-cases/': typeof UseCasesIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/billing/return': typeof ApiBillingReturnRoute
+  '/api/email/unsubscribe': typeof ApiEmailUnsubscribeRoute
   '/api/files/$': typeof ApiFilesSplatRoute
   '/api/integrations/callback': typeof ApiIntegrationsCallbackRoute
+  '/api/webhooks/dodo': typeof ApiWebhooksDodoRoute
   '/api/widget/$publicKey/chat': typeof ApiWidgetPublicKeyChatRoute
   '/api/widget/$publicKey/config': typeof ApiWidgetPublicKeyConfigRoute
   '/api/widget/$publicKey/csat': typeof ApiWidgetPublicKeyCsatRoute
@@ -498,6 +543,7 @@ export interface FileRouteTypes {
     | '/leads'
     | '/onboarding'
     | '/privacy-policy'
+    | '/refund-policy'
     | '/sign-in'
     | '/terms'
     | '/agent'
@@ -526,6 +572,7 @@ export interface FileRouteTypes {
     | '/features/shared-inbox'
     | '/guides/ai-chatbot-for-local-business'
     | '/guides/ai-customer-support-for-local-businesses'
+    | '/guides/self-hosting-cogni'
     | '/invite/$token'
     | '/use-cases/electrical'
     | '/use-cases/hvac'
@@ -536,8 +583,11 @@ export interface FileRouteTypes {
     | '/guides/'
     | '/use-cases/'
     | '/api/auth/$'
+    | '/api/billing/return'
+    | '/api/email/unsubscribe'
     | '/api/files/$'
     | '/api/integrations/callback'
+    | '/api/webhooks/dodo'
     | '/api/widget/$publicKey/chat'
     | '/api/widget/$publicKey/config'
     | '/api/widget/$publicKey/csat'
@@ -551,6 +601,7 @@ export interface FileRouteTypes {
     | '/leads'
     | '/onboarding'
     | '/privacy-policy'
+    | '/refund-policy'
     | '/sign-in'
     | '/terms'
     | '/agent'
@@ -579,6 +630,7 @@ export interface FileRouteTypes {
     | '/features/shared-inbox'
     | '/guides/ai-chatbot-for-local-business'
     | '/guides/ai-customer-support-for-local-businesses'
+    | '/guides/self-hosting-cogni'
     | '/invite/$token'
     | '/use-cases/electrical'
     | '/use-cases/hvac'
@@ -589,8 +641,11 @@ export interface FileRouteTypes {
     | '/guides'
     | '/use-cases'
     | '/api/auth/$'
+    | '/api/billing/return'
+    | '/api/email/unsubscribe'
     | '/api/files/$'
     | '/api/integrations/callback'
+    | '/api/webhooks/dodo'
     | '/api/widget/$publicKey/chat'
     | '/api/widget/$publicKey/config'
     | '/api/widget/$publicKey/csat'
@@ -605,6 +660,7 @@ export interface FileRouteTypes {
     | '/leads'
     | '/onboarding'
     | '/privacy-policy'
+    | '/refund-policy'
     | '/sign-in'
     | '/terms'
     | '/_app/agent'
@@ -633,6 +689,7 @@ export interface FileRouteTypes {
     | '/features/shared-inbox'
     | '/guides/ai-chatbot-for-local-business'
     | '/guides/ai-customer-support-for-local-businesses'
+    | '/guides/self-hosting-cogni'
     | '/invite/$token'
     | '/use-cases/electrical'
     | '/use-cases/hvac'
@@ -643,8 +700,11 @@ export interface FileRouteTypes {
     | '/guides/'
     | '/use-cases/'
     | '/api/auth/$'
+    | '/api/billing/return'
+    | '/api/email/unsubscribe'
     | '/api/files/$'
     | '/api/integrations/callback'
+    | '/api/webhooks/dodo'
     | '/api/widget/$publicKey/chat'
     | '/api/widget/$publicKey/config'
     | '/api/widget/$publicKey/csat'
@@ -660,6 +720,7 @@ export interface RootRouteChildren {
   LeadsRoute: typeof LeadsRoute
   OnboardingRoute: typeof OnboardingRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
+  RefundPolicyRoute: typeof RefundPolicyRoute
   SignInRoute: typeof SignInRoute
   TermsRoute: typeof TermsRoute
   ApiMcpRoute: typeof ApiMcpRoute
@@ -681,6 +742,7 @@ export interface RootRouteChildren {
   FeaturesSharedInboxRoute: typeof FeaturesSharedInboxRoute
   GuidesAiChatbotForLocalBusinessRoute: typeof GuidesAiChatbotForLocalBusinessRoute
   GuidesAiCustomerSupportForLocalBusinessesRoute: typeof GuidesAiCustomerSupportForLocalBusinessesRoute
+  GuidesSelfHostingCogniRoute: typeof GuidesSelfHostingCogniRoute
   InviteTokenRoute: typeof InviteTokenRoute
   UseCasesElectricalRoute: typeof UseCasesElectricalRoute
   UseCasesHvacRoute: typeof UseCasesHvacRoute
@@ -691,8 +753,11 @@ export interface RootRouteChildren {
   GuidesIndexRoute: typeof GuidesIndexRoute
   UseCasesIndexRoute: typeof UseCasesIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiBillingReturnRoute: typeof ApiBillingReturnRoute
+  ApiEmailUnsubscribeRoute: typeof ApiEmailUnsubscribeRoute
   ApiFilesSplatRoute: typeof ApiFilesSplatRoute
   ApiIntegrationsCallbackRoute: typeof ApiIntegrationsCallbackRoute
+  ApiWebhooksDodoRoute: typeof ApiWebhooksDodoRoute
   ApiWidgetPublicKeyChatRoute: typeof ApiWidgetPublicKeyChatRoute
   ApiWidgetPublicKeyConfigRoute: typeof ApiWidgetPublicKeyConfigRoute
   ApiWidgetPublicKeyCsatRoute: typeof ApiWidgetPublicKeyCsatRoute
@@ -737,6 +802,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy-policy'
       fullPath: '/privacy-policy'
       preLoaderRoute: typeof PrivacyPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/refund-policy': {
+      id: '/refund-policy'
+      path: '/refund-policy'
+      fullPath: '/refund-policy'
+      preLoaderRoute: typeof RefundPolicyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sign-in': {
@@ -956,6 +1028,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GuidesAiCustomerSupportForLocalBusinessesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/guides/self-hosting-cogni': {
+      id: '/guides/self-hosting-cogni'
+      path: '/guides/self-hosting-cogni'
+      fullPath: '/guides/self-hosting-cogni'
+      preLoaderRoute: typeof GuidesSelfHostingCogniRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/invite/$token': {
       id: '/invite/$token'
       path: '/invite/$token'
@@ -1005,6 +1084,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/billing/return': {
+      id: '/api/billing/return'
+      path: '/api/billing/return'
+      fullPath: '/api/billing/return'
+      preLoaderRoute: typeof ApiBillingReturnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/email/unsubscribe': {
+      id: '/api/email/unsubscribe'
+      path: '/api/email/unsubscribe'
+      fullPath: '/api/email/unsubscribe'
+      preLoaderRoute: typeof ApiEmailUnsubscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/files/$': {
       id: '/api/files/$'
       path: '/api/files/$'
@@ -1017,6 +1110,13 @@ declare module '@tanstack/react-router' {
       path: '/api/integrations/callback'
       fullPath: '/api/integrations/callback'
       preLoaderRoute: typeof ApiIntegrationsCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/webhooks/dodo': {
+      id: '/api/webhooks/dodo'
+      path: '/api/webhooks/dodo'
+      fullPath: '/api/webhooks/dodo'
+      preLoaderRoute: typeof ApiWebhooksDodoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/widget/$publicKey/chat': {
@@ -1099,6 +1199,7 @@ const rootRouteChildren: RootRouteChildren = {
   LeadsRoute: LeadsRoute,
   OnboardingRoute: OnboardingRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
+  RefundPolicyRoute: RefundPolicyRoute,
   SignInRoute: SignInRoute,
   TermsRoute: TermsRoute,
   ApiMcpRoute: ApiMcpRoute,
@@ -1121,6 +1222,7 @@ const rootRouteChildren: RootRouteChildren = {
   GuidesAiChatbotForLocalBusinessRoute: GuidesAiChatbotForLocalBusinessRoute,
   GuidesAiCustomerSupportForLocalBusinessesRoute:
     GuidesAiCustomerSupportForLocalBusinessesRoute,
+  GuidesSelfHostingCogniRoute: GuidesSelfHostingCogniRoute,
   InviteTokenRoute: InviteTokenRoute,
   UseCasesElectricalRoute: UseCasesElectricalRoute,
   UseCasesHvacRoute: UseCasesHvacRoute,
@@ -1131,8 +1233,11 @@ const rootRouteChildren: RootRouteChildren = {
   GuidesIndexRoute: GuidesIndexRoute,
   UseCasesIndexRoute: UseCasesIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiBillingReturnRoute: ApiBillingReturnRoute,
+  ApiEmailUnsubscribeRoute: ApiEmailUnsubscribeRoute,
   ApiFilesSplatRoute: ApiFilesSplatRoute,
   ApiIntegrationsCallbackRoute: ApiIntegrationsCallbackRoute,
+  ApiWebhooksDodoRoute: ApiWebhooksDodoRoute,
   ApiWidgetPublicKeyChatRoute: ApiWidgetPublicKeyChatRoute,
   ApiWidgetPublicKeyConfigRoute: ApiWidgetPublicKeyConfigRoute,
   ApiWidgetPublicKeyCsatRoute: ApiWidgetPublicKeyCsatRoute,

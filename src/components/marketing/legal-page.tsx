@@ -12,7 +12,7 @@ export function LegalPage({
 }: {
   title: string;
   effectiveDate: string;
-  sibling: { to: "/privacy-policy" | "/terms"; label: string };
+  sibling: { to: "/privacy-policy" | "/terms" | "/refund-policy"; label: string };
   children: ReactNode;
 }) {
   return (
@@ -46,7 +46,7 @@ export function LegalPage({
         </main>
 
         <footer className="mt-14 flex flex-col gap-2 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-end">
-          <nav aria-label="Legal" className="flex items-center gap-5">
+          <nav aria-label="Legal" className="flex flex-wrap items-center gap-5">
             <Link
               to="/"
               className="inline-flex min-h-11 items-center transition-colors duration-150 ease-out hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -64,6 +64,12 @@ export function LegalPage({
               className="inline-flex min-h-11 items-center transition-colors duration-150 ease-out hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               Terms
+            </Link>
+            <Link
+              to="/refund-policy"
+              className="inline-flex min-h-11 items-center transition-colors duration-150 ease-out hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              Refund Policy
             </Link>
           </nav>
         </footer>

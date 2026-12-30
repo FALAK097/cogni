@@ -11,6 +11,8 @@ import { requireDashboardContext } from "@/lib/auth/dashboard-context";
 import { emitDomainEvent } from "@/lib/events/domain-events";
 import { canManageWorkspace } from "@/lib/auth/permissions";
 import { TRADE_VERTICALS, type TradeVertical } from "@/lib/brand";
+import { buildAppUrl } from "@/lib/email/layout";
+import { sendWorkspaceInviteEmail } from "@/lib/email/lifecycle";
 import {
   user,
   workspace as workspaceTable,
@@ -389,14 +391,27 @@ export const inviteMember = createServerFn({ method: "POST" })
     });
     if (!invite) throw new Error("Could not create invite.");
 
+    const invitePath = `/invite/${invite.token}`;
+    const emailSent = await sendWorkspaceInviteEmail(db, {
+      inviteId: invite.id,
+      workspaceId: workspace.id,
+      workspaceName: workspace.name,
+      inviterName: ctx.session.user.name,
+      email,
+      role: invite.role,
+      inviteUrl: buildAppUrl(invitePath),
+      expiresAt: invite.expiresAt,
+    }).catch(() => false);
+
     return {
       invite: {
         id: invite.id,
         email: invite.email,
         role: invite.role,
         expiresAt: invite.expiresAt,
-        invitePath: `/invite/${invite.token}`,
+        invitePath,
       },
+      emailSent,
     };
   });
 

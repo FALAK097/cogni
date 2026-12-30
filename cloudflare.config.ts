@@ -61,7 +61,10 @@ export default defineConfig(({ mode }) => {
         APP_ROOT_DOMAIN: bindings.text("cogni.morrowoodstudio.dev"),
         ADMIN_ALLOWLIST_EMAILS: bindings.text("galafalak09@gmail.com"),
         ALLOW_INVITED_CLIENT_LOGIN: bindings.text(isDev ? "true" : "false"),
+        SELF_HOSTED: bindings.text("false"),
         AUTH_EMAIL_FROM: bindings.text("Cogni <no-reply@cogni.morrowoodstudio.dev>"),
+        PLATFORM_EMAIL_REPLY_TO: bindings.text("hello@morrowoodstudio.dev"),
+        DODO_PAYMENTS_ENVIRONMENT: bindings.text(isDev ? "test_mode" : "live_mode"),
         OPENROUTER_FREE_MODEL: bindings.text("openrouter/free"),
         CLOUDFLARE_ACCOUNT_ID: bindings.text("598a393819cd44e21ef2145dabea9a2f"),
         R2_BUCKET_NAME: bindings.text(isDev ? "widget-development" : "widget-prod-uploads"),
@@ -80,6 +83,8 @@ export default defineConfig(({ mode }) => {
         RESEND_FROM_EMAIL: bindings.secret(),
         RESEND_WEBHOOK_SECRET: bindings.secret(),
         INGESTION_SHARED_SECRET: bindings.secret(),
+        // Optional Dodo Payments secrets (DODO_PAYMENTS_API_KEY, DODO_PAYMENTS_WEBHOOK_KEY,
+        // and DODO_*_PRODUCT_ID) are read from Worker secrets when configured.
       },
       triggers: isDev
         ? []
@@ -91,7 +96,7 @@ export default defineConfig(({ mode }) => {
               retryDelay: 30,
               deadLetterQueue: "cogni-ingestion-dlq",
             }),
-            triggers.scheduled({ schedule: "0 3 * * *" }),
+            triggers.scheduled({ schedule: "0 */6 * * *" }),
           ],
     },
   };

@@ -47,6 +47,7 @@ import { requireDashboardContext } from "@/lib/auth/dashboard-context";
 import { env } from "@/lib/env/server";
 import { getDb } from "@/lib/db/client";
 import { emitDomainEvent } from "@/lib/events/domain-events";
+import { sendEscalationAlertEmails, sendFirstConversationEmails } from "@/lib/email/lifecycle";
 import { logError, logInfo } from "@/lib/logging/logger";
 import { notifyWorkspaceMembers } from "@/lib/notifications/create-notification";
 import { checkRateLimits, getTrustedClientIp } from "@/lib/rate-limit/shared";
@@ -675,6 +676,7 @@ export const Route = createFileRoute("/api/widget/$publicKey/chat")({
           event: "MESSAGE_RECEIVED",
         });
         if (isFirstMessage) {
+          void sendFirstConversationEmails(db, widget.workspaceId, conversationId).catch(() => {});
           automation = mergeAutomationOutcome(
             automation,
             await runAutomationEvent({
@@ -720,6 +722,12 @@ export const Route = createFileRoute("/api/widget/$publicKey/chat")({
             title: "Conversation escalated",
             body: body.message.slice(0, 120),
           });
+          void sendEscalationAlertEmails(
+            db,
+            widget.workspaceId,
+            conversationId,
+            body.message,
+          ).catch(() => {});
           await emitDomainEvent({
             db,
             workspaceId: widget.workspaceId,

@@ -1,6 +1,6 @@
 # Cogni
 
-> Cogni is an AI support desk for local businesses. It turns a website into Spark, a website-trained AI support assistant, with a shared inbox, knowledge base, chat widget, lead capture and booking prompts in one workspace.
+> Cogni is an open-source (MIT) AI support desk for local businesses. It turns a website into Spark, a website-trained AI support assistant, with a shared inbox, knowledge base, chat widget, lead capture and booking prompts in one workspace.
 
 ## What Cogni does
 
@@ -18,7 +18,8 @@ Local service businesses such as plumbing, HVAC, roofing and electrical companie
 
 ## Key pages
 
-- [Home](https://cogni.morrowoodstudio.dev/): product overview and FAQ
+- [Home](https://cogni.morrowoodstudio.dev/): product overview, pricing and FAQ
+- [Self-hosting guide](https://cogni.morrowoodstudio.dev/guides/self-hosting-cogni): deploy MIT open-source Cogni on Cloudflare Workers for free
 - [Features](https://cogni.morrowoodstudio.dev/features): all product features
 - [AI customer support](https://cogni.morrowoodstudio.dev/features/ai-customer-support): website-trained AI support assistant
 - [AI chat widget](https://cogni.morrowoodstudio.dev/features/ai-chat-widget): website chat widget and lead capture
@@ -28,7 +29,7 @@ Local service businesses such as plumbing, HVAC, roofing and electrical companie
 - [Integrations](https://cogni.morrowoodstudio.dev/features/integrations): Composio apps, tool policies and webhooks
 - [Use cases](https://cogni.morrowoodstudio.dev/use-cases): plumbing, HVAC, roofing and electrical examples
 - [Compare Cogni](https://cogni.morrowoodstudio.dev/compare): comparisons with support platforms
-- [Guides](https://cogni.morrowoodstudio.dev/guides): buying and launch guides for local businesses
+- [Guides](https://cogni.morrowoodstudio.dev/guides): buying, launch and self-hosting guides
 
 ## Comparisons
 
@@ -44,19 +45,22 @@ Local service businesses such as plumbing, HVAC, roofing and electrical companie
 
 ## Guides
 
+- [How to self-host Cogni on Cloudflare Workers](https://cogni.morrowoodstudio.dev/guides/self-hosting-cogni)
 - [AI chatbot for local businesses: 2026 buyer's guide](https://cogni.morrowoodstudio.dev/guides/ai-chatbot-for-local-business)
 - [AI customer support for local businesses: complete guide](https://cogni.morrowoodstudio.dev/guides/ai-customer-support-for-local-businesses)
 
-## Pricing and access
+## Pricing and licensing
 
-- [Pricing](https://cogni.morrowoodstudio.dev/pricing.md): Cogni is invite-only; contact hello@morrowoodstudio.dev for access.
-- No public self-serve sign-up or billing.
+- [Pricing](https://cogni.morrowoodstudio.dev/pricing.md): Starter ($29/mo or $24/mo yearly), Growth ($79/mo or $65/mo yearly), Enterprise (custom), no free hosted tier, billed via Dodo Payments with a 7-day refund policy.
+- [Refund Policy](https://cogni.morrowoodstudio.dev/refund-policy): 7-day money-back guarantee on all paid cloud charges.
+- Open source under the MIT License — self-host for free on Cloudflare Workers with `SELF_HOSTED=true`.
 
 ## Company and contact
 
 - Email: hello@morrowoodstudio.dev
 - Built by [Morrowood Studio](https://morrowoodstudio.dev/)
 - GitHub: https://github.com/FALAK097/cogni
-- License: MIT (Copyright 2026 Pinloom)
+- License: MIT (Copyright 2026 Cogni / Morrowood Studio)
 - Privacy: https://cogni.morrowoodstudio.dev/privacy-policy
 - Terms: https://cogni.morrowoodstudio.dev/terms
+- Refunds: https://cogni.morrowoodstudio.dev/refund-policy

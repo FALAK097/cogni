@@ -11,77 +11,17 @@ import {
   webPageSchema,
 } from "@/components/marketing/seo-schema";
 import { ClosingCta, LandingFooter } from "@/components/marketing/landing/landing-page";
+import { MarketingHeader } from "@/components/marketing/marketing-header";
 import { SignalDither } from "@/components/marketing/visuals/signal-dither";
 import {
   COMPARISON_COMPETITORS,
   COMPARISON_LAST_UPDATED,
   type ComparisonCompetitor,
 } from "@/components/marketing/comparison-data";
-import { BRAND } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
 export function ComparisonHeader() {
-  return (
-    <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-sm">
-      <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <Link
-          to="/"
-          aria-label={`${BRAND.name} home`}
-          className="inline-flex min-h-11 items-center gap-2.5 rounded-lg pr-2 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
-        >
-          <CogniMascot size={44} mood="idle" />
-          <span className="text-xl font-semibold tracking-tight">{BRAND.name}</span>
-        </Link>
-        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
-          <Link
-            to="/"
-            className="inline-flex min-h-10 items-center rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors duration-150 ease-out hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
-          >
-            Home
-          </Link>
-          <Link
-            to="/features"
-            className="inline-flex min-h-10 items-center rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors duration-150 ease-out hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
-          >
-            Features
-          </Link>
-          <Link
-            to="/use-cases"
-            className="inline-flex min-h-10 items-center rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors duration-150 ease-out hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
-          >
-            Use cases
-          </Link>
-          <Link
-            to="/guides"
-            className="inline-flex min-h-10 items-center rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors duration-150 ease-out hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
-          >
-            Guides
-          </Link>
-          <Link
-            to="/compare"
-            className="inline-flex min-h-10 items-center rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors duration-150 ease-out hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
-          >
-            Compare
-          </Link>
-        </nav>
-        <div className="flex items-center gap-2">
-          <Link
-            to="/sign-in"
-            className="hidden min-h-10 items-center rounded-lg px-3.5 text-sm font-medium text-foreground transition-colors duration-150 ease-out hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 sm:inline-flex"
-          >
-            Sign in
-          </Link>
-          <Link
-            to="/sign-in"
-            className="group inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-primary-hover active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
-          >
-            Get started
-            <ArrowRight className="size-3.5 transition-transform duration-150 ease-out group-hover:translate-x-0.5" />
-          </Link>
-        </div>
-      </div>
-    </header>
-  );
+  return <MarketingHeader variant="subpage" />;
 }
 
 function ComparisonHeading({
@@ -407,7 +347,7 @@ const COMPARE_FAQS = [
   {
     question: "How is Cogni different from open-source helpdesks like Chatwoot?",
     answer:
-      "Chatwoot is a strong fit when you want to self-host or customize an open-source omnichannel helpdesk. Cogni is a managed AI support desk that turns your website into Spark, with a shared inbox and knowledge base included.",
+      "Both Cogni and Chatwoot are open source and self-hostable. Chatwoot runs a Rails/Postgres/Redis stack suited for broad omnichannel routing, while Cogni is MIT-licensed and runs serverlessly on Cloudflare Workers with Spark AI, RAG knowledge retrieval, and a shared inbox built in.",
   },
   {
     question: "Can I compare Cogni with Intercom, Zendesk or Tidio?",

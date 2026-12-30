@@ -2,25 +2,73 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 
-import { Code, MessageSquare, User, UserCog, Users, Zap, type Hugeicon } from "@/components/icons";
+import {
+  Code,
+  CreditCard,
+  MessageSquare,
+  User,
+  UserCog,
+  Users,
+  Zap,
+  type Hugeicon,
+} from "@/components/icons";
 import { AutomationSettingsSection } from "@/features/automations/components/automation-settings-section";
 import { MacroSettingsSection } from "@/features/inbox/components/macro-settings-section";
 import { McpSettingsSection } from "@/features/mcp/components/mcp-settings-section";
 import { AccountSection } from "@/features/settings/components/account-section";
+import { BillingSection } from "@/features/settings/components/billing-section";
 import { TeamSection } from "@/features/settings/components/team-section";
 import { WorkspaceProfileSection } from "@/features/settings/components/workspace-profile-section";
 import { getWorkspaceSettings } from "@/features/settings/server-fn";
 import { cn } from "@/lib/utils";
 
+type SettingsSectionId =
+  | "profile"
+  | "billing"
+  | "members"
+  | "macros"
+  | "automations"
+  | "mcp"
+  | "account";
+
+type SettingsSearch = {
+  tab?: SettingsSectionId;
+  plan?: string;
+  interval?: string;
+};
+
+const VALID_TABS = new Set<SettingsSectionId>([
+  "profile",
+  "billing",
+  "members",
+  "macros",
+  "automations",
+  "mcp",
+  "account",
+]);
+
 export const Route = createFileRoute("/_app/settings")({
+  validateSearch: (search: Record<string, unknown>): SettingsSearch => {
+    const rawTab = typeof search.tab === "string" ? search.tab : undefined;
+    const tab =
+      rawTab && VALID_TABS.has(rawTab as SettingsSectionId)
+        ? (rawTab as SettingsSectionId)
+        : undefined;
+    const plan = typeof search.plan === "string" ? search.plan : undefined;
+    const interval = typeof search.interval === "string" ? search.interval : undefined;
+    return {
+      ...(tab ? { tab } : {}),
+      ...(plan ? { plan } : {}),
+      ...(interval ? { interval } : {}),
+    };
+  },
   loader: async () => getWorkspaceSettings(),
   component: SettingsPage,
 });
 
-type SettingsSectionId = "profile" | "members" | "macros" | "automations" | "mcp" | "account";
-
 const SECTIONS: { id: SettingsSectionId; label: string; icon: Hugeicon }[] = [
   { id: "profile", label: "Profile & workspace", icon: UserCog },
+  { id: "billing", label: "Billing", icon: CreditCard },
   { id: "members", label: "Members", icon: Users },
   { id: "macros", label: "Macros", icon: MessageSquare },
   { id: "automations", label: "Automations", icon: Zap },
@@ -30,7 +78,8 @@ const SECTIONS: { id: SettingsSectionId; label: string; icon: Hugeicon }[] = [
 
 function SettingsPage() {
   const initialData = Route.useLoaderData();
-  const [active, setActive] = useState<SettingsSectionId>("profile");
+  const search = Route.useSearch();
+  const [active, setActive] = useState<SettingsSectionId>(search.tab ?? "profile");
   const { data } = useQuery({
     queryKey: ["settings", "workspace"],
     queryFn: () => getWorkspaceSettings(),
@@ -76,6 +125,9 @@ function SettingsPage() {
               profile={data.workspace}
               canManage={data.canManage}
             />
+          )}
+          {active === "billing" && (
+            <BillingSection initialPlan={search.plan} initialInterval={search.interval} />
           )}
           {active === "members" && <TeamSection data={data} />}
           {active === "macros" && <MacroSettingsSection />}

@@ -233,6 +233,12 @@ export function AccountSection({
           >
             Terms of service
           </Link>
+          <Link
+            to="/refund-policy"
+            className="inline-flex min-h-11 items-center rounded-md text-sm text-muted-foreground transition-[color] duration-150 ease-out hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          >
+            Refund policy
+          </Link>
         </div>
       </div>
     </section>

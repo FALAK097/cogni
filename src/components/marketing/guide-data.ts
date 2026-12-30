@@ -1,7 +1,13 @@
+export type GuideCodeBlock = {
+  label?: string;
+  code: string;
+};
+
 export type GuideSection = {
   heading: string;
   paragraphs: string[];
   bullets?: string[];
+  codeBlock?: GuideCodeBlock;
 };
 
 export type GuidePageData = {
@@ -14,7 +20,7 @@ export type GuidePageData = {
   directAnswer: string;
   readMinutes: number;
   sections: GuideSection[];
-  steps?: { title: string; body: string }[];
+  steps?: { title: string; body: string; code?: string }[];
   comparisonRows?: { label: string; cells: string[] }[];
   faqs: { question: string; answer: string }[];
   relatedLinks: { href: string; label: string; body: string }[];
@@ -106,7 +112,7 @@ export const GUIDE_PAGES: GuidePageData[] = [
       {
         question: "How much does an AI chatbot for a local business cost?",
         answer:
-          "Pricing varies by vendor and billing model. Some tools charge per seat, some per AI conversation or resolution, and some per message credit. Compare the total cost for your expected monthly conversations and ask how AI usage is metered before choosing.",
+          "Pricing varies by vendor and billing model. Some tools charge per seat, some per AI conversation or resolution, and some per message credit. Cogni offers managed plans starting at $29/mo ($24/mo billed yearly) with a 7-day refund policy, or you can self-host the MIT open-source codebase for free on Cloudflare Workers.",
       },
       {
         question: "How long does it take to set up a website AI chatbot?",
@@ -249,6 +255,202 @@ export const GUIDE_PAGES: GuidePageData[] = [
         href: "/compare/chatwoot",
         label: "Compare Cogni vs Chatwoot",
         body: "See how a focused local-business AI desk compares with open-source helpdesks.",
+      },
+    ],
+  },
+  {
+    slug: "self-hosting-cogni",
+    category: "Self-hosting guide",
+    metaTitle: "Self-Hosting Cogni on Cloudflare Workers — Complete Guide",
+    metaDescription:
+      "Deploy open-source Cogni (MIT License) for free on your own Cloudflare account using Workers, D1, R2, Vectorize, Queues, Workflows, and Email Sending.",
+    title: "How to self-host Cogni on Cloudflare Workers for free",
+    description:
+      "A complete step-by-step guide to deploying the MIT-licensed Cogni AI support desk on your own Cloudflare account with zero license fees and full data ownership.",
+    directAnswer:
+      "Cogni is open source under the MIT License and compiles directly into a single Cloudflare Worker. Set SELF_HOSTED=true, provision D1, R2, Vectorize (1024-dim @cf/baai/bge-m3), Queues, Workflows, Durable Objects, and Email Sending, run the Drizzle migrations, add your secrets, and deploy with cf deploy.",
+    readMinutes: 10,
+    sections: [
+      {
+        heading: "What runs in a self-hosted Cogni deployment",
+        paragraphs: [
+          'Cogni ships as one native Cloudflare Worker with no Docker containers, Redis clusters, or external Postgres servers to keep running. Setting SELF_HOSTED="true" disables Dodo Payments billing checks and unlocks every workspace feature on your instance.',
+        ],
+        bullets: [
+          "Compute & realtime: Cloudflare Workers + Durable Objects (ConversationRoomDO).",
+          "Database & search: Cloudflare D1 (SQLite + FTS5) + Vectorize (1024 dimensions, cosine metric for @cf/baai/bge-m3).",
+          "Files & background jobs: Cloudflare R2 + Queues (cogni-ingestion + DLQ) + Workflows (onboarding crawl and source sync).",
+          "Auth & platform emails: Better Auth (Email OTP + Google OAuth) + Cloudflare Email Sending (EMAIL binding).",
+          "AI inference: OpenAI API key (primary) with optional OpenRouter fallback.",
+        ],
+      },
+      {
+        heading: "Prerequisites",
+        paragraphs: [
+          "Before starting, make sure you have a Cloudflare account with a domain managed in Cloudflare DNS, Node.js 22+, pnpm 11+, and an OpenAI API key (or OpenRouter API key).",
+        ],
+        codeBlock: {
+          label: "Clone, install, and authenticate",
+          code: `git clone https://github.com/FALAK097/cogni.git
+cd cogni
+pnpm install
+npx wrangler login
+npx cf auth login`,
+        },
+      },
+      {
+        heading: "Create Cloudflare resources",
+        paragraphs: [
+          "Provision your D1 database, R2 bucket, Vectorize index (must be 1024 dimensions with cosine distance to match @cf/baai/bge-m3), and ingestion queues.",
+        ],
+        codeBlock: {
+          label: "Provision D1, R2, Vectorize, and Queues",
+          code: `npx wrangler d1 create cogni-db
+npx wrangler r2 bucket create cogni-uploads
+npx wrangler vectorize create cogni-kb-vectors --dimensions=1024 --metric=cosine
+npx wrangler queues create cogni-ingestion
+npx wrangler queues create cogni-ingestion-dlq`,
+        },
+      },
+      {
+        heading: "Configure Cloudflare Email Sending with cf CLI",
+        paragraphs: [
+          "Cogni sends OTP verification codes, password resets, workspace invites, onboarding drips, and inactive-widget nudges using the native EMAIL binding. Onboard your sending domain or subdomain with the cf CLI and confirm DNS records report status ready.",
+        ],
+        codeBlock: {
+          label: "Onboard your sending subdomain",
+          code: `npx cf email-sending subdomains create -z yourdomain.com --name mail.yourdomain.com
+npx cf email-sending subdomains list -z yourdomain.com
+npx cf email-sending subdomains dns status <SUBDOMAIN_ID> -z yourdomain.com`,
+        },
+      },
+      {
+        heading: "Update wrangler.jsonc and cloudflare.config.ts",
+        paragraphs: [
+          'Replace the account ID, custom domain route, D1 database ID, R2 bucket name, and AUTH_EMAIL_FROM sender address with your own values. Set SELF_HOSTED to "true" so billing and checkout stay disabled.',
+        ],
+        codeBlock: {
+          label: "Key vars in wrangler.jsonc",
+          code: `"vars": {
+  "ENV": "production",
+  "SELF_HOSTED": "true",
+  "BETTER_AUTH_URL": "https://support.yourdomain.com",
+  "APP_ROOT_DOMAIN": "support.yourdomain.com",
+  "AUTH_EMAIL_FROM": "Cogni <no-reply@mail.yourdomain.com>",
+  "PLATFORM_EMAIL_REPLY_TO": "hello@yourdomain.com",
+  "ADMIN_ALLOWLIST_EMAILS": "you@yourdomain.com",
+  "OPENROUTER_FREE_MODEL": "openrouter/free"
+}`,
+        },
+      },
+      {
+        heading: "Set Worker secrets",
+        paragraphs: [
+          'Store sensitive keys as Worker secrets (never commit them to git). When SELF_HOSTED="true", you do not need any Dodo Payments keys or product IDs.',
+        ],
+        codeBlock: {
+          label: "Configure secrets with wrangler / cf CLI",
+          code: `npx wrangler secret put BETTER_AUTH_SECRET
+npx wrangler secret put OPENAI_API_KEY
+# Optional AI fallback & crawler token
+npx wrangler secret put OPENROUTER_API_KEY
+npx wrangler secret put CLOUDFLARE_API_TOKEN
+# Optional Google OAuth
+npx wrangler secret put GOOGLE_CLIENT_ID
+npx wrangler secret put GOOGLE_CLIENT_SECRET`,
+        },
+      },
+      {
+        heading: "Migrate the database and deploy",
+        paragraphs: [
+          "Apply the Drizzle D1 migrations to your remote database and deploy the Worker. Once live, open your domain to sign up with Email OTP or Google OAuth.",
+        ],
+        codeBlock: {
+          label: "Migrate D1 and deploy",
+          code: `pnpm db:migrate:remote
+pnpm deploy`,
+        },
+      },
+      {
+        heading: "Google OAuth & updates",
+        paragraphs: [
+          "If enabling Google OAuth, add the redirect URI https://support.yourdomain.com/api/auth/callback/google in Google Cloud Console (and http://localhost:3000/api/auth/callback/google for local dev).",
+          "To update an existing deployment later, pull the latest commits, install dependencies, run any new D1 migrations, and redeploy.",
+        ],
+        codeBlock: {
+          label: "Updating your self-hosted instance",
+          code: `git pull origin main
+pnpm install
+pnpm db:migrate:remote
+pnpm deploy`,
+        },
+      },
+      {
+        heading: "Troubleshooting",
+        paragraphs: [],
+        bullets: [
+          "Emails not arriving: confirm cf email-sending subdomains dns status reports ready and AUTH_EMAIL_FROM matches that exact domain or subdomain.",
+          "Vectorize dimension errors: recreate cogni-kb-vectors with --dimensions=1024 --metric=cosine.",
+          "Google OAuth redirect_uri_mismatch: verify BETTER_AUTH_URL matches your exact origin and the callback URI ends with /api/auth/callback/google.",
+          'Billing UI still visible: confirm SELF_HOSTED is set to "true" in both wrangler.jsonc and cloudflare.config.ts and redeploy.',
+        ],
+      },
+    ],
+    steps: [
+      {
+        title: "Fork or clone the repo",
+        body: "Grab the MIT-licensed source from GitHub and run pnpm install.",
+      },
+      {
+        title: "Provision Cloudflare bindings",
+        body: "Create D1, R2, Vectorize (1024-dim cosine), Queues, and onboard Email Sending via cf CLI.",
+      },
+      {
+        title: "Configure env & secrets",
+        body: 'Set SELF_HOSTED="true", your domain, AUTH_EMAIL_FROM, BETTER_AUTH_SECRET, and AI keys.',
+      },
+      {
+        title: "Migrate & deploy",
+        body: "Run pnpm db:migrate:remote and pnpm deploy to launch globally on Cloudflare Workers.",
+      },
+    ],
+    faqs: [
+      {
+        question: "Is self-hosted Cogni really free?",
+        answer:
+          "Yes. Cogni is MIT open source with zero license fees. You only pay whatever your own Cloudflare Workers and OpenAI/OpenRouter usage costs directly (much of which fits within Cloudflare free tiers for small teams).",
+      },
+      {
+        question: "Do I need Dodo Payments keys to self-host?",
+        answer:
+          'No. When SELF_HOSTED="true" (or when DODO_PAYMENTS_API_KEY is unset), Cogni automatically runs in self-hosted mode with all workspace features unlocked.',
+      },
+      {
+        question: "Can I migrate from managed Cogni Cloud to self-hosted later?",
+        answer:
+          "Yes. You can export your workspace data and re-import your knowledge sources, Q&A pairs, and widget settings into your own Cloudflare instance anytime.",
+      },
+      {
+        question: "Does self-hosted Cogni support Email OTP and scheduled emails?",
+        answer:
+          "Yes. Once you onboard your domain with cf email-sending subdomains create and deploy the Worker cron trigger (0 */6 * * *), all OTP, welcome, invite, onboarding, and 3d/7d inactive-widget emails work automatically.",
+      },
+    ],
+    relatedLinks: [
+      {
+        href: "/guides/ai-chatbot-for-local-business",
+        label: "AI chatbot buyer's guide",
+        body: "Decide what to train, test, and configure before launching Spark.",
+      },
+      {
+        href: "/compare/chatwoot",
+        label: "Cogni vs Chatwoot",
+        body: "Compare Cogni's serverless Cloudflare stack with Rails/Docker self-hosting.",
+      },
+      {
+        href: "/refund-policy",
+        label: "7-day refund policy",
+        body: "Try managed cloud risk-free before deciding whether to self-host.",
       },
     ],
   },

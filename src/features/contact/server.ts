@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { deliverInquiry, normalizeWebsite } from "@/features/contact/delivery";
 import { CONTACT_TOPICS } from "@/features/contact/topics";
+import { sendContactInquiryEmails } from "@/lib/email/lifecycle";
 import { checkRateLimits, getTrustedClientIp } from "@/lib/rate-limit/shared";
 
 const contactInquirySchema = z.object({
@@ -48,7 +49,16 @@ export const submitContactInquiry = createServerFn({ method: "POST" })
       message: data.message,
     });
 
-    if (!delivery.waitlyzeOk && !delivery.cairnOk) {
+    const emailOk = await sendContactInquiryEmails({
+      name: data.name,
+      email: data.email.toLowerCase(),
+      company: data.company,
+      website: normalizedWebsite,
+      topic: data.topic,
+      message: data.message,
+    }).catch(() => false);
+
+    if (!delivery.waitlyzeOk && !delivery.cairnOk && !emailOk) {
       throw new Error("Could not send your message right now. Please try again in a moment.");
     }
 

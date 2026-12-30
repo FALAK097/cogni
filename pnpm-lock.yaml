@@ -68,6 +68,9 @@ importers:
       date-fns-tz:
         specifier: ^3.2.0
         version: 3.2.0(date-fns@4.4.0)
+      dodopayments:
+        specifier: ^2.68.0
+        version: 2.68.0
       drizzle-orm:
         specifier: ^0.45.3
         version: 0.45.4(@cloudflare/workers-types@5.20261217.1)(kysely@0.29.2)
@@ -3005,6 +3008,10 @@ packages:
 
   dingbat-to-unicode@1.0.1:
     resolution: {integrity: sha512-98l0sW87ZT58pU4i61wa2OHwxbiYSbuxsCBozaVnYX2iCnr3bLM3fIes1/ej7h1YdOKuKt/MLs706TVnALA65w==}
+
+  dodopayments@2.68.0:
+    resolution: {integrity: sha512-tuGO+cKV/UOrg6wWgbXPyPHZN2QZdyeMsLoVTbh6wJeKXbiJURzuNvXFd646GMvja424UFvoY43Csmj7riFmhQ==}
+    hasBin: true
 
   dot-prop@6.0.1:
     resolution: {integrity: sha512-tE7ztYzXHIeyvc7N+hR3oi7FIbf/NIjVP9hmAt3yMXzrQ072/fpjGLx2GxNxGxUl5V73MEqYzioOMoVhGMJ5cA==}
@@ -7240,6 +7247,10 @@ snapshots:
   diff@9.0.0: {}
 
   dingbat-to-unicode@1.0.1: {}
+
+  dodopayments@2.68.0:
+    dependencies:
+      standardwebhooks: 1.1.1
 
   dot-prop@6.0.1:
     dependencies:

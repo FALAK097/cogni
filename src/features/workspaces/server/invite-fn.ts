@@ -4,6 +4,8 @@ import { z } from "zod";
 
 import { requireAuth } from "@/lib/auth/dashboard-context";
 import { getDb } from "@/lib/db/client";
+import { sendInviteAcceptedEmails } from "@/lib/email/lifecycle";
+import { env } from "@/lib/env/server";
 import {
   acceptWorkspaceInviteMembership,
   getWorkspaceInviteByToken,
@@ -54,10 +56,17 @@ export const acceptInvite = createServerFn({ method: "POST" })
       acceptedAt: new Date().toISOString(),
     });
     if (!accepted) throw new Error("This invitation is invalid or expired.");
+    await sendInviteAcceptedEmails(db, {
+      inviteId: invite.id,
+      workspaceId: invite.workspaceId,
+      workspaceName: invite.workspace.name,
+      memberName: session.user.name,
+      memberEmail: email,
+    }).catch(() => {});
     setCookie("active_workspace_id", invite.workspaceId, {
       httpOnly: true,
       sameSite: "lax",
-      secure: true,
+      secure: env.ENV === "production",
       path: "/",
       maxAge: 60 * 60 * 24 * 30,
     });

@@ -1,29 +1,31 @@
 # Pricing — Cogni
 
-Cogni is an invite-only AI support desk for local businesses. There are no public self-serve plans or checkout; access is arranged directly with the team.
+Cogni offers managed cloud hosting billed through **Dodo Payments** (with a **7-day refund policy**) and is also **open source under the MIT License** so you can self-host it for free on Cloudflare Workers.
 
-## Access
+There is no free hosted plan on managed Cogni Cloud.
 
-- **Model:** Invite-only workspace
-- **Price:** Contact hello@morrowoodstudio.dev for access and pricing
-- **Billing:** No public self-serve billing
+## Managed Cloud Plans
 
-## What every workspace includes
+- **Starter — $29/month** (or **$24/month billed yearly at $288/year**, save 17%)
+  - 1 workspace, 1,000 conversations/month, 3 team members, 50 knowledge sources
+  - Spark AI with source citations, shared inbox, takeover, macros, lead capture, CSAT, Composio integrations & webhooks
+- **Growth — $79/month** (or **$65/month billed yearly at $780/year**, save 18%)
+  - 5 workspaces, 5,000 conversations/month, unlimited team members, unlimited knowledge sources
+  - Remove Cogni widget branding, scoped MCP server access, priority email support
+- **Enterprise — Custom**
+  - Unlimited workspaces & volume, custom SLA, onboarding, routing, invoicing & security review
+  - Contact: hello@morrowoodstudio.dev
 
-- Website-trained Spark AI support assistant
-- Shared inbox with human handoff, assignment, snooze, labels and macros
-- Knowledge base with website pages, documents, saved Q&A and knowledge gaps
-- Customizable website chat widget with authorized domains and versioned publishing
-- Lead capture, booking prompts and visitor intake
-- Support analytics, resolution rate and CSAT feedback
-- Composio integrations, webhooks, tool policies and MCP access
+## Refunds
 
-## Getting started
+Every managed cloud payment (initial purchase or renewal, monthly or yearly) includes a **7-day money-back guarantee** processed via Dodo Payments. See https://cogni.morrowoodstudio.dev/refund-policy.
 
-1. Contact hello@morrowoodstudio.dev or sign in if you already have access.
-2. Point Cogni at your public website.
-3. Review Spark, knowledge sources and starter answers.
-4. Publish your widget and start answering customer questions.
+## Free Self-Hosting (MIT Open Source)
+
+- **Price:** $0 license fee (MIT License)
+- **Repository:** https://github.com/FALAK097/cogni
+- **Guide:** https://cogni.morrowoodstudio.dev/guides/self-hosting-cogni
+- Deploy directly to your own Cloudflare account with `SELF_HOSTED=true`.
 
 ## Contact
 

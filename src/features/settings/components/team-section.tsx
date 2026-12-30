@@ -113,7 +113,11 @@ export function TeamSection({ data }: { data: WorkspaceSettingsData }) {
         email: result.invite.email,
         url: `${window.location.origin}${result.invite.invitePath}`,
       });
-      toast.success("Invite created.");
+      toast.success(
+        result.emailSent
+          ? "Invite email sent."
+          : "Invite created. Share the link below to add your teammate.",
+      );
       await refresh();
     },
     onError: (error) => {

@@ -7,6 +7,7 @@ import { ensureDefaultWorkspace } from "@/lib/auth/provision-workspace";
 import { getDb } from "@/lib/db/client";
 import * as schema from "@/lib/db/schema";
 import { sendAuthEmail } from "@/lib/email/send-auth-email";
+import { sendPasswordChangedEmail, sendWelcomeEmailIfNeeded } from "@/lib/email/lifecycle";
 import { env } from "@/lib/env/server";
 
 export function isEmailPasswordAuthEnabled(): boolean {
@@ -59,11 +60,17 @@ function createAuth() {
       minPasswordLength: 8,
       maxPasswordLength: 128,
       revokeSessionsOnPasswordReset: false,
+      onPasswordReset: async ({ user: resetUser }) => {
+        await sendPasswordChangedEmail(db, resetUser).catch(() => {});
+      },
     },
     emailVerification: {
       autoSignInAfterVerification: true,
       sendOnSignUp: true,
       sendOnSignIn: false,
+      afterEmailVerification: async (verifiedUser) => {
+        await sendWelcomeEmailIfNeeded(db, verifiedUser).catch(() => {});
+      },
     },
     socialProviders,
     trustedOrigins,
@@ -84,6 +91,9 @@ function createAuth() {
         create: {
           after: async (user) => {
             await ensureDefaultWorkspace(db, user);
+            if (user.emailVerified) {
+              await sendWelcomeEmailIfNeeded(db, user).catch(() => {});
+            }
           },
         },
       },

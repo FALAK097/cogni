@@ -16,6 +16,7 @@ import { getDb } from "@/lib/db/client";
 import { contact, conversation, visitorSession } from "@/lib/db/schema";
 import { checkRateLimits, getTrustedClientIp } from "@/lib/rate-limit/shared";
 import { emitDomainEvent } from "@/lib/events/domain-events";
+import { sendLeadCapturedEmails } from "@/lib/email/lifecycle";
 import { logError } from "@/lib/logging/logger";
 import { notifyWorkspaceMembers } from "@/lib/notifications/create-notification";
 import { dispatchWorkspaceWebhooks } from "@/features/integrations/actions/webhooks";
@@ -237,6 +238,7 @@ export const Route = createFileRoute("/api/widget/$publicKey/lead-capture")({
           title: "New lead captured",
           body: `${body.name}${body.phone ? ` · ${body.phone}` : ""}${body.zipCode ? ` · ${body.zipCode}` : ""}`,
         }).catch(() => {});
+        void sendLeadCapturedEmails(db, access.widget.workspaceId, savedContact).catch(() => {});
         await emitDomainEvent({
           db,
           workspaceId: access.widget.workspaceId,

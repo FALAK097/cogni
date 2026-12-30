@@ -25,6 +25,7 @@ import {
 } from "@/lib/db/schema";
 import { chunkArray } from "@/lib/db/utils";
 import { emitDomainEvent } from "@/lib/events/domain-events";
+import { sendOnboardingCompleteEmails } from "@/lib/email/lifecycle";
 import { logError } from "@/lib/logging/logger";
 
 export type OnboardingStepKey =
@@ -688,6 +689,7 @@ export async function executeOnboardingPipeline({
           warnings: progress.warnings ?? [],
         },
       });
+      await sendOnboardingCompleteEmails(db, workspaceId, progress, workflowRunId).catch(() => {});
     });
 
     return progress;

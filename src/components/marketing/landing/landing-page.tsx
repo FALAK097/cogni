@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { CogniMascot } from "@/components/brand/cogni-mascot";
 import {
   ArrowRight,
+  ArrowUpRight,
   BookOpen,
   Bot,
   Check,
@@ -18,26 +19,17 @@ import {
   Users,
   Zap,
 } from "@/components/icons";
-import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { FaqSection } from "@/components/marketing/faq-accordion";
 import { JsonLd } from "@/components/marketing/json-ld";
+import { PricingSection } from "@/components/marketing/landing/pricing-section";
+import { MarketingHeader, MarketingLogo } from "@/components/marketing/marketing-header";
 import { faqSchema } from "@/components/marketing/seo-schema";
 import { ClosingDither } from "@/components/marketing/visuals/closing-dither";
 import { DitherCorners } from "@/components/marketing/visuals/dither-corners";
 import { FooterVisual } from "@/components/marketing/visuals/footer-visual";
 import { HeroImageDither } from "@/components/marketing/visuals/hero-image-dither";
 import { SignalDither } from "@/components/marketing/visuals/signal-dither";
-import { BRAND } from "@/lib/brand";
 import { cn } from "@/lib/utils";
-
-const NAV_LINKS = [
-  { href: "/#spark", label: "Spark" },
-  { href: "/#inbox", label: "Inbox" },
-  { href: "/#knowledge", label: "Knowledge" },
-  { href: "/#insights", label: "Insights" },
-  { href: "/#integrations", label: "Integrations" },
-] as const;
 
 const INTEGRATION_LOGOS = [
   { src: "/assets/icons/slack.svg", name: "Slack" },
@@ -86,130 +78,22 @@ const FAQS = [
     answer:
       "Cogni runs on Cloudflare Workers with D1, R2, Queues, Workflows, Vectorize and Durable Objects. Each workspace is isolated by membership checks on every query and resource.",
   },
+  {
+    question: "How much does Cogni cost?",
+    answer:
+      "Managed cloud plans are Starter ($29/mo or $24/mo billed yearly), Growth ($79/mo or $65/mo billed yearly), and custom Enterprise. There is no free hosted plan, and every paid plan includes a 7-day refund policy. You can also self-host Cogni for free under the MIT License.",
+  },
+  {
+    question: "Can I self-host Cogni for free?",
+    answer:
+      "Yes. Cogni is open source under the MIT License. Deploy it to your own Cloudflare account with SELF_HOSTED=true to use every feature with zero license fees — follow our step-by-step self-hosting guide.",
+  },
+  {
+    question: "What is your refund policy?",
+    answer:
+      "Every managed subscription includes a 7-day money-back guarantee from the date of any charge (initial purchase or renewal, monthly or yearly). Email hello@morrowoodstudio.dev to request a full refund through Dodo Payments.",
+  },
 ] as const;
-
-function Logo({ className }: { className?: string }) {
-  return (
-    <Link
-      to="/"
-      aria-label={`${BRAND.name} home`}
-      className={cn(
-        "inline-flex min-h-11 items-center gap-2.5 rounded-lg pr-2 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
-        className,
-      )}
-    >
-      <CogniMascot size={44} mood="idle" />
-      <span className="text-xl font-semibold tracking-tight">{BRAND.name}</span>
-    </Link>
-  );
-}
-
-function LandingNav() {
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  return (
-    <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-sm">
-      <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <Logo />
-        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
-          {NAV_LINKS.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="inline-flex min-h-10 items-center rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors duration-150 ease-out hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
-            >
-              {link.label}
-            </a>
-          ))}
-        </nav>
-        <div className="flex items-center gap-2">
-          <Link
-            to="/sign-in"
-            className="hidden min-h-10 items-center rounded-lg px-3.5 text-sm font-medium text-foreground transition-colors duration-150 ease-out hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 sm:inline-flex"
-          >
-            Sign in
-          </Link>
-          <Link
-            to="/sign-in"
-            className="group inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-primary-hover active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
-          >
-            Get started
-            <ArrowRight className="size-3.5 transition-transform duration-150 ease-out group-hover:translate-x-0.5" />
-          </Link>
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <button
-                  type="button"
-                  onClick={() => setMenuOpen(true)}
-                  aria-label="Open menu"
-                  className="inline-flex size-10 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 ease-out hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 lg:hidden"
-                >
-                  <span className="flex flex-col gap-1">
-                    <span className="block h-0.5 w-4 rounded-full bg-current" />
-                    <span className="block h-0.5 w-4 rounded-full bg-current" />
-                  </span>
-                </button>
-              }
-            />
-            <TooltipContent side="bottom">Open menu</TooltipContent>
-          </Tooltip>
-        </div>
-      </div>
-
-      <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-        <SheetContent side="right" className="w-[min(21rem,88vw)] bg-background p-0 shadow-none">
-          <div className="flex items-center justify-between px-5 pt-5">
-            <SheetTitle className="text-lg font-semibold">Menu</SheetTitle>
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <button
-                    type="button"
-                    onClick={() => setMenuOpen(false)}
-                    aria-label="Close menu"
-                    className="inline-flex size-10 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 ease-out hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
-                  >
-                    <span className="text-xl leading-none">×</span>
-                  </button>
-                }
-              />
-              <TooltipContent side="bottom">Close menu</TooltipContent>
-            </Tooltip>
-          </div>
-          <nav aria-label="Mobile" className="mt-4 flex flex-col gap-1 px-3">
-            {NAV_LINKS.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={() => setMenuOpen(false)}
-                className="inline-flex min-h-12 items-center rounded-xl px-4 text-base font-medium text-foreground hover:bg-muted"
-              >
-                {link.label}
-              </a>
-            ))}
-          </nav>
-          <div className="mt-auto flex flex-col gap-2 px-4 pt-6 pb-6">
-            <Link
-              to="/sign-in"
-              onClick={() => setMenuOpen(false)}
-              className="inline-flex h-12 items-center justify-center rounded-xl bg-primary text-sm font-semibold text-primary-foreground"
-            >
-              Get started
-            </Link>
-            <Link
-              to="/sign-in"
-              onClick={() => setMenuOpen(false)}
-              className="inline-flex h-12 items-center justify-center rounded-xl bg-muted text-sm font-medium text-foreground"
-            >
-              Sign in
-            </Link>
-          </div>
-        </SheetContent>
-      </Sheet>
-    </header>
-  );
-}
 
 function SectionHeading({
   title,
@@ -776,7 +660,7 @@ export function ClosingCta() {
   return (
     <section className="bg-background py-6 sm:py-8">
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
-        <div className="relative isolate overflow-hidden rounded-[28px] sm:rounded-[36px]">
+        <div className="relative isolate overflow-hidden rounded-[28px] bg-muted sm:rounded-[36px]">
           <div className="pointer-events-none absolute inset-0 -z-10">
             <ClosingDither className="absolute inset-0 size-full" />
           </div>
@@ -787,7 +671,7 @@ export function ClosingCta() {
                 <h2 className="max-w-xl text-3xl leading-[1.05] font-semibold tracking-[-0.04em] text-foreground sm:text-4xl">
                   Put your front desk to work.
                 </h2>
-                <p className="mt-3 max-w-xl text-sm leading-relaxed text-foreground/85 sm:text-base">
+                <p className="mt-3 max-w-xl text-sm leading-relaxed text-foreground/90 sm:text-base">
                   Bring your website, documents and team. Cogni builds Spark, the inbox and
                   knowledge base around your business.
                 </p>
@@ -803,7 +687,7 @@ export function ClosingCta() {
               </Link>
               <Link
                 to="/sign-in"
-                className="inline-flex h-12 items-center justify-center rounded-full bg-background px-6 text-sm font-medium text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-muted active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+                className="inline-flex h-12 items-center justify-center rounded-full bg-background px-6 text-sm font-medium text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-background/90 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
               >
                 Sign in
               </Link>
@@ -824,14 +708,25 @@ const FOOTER_COLUMNS = [
       { label: "Knowledge Base", href: "/#knowledge" },
       { label: "Integrations", href: "/#integrations" },
       { label: "Insights", href: "/#insights" },
+      { label: "Pricing", href: "/#pricing" },
     ],
   },
   {
     title: "Company",
     links: [
-      { label: "Waitlyze", href: "https://waitlyze.com/", external: true },
-      { label: "Pinloom", href: "https://pinloom.morrowoodstudio.dev/", external: true },
-      { label: "Morrowood Studio", href: "https://morrowoodstudio.dev/", external: true },
+      { label: "Waitlyze", href: "https://waitlyze.com/", external: true, companyLink: true },
+      {
+        label: "Pinloom",
+        href: "https://pinloom.morrowoodstudio.dev/",
+        external: true,
+        companyLink: true,
+      },
+      {
+        label: "Morrowood Studio",
+        href: "https://morrowoodstudio.dev/",
+        external: true,
+        companyLink: true,
+      },
     ],
   },
   {
@@ -840,7 +735,9 @@ const FOOTER_COLUMNS = [
       { label: "Features", href: "/features" },
       { label: "Use cases", href: "/use-cases" },
       { label: "Guides", href: "/guides" },
+      { label: "Self-hosting guide", href: "/guides/self-hosting-cogni" },
       { label: "FAQ", href: "/#faq" },
+      { label: "Refund Policy", href: "/refund-policy" },
       { label: "Privacy Policy", href: "/privacy-policy" },
       { label: "Terms", href: "/terms" },
     ],
@@ -884,7 +781,7 @@ export function LandingFooter() {
       <div className="mx-auto max-w-[1200px] px-4 pt-12 pb-10 sm:px-6 sm:pt-14 lg:px-8">
         <div className="grid gap-10 pb-12 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.65fr)_minmax(0,0.65fr)_minmax(0,0.65fr)_minmax(0,1.05fr)] lg:gap-8">
           <div className="max-w-sm">
-            <Logo />
+            <MarketingLogo />
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
               The AI support desk for local businesses. Spark answers, captures leads and books jobs
               while your team stays in control.
@@ -914,59 +811,77 @@ export function LandingFooter() {
                 {column.title}
               </h2>
               <ul className="mt-3 space-y-0.5">
-                {column.links.map((link) => (
-                  <li key={link.label}>
-                    <a
-                      href={link.href}
-                      target={"external" in link && link.external ? "_blank" : undefined}
-                      rel={"external" in link && link.external ? "noreferrer" : undefined}
-                      className={cn(
-                        footerLinkClass,
-                        "accent" in link &&
-                          link.accent &&
-                          "font-semibold text-primary hover:text-primary",
-                      )}
-                    >
-                      {link.label}
-                    </a>
-                  </li>
-                ))}
+                {column.links.map((link) => {
+                  const isCompany = "companyLink" in link && link.companyLink;
+                  const isAccent = "accent" in link && link.accent;
+                  return (
+                    <li key={link.label}>
+                      <a
+                        href={link.href}
+                        target={"external" in link && link.external ? "_blank" : undefined}
+                        rel={
+                          "external" in link && link.external
+                            ? isCompany
+                              ? "noopener"
+                              : "noreferrer"
+                            : undefined
+                        }
+                        className={cn(
+                          footerLinkClass,
+                          isCompany && "group font-medium text-primary hover:text-primary-hover",
+                          isAccent && "font-semibold text-primary hover:text-primary",
+                        )}
+                      >
+                        {link.label}
+                        {isCompany ? (
+                          <ArrowUpRight
+                            className="ml-1 size-3.5 shrink-0 text-primary transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                            aria-hidden="true"
+                          />
+                        ) : null}
+                      </a>
+                    </li>
+                  );
+                })}
               </ul>
             </nav>
           ))}
         </div>
 
         <div className="flex flex-col gap-2 text-xs leading-relaxed text-muted-foreground sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-6 sm:text-sm">
-          <p>© 2026 Pinloom · Open source under the MIT License</p>
+          <p>© 2026 Cogni · Open source under the MIT License</p>
           <p>
             Built by{" "}
             <a
               href="https://morrowoodstudio.dev/"
               target="_blank"
-              rel="noreferrer"
+              rel="noopener"
               className="font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
             >
               Morrowood Studio
             </a>
           </p>
-          <p>
-            <a
-              href="https://pinloom.morrowoodstudio.dev/privacy"
-              target="_blank"
-              rel="noreferrer"
+          <p className="flex flex-wrap items-center gap-x-2">
+            <Link
+              to="/privacy-policy"
               className="text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
             >
               Privacy
-            </a>{" "}
-            ·{" "}
-            <a
-              href="https://pinloom.morrowoodstudio.dev/terms"
-              target="_blank"
-              rel="noreferrer"
+            </Link>
+            <span aria-hidden="true">·</span>
+            <Link
+              to="/terms"
               className="text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
             >
               Terms
-            </a>
+            </Link>
+            <span aria-hidden="true">·</span>
+            <Link
+              to="/refund-policy"
+              className="text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+            >
+              Refunds
+            </Link>
           </p>
         </div>
       </div>
@@ -987,12 +902,13 @@ export function LandingPage() {
       >
         Skip to content
       </a>
-      <LandingNav />
+      <MarketingHeader variant="landing" />
       <main id="main">
         <Hero />
         <ShiftSection />
         <DefinitionSection />
         <FeatureGrid />
+        <PricingSection />
         <LandingFaqSection />
         <ClosingCta />
       </main>

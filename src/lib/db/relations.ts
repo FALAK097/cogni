@@ -43,6 +43,8 @@ import {
   qaPair,
   workspaceWebhook,
   mcpToken,
+  workspaceSubscription,
+  emailDeliveryLog,
 } from "./schema";
 
 export const sessionRelations = relations(session, ({ one }) => ({
@@ -62,6 +64,7 @@ export const userRelations = relations(user, ({ many }) => ({
   widgetPublications: many(widgetPublication),
   decidedApprovals: many(approvalRequest),
   mcpTokens: many(mcpToken),
+  emailDeliveryLogs: many(emailDeliveryLog),
 }));
 
 export const accountRelations = relations(account, ({ one }) => ({
@@ -93,7 +96,7 @@ export const workspaceMemberRelations = relations(workspaceMember, ({ one, many 
   agentTestPublishChecks: many(agentTestPublishCheck),
 }));
 
-export const workspaceRelations = relations(workspace, ({ many }) => ({
+export const workspaceRelations = relations(workspace, ({ one, many }) => ({
   workspaceMembers: many(workspaceMember),
   contacts: many(contact),
   conversations: many(conversation),
@@ -129,6 +132,8 @@ export const workspaceRelations = relations(workspace, ({ many }) => ({
   workspaceWebhooks: many(workspaceWebhook),
   knowledgeGapReviews: many(knowledgeGapReview),
   mcpTokens: many(mcpToken),
+  subscription: one(workspaceSubscription),
+  emailDeliveryLogs: many(emailDeliveryLog),
 }));
 
 export const knowledgeGapReviewRelations = relations(knowledgeGapReview, ({ one }) => ({
@@ -574,5 +579,27 @@ export const mcpTokenRelations = relations(mcpToken, ({ one }) => ({
   createdByUser: one(user, {
     fields: [mcpToken.createdByUserId],
     references: [user.id],
+  }),
+}));
+
+export const workspaceSubscriptionRelations = relations(workspaceSubscription, ({ one }) => ({
+  workspace: one(workspace, {
+    fields: [workspaceSubscription.workspaceId],
+    references: [workspace.id],
+  }),
+}));
+
+export const emailDeliveryLogRelations = relations(emailDeliveryLog, ({ one }) => ({
+  user: one(user, {
+    fields: [emailDeliveryLog.userId],
+    references: [user.id],
+  }),
+  workspace: one(workspace, {
+    fields: [emailDeliveryLog.workspaceId],
+    references: [workspace.id],
+  }),
+  widget: one(widget, {
+    fields: [emailDeliveryLog.widgetId],
+    references: [widget.id],
   }),
 }));

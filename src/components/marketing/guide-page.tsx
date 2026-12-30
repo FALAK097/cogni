@@ -138,6 +138,18 @@ export function GuidePage({ guide }: { guide: GuidePageData }) {
                           ))}
                         </ul>
                       )}
+                      {section.codeBlock && (
+                        <div className="mt-4 overflow-hidden rounded-2xl bg-muted/60">
+                          {section.codeBlock.label ? (
+                            <div className="px-4 pt-3 text-xs font-semibold text-muted-foreground">
+                              {section.codeBlock.label}
+                            </div>
+                          ) : null}
+                          <pre className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-foreground sm:text-[13px]">
+                            <code>{section.codeBlock.code}</code>
+                          </pre>
+                        </div>
+                      )}
                     </div>
                   </section>
                 ))}

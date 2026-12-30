@@ -19,7 +19,7 @@ export const organizationGraph = {
       "@type": "Organization",
       "@id": organizationId,
       name: SITE_NAME,
-      legalName: "Pinloom",
+      legalName: "Morrowood Studio",
       url: SITE_URL,
       logo: {
         "@type": "ImageObject",
@@ -33,7 +33,7 @@ export const organizationGraph = {
         url: MORROWOOD_URL,
       },
       description:
-        "Cogni is an AI support desk for local businesses. Spark answers website questions from your own content, captures leads, books jobs and hands conversations to your team in a shared inbox.",
+        "Cogni is an open-source (MIT) AI support desk for local businesses. Spark answers website questions from your own content, captures leads, books jobs and hands conversations to your team in a shared inbox.",
     },
     {
       "@type": "WebSite",
@@ -56,6 +56,44 @@ export const organizationGraph = {
       description:
         "Cogni turns a local business website into Spark, a trained AI support assistant with a shared inbox, knowledge base, lead capture and booking prompts.",
       image: OG_IMAGE_URL,
+      license: "https://opensource.org/licenses/MIT",
+      offers: [
+        {
+          "@type": "Offer",
+          name: "Starter (Monthly)",
+          price: "29",
+          priceCurrency: "USD",
+          url: `${SITE_URL}/#pricing`,
+        },
+        {
+          "@type": "Offer",
+          name: "Starter (Yearly)",
+          price: "288",
+          priceCurrency: "USD",
+          url: `${SITE_URL}/#pricing`,
+        },
+        {
+          "@type": "Offer",
+          name: "Growth (Monthly)",
+          price: "79",
+          priceCurrency: "USD",
+          url: `${SITE_URL}/#pricing`,
+        },
+        {
+          "@type": "Offer",
+          name: "Growth (Yearly)",
+          price: "780",
+          priceCurrency: "USD",
+          url: `${SITE_URL}/#pricing`,
+        },
+        {
+          "@type": "Offer",
+          name: "Self-Hosted (MIT Open Source)",
+          price: "0",
+          priceCurrency: "USD",
+          url: `${SITE_URL}/guides/self-hosting-cogni`,
+        },
+      ],
       featureList: [
         "Website-trained AI support assistant (Spark)",
         "Shared inbox with AI and human handoff",

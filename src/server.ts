@@ -18,6 +18,7 @@ import {
 import { setActiveWorkerEnv } from "@/lib/cloudflare/bindings";
 import { getDb } from "@/lib/db/client";
 import { document as documentTable } from "@/lib/db/schema";
+import { processScheduledLifecycleEmails } from "@/lib/email/lifecycle";
 import { env as appEnv } from "@/lib/env/server";
 import { drainIngestionQueue, processIngestionWorkflowRun } from "@/lib/jobs/ingestion";
 import { logError } from "@/lib/logging/logger";
@@ -194,6 +195,7 @@ export default {
         });
         await drainSearchItemCleanup(db, 50);
         await drainConversationQaQueue(db, 4);
+        await processScheduledLifecycleEmails(db);
 
         const nowIso = new Date().toISOString();
         const dueDocs = await db

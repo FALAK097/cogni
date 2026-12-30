@@ -40,7 +40,7 @@ export type ComparisonCompetitor = {
   faqs: ComparisonFaq[];
 };
 
-const LAST_UPDATED = "December 29, 2026";
+const LAST_UPDATED = "December 30, 2026";
 
 export const COMPARISON_COMPETITORS: ComparisonCompetitor[] = [
   {
@@ -53,15 +53,16 @@ export const COMPARISON_COMPETITORS: ComparisonCompetitor[] = [
     eyebrow: "Cogni vs Chatwoot",
     title: "Cogni vs Chatwoot for local businesses",
     description:
-      "Chatwoot is a flexible open-source helpdesk for teams that want omnichannel support and self-hosting. Cogni is a focused AI support desk that turns a local business website into Spark, a shared inbox and a knowledge base without a long setup.",
+      "Chatwoot is a mature open-source helpdesk running on Rails, Postgres and Redis for omnichannel teams. Cogni is an MIT-licensed, open-source AI support desk built natively on Cloudflare Workers that turns a local business website into Spark, a shared inbox and a knowledge base in under a minute.",
     summary:
-      "Choose Cogni when you want a website-trained assistant and a calm inbox in one managed product. Choose Chatwoot when you need open-source control or deep omnichannel routing.",
+      "Both are open source and self-hostable. Choose Cogni for a serverless Cloudflare Workers deployment with website-trained Spark AI built in. Choose Chatwoot when you need deep omnichannel social routing and already run Docker/Rails infrastructure.",
     rows: [
       {
         label: "Best fit",
         cogni:
-          "Local service businesses that want a website-trained AI desk without running infrastructure",
-        competitor: "Teams that want an open-source, self-hostable omnichannel helpdesk",
+          "Local service businesses and teams wanting a website-trained AI desk with simple managed cloud or serverless MIT self-hosting",
+        competitor:
+          "Teams that want an omnichannel helpdesk running on Docker/Rails infrastructure",
       },
       {
         label: "Setup",
@@ -96,12 +97,13 @@ export const COMPARISON_COMPETITORS: ComparisonCompetitor[] = [
       },
       {
         label: "Hosting",
-        cogni: "Managed on Cloudflare Workers; invite-only workspaces",
-        competitor: "Cloud plans or self-hosted open-source deployment",
+        cogni: "Managed cloud on Cloudflare Workers or free MIT open-source self-hosting",
+        competitor: "Cloud plans or self-hosted Docker/Rails/Postgres/Redis deployment",
       },
       {
         label: "Pricing model",
-        cogni: "Invite-only workspace; contact us for access",
+        cogni:
+          "Starter ($29/mo or $24/mo yearly), Growth ($79/mo or $65/mo yearly), Enterprise (custom), or self-host free (MIT); 7-day refund policy",
         competitor: "Open-source self-hosted or paid cloud plans (check current vendor pricing)",
       },
     ],
@@ -115,25 +117,25 @@ export const COMPARISON_COMPETITORS: ComparisonCompetitor[] = [
         body: "AI replies, citations, lead capture, escalation and takeover happen in the same conversation view. Your team can pause Spark, take over and resume without exporting context.",
       },
       {
-        title: "Built for local service work",
-        body: "Onboarding, intake and booking prompts are designed around local businesses that answer questions and book jobs — not just route support tickets.",
+        title: "Serverless edge self-hosting (MIT)",
+        body: "Unlike Rails/Postgres/Redis stacks that need always-on containers, Cogni deploys as a single Cloudflare Worker with D1, R2, Vectorize, Queues, Workflows and Email Sending.",
       },
     ],
     cogniBestFor: [
       "You want a trained AI assistant on your website quickly",
       "You need one place for AI answers, leads and human handoff",
-      "You prefer a managed product without running infrastructure",
+      "You want MIT open-source self-hosting on Cloudflare Workers without managing containers",
     ],
     competitorBestFor: [
-      "You need deep omnichannel routing across many channels",
-      "You want to self-host and customize open-source code",
+      "You need deep omnichannel routing across many social channels",
+      "You already manage Docker, Rails, Postgres and Redis infrastructure",
       "You already have a team and workflows configured for Chatwoot",
     ],
     faqs: [
       {
         question: "Can Cogni replace Chatwoot?",
         answer:
-          "For many local businesses, yes — Cogni covers the website assistant, shared inbox, knowledge base and handoff flow. If you need self-hosted deployment, custom open-source development or complex omnichannel routing, Chatwoot may fit better.",
+          "For many local businesses, yes — Cogni covers the website assistant, shared inbox, knowledge base and handoff flow, and it is also MIT open source and self-hostable. If you need deep omnichannel routing across social channels, Chatwoot may fit better.",
       },
       {
         question: "Does Cogni include a human handoff?",
@@ -141,9 +143,9 @@ export const COMPARISON_COMPETITORS: ComparisonCompetitor[] = [
           "Yes. Spark can pause when a visitor asks for a person or when a conversation needs teammate review. The thread moves into the shared inbox with context and can be assigned or resumed.",
       },
       {
-        question: "Is Chatwoot open source?",
+        question: "Are both Cogni and Chatwoot open source?",
         answer:
-          "Chatwoot is an open-source customer engagement platform with cloud and self-hosted options. Check its current license and plan details directly with Chatwoot.",
+          "Yes. Cogni is licensed under the MIT License and can be self-hosted for free on Cloudflare Workers (SELF_HOSTED=true). Chatwoot is also open source with cloud and self-hosted options.",
       },
     ],
   },
@@ -198,12 +200,13 @@ export const COMPARISON_COMPETITORS: ComparisonCompetitor[] = [
       },
       {
         label: "Hosting",
-        cogni: "Managed on Cloudflare Workers; invite-only workspaces",
+        cogni: "Managed cloud on Cloudflare Workers or free MIT open-source self-hosting",
         competitor: "Managed cloud platform",
       },
       {
         label: "Pricing model",
-        cogni: "Invite-only workspace; contact us for access",
+        cogni:
+          "Starter ($29/mo or $24/mo yearly), Growth ($79/mo or $65/mo yearly), Enterprise (custom), or self-host free (MIT); 7-day refund policy",
         competitor: "Seat and AI usage pricing with tiered plans (check current vendor pricing)",
       },
     ],
@@ -299,12 +302,13 @@ export const COMPARISON_COMPETITORS: ComparisonCompetitor[] = [
       },
       {
         label: "Hosting",
-        cogni: "Managed on Cloudflare Workers; invite-only workspaces",
+        cogni: "Managed cloud on Cloudflare Workers or free MIT open-source self-hosting",
         competitor: "Managed cloud suite",
       },
       {
         label: "Pricing model",
-        cogni: "Invite-only workspace; contact us for access",
+        cogni:
+          "Starter ($29/mo or $24/mo yearly), Growth ($79/mo or $65/mo yearly), Enterprise (custom), or self-host free (MIT); 7-day refund policy",
         competitor: "Per-agent plans with add-ons (check current vendor pricing)",
       },
     ],
@@ -399,12 +403,13 @@ export const COMPARISON_COMPETITORS: ComparisonCompetitor[] = [
       },
       {
         label: "Hosting",
-        cogni: "Managed on Cloudflare Workers; invite-only workspaces",
+        cogni: "Managed cloud on Cloudflare Workers or free MIT open-source self-hosting",
         competitor: "Managed cloud platform",
       },
       {
         label: "Pricing model",
-        cogni: "Invite-only workspace; contact us for access",
+        cogni:
+          "Starter ($29/mo or $24/mo yearly), Growth ($79/mo or $65/mo yearly), Enterprise (custom), or self-host free (MIT); 7-day refund policy",
         competitor: "Tiered plans with AI conversation pricing (check current vendor pricing)",
       },
     ],
@@ -446,7 +451,7 @@ export const COMPARISON_COMPETITORS: ComparisonCompetitor[] = [
       {
         question: "Can I try Cogni?",
         answer:
-          "Cogni workspaces are invite-only. Get in touch or sign in if you already have an invite, and we can help you see whether it fits your local business.",
+          "Start a managed Starter or Growth plan (with a 7-day refund policy via Dodo Payments), contact us for Enterprise, or self-host Cogni for free under the MIT License on your own Cloudflare account.",
       },
     ],
   },
@@ -498,12 +503,13 @@ export const COMPARISON_COMPETITORS: ComparisonCompetitor[] = [
       },
       {
         label: "Hosting",
-        cogni: "Managed on Cloudflare Workers; invite-only workspaces",
+        cogni: "Managed cloud on Cloudflare Workers or free MIT open-source self-hosting",
         competitor: "Managed cloud platform",
       },
       {
         label: "Pricing model",
-        cogni: "Invite-only workspace; contact us for access",
+        cogni:
+          "Starter ($29/mo or $24/mo yearly), Growth ($79/mo or $65/mo yearly), Enterprise (custom), or self-host free (MIT); 7-day refund policy",
         competitor: "Tiered per-agent plans (check current vendor pricing)",
       },
     ],
@@ -598,12 +604,13 @@ export const COMPARISON_COMPETITORS: ComparisonCompetitor[] = [
       },
       {
         label: "Hosting",
-        cogni: "Managed on Cloudflare Workers; invite-only workspaces",
+        cogni: "Managed cloud on Cloudflare Workers or free MIT open-source self-hosting",
         competitor: "Managed cloud platform",
       },
       {
         label: "Pricing model",
-        cogni: "Invite-only workspace; contact us for access",
+        cogni:
+          "Starter ($29/mo or $24/mo yearly), Growth ($79/mo or $65/mo yearly), Enterprise (custom), or self-host free (MIT); 7-day refund policy",
         competitor: "Tiered plans with messaging and AI options (check current vendor pricing)",
       },
     ],
@@ -699,12 +706,13 @@ export const COMPARISON_COMPETITORS: ComparisonCompetitor[] = [
       },
       {
         label: "Hosting",
-        cogni: "Managed on Cloudflare Workers; invite-only workspaces",
+        cogni: "Managed cloud on Cloudflare Workers or free MIT open-source self-hosting",
         competitor: "Managed cloud platform",
       },
       {
         label: "Pricing model",
-        cogni: "Invite-only workspace; contact us for access",
+        cogni:
+          "Starter ($29/mo or $24/mo yearly), Growth ($79/mo or $65/mo yearly), Enterprise (custom), or self-host free (MIT); 7-day refund policy",
         competitor: "Tiered HubSpot plans and seats (check current vendor pricing)",
       },
     ],
@@ -798,12 +806,13 @@ export const COMPARISON_COMPETITORS: ComparisonCompetitor[] = [
       },
       {
         label: "Hosting",
-        cogni: "Managed on Cloudflare Workers; invite-only workspaces",
+        cogni: "Managed cloud on Cloudflare Workers or free MIT open-source self-hosting",
         competitor: "Managed cloud platform",
       },
       {
         label: "Pricing model",
-        cogni: "Invite-only workspace; contact us for access",
+        cogni:
+          "Starter ($29/mo or $24/mo yearly), Growth ($79/mo or $65/mo yearly), Enterprise (custom), or self-host free (MIT); 7-day refund policy",
         competitor: "Tiered plans with contact and AI options (check current vendor pricing)",
       },
     ],
@@ -898,12 +907,13 @@ export const COMPARISON_COMPETITORS: ComparisonCompetitor[] = [
       },
       {
         label: "Hosting",
-        cogni: "Managed on Cloudflare Workers; invite-only workspaces",
+        cogni: "Managed cloud on Cloudflare Workers or free MIT open-source self-hosting",
         competitor: "Managed cloud platform",
       },
       {
         label: "Pricing model",
-        cogni: "Invite-only workspace; contact us for access",
+        cogni:
+          "Starter ($29/mo or $24/mo yearly), Growth ($79/mo or $65/mo yearly), Enterprise (custom), or self-host free (MIT); 7-day refund policy",
         competitor: "Tiered per-seat plans (check current vendor pricing)",
       },
     ],
