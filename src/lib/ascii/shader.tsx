@@ -37,8 +37,7 @@ import { cssColor, DEFAULT_PALETTE } from "@/lib/ascii/tokens";
 import type { AsciiColor, AsciiPalette, Rgba } from "@/lib/ascii/tokens";
 import { cn } from "@/lib/utils";
 
-export type { AsciiUniforms, ShaderUniformValue } from "@/lib/ascii/gpu";
-export { GLSL_HELPERS } from "@/lib/ascii/glsl";
+export type { AsciiUniforms } from "@/lib/ascii/gpu";
 
 export type AsciiShaderState = "fallback" | "running" | "paused" | "static";
 

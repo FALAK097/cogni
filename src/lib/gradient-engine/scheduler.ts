@@ -22,17 +22,11 @@
  * per frame, for every gradient alike, when frames fall behind the display rate.
  */
 import type { BackendName } from "./backend";
-import {
-  liveContextCount,
-  MAX_LIVE_CONTEXTS,
-  onPoolChange,
-  trimContexts,
-} from "./pool";
+import { MAX_LIVE_CONTEXTS, onPoolChange, trimContexts } from "./pool";
 import {
   MAX_WEBGPU_SURFACES,
   onWebGPUChange,
   trimSurfaces,
-  webgpuStats,
 } from "./webgpu";
 
 export interface EngineStats {
@@ -53,7 +47,7 @@ declare global {
   }
 }
 
-export { MAX_LIVE_CONTEXTS } from "./pool";
+
 
 /** Drawing-buffer pixels per frame shared by all animating gradients. */
 export const PIXEL_BUDGET = 2_000_000;
@@ -591,84 +585,6 @@ export function unregisterSlot(slot: ContextSlot): void {
   }
 }
 
-/** Changes the per-frame pixel budget (Infinity turns it off). For tuning and the engine lab. */
-export function setPixelBudget(pixels: number): void {
-  pixelBudget = pixels > 0 ? pixels : PIXEL_BUDGET;
-  scheduleContexts();
-}
-
-/** The governor's state. For tests and the engine lab. */
-export function paceStats(): {
-  /** Most pixels per frame; Infinity until frames have been slow. */
-  cap: number;
-  /** Current rolling display interval estimate in milliseconds. */
-  targetMs: number;
-  /** Ignoring ticks after the animating set or its quality changed. */
-  warmingUp: boolean;
-} {
-  return { cap: pace.cap, targetMs: pace.targetMs, warmingUp: pace.warmup > 0 };
-}
-
-/** Forgets what the governor learned. For tests and the engine lab. */
-export function resetPace(): void {
-  pace.cap = Number.POSITIVE_INFINITY;
-  pace.ceiling = Number.POSITIVE_INFINITY;
-  pace.ceilingWindows = 0;
-  pace.lastTick = null;
-  pace.suppressDisplayLearning = false;
-  relearnDisplayRate();
-  primaryBudget = PRIMARY_PIXEL_BUDGET;
-  scrolling = false;
-  if (
-    typeof window !== "undefined" &&
-    typeof window.clearTimeout === "function"
-  ) {
-    window.clearTimeout(scrollIdleTimer);
-  }
-  restartPace();
-  scheduleContexts();
-}
-
-/** Counts for tests and the engine lab. */
-export function contextStats(): {
-  /** WebGL contexts that exist right now, never more than MAX_LIVE_CONTEXTS. */
-  contexts: number;
-  /** WebGPU surfaces that exist right now, never more than MAX_WEBGPU_SURFACES. */
-  surfaces: number;
-  /** Animating gradients per backend. */
-  liveByBackend: Record<BackendName, number>;
-  /** Gradients currently animating with a leased context. */
-  live: number;
-  mounted: number;
-  /** Drawing-buffer pixels rendered per frame by animating gradients. */
-  pixelsPerFrame: number;
-  halfRate: boolean;
-} {
-  let live = 0;
-  let pixelsPerFrame = 0;
-  let halfRate = false;
-  const liveByBackend: Record<BackendName, number> = { webgl2: 0, webgpu: 0 };
-  for (const [slot, state] of slots) {
-    if (state.live) {
-      live += 1;
-      liveByBackend[slot.backend()] += 1;
-    }
-    if (state.live && state.visible) {
-      pixelsPerFrame += slot.pixels() * state.quality.scale ** 2;
-      halfRate ||= state.quality.halfRate;
-    }
-  }
-  return {
-    contexts: liveContextCount(),
-    halfRate,
-    live,
-    liveByBackend,
-    mounted: slots.size,
-    pixelsPerFrame: Math.round(pixelsPerFrame),
-    surfaces: webgpuStats().surfaces,
-  };
-}
-
 let paintMs = 0;
 let pendingFramePaintMs = 0;
 let paintCount = 0;
@@ -678,14 +594,6 @@ export function recordPaint(ms: number): void {
   paintMs += ms;
   pendingFramePaintMs += ms;
   paintCount += 1;
-}
-
-/** Paint time totals since the last call, then resets them. For the engine lab. */
-export function takePaintStats(): { paints: number; ms: number } {
-  const stats = { ms: paintMs, paints: paintCount };
-  paintMs = 0;
-  paintCount = 0;
-  return stats;
 }
 
 function engineStats(): EngineStats {

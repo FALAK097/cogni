@@ -1,11 +1,6 @@
 export const MCP_SCOPES = ["read", "write"] as const;
 export type McpScope = (typeof MCP_SCOPES)[number];
 
-export const MCP_SCOPE_LABELS: Record<McpScope, string> = {
-  read: "Read only",
-  write: "Read & write",
-};
-
 export const MCP_TOKEN_PREFIX = "cogni_mcp_";
 export const MCP_TOKEN_DISPLAY_PREFIX_LENGTH = 18;
 

@@ -140,10 +140,6 @@ export function parseVisitorCaptureConfig(raw: string | null | undefined): Visit
   }
 }
 
-export function defaultVisitorCaptureConfigJson(): string {
-  return JSON.stringify(DEFAULT_VISITOR_CAPTURE_CONFIG);
-}
-
 export type WidgetWidgetConfig = {
   publicKey: string;
   workspaceId: string;

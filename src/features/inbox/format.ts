@@ -131,16 +131,6 @@ export function safeHttpUrl(value: string | null | undefined): string | null {
   }
 }
 
-export function getHostname(value: string | null | undefined): string | null {
-  const safeUrl = safeHttpUrl(value);
-  if (!safeUrl) return null;
-  try {
-    return new URL(safeUrl).hostname.replace(/^www\./i, "");
-  } catch {
-    return null;
-  }
-}
-
 const IMAGE_EXTENSIONS = /\.(png|jpe?g|gif|webp|avif|bmp)(\?.*)?$/i;
 
 export function isImageFile(fileName: string, fileUrl: string): boolean {

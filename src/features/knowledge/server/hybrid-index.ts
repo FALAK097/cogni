@@ -3,11 +3,7 @@ import { eq } from "drizzle-orm";
 import { readWorkerEnv } from "@/lib/cloudflare/bindings";
 import type { Db } from "@/lib/db/client";
 import { chunkArray } from "@/lib/db/utils";
-import {
-  document as documentTable,
-  documentChunk as documentChunkTable,
-  qaPair as qaPairTable,
-} from "@/lib/db/schema";
+import { documentChunk as documentChunkTable } from "@/lib/db/schema";
 import { logError, logInfo } from "@/lib/logging/logger";
 
 const EMBEDDING_MODEL = "@cf/baai/bge-m3" as const;
@@ -283,92 +279,4 @@ export async function upsertQaPairHybridIndex(
       error: error instanceof Error ? error.message : "Vectorize Q&A upsert failed.",
     });
   }
-}
-
-export async function deleteWorkspaceHybridIndex(db: Db, workspaceId: string): Promise<void> {
-  const chunks = await db
-    .select({ id: documentChunkTable.id })
-    .from(documentChunkTable)
-    .innerJoin(documentTable, eq(documentChunkTable.documentId, documentTable.id))
-    .where(eq(documentTable.workspaceId, workspaceId));
-
-  const qaRows = await db
-    .select({ id: qaPairTable.id })
-    .from(qaPairTable)
-    .where(eq(qaPairTable.workspaceId, workspaceId));
-
-  await db.$client
-    .prepare("DELETE FROM document_chunk_fts WHERE workspace_id = ?")
-    .bind(workspaceId)
-    .run();
-
-  const vectorIds = [...chunks.map((c) => c.id), ...qaRows.map((q) => makeQaSyntheticId(q.id))];
-  await deleteVectorIdsBestEffort(vectorIds, `workspace:${workspaceId}`);
-}
-
-export async function rebuildWorkspaceFtsIndex(
-  db: Db,
-  workspaceId: string,
-): Promise<{ documentChunks: number; qaPairs: number }> {
-  await db.$client
-    .prepare("DELETE FROM document_chunk_fts WHERE workspace_id = ?")
-    .bind(workspaceId)
-    .run();
-
-  const docChunks = await db
-    .select({
-      chunkId: documentChunkTable.id,
-      documentId: documentChunkTable.documentId,
-      title: documentTable.title,
-      content: documentChunkTable.content,
-      status: documentTable.status,
-    })
-    .from(documentChunkTable)
-    .innerJoin(documentTable, eq(documentChunkTable.documentId, documentTable.id))
-    .where(eq(documentTable.workspaceId, workspaceId));
-
-  const readyChunks = docChunks.filter((row) => row.status === "READY");
-  const chunkStatements = readyChunks.map((row) =>
-    db.$client
-      .prepare(
-        "INSERT INTO document_chunk_fts (chunk_id, workspace_id, document_id, title, content) VALUES (?, ?, ?, ?, ?)",
-      )
-      .bind(row.chunkId, workspaceId, row.documentId, row.title, row.content),
-  );
-
-  for (const batch of chunkArray(chunkStatements, 25)) {
-    await db.$client.batch(batch);
-  }
-
-  const qaRows = await db
-    .select({
-      id: qaPairTable.id,
-      question: qaPairTable.question,
-      answer: qaPairTable.answer,
-      enabled: qaPairTable.enabled,
-    })
-    .from(qaPairTable)
-    .where(eq(qaPairTable.workspaceId, workspaceId));
-
-  const enabledQa = qaRows.filter((row) => row.enabled);
-  const qaStatements = enabledQa.map((row) => {
-    const syntheticId = makeQaSyntheticId(row.id);
-    return db.$client
-      .prepare(
-        "INSERT INTO document_chunk_fts (chunk_id, workspace_id, document_id, title, content) VALUES (?, ?, ?, ?, ?)",
-      )
-      .bind(
-        syntheticId,
-        workspaceId,
-        syntheticId,
-        row.question.trim(),
-        `Q: ${row.question.trim()}\nA: ${row.answer.trim()}`,
-      );
-  });
-
-  for (const batch of chunkArray(qaStatements, 25)) {
-    await db.$client.batch(batch);
-  }
-
-  return { documentChunks: readyChunks.length, qaPairs: enabledQa.length };
 }

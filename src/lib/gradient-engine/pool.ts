@@ -187,12 +187,3 @@ export function trimContexts(keep: number): void {
     }
   }
 }
-
-export function liveContextCount(): number {
-  return contexts.size;
-}
-
-/** The pool's contexts. For tests and the engine lab only. */
-export function pooledContexts(): readonly PooledContext[] {
-  return [...contexts];
-}

@@ -1,9 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import type { RefObject } from "react";
-
-import { readCell } from "@/lib/ascii/measure";
 import { cssColor } from "@/lib/ascii/tokens";
 import type { AsciiColor, Rgba } from "@/lib/ascii/tokens";
 
@@ -45,30 +41,6 @@ export const resolveColor = (value: AsciiColor, el?: Element | null): Rgba => {
   return [r / 255, g / 255, b / 255, a / 255];
 };
 
-/**
- * The glyph cell height in CSS pixels, read from `--ascii-cell` on `el`.
- * The same as `readCell`; kept under its older name.
- */
-export const readAsciiCell = (el?: Element | null): number => readCell(el);
-
-/**
- * Glow strength for the theme, 0 to 1: `--ascii-glow` on `el`, then the
- * older `--ascii-bloom`, then 1.
- */
-export const readGlow = (el?: Element | null): number => {
-  if (typeof document === "undefined") {
-    return 1;
-  }
-  const style = getComputedStyle(el ?? document.documentElement);
-  for (const name of ["--ascii-glow", "--ascii-bloom"]) {
-    const value = Number.parseFloat(style.getPropertyValue(name));
-    if (Number.isFinite(value)) {
-      return Math.min(1, Math.max(0, value));
-    }
-  }
-  return 1;
-};
-
 const themeListeners = new Set<() => void>();
 let themeObserver: MutationObserver | null = null;
 
@@ -99,43 +71,3 @@ export const subscribeToTheme = (listener: () => void): (() => void) => {
     }
   };
 };
-
-const DEFAULT_NAMES = ["--ascii-ink", "--ascii-paper"] as const;
-
-type ResolvedColors<Names extends readonly AsciiColor[]> = {
-  readonly [Index in keyof Names]: Rgba;
-};
-
-/**
- * Resolve a list of colours (CSS variable names by default) and re-resolve
- * them when the site theme changes. Returns `null` until mounted.
- *
- * ```ts
- * const colors = useAsciiColors(ref);
- * if (colors) { const [ink, paper] = colors; }
- * ```
- */
-export function useAsciiColors(
-  el?: RefObject<Element | null>
-): ResolvedColors<typeof DEFAULT_NAMES> | null;
-export function useAsciiColors<const Names extends readonly AsciiColor[]>(
-  el: RefObject<Element | null> | undefined,
-  names: Names
-): ResolvedColors<Names> | null;
-export function useAsciiColors(
-  el?: RefObject<Element | null>,
-  names: readonly AsciiColor[] = DEFAULT_NAMES
-): readonly Rgba[] | null {
-  const [colors, setColors] = useState<readonly Rgba[] | null>(null);
-  const key = names.join("|");
-
-  useEffect(() => {
-    const list = key === "" ? [] : key.split("|");
-    const read = () =>
-      setColors(list.map((name) => resolveColor(name, el?.current)));
-    read();
-    return subscribeToTheme(read);
-  }, [el, key]);
-
-  return colors;
-}

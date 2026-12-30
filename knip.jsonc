@@ -1,16 +1,16 @@
 {
   "$schema": "https://unpkg.com/knip@5/schema.json",
   "entry": [
-    "src/server.ts",
-    "src/router.tsx",
     "src/routes/**/*.{ts,tsx}",
     "scripts/**/*.{js,mjs,ts}",
     "src/components/ui/**/*.{ts,tsx}",
     "src/components/icons.tsx",
   ],
-  "project": ["src/**/*.{js,jsx,ts,tsx}", "scripts/**/*.{js,mjs,ts}"],
-  "ignoreDependencies": ["tw-animate-css", "tailwindcss", "shadcn"],
+  "project": ["src/**/*.{js,jsx,ts,tsx,css}", "scripts/**/*.{js,mjs,ts}"],
   "ignoreExportsUsedInFile": true,
+  "ignoreIssues": {
+    "src/lib/gradient-engine/webgpu-device.ts": ["exports"],
+  },
   "rules": {
     "exports": "error",
     "types": "warn",

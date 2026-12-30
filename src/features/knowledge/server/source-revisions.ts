@@ -16,14 +16,13 @@ import {
   searchItemCleanupClaimLeaseMs,
 } from "@/features/knowledge/server/search-item-cleanup-policy";
 
-const { and, asc, desc, eq, inArray, isNotNull, isNull, like, lte, or } = orm;
+const { and, asc, desc, eq, inArray, isNotNull, isNull, lte, or } = orm;
 const {
   document: documentTable,
   documentRevision,
   domainEvent,
   searchItemCleanup,
   widget,
-  workflowRun,
 } = schema;
 
 const supportedSourceTypes = new Set(["URL", "SITEMAP", "TXT", "TEXT", "PDF", "DOCX"]);
@@ -67,47 +66,6 @@ export async function lockWorkspaceSourceBasisInTransaction(transaction: Db, wor
     .where(eq(widget.workspaceId, workspaceId))
     .limit(1);
   if (!saved) throw new Error("Spark configuration was not found.");
-}
-
-export async function updateKnowledgeSourceStatus(
-  db: Db,
-  input: {
-    workspaceId: string;
-    documentId: string;
-    status: "PROCESSING" | "FAILED";
-    errorMessage: string | null;
-  },
-) {
-  return runDbWriteOperation(db, async (transaction) => {
-    await lockWorkspaceSourceBasisInTransaction(transaction, input.workspaceId);
-    const [source] = await transaction
-      .select({ id: documentTable.id, updatedAt: documentTable.updatedAt })
-      .from(documentTable)
-      .where(
-        and(
-          eq(documentTable.id, input.documentId),
-          eq(documentTable.workspaceId, input.workspaceId),
-        ),
-      );
-    if (!source) return false;
-
-    const updatedAt = new Date(nextKnowledgeSourceToken(source.updatedAt)).toISOString();
-
-    await transaction
-      .update(documentTable)
-      .set({
-        status: input.status,
-        errorMessage: input.errorMessage,
-        updatedAt,
-      })
-      .where(
-        and(
-          eq(documentTable.id, input.documentId),
-          eq(documentTable.workspaceId, input.workspaceId),
-        ),
-      );
-    return true;
-  });
 }
 
 /** Use the source timestamp as a monotonically increasing processing-attempt token. */
@@ -347,85 +305,6 @@ export async function recordDocumentRevisionInTransaction(
   }
 
   return { status: "created", revisionId, revisionNumber, contentSha256 };
-}
-
-async function enqueueDocumentRevisionCleanup(
-  transaction: Db,
-  workspaceId: string,
-  documentId: string,
-) {
-  await lockWorkspaceSourceBasisInTransaction(transaction, workspaceId);
-  await transaction
-    .select({ id: documentTable.id })
-    .from(documentTable)
-    .where(and(eq(documentTable.workspaceId, workspaceId), eq(documentTable.id, documentId)));
-
-  const revisions = await transaction
-    .select({
-      providerItemId: documentRevision.providerItemId,
-      providerItemKey: documentRevision.providerItemKey,
-    })
-    .from(documentRevision)
-    .where(
-      and(
-        eq(documentRevision.workspaceId, workspaceId),
-        eq(documentRevision.documentId, documentId),
-      ),
-    );
-
-  if (revisions.length === 0) {
-    await enqueueSearchItemCleanupInTransaction(transaction, {
-      workspaceId,
-      documentId,
-      itemKey: `${documentId}.txt`,
-    });
-  } else {
-    for (const revision of revisions) {
-      await enqueueSearchItemCleanupInTransaction(transaction, {
-        workspaceId,
-        documentId,
-        itemId: revision.providerItemId ?? undefined,
-        itemKey: revision.providerItemKey ?? `${documentId}.txt`,
-      });
-    }
-  }
-}
-
-/** Atomically retires source revisions, cancels queued runs, and deletes the document row. */
-export async function deleteKnowledgeSourceRecord(db: Db, workspaceId: string, documentId: string) {
-  await runDbWriteOperation(db, async (transaction) => {
-    await enqueueDocumentRevisionCleanup(transaction, workspaceId, documentId);
-    const now = new Date().toISOString();
-    await transaction.batch([
-      transaction
-        .update(documentRevision)
-        .set({ status: "DELETED", retiredAt: now })
-        .where(
-          and(
-            eq(documentRevision.workspaceId, workspaceId),
-            eq(documentRevision.documentId, documentId),
-          ),
-        ),
-      transaction
-        .update(workflowRun)
-        .set({
-          status: "CANCELLED",
-          errorMessage: "Knowledge source was deleted.",
-          finishedAt: now,
-        })
-        .where(
-          and(
-            eq(workflowRun.workspaceId, workspaceId),
-            eq(workflowRun.name, "document.process"),
-            like(workflowRun.idempotencyKey, `%${documentId}%`),
-            inArray(workflowRun.status, ["QUEUED", "FAILED"]),
-          ),
-        ),
-      transaction
-        .delete(documentTable)
-        .where(and(eq(documentTable.id, documentId), eq(documentTable.workspaceId, workspaceId))),
-    ]);
-  });
 }
 
 export async function enqueueSearchItemCleanupInTransaction(

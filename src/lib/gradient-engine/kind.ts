@@ -38,11 +38,6 @@ export interface GradientKindDefinition {
   ) => string[];
 }
 
-/** Picks colour i, cycling when the palette is shorter. */
-export function pick(colors: readonly string[], i: number): string {
-  return colors[i % colors.length] ?? "transparent";
-}
-
 /** Evenly spaced colour stops for CSS gradients. */
 export function stops(colors: readonly string[], from = 0, to = 100): string {
   const last = Math.max(1, colors.length - 1);

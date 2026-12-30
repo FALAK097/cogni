@@ -35,26 +35,6 @@ export interface PostFx {
   vignette?: number;
 }
 
-/** No effects: what every renderer draws unless asked. */
-export const NO_FX: Required<PostFx> = {
-  bloom: 0,
-  curvature: 0,
-  flicker: 0,
-  glitch: 0,
-  scanlines: 0,
-  vignette: 0,
-};
-
-/** A full CRT look, for presets and the Studio's "CRT" switch. */
-export const CRT_FX: Required<PostFx> = {
-  bloom: 0.55,
-  curvature: 0.35,
-  flicker: 0.15,
-  glitch: 0,
-  scanlines: 0.5,
-  vignette: 0.45,
-};
-
 /**
  * What the pointer does to the field.
  * - `none`: nothing.

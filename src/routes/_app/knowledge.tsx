@@ -436,10 +436,12 @@ function KnowledgePage() {
   }
 
   function toggleSelectionMode() {
-    setSelectionMode((current) => {
-      if (current) setSelectedIds(new Set());
-      return !current;
-    });
+    if (selectionMode) {
+      setSelectionMode(false);
+      setSelectedIds(new Set());
+    } else {
+      setSelectionMode(true);
+    }
   }
 
   function toggleSelected(id: string) {

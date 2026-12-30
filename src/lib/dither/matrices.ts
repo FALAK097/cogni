@@ -9,13 +9,6 @@ import { BLUE_NOISE_64_BASE64 } from "@/lib/dither/blue-noise";
 
 export type DitherMatrix = "bayer2" | "bayer4" | "bayer8" | "blue-noise";
 
-export const DITHER_MATRICES = [
-  "bayer2",
-  "bayer4",
-  "bayer8",
-  "blue-noise",
-] as const satisfies readonly DitherMatrix[];
-
 export interface ThresholdMap {
   /** Width and height in cells. The map tiles in both directions. */
   readonly size: number;
@@ -88,20 +81,3 @@ export const getThresholdMap = (matrix: DitherMatrix): ThresholdMap => {
     }
   }
 };
-
-const wrap = (value: number, size: number) =>
-  ((Math.floor(value) % size) + size) % size;
-
-/** The threshold in (0, 1) at cell (x, y). Coordinates wrap. */
-export const thresholdAt = (matrix: DitherMatrix, x: number, y: number) => {
-  const map = getThresholdMap(matrix);
-  return map.thresholds[wrap(y, map.size) * map.size + wrap(x, map.size)] ?? 0;
-};
-
-/** Whether a cell is inked for a tone in [0, 1]. */
-export const isInked = (
-  matrix: DitherMatrix,
-  x: number,
-  y: number,
-  tone: number
-) => tone > thresholdAt(matrix, x, y);

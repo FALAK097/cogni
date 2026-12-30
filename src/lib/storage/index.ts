@@ -1,14 +1,11 @@
-import { deleteR2Object, getR2Object, isR2Configured, putR2Object } from "@/lib/cloudflare/r2";
+import { getR2Object, isR2Configured, putR2Object } from "@/lib/cloudflare/r2";
 import { isWorkersRuntime } from "@/lib/cloudflare/runtime";
 import { env } from "@/lib/env/server";
 import {
   createStorageKey,
-  deleteUpload,
   isAllowedUpload,
-  isAllowedKnowledgeUpload,
   readUpload as readLocalUpload,
   saveUpload as saveLocalUpload,
-  uploadPublicPath,
 } from "@/lib/storage/local";
 
 export async function saveObject({
@@ -60,18 +57,6 @@ export async function readObject(storageKey: string) {
   return readLocalUpload(storageKey);
 }
 
-export async function deleteObject(storageKey: string) {
-  if (getUploadStorage() === "r2") {
-    if (!isR2Configured()) {
-      throw new Error("R2 must be configured in production.");
-    }
-    await deleteR2Object(storageKey);
-    return;
-  }
-
-  await deleteUpload(storageKey);
-}
-
 function getUploadStorage() {
   return env.UPLOAD_STORAGE ?? (env.ENV === "production" || isWorkersRuntime() ? "r2" : "local");
 }
@@ -79,8 +64,7 @@ function getUploadStorage() {
 export {
   parseAttachmentPath,
   resignAttachmentFileUrl,
-  signStorageKey,
   signedAttachmentPath,
   verifyStorageKeySignature,
 } from "@/lib/storage/signed";
-export { isAllowedUpload, isAllowedKnowledgeUpload, uploadPublicPath };
+export { isAllowedUpload };

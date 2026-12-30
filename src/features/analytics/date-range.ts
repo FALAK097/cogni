@@ -36,10 +36,6 @@ function isCalendarDate(value: string): boolean {
   return isValid(parsed) && format(parsed, "yyyy-MM-dd") === value;
 }
 
-export function isAnalyticsDateRangeWithinLimit(start: Date, end: Date): boolean {
-  return Math.abs(differenceInCalendarDays(end, start)) + 1 <= MAX_ANALYTICS_RANGE_DAYS;
-}
-
 function startOfWorkspaceDay(date: string, timezone: string): Date {
   return fromZonedTime(`${date}T00:00:00.000`, timezone);
 }

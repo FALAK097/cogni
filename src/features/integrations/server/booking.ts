@@ -1,5 +1,3 @@
-import { addDays, addMinutes, format, isAfter, startOfDay } from "date-fns";
-import { fromZonedTime, toZonedTime } from "date-fns-tz";
 import { z } from "zod";
 
 const workingHoursSchema = z.object({
@@ -42,30 +40,6 @@ export const bookingSettingsReadSchema = z.object({
  * Stored settings may predate the interval constraint, so reads stay permissive:
  * the dashboard must still load the current values so an operator can correct them.
  */
-export const bookingSettingsInputSchema = bookingSettingsReadSchema.superRefine(
-  (settings, context) => {
-    const start = minutesFromTime(settings.workingHours.start);
-    const end = minutesFromTime(settings.workingHours.end);
-    if (start >= end) {
-      context.addIssue({
-        code: "custom",
-        path: ["workingHours", "end"],
-        message: "Day end time must be after the start time.",
-      });
-      return;
-    }
-    if (end - start < settings.durationMinutes) {
-      context.addIssue({
-        code: "custom",
-        path: ["workingHours", "end"],
-        message: "Working hours must fit at least one meeting.",
-      });
-    }
-  },
-);
-
-export type BookingSettings = z.infer<typeof bookingSettingsReadSchema>;
-
 export type AppointmentNotificationPayload = {
   workflowRunId: string;
   conversationId: string;
@@ -89,43 +63,3 @@ export const appointmentWorkflowInputSchema = z.object({
   // Legacy runs may store EMAIL or SLACK; keep them parseable so handoff still fires.
   notificationChannel: z.enum(["INBOX", "EMAIL", "SLACK"]),
 });
-
-export type AppointmentWorkflowInput = z.infer<typeof appointmentWorkflowInputSchema>;
-
-function minutesFromTime(value: string) {
-  const [hours, minutes] = value.split(":").map(Number);
-  return (hours || 0) * 60 + (minutes || 0);
-}
-
-export function createAvailableSlots(settings: BookingSettings, now = new Date()) {
-  const earliest = addMinutes(now, settings.minimumNoticeMinutes ?? 60);
-  const slots: { startAt: string; endAt: string; label: string }[] = [];
-  const startMinutes = minutesFromTime(settings.workingHours.start);
-  const endMinutes = minutesFromTime(settings.workingHours.end);
-  const allowedDays = settings.allowedDays ?? settings.workingHours.weekdays ?? [1, 2, 3, 4, 5];
-  const buffer = settings.bufferMinutes ?? 15;
-  const interval = Math.max(15, settings.durationMinutes + buffer);
-
-  for (let dayOffset = 0; dayOffset < 14 && slots.length < 24; dayOffset += 1) {
-    const zonedDay = startOfDay(toZonedTime(addDays(now, dayOffset), settings.timezone));
-    if (!allowedDays.includes(zonedDay.getDay())) continue;
-
-    for (
-      let minute = startMinutes;
-      minute + settings.durationMinutes <= endMinutes;
-      minute += interval
-    ) {
-      const localStart = addMinutes(zonedDay, minute);
-      const start = fromZonedTime(localStart, settings.timezone);
-      if (!isAfter(start, earliest)) continue;
-      const end = addMinutes(start, settings.durationMinutes);
-      slots.push({
-        startAt: start.toISOString(),
-        endAt: end.toISOString(),
-        label: `${format(localStart, "EEE, MMM d · h:mm a")} (${settings.timezone})`,
-      });
-      if (slots.length >= 24) break;
-    }
-  }
-  return slots;
-}

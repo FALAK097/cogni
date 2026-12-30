@@ -48,49 +48,6 @@ export function grainFrame(
   const period = Math.max(1, Math.round(loopSeconds * frameRate));
   return ((Math.floor(frameIndex) % period) + period) % period;
 }
-
-/** Video frame rule: N = round(loopSeconds * fps) frames at i / fps; the endpoint is omitted. */
-export function videoFrameTimes(loopSeconds: number, fps: number): number[] {
-  const count = Math.round(loopSeconds * fps);
-  return Array.from({ length: count }, (_, i) => i / fps);
-}
-
 export function fullTarget(width: number, height: number): RenderTarget {
   return { fullHeight: height, fullWidth: width, height, width, x: 0, y: 0 };
-}
-
-/**
- * Splits an image into tiles no larger than maxTile, row by row from the
- * top left. Tiles are quad-aligned so a tiled render equals the full one
- * even for kinds that use screen-space derivatives (fwidth), which the GPU
- * computes over 2x2 pixel quads: every tile starts at an even x, and every
- * tile's bottom edge sits an even number of rows above the image's bottom
- * (WebGL pairs rows from the bottom). The step is maxTile rounded down to
- * even, and any odd remainder goes to the top row of tiles.
- */
-export function splitTiles(
-  fullWidth: number,
-  fullHeight: number,
-  maxTile: number
-): RenderTarget[] {
-  const step = Math.max(2, Math.floor(maxTile / 2) * 2);
-  const rows: { y: number; height: number }[] = [];
-  for (let bottom = fullHeight; bottom > 0; bottom -= step) {
-    const y = Math.max(0, bottom - step);
-    rows.unshift({ height: bottom - y, y });
-  }
-  const tiles: RenderTarget[] = [];
-  for (const { y, height } of rows) {
-    for (let x = 0; x < fullWidth; x += step) {
-      tiles.push({
-        fullHeight,
-        fullWidth,
-        height,
-        width: Math.min(step, fullWidth - x),
-        x,
-        y,
-      });
-    }
-  }
-  return tiles;
 }

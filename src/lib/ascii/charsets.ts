@@ -53,73 +53,14 @@ export const brailleChar = (mask: number): string =>
  */
 export const QUADRANT_GLYPHS = split(" ▘▝▀▖▌▞▛▗▚▐▜▄▙▟█");
 
-/** The bit each quadrant sets, indexed `[row][column]`, row 0 at the top. */
-export const QUADRANT_BITS = [
-  [1, 2],
-  [4, 8],
-] as const;
-
-/** The quadrant glyph for a mask, 0 to 15. */
-export const quadrantChar = (mask: number): string =>
-  QUADRANT_GLYPHS[mask & 15] ?? " ";
-
 /**
  * Directional glyphs for the edge set, indexed by the edge's direction in
  * 45 degree steps: 0 horizontal, 1 rising, 2 vertical, 3 falling.
  */
 export const EDGE_GLYPHS = split("-/|\\");
 
-/**
- * The glyph for an edge whose tone gradient is (gx, gy), with y pointing
- * down as in an image. The edge runs across the gradient, so a gradient
- * pointing right draws `|` and one pointing down-right draws `/`.
- */
-export const edgeChar = (gx: number, gy: number): string => {
-  // Fold the gradient angle into [0, pi), then snap to the nearest 45 degrees.
-  let angle = Math.atan2(gy, gx);
-  if (angle < 0) {
-    angle += Math.PI;
-  }
-  const step = Math.round(angle / (Math.PI / 4)) % 4;
-  // Gradient 0 (right) is a vertical edge, pi/4 (down-right) rising,
-  // pi/2 (down) horizontal and 3pi/4 (down-left) falling.
-  return EDGE_GLYPHS[[2, 1, 0, 3][step] ?? 0] ?? "|";
-};
-
-/** Eighth blocks filling a cell from the bottom, empty to full: bar charts, sparklines. */
-export const EIGHTHS_UP = split(" ▁▂▃▄▅▆▇█");
-
-/** Eighth blocks filling a cell from the left, empty to full: progress bars, gauges. */
-export const EIGHTHS_RIGHT = split(" ▏▎▍▌▋▊▉█");
-
 /** Shade glyphs, empty to full. */
 export const SHADES = split(" ░▒▓█");
-
-/** Box-drawing sets for frames, tables and dividers. */
-export const BOX = {
-  ascii: { bl: "+", br: "+", h: "-", tl: "+", tr: "+", v: "|", x: "+" },
-  double: { bl: "╚", br: "╝", h: "═", tl: "╔", tr: "╗", v: "║", x: "╬" },
-  heavy: { bl: "┗", br: "┛", h: "━", tl: "┏", tr: "┓", v: "┃", x: "╋" },
-  light: { bl: "└", br: "┘", h: "─", tl: "┌", tr: "┐", v: "│", x: "┼" },
-  rounded: { bl: "╰", br: "╯", h: "─", tl: "╭", tr: "╮", v: "│", x: "┼" },
-} as const satisfies Record<
-  string,
-  Record<"tl" | "tr" | "bl" | "br" | "h" | "v" | "x", string>
->;
-
-export type BoxStyle = keyof typeof BOX;
-
-/** Frame sequences for spinners and loaders. */
-export const SPINNERS = {
-  arc: split("◜◠◝◞◡◟"),
-  bar: split("▁▂▃▄▅▆▇█▇▆▅▄▃▂"),
-  braille: split("⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"),
-  orbit: split("⣾⣽⣻⢿⡿⣟⣯⣷"),
-  quadrant: split("▖▘▝▗"),
-  tick: split("-\\|/"),
-} as const;
-
-export type SpinnerName = keyof typeof SPINNERS;
 
 const BRAILLE_GLYPHS = Array.from({ length: 256 }, (_, mask) =>
   brailleChar(mask)
@@ -209,20 +150,6 @@ export const CHARSETS = {
 
 export type CharsetName = keyof typeof CHARSETS;
 
-/** Charset ids in display order, for pickers. */
-export const CHARSET_NAMES = [
-  "standard",
-  "dense",
-  "blocks",
-  "quadrants",
-  "braille",
-  "cp437",
-  "petscii",
-  "katakana",
-  "dots",
-  "edge",
-] as const satisfies readonly CharsetName[];
-
 const isCharsetName = (value: string): value is CharsetName =>
   Object.hasOwn(CHARSETS, value);
 
@@ -251,42 +178,4 @@ export const resolveCharset = (
     return charset;
   }
   return isCharsetName(charset) ? CHARSETS[charset] : CHARSETS.standard;
-};
-
-/** A stable key for caching anything built from a charset (atlases, LUTs). */
-export const charsetKey = (charset: Charset): string =>
-  `${charset.kind}:${charset.glyphs.join("")}`;
-
-/**
- * The ramp glyph for a tone in [0, 1], rounded to the nearest level.
- * Only for ramp and edge sets; braille and quadrants need sub-samples.
- */
-export const rampChar = (charset: Charset, tone: number): string => {
-  const { glyphs } = charset;
-  const last = glyphs.length - 1;
-  const clamped = tone > 0 ? Math.min(tone, 1) : 0;
-  return glyphs[Math.round(clamped * last)] ?? " ";
-};
-
-/**
- * A row of eighth blocks showing `value` in [0, 1] across `width` cells,
- * with the partial cell at the end: `bar(0.55, 6)` is `"███▎  "`.
- */
-export const eighthsBar = (
-  value: number,
-  width: number,
-  glyphs: readonly string[] = EIGHTHS_RIGHT
-): string => {
-  const cells = Math.max(0, Math.floor(width));
-  const clamped = value > 0 ? Math.min(value, 1) : 0;
-  const eighths = Math.round(clamped * cells * 8);
-  const full = Math.floor(eighths / 8);
-  const rest = eighths % 8;
-  const solid = glyphs[8] ?? "█";
-  let out = solid.repeat(full);
-  if (full < cells) {
-    out += glyphs[rest] ?? " ";
-    out += " ".repeat(cells - full - 1);
-  }
-  return out;
 };

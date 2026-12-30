@@ -2,10 +2,7 @@ import type { Db } from "@/lib/db/client";
 import { workflowRun } from "@/lib/db/schema";
 import { workflowStep } from "@/lib/db/schema";
 import { eq, and } from "drizzle-orm";
-import { z } from "zod";
-
 import { emitDomainEvent } from "@/lib/events/domain-events";
-import { chunkArray } from "@/lib/db/utils";
 import { notifyWorkspaceMembers } from "@/lib/notifications/create-notification";
 import { logError, logInfo } from "@/lib/logging/logger";
 
@@ -70,77 +67,6 @@ async function startWorkflowRunWithResult({
 
 export async function startWorkflowRun(input: Parameters<typeof startWorkflowRunWithResult>[0]) {
   return (await startWorkflowRunWithResult(input)).run;
-}
-
-const workflowStepInputSchema = z.object({
-  name: z.string().trim().min(1).max(120),
-  kind: z.enum(["ACTION", "APPROVAL", "MESSAGE", "WAIT"]),
-  input: z.record(z.string(), z.unknown()).default({}),
-});
-
-export type WorkflowStepInput = z.infer<typeof workflowStepInputSchema>;
-
-export async function createWorkflowWithSteps({
-  db,
-  workspaceId,
-  conversationId,
-  name,
-  idempotencyKey,
-  input,
-  steps,
-}: {
-  db: Db;
-  workspaceId: string;
-  conversationId: string;
-  name: string;
-  idempotencyKey: string;
-  input: Record<string, unknown>;
-  steps: WorkflowStepInput[];
-}) {
-  const parsedSteps = z.array(workflowStepInputSchema).min(1).max(20).parse(steps);
-  const started = await startWorkflowRunWithResult({
-    db,
-    workspaceId,
-    conversationId,
-    name,
-    idempotencyKey,
-    input,
-  });
-  const run = started.run;
-  const existingSteps = await db.query.workflowStep.findMany({
-    where: (fields, { eq, and }) =>
-      and(eq(fields.workflowRunId, run.id), eq(fields.workspaceId, workspaceId)),
-  });
-  if (!started.created || existingSteps.length > 0) {
-    return { run, steps: existingSteps, created: false };
-  }
-
-  const stepRows = parsedSteps.map((step, position) => ({
-    id: crypto.randomUUID(),
-    workspaceId,
-    workflowRunId: run.id,
-    position,
-    name: step.name,
-    kind: step.kind,
-    input: JSON.stringify(step.input),
-  }));
-  const createdSteps: (typeof workflowStep.$inferSelect)[] = [];
-  for (const stepBatch of chunkArray(stepRows, 10)) {
-    const insertedBatch = await db
-      .insert(workflowStep)
-      .values(stepBatch)
-      .onConflictDoNothing()
-      .returning();
-    createdSteps.push(...insertedBatch);
-  }
-  const finalSteps =
-    createdSteps.length > 0
-      ? createdSteps
-      : await db.query.workflowStep.findMany({
-          where: (fields, { eq, and }) =>
-            and(eq(fields.workflowRunId, run.id), eq(fields.workspaceId, workspaceId)),
-        });
-  return { run, steps: finalSteps, created: createdSteps.length > 0 };
 }
 
 export async function updateWorkflowStep({

@@ -303,69 +303,11 @@ corner("╰", 1, 0, Math.PI * 0.5, Math.PI);
 corner("╯", 0, 0, 0, Math.PI * 0.5);
 
 /**
- * ASCII drawn as strokes, for fills only: `. : - = + * # / \ | x o`.
- * Renderers draw these with the page font; CSS masks can't load page
- * fonts, so the fill kit draws them from strokes and stays the same on
- * every system.
- */
-const strokes = new Map<string, GlyphShape>();
-const ascii = (glyph: string, shape: GlyphShape) => strokes.set(glyph, shape);
-ascii(".", [dot(0.5, 0.78, 0.12)]);
-ascii(":", [dot(0.5, 0.36, 0.12), dot(0.5, 0.74, 0.12)]);
-ascii("-", [line(0.18, 0.55, 0.82, 0.55)]);
-ascii("_", [line(0.08, 0.9, 0.92, 0.9)]);
-ascii("=", [line(0.18, 0.44, 0.82, 0.44), line(0.18, 0.66, 0.82, 0.66)]);
-ascii("+", [line(0.16, 0.55, 0.84, 0.55), line(0.5, 0.33, 0.5, 0.77)]);
-ascii("*", [
-  line(0.5, 0.3, 0.5, 0.72),
-  line(0.2, 0.4, 0.8, 0.62),
-  line(0.2, 0.62, 0.8, 0.4),
-]);
-ascii("x", [line(0.2, 0.38, 0.8, 0.82), line(0.2, 0.82, 0.8, 0.38)]);
-ascii("o", [
-  {
-    cx: 0.5,
-    cy: 0.6,
-    from: 0,
-    kind: "arc",
-    rx: 0.3,
-    ry: 0.2,
-    to: Math.PI * 2,
-    weight: GLYPH_WEIGHTS.light,
-  },
-]);
-ascii("#", [
-  line(0.38, 0.22, 0.3, 0.86),
-  line(0.72, 0.22, 0.64, 0.86),
-  line(0.12, 0.42, 0.9, 0.42),
-  line(0.1, 0.66, 0.88, 0.66),
-]);
-ascii("/", [line(0.18, 0.88, 0.82, 0.12)]);
-ascii("\\", [line(0.18, 0.12, 0.82, 0.88)]);
-ascii("|", [line(0.5, 0.08, 0.5, 0.92)]);
-
-/**
  * The shape of a geometric glyph, or `undefined` for glyphs a font should
  * draw (letters, digits, punctuation, katakana). Renderers use this.
  */
 export const glyphShape = (glyph: string): GlyphShape | undefined =>
   shapes.get(glyph);
-
-/** True when renderers draw `glyph` from geometry rather than a font. */
-export const isGeometricGlyph = (glyph: string): boolean => shapes.has(glyph);
-
-/**
- * The shape the fill kit draws for `glyph`: the geometric set plus ASCII
- * strokes (`. : - = + * # / \ | x o`). `undefined` means it needs a font.
- */
-export const fillGlyphShape = (glyph: string): GlyphShape | undefined =>
-  shapes.get(glyph) ?? strokes.get(glyph);
-
-/** Every glyph the fill kit can draw without a font. */
-export const FILL_GLYPHS: readonly string[] = [
-  ...shapes.keys(),
-  ...strokes.keys(),
-];
 
 type Point = readonly [number, number];
 
@@ -455,74 +397,4 @@ export const shapePath = (shape: GlyphShape, box: GlyphBox): string => {
     }
   }
   return path;
-};
-
-/** SVG path data for a glyph in `box`, or `""` when it needs a font. */
-export const glyphPath = (glyph: string, box: GlyphBox): string => {
-  const shape = fillGlyphShape(glyph);
-  return shape === undefined ? "" : shapePath(shape, box);
-};
-
-/** Draw any shape (including fill-only ASCII strokes) into a canvas cell. */
-export const drawShape = (
-  context: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D,
-  shape: GlyphShape,
-  x: number,
-  y: number,
-  width: number,
-  height: number
-): void => {
-  let path: Path2D | null = null;
-  for (const part of shape) {
-    if (part.kind === "rect") {
-      // Snap both edges, not the size, so adjacent rectangles share edges.
-      const left = Math.round(x + part.x * width);
-      const top = Math.round(y + part.y * height);
-      const right = Math.round(x + (part.x + part.w) * width);
-      const bottom = Math.round(y + (part.y + part.h) * height);
-      if (right > left && bottom > top) {
-        context.fillRect(left, top, right - left, bottom - top);
-      }
-      continue;
-    }
-    path ??= new Path2D();
-    if (part.kind === "dot") {
-      const r = Math.max(0.5, part.r * width);
-      const cx = x + part.cx * width;
-      const cy = y + part.cy * height;
-      path.moveTo(cx + r, cy);
-      path.arc(cx, cy, r, 0, Math.PI * 2);
-    } else {
-      path.addPath(
-        new Path2D(
-          shapePath([part], { height, width: Math.max(width, 1), x, y })
-        )
-      );
-    }
-  }
-  if (path) {
-    context.fill(path);
-  }
-};
-
-/**
- * Draw a geometric glyph on a 2D canvas into the cell at (x, y) of size
- * (width, height) in canvas pixels, with the current `fillStyle`. Block
- * edges snap to whole pixels, so neighbouring cells meet without seams.
- * Returns false (drawing nothing) when the glyph needs a font.
- */
-export const drawGlyph = (
-  context: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D,
-  glyph: string,
-  x: number,
-  y: number,
-  width: number,
-  height: number
-): boolean => {
-  const shape = shapes.get(glyph);
-  if (shape === undefined) {
-    return false;
-  }
-  drawShape(context, shape, x, y, width, height);
-  return true;
 };

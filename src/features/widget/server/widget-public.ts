@@ -161,7 +161,3 @@ export async function getAuthorizedVisitorSession(db: Db, publicKey: string, tok
 
   return null;
 }
-
-export function isOriginAllowedForWidget(origin: string | null, allowedDomains: string[]) {
-  return validateEmbedOrigin(origin, allowedDomains);
-}

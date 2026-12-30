@@ -75,7 +75,3 @@ export async function hashKnowledgeGapQuestionClient(question: string): Promise<
   }
   return hash;
 }
-
-export function inboxConversationHref(conversationId: string): string {
-  return `/inbox?c=${encodeURIComponent(conversationId)}`;
-}

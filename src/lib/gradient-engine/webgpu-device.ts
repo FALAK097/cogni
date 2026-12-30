@@ -45,7 +45,7 @@ import {
   notifyWebGPUChange as notify,
   WEBGPU_MEMORY_CAP,
 } from "./webgpu";
-import type { BackendPreference, WebGPUStats } from "./webgpu";
+
 
 // Minimal structural WebGPU types. TypeScript's DOM lib has none, and
 // registry users may not install @webgpu/types, so the engine declares just
@@ -133,7 +133,7 @@ const BUFFER_USAGE_COPY_DST = 0x08;
  * WGSL host-shareable layout). scripts/gpu/vgpu.test.ts checks them against
  * the reflected layout of every kind.
  */
-export const UNIFORM_OFFSETS = {
+const UNIFORM_OFFSETS = {
   bg: 80,
   blur: 48,
   colors: 112,
@@ -151,9 +151,9 @@ export const UNIFORM_OFFSETS = {
   warp: 44,
 } as const;
 /** Bytes in the WGSL `Uniforms` struct. */
-export const UNIFORM_BYTES = 208;
+const UNIFORM_BYTES = 208;
 
-let memoryCap = WEBGPU_MEMORY_CAP;
+const memoryCap = WEBGPU_MEMORY_CAP;
 const SWAP_BYTES_PER_PIXEL = 4 * 3;
 /** A re-init after device loss that takes longer gives up on WebGPU. */
 const REINIT_TIMEOUT_MS = 2000;
@@ -228,7 +228,7 @@ function webgpuContext(canvas: OffscreenCanvas): WgpuCanvasContext | null {
 const SOFTWARE = /swiftshader|llvmpipe|lavapipe|software/i;
 
 /** Why the adapter is not trusted as hardware, or null when it is. */
-export function adapterRefusal(adapter: WgpuAdapter): string | null {
+function adapterRefusal(adapter: WgpuAdapter): string | null {
   const info = adapter.info;
   const fallback = info?.isFallbackAdapter ?? adapter.isFallbackAdapter;
   if (fallback === true) {
@@ -742,46 +742,7 @@ export function trimSurfaces(keep: number): void {
   }
 }
 
-/** Changes the swap-chain memory cap (0 restores the default). For tuning and tests. */
-export function setWebGPUMemoryCap(bytes: number): void {
-  memoryCap = bytes > 0 ? bytes : WEBGPU_MEMORY_CAP;
-  notify();
-}
-
 export function webgpuUnsupported(): boolean {
   return state.kind === "failed";
 }
 
-/** The preference changed (webgpu.ts already stored it). */
-export function preferenceChanged(next: BackendPreference): void {
-  // Forcing WebGPU retries a page that only failed the adapter policy.
-  if (next === "webgpu" && state.kind === "failed" && losses === 0) {
-    state = { kind: "idle" };
-  }
-}
-
-/** Counts and state for tests and the engine lab. */
-export function webgpuStats(): WebGPUStats {
-  return {
-    adapter: state.kind === "ready" ? state.adapter : null,
-    leased: [...surfaces].filter((s) => s.lease.leased).length,
-    leasedBytes: leasedBytes(),
-    losses,
-    reason: state.kind === "failed" ? state.reason : null,
-    state: state.kind,
-    surfaces: surfaces.size,
-    uniformBuffers: liveUniformBuffers,
-  };
-}
-
-/**
- * Loses the device as a driver would ("unknown" reason, so the one re-init
- * runs), then destroys it. For the engine lab and tests.
- */
-export function loseWebGPUDevice(reason = "unknown"): boolean {
-  if (state.kind !== "ready") {
-    return false;
-  }
-  deviceLost(state.generation, reason);
-  return true;
-}

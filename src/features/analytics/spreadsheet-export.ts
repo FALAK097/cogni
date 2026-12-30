@@ -9,10 +9,3 @@ export function escapeCsvCell(value: string): string {
   if (/[,"\r\n]/.test(safeValue)) return '"' + safeValue.replace(/"/g, '""') + '"';
   return safeValue;
 }
-
-export function escapeSpreadsheetHtmlCell(value: string): string {
-  return neutralizeSpreadsheetFormula(value)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-}

@@ -1,4 +1,4 @@
-import { and, eq, ne, gt, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import {
   conversation as conversationTable,
   visitorSession as visitorSessionTable,
@@ -22,27 +22,6 @@ export function getHasWidgetConversationCond(
       and "engaged_conversation"."channel" = 'WIDGET'
       ${visitorMessageCond}
   )`;
-}
-
-export function getEngagedVisitorSessionCond(
-  s: Pick<typeof visitorSessionTable, "id" | "messageCount" | "hostname">,
-) {
-  return and(
-    ne(s.hostname, "dashboard-preview"),
-    gt(s.messageCount, 0),
-    getHasWidgetConversationCond(s),
-  );
-}
-
-/** Dashboard inbox hides dashboard preview chats. */
-export function getDashboardEngagedVisitorSessionCond(
-  s: Pick<typeof visitorSessionTable, "id" | "messageCount" | "hostname">,
-) {
-  return and(
-    ne(s.hostname, "dashboard-preview"),
-    gt(s.messageCount, 0),
-    getHasWidgetConversationCond(s),
-  );
 }
 
 export function getWidgetConversationCond(

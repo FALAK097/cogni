@@ -759,15 +759,3 @@ export async function crawlContractorWebsiteWithReport(
 
   return { pages: pages.slice(0, maxPages), attempted, failed, warnings };
 }
-
-export async function crawlContractorWebsite(
-  websiteUrl: string,
-  options?: {
-    maxPages?: number;
-    homepageHtml?: string;
-    onProgress?: (info: CrawlProgressInfo) => void | Promise<void>;
-  },
-): Promise<CrawledPage[]> {
-  const report = await crawlContractorWebsiteWithReport(websiteUrl, options);
-  return report.pages;
-}

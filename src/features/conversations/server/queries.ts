@@ -21,7 +21,8 @@ import {
   markVisitorMessagesAsRead,
   type MessageJson,
 } from "./conversation-service";
-import { encodeInboxCursor, type InboxChannel, type InboxCursor } from "../inbox-pagination";
+import { encodeInboxCursor, type InboxCursor } from "../inbox-pagination";
+import type { InboxChannel } from "@/features/inbox/types";
 import { parseConversationLabels } from "@/features/conversations/server/labels";
 
 const currentIsoSql = sql`strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`;

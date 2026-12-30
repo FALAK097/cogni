@@ -14,8 +14,6 @@ import { buildAppUrl, createUnsubscribeUrl } from "@/lib/email/layout";
 import { sendPlatformEmail } from "@/lib/email/sender";
 import {
   renderBillingEmail,
-  renderContactConfirmationEmail,
-  renderContactInternalAlertEmail,
   renderEscalationAlertEmail,
   renderFirstConversationEmail,
   renderInviteAcceptedEmail,
@@ -332,39 +330,6 @@ export async function sendBillingLifecycleEmail(
       category: "transactional",
     });
   }
-}
-
-export async function sendContactInquiryEmails(input: {
-  name: string;
-  email: string;
-  company: string;
-  website: string | null;
-  topic: string;
-  message: string;
-}): Promise<boolean> {
-  const confirm = renderContactConfirmationEmail({ name: input.name, topic: input.topic });
-  const alert = renderContactInternalAlertEmail(input);
-
-  const [confirmResult, alertResult] = await Promise.all([
-    sendPlatformEmail({
-      emailType: "contact_confirmation",
-      to: input.email,
-      subject: confirm.subject,
-      html: confirm.html,
-      text: confirm.text,
-      category: "transactional",
-    }),
-    sendPlatformEmail({
-      emailType: "contact_internal_alert",
-      to: BRAND.adminEmail,
-      subject: alert.subject,
-      html: alert.html,
-      text: alert.text,
-      replyTo: input.email,
-      category: "transactional",
-    }),
-  ]);
-  return confirmResult.ok || alertResult.ok;
 }
 
 export async function processScheduledLifecycleEmails(

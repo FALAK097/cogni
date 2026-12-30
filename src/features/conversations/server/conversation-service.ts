@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { isInteractiveTransactionSupported, runDbWriteOperation, type Db } from "@/lib/db/client";
+import { runDbWriteOperation, type Db } from "@/lib/db/client";
 import {
   conversation,
   conversationEvent,
@@ -87,28 +87,6 @@ function sqliteMessagesArraySql(column: typeof conversation.messages) {
   return sql`CASE WHEN json_valid(${column}) AND json_type(${column}) = 'array' THEN ${column} ELSE '[]' END`;
 }
 
-async function removeConversationMessageById(
-  db: Db,
-  workspaceId: string,
-  conversationId: string,
-  messageId: string,
-) {
-  const messages = sqliteMessagesArraySql(conversation.messages);
-  const filteredMessages = sql`COALESCE((
-    SELECT json_group_array(json(entry.value))
-    FROM (
-      SELECT key, value
-      FROM json_each(${messages})
-      WHERE json_extract(value, '$.id') <> ${messageId}
-      ORDER BY CAST(key AS INTEGER) ASC
-    ) AS entry
-  ), '[]')`;
-  await db
-    .update(conversation)
-    .set({ messages: filteredMessages })
-    .where(and(eq(conversation.id, conversationId), eq(conversation.workspaceId, workspaceId)));
-}
-
 export async function recordConversationEvent(
   db: Db,
   workspaceId: string,
@@ -124,62 +102,6 @@ export async function recordConversationEvent(
     const retentionCutoff = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString();
     await db.delete(conversationEvent).where(lt(conversationEvent.createdAt, retentionCutoff));
   }
-}
-
-/**
- * Serialize an AI channel delivery with human takeover. The write lock is held
- * only for the external send and transcript write, never while generating.
- */
-export async function deliverAiReplyIfActive({
-  db,
-  workspaceId,
-  conversationId,
-  message,
-  deliver,
-}: {
-  db: Db;
-  workspaceId: string;
-  conversationId: string;
-  message: MessageJson;
-  deliver: () => Promise<void>;
-}) {
-  return runDbWriteOperation(db, async (transaction) => {
-    const [current] = await transaction
-      .select({ aiPaused: conversation.aiPaused, status: conversation.status })
-      .from(conversation)
-      .where(and(eq(conversation.id, conversationId), eq(conversation.workspaceId, workspaceId)))
-      .limit(1);
-    if (
-      !current ||
-      current.aiPaused ||
-      current.status === "CLOSED" ||
-      current.status === "ESCALATED"
-    )
-      return false;
-
-    const appended = await appendConversationMessage({
-      db: transaction,
-      workspaceId,
-      conversationId,
-      message,
-      requireAiActive: true,
-    });
-    if (!appended || !appended.inserted) return false;
-    try {
-      await deliver();
-    } catch (error) {
-      if (!isInteractiveTransactionSupported(transaction)) {
-        await removeConversationMessageById(
-          transaction,
-          workspaceId,
-          conversationId,
-          message.id,
-        ).catch(() => {});
-      }
-      throw error;
-    }
-    return true;
-  });
 }
 
 /**
@@ -486,53 +408,6 @@ export async function setAiMessageFeedback({
         eq(conversation.visitorSessionId, visitorSessionId),
         ne(conversation.status, "CLOSED"),
         matchingAiMessage,
-      ),
-    )
-    .returning({ id: conversation.id });
-
-  return updated.length > 0;
-}
-
-export async function setAiMessageMetadata({
-  db,
-  workspaceId,
-  conversationId,
-  visitorSessionId,
-  messageId,
-  metadata,
-}: {
-  db: Db;
-  workspaceId: string;
-  conversationId: string;
-  visitorSessionId: string;
-  messageId: string;
-  metadata: NonNullable<MessageJson["metadata"]>;
-}) {
-  const messages = sqliteMessagesArraySql(conversation.messages);
-  const updatedMessages = sql`COALESCE((
-    SELECT json_group_array(
-      CASE
-        WHEN json_extract(entry.value, '$.id') = ${messageId}
-          AND json_extract(entry.value, '$.authorType') = 'AI'
-        THEN json_set(entry.value, '$.metadata', json(${JSON.stringify(metadata)}))
-        ELSE json(entry.value)
-      END
-    )
-    FROM (
-      SELECT key, value
-      FROM json_each(${messages})
-      ORDER BY CAST(key AS INTEGER) ASC
-    ) AS entry
-  ), '[]')`;
-
-  const updated = await db
-    .update(conversation)
-    .set({ messages: updatedMessages })
-    .where(
-      and(
-        eq(conversation.id, conversationId),
-        eq(conversation.workspaceId, workspaceId),
-        eq(conversation.visitorSessionId, visitorSessionId),
       ),
     )
     .returning({ id: conversation.id });

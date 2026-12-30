@@ -16,7 +16,6 @@ import {
   isSelfHostedMode,
   PAID_PLANS,
   providerSubscriptionNeedsReview,
-  type BillingInterval,
   type PaidPlanId,
   type WorkspacePlan,
 } from "@/lib/billing/plans";
@@ -396,5 +395,3 @@ export const reconcileBilling = createServerFn({ method: "POST" }).handler(
     }
   },
 );
-
-export type { BillingInterval, PaidPlanId };

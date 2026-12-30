@@ -71,17 +71,22 @@ export function CogniMascot({
     if (typeof window === "undefined") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    let closeTimer: number | undefined;
     const id = window.setInterval(() => {
       setBlinking(true);
-      closeTimer = window.setTimeout(() => setBlinking(false), 130);
     }, 4200);
 
     return () => {
       window.clearInterval(id);
-      if (closeTimer !== undefined) window.clearTimeout(closeTimer);
     };
   }, []);
+
+  useEffect(() => {
+    if (!blinking || typeof window === "undefined") return;
+    const id = window.setTimeout(() => setBlinking(false), 130);
+    return () => {
+      window.clearTimeout(id);
+    };
+  }, [blinking]);
 
   const eyeScaleY = blinking ? 0.12 : mood === "happy" ? 0.8 : 1;
   const pupilX = mood === "thinking" ? 0.85 : pupil.x;

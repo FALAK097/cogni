@@ -7,10 +7,6 @@ function srgbToLinear(c: number): number {
   return c <= 0.040_45 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
 }
 
-function linearToSrgb(c: number): number {
-  return c <= 0.003_130_8 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055;
-}
-
 /** sRGB (0-1, gamma encoded) to OKLab. */
 export function srgbToOklab(rgb: Rgb): Oklab {
   const r = srgbToLinear(rgb[0]);
@@ -30,19 +26,6 @@ export function srgbToOklab(rgb: Rgb): Oklab {
     1.977_998_495_1 * l - 2.428_592_205 * m + 0.450_593_709_9 * s,
     0.025_904_037_1 * l + 0.782_771_766_2 * m - 0.808_675_766 * s,
   ];
-}
-
-/** OKLab to sRGB (0-1, gamma encoded, clamped). */
-export function oklabToSrgb(lab: Oklab): Rgb {
-  const l = (lab[0] + 0.396_337_777_4 * lab[1] + 0.215_803_757_3 * lab[2]) ** 3;
-  const m = (lab[0] - 0.105_561_345_8 * lab[1] - 0.063_854_172_8 * lab[2]) ** 3;
-  const s = (lab[0] - 0.089_484_177_5 * lab[1] - 1.291_485_548 * lab[2]) ** 3;
-  const out = [
-    4.076_741_662_1 * l - 3.307_711_591_3 * m + 0.230_969_929_2 * s,
-    -1.268_438_004_6 * l + 2.609_757_401_1 * m - 0.341_319_396_5 * s,
-    -0.004_196_086_3 * l - 0.703_418_614_7 * m + 1.707_614_701 * s,
-  ].map((c) => Math.min(1, Math.max(0, linearToSrgb(c))));
-  return [out[0] ?? 0, out[1] ?? 0, out[2] ?? 0];
 }
 
 const HEX_RE = /^#([0-9a-f]{3,8})$/i;
@@ -168,22 +151,4 @@ export function resolveColor(value: string, scope: Element | null): Rgb {
 
 export function hasCssVariable(values: readonly string[]): boolean {
   return values.some((value) => value.includes("var("));
-}
-
-function toHex(rgb: Rgb): string {
-  return `#${rgb
-    .map((channel) =>
-      Math.round(Math.min(1, Math.max(0, channel)) * 255)
-        .toString(16)
-        .padStart(2, "0")
-    )
-    .join("")}`;
-}
-
-/** Resolves any CSS colour (var(), oklch, names...) to a concrete #rrggbb. */
-export function resolveColorToHex(
-  value: string,
-  scope: Element | null
-): string {
-  return toHex(resolveColor(value, scope));
 }

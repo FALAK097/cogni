@@ -26,8 +26,6 @@ const QUESTION_HASH = /^[0-9a-f]{64}$/;
 
 const insightsRangeSchema = z.union([z.literal(7), z.literal(30), z.literal(90)]);
 
-export type InsightsRange = z.infer<typeof insightsRangeSchema>;
-
 const insightsFilterSchema = z.object({
   range: insightsRangeSchema.optional(),
   from: z.string().regex(DATE_ONLY).optional(),

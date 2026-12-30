@@ -20,18 +20,6 @@ export const MAX_WEBGPU_SURFACES = 16;
 /** Swap-chain memory cap across leased surfaces: width x height x 4 bytes x 3 buffers. */
 export const WEBGPU_MEMORY_CAP = 96 * 1024 * 1024;
 
-export interface WebGPUStats {
-  state: "idle" | "probing" | "ready" | "failed";
-  adapter: string | null;
-  reason: string | null;
-  losses: number;
-  surfaces: number;
-  leased: number;
-  leasedBytes: number;
-  /** Per-lease uniform buffers still alive; always equals `surfaces`. */
-  uniformBuffers: number;
-}
-
 const PREFERENCE_KEY = "gradients:gradient-backend";
 const LEGACY_PREFERENCE_KEY = "gcn:gradient-backend";
 
@@ -69,7 +57,6 @@ let device: Device | null = null;
 let loading = false;
 /** Why WebGPU will not load on this page (no navigator.gpu, or the import failed). */
 let unavailable: string | null = null;
-let pendingMemoryCap = 0;
 const changeListeners = new Set<() => void>();
 
 /** Runs `listener` when WebGPU loads, becomes ready, fails, loses its device, or a kind finishes compiling. */
@@ -97,9 +84,6 @@ function load() {
   import("./webgpu-device").then(
     (module) => {
       device = module;
-      if (pendingMemoryCap > 0) {
-        module.setWebGPUMemoryCap(pendingMemoryCap);
-      }
       notifyWebGPUChange();
     },
     (error: unknown) => {
@@ -153,65 +137,10 @@ export function trimSurfaces(keep: number): void {
   device?.trimSurfaces(keep);
 }
 
-/** Changes the swap-chain memory cap (0 restores the default). For tuning and tests. */
-export function setWebGPUMemoryCap(bytes: number): void {
-  if (device) {
-    device.setWebGPUMemoryCap(bytes);
-  } else {
-    pendingMemoryCap = bytes;
-  }
-}
-
 export function webgpuUnsupported(): boolean {
   return unavailable !== null || (device?.webgpuUnsupported() ?? false);
 }
 
 export function getBackendPreference(): BackendPreference {
   return preference;
-}
-
-/**
- * Chooses the backend for new leases: "auto" (WebGPU when the adapter and
- * probes pass), "webgpu" (skip the hardware check, keep the probes) or
- * "webgl2". Live gradients keep their lease until it is next granted;
- * reload for a clean switch.
- */
-export function setBackendPreference(
-  next: BackendPreference,
-  options: { persist?: boolean } = {}
-): void {
-  preference = next;
-  if (options.persist && typeof window !== "undefined") {
-    try {
-      window.localStorage.setItem(PREFERENCE_KEY, next);
-    } catch {
-      // Storage can be off; the preference still holds for this page.
-    }
-  }
-  device?.preferenceChanged(next);
-  notifyWebGPUChange();
-}
-
-/** Counts and state for tests and the engine lab. */
-export function webgpuStats(): WebGPUStats {
-  return (
-    device?.webgpuStats() ?? {
-      adapter: null,
-      leased: 0,
-      leasedBytes: 0,
-      losses: 0,
-      reason: unavailable,
-      state: unavailable === null ? "idle" : "failed",
-      surfaces: 0,
-      uniformBuffers: 0,
-    }
-  );
-}
-
-/**
- * Loses the device as a driver would ("unknown" reason, so the one re-init
- * runs), then destroys it. For the engine lab and tests.
- */
-export function loseWebGPUDevice(reason = "unknown"): boolean {
-  return device?.loseWebGPUDevice(reason) ?? false;
 }

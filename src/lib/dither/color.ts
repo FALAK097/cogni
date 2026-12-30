@@ -1,8 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import type { RefObject } from "react";
-
 import { cssColor } from "@/lib/dither/tokens";
 import type { DitherColor, Rgba } from "@/lib/dither/tokens";
 
@@ -84,43 +81,3 @@ export const subscribeToTheme = (listener: () => void): (() => void) => {
     }
   };
 };
-
-const DEFAULT_NAMES = ["--dither-ink", "--dither-paper"] as const;
-
-type ResolvedColors<Names extends readonly DitherColor[]> = {
-  readonly [Index in keyof Names]: Rgba;
-};
-
-/**
- * Resolve a list of colours (CSS variable names by default) and re-resolve
- * them when the site theme changes. Returns `null` until mounted.
- *
- * ```ts
- * const colors = useDitherColors(ref);
- * if (colors) { const [ink, paper] = colors; }
- * ```
- */
-export function useDitherColors(
-  el?: RefObject<Element | null>
-): ResolvedColors<typeof DEFAULT_NAMES> | null;
-export function useDitherColors<const Names extends readonly DitherColor[]>(
-  el: RefObject<Element | null> | undefined,
-  names: Names
-): ResolvedColors<Names> | null;
-export function useDitherColors(
-  el?: RefObject<Element | null>,
-  names: readonly DitherColor[] = DEFAULT_NAMES
-): readonly Rgba[] | null {
-  const [colors, setColors] = useState<readonly Rgba[] | null>(null);
-  const key = names.join("|");
-
-  useEffect(() => {
-    const list = key === "" ? [] : key.split("|");
-    const read = () =>
-      setColors(list.map((name) => resolveColor(name, el?.current)));
-    read();
-    return subscribeToTheme(read);
-  }, [el, key]);
-
-  return colors;
-}

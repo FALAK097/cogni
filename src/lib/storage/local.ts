@@ -1,4 +1,4 @@
-import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { MAX_UPLOAD_FILE_BYTES } from "@/features/widget/upload-limits";
@@ -15,22 +15,12 @@ const allowedMimeTypes = new Set([
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 ]);
 
-const knowledgeMimeTypes = new Set([
-  "application/pdf",
-  "text/plain",
-  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-]);
-
 export function createStorageKey(workspaceId: string, filename: string) {
   return `${workspaceId}/${randomUUID()}-${filename.replace(/[^\w.-]+/g, "_")}`;
 }
 
 export function isAllowedUpload(mimeType: string, size: number) {
   return allowedMimeTypes.has(mimeType) && size > 0 && size <= MAX_UPLOAD_FILE_BYTES;
-}
-
-export function isAllowedKnowledgeUpload(mimeType: string, size: number) {
-  return knowledgeMimeTypes.has(mimeType) && size > 0 && size <= MAX_UPLOAD_FILE_BYTES;
 }
 
 export async function saveUpload({
@@ -64,10 +54,6 @@ export async function saveUpload({
 export async function readUpload(storageKey: string) {
   const source = path.join(uploadRoot, storageKey);
   return readFile(source);
-}
-
-export async function deleteUpload(storageKey: string) {
-  await unlink(path.join(uploadRoot, storageKey));
 }
 
 export function uploadPublicPath(storageKey: string) {

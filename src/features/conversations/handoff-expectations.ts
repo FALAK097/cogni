@@ -7,14 +7,6 @@ export type ConversationHandoffStatus = {
   assigneeName: string | null;
 };
 
-export type HandoffBrief = {
-  customerIntent: string;
-  verifiedDetails: string[];
-  sourcesConsulted: string[];
-  unresolvedIssue: string;
-  recommendedNextStep: string;
-};
-
 export function getConversationHandoffStatus(conversation: {
   status?: string | null;
   aiPaused?: boolean | null;
@@ -63,61 +55,4 @@ export function getConversationHandoffStatus(conversation: {
     isAiPaused: false,
     assigneeName: conversation.assigneeName ?? null,
   };
-}
-
-export function generateHandoffBrief(params: {
-  firstQuestion?: string | null;
-  lastVisitorMessage?: string | null;
-  visitorName?: string | null;
-  visitorEmail?: string | null;
-  visitorPhone?: string | null;
-  sources?: string[];
-  isAssigned?: boolean;
-  assigneeName?: string | null;
-}): HandoffBrief {
-  const verifiedDetails: string[] = [];
-  if (params.visitorName) verifiedDetails.push(`Name: ${params.visitorName}`);
-  if (params.visitorEmail) verifiedDetails.push(`Email: ${params.visitorEmail}`);
-  if (params.visitorPhone) verifiedDetails.push(`Phone: ${params.visitorPhone}`);
-
-  const customerIntent =
-    params.firstQuestion?.trim() || "Inquiry started without specific question";
-  const unresolvedIssue =
-    params.lastVisitorMessage?.trim() || params.firstQuestion?.trim() || "Awaiting human review";
-
-  const sourcesConsulted = (params.sources ?? []).filter(Boolean);
-
-  let recommendedNextStep = "Assign a teammate to take over this conversation and reply directly.";
-  if (params.isAssigned && params.assigneeName) {
-    recommendedNextStep = `${params.assigneeName} should review recent messages and provide a direct response.`;
-  }
-
-  return {
-    customerIntent,
-    verifiedDetails,
-    sourcesConsulted,
-    unresolvedIssue,
-    recommendedNextStep,
-  };
-}
-
-export function formatHandoffBriefAsNote(brief: HandoffBrief): string {
-  const lines: string[] = [
-    "📋 **Handoff Brief**",
-    "",
-    `**Customer Intent:** ${brief.customerIntent}`,
-  ];
-
-  if (brief.verifiedDetails.length > 0) {
-    lines.push(`**Contact Details:** ${brief.verifiedDetails.join(", ")}`);
-  }
-
-  if (brief.sourcesConsulted.length > 0) {
-    lines.push(`**Sources Consulted:** ${brief.sourcesConsulted.join(", ")}`);
-  }
-
-  lines.push(`**Unresolved Issue:** ${brief.unresolvedIssue}`);
-  lines.push(`**Recommended Action:** ${brief.recommendedNextStep}`);
-
-  return lines.join("\n");
 }

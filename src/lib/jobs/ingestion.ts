@@ -2,8 +2,6 @@ import { and, eq, inArray, isNull, lt, or } from "drizzle-orm";
 import { z } from "zod";
 
 import { processDocument } from "@/features/knowledge/server/process-document";
-import { updateKnowledgeSourceStatus } from "@/features/knowledge/server/source-revisions";
-import { readWorkerEnv } from "@/lib/cloudflare/bindings";
 import type { Db } from "@/lib/db/client";
 import { workflowRun } from "@/lib/db/schema";
 import { logError } from "@/lib/logging/logger";
@@ -19,73 +17,6 @@ export const ingestionJobSchema = z.object({
 const staleJobAgeMs = 10 * 60 * 1_000;
 const ingestionLeaseDurationMs = 2 * 60 * 1_000;
 const ingestionLeaseHeartbeatMs = 30 * 1_000;
-
-export async function enqueueDocumentProcessing({
-  db,
-  workspaceId,
-  documentId,
-  idempotencyKey,
-}: {
-  db: Db;
-  workspaceId: string;
-  documentId: string;
-  idempotencyKey: string;
-}) {
-  const job = ingestionJobSchema.parse({
-    type: "document.process",
-    workspaceId,
-    documentId,
-    idempotencyKey,
-  });
-  let created: { id: string } | undefined;
-  try {
-    [created] = await db
-      .insert(workflowRun)
-      .values({
-        id: crypto.randomUUID(),
-        workspaceId,
-        name: job.type,
-        status: "QUEUED",
-        idempotencyKey,
-        input: JSON.stringify(job),
-        attempts: 0,
-        maxAttempts: 3,
-        startedAt: new Date().toISOString(),
-      })
-      .onConflictDoNothing()
-      .returning({ id: workflowRun.id });
-  } catch (error) {
-    await updateKnowledgeSourceStatus(db, {
-      workspaceId,
-      documentId,
-      status: "FAILED",
-      errorMessage: "Could not queue document processing.",
-    });
-    throw error;
-  }
-
-  if (created) {
-    await publishIngestionQueueMessage(created.id, workspaceId);
-  }
-  return { mode: "queued" as const, created: Boolean(created), workflowRunId: created?.id ?? null };
-}
-
-async function publishIngestionQueueMessage(workflowRunId: string, workspaceId: string) {
-  const queueBinding = readWorkerEnv()?.INGESTION_QUEUE;
-  if (!queueBinding) return false;
-
-  try {
-    await queueBinding.send({ workflowRunId, workspaceId });
-    return true;
-  } catch (error) {
-    logError("knowledge.ingestion.publish_failed", {
-      workflowRunId,
-      workspaceId,
-      error: error instanceof Error ? error.message : "Unknown queue binding failure.",
-    });
-    return false;
-  }
-}
 
 function isWorkersRuntime(): boolean {
   return (

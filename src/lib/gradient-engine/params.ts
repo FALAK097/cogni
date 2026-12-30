@@ -1,8 +1,8 @@
-import { mesh } from "./shaders/mesh";
+import { linearFlow } from "./shaders/linear-flow";
 import type { GradientParams } from "./types";
 
-/** The mesh kind with its tuned defaults. */
-export const defaultParams: GradientParams = { ...mesh.defaults, kind: "mesh" };
+/** The linear-flow kind with its tuned defaults. */
+export const defaultParams: GradientParams = { ...linearFlow.defaults, kind: "linear-flow" };
 
 const clamp = (n: number, min: number, max: number) =>
   Math.min(max, Math.max(min, n));
@@ -78,70 +78,6 @@ function boolean(value: unknown, name: string): boolean {
   return value;
 }
 
-function partialParams(input: unknown): Partial<GradientParams> {
-  const value = record(input);
-  const output: Partial<GradientParams> = {};
-  if ("background" in value)
-    output.background = string(value.background, "background");
-  if ("blur" in value) output.blur = number(value.blur, "blur");
-  if ("colors" in value) {
-    if (
-      !Array.isArray(value.colors) ||
-      value.colors.length < 2 ||
-      value.colors.length > 6
-    )
-      throw new TypeError("colors must contain 2 to 6 entries");
-    output.colors = value.colors.map((color) => string(color, "colors"));
-  }
-  if ("grain" in value) output.grain = number(value.grain, "grain");
-  if ("kind" in value) output.kind = string(value.kind, "kind");
-  if ("drift" in value) output.drift = number(value.drift, "drift");
-  if ("loopSeconds" in value)
-    output.loopSeconds = number(value.loopSeconds, "loopSeconds");
-  if ("scale" in value) output.scale = number(value.scale, "scale");
-  if ("seed" in value) output.seed = integer(value.seed, "seed");
-  if ("speed" in value) output.speed = number(value.speed, "speed");
-  if ("warp" in value) output.warp = number(value.warp, "warp");
-  if ("dither" in value) {
-    const dither = partialDither(value.dither);
-    output.dither = {
-      ...defaultParams.dither,
-      ...dither,
-    };
-  }
-  if ("interaction" in value) {
-    const interaction = partialInteraction(value.interaction);
-    output.interaction = {
-      ...defaultParams.interaction,
-      ...interaction,
-    };
-  }
-  return output;
-}
-
-function partialDither(input: unknown): Partial<GradientParams["dither"]> {
-  const value = record(input);
-  const output: Partial<GradientParams["dither"]> = {};
-  if ("cell" in value) output.cell = number(value.cell, "dither.cell");
-  if ("levels" in value) output.levels = number(value.levels, "dither.levels");
-  if ("enabled" in value) {
-    output.enabled = boolean(value.enabled, "dither.enabled");
-  }
-  return output;
-}
-
-function partialInteraction(
-  input: unknown
-): Partial<GradientParams["interaction"]> {
-  const value = record(input);
-  const output: Partial<GradientParams["interaction"]> = {};
-  if ("pointer" in value)
-    output.pointer = number(value.pointer, "interaction.pointer");
-  if ("scroll" in value)
-    output.scroll = number(value.scroll, "interaction.scroll");
-  return output;
-}
-
 /** Validates and clamps a full params object. Throws on a malformed shape. */
 export function normalizeParams(input: GradientParams): GradientParams {
   const parsed = fullParams(input);
@@ -181,23 +117,4 @@ export function mergeParams(
     dither: { ...base.dither, ...patch.dither },
     interaction: { ...base.interaction, ...patch.interaction },
   });
-}
-
-export function serializeParams(p: GradientParams): string {
-  return encodeURIComponent(JSON.stringify(normalizeParams(p)));
-}
-
-export function parseParams(s: string): GradientParams {
-  try {
-    const raw: unknown = JSON.parse(decodeURIComponent(s));
-    const parsed = partialParams(raw);
-    return normalizeParams({
-      ...defaultParams,
-      ...parsed,
-      dither: { ...defaultParams.dither, ...parsed.dither },
-      interaction: { ...defaultParams.interaction, ...parsed.interaction },
-    });
-  } catch {
-    return defaultParams;
-  }
 }

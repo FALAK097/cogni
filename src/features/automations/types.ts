@@ -65,7 +65,6 @@ export const AUTOMATION_ACTION_TYPES = [
   "set_urgency",
   "add_tag",
 ] as const;
-export type AutomationActionType = (typeof AUTOMATION_ACTION_TYPES)[number];
 
 export const AUTOMATION_LIMITS = {
   maxConditions: 10,
