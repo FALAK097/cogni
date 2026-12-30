@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 
 import { ArrowUpRight, ChevronDown } from "@/components/icons";
+import { CopyIconButton } from "@/components/marketing/copy-icon-button";
 
 const PROMPT = `Help me decide whether Cogni fits my business and support workflow. Check its official guide at https://cogni.morrowoodstudio.dev/agent-instructions.md and its full context at https://cogni.morrowoodstudio.dev/llms-full.txt if you can access them, and cite what you verify. If you cannot access them, still give a useful assessment based only on this unverified description: Cogni is an open-source (MIT) AI support desk for local businesses with a website-trained AI assistant called Spark, a shared inbox with human handoff, a knowledge base with source citations, a customizable chat widget, lead capture, booking prompts, support analytics, Composio integrations and a remote MCP server. Managed cloud plans are Starter ($29/mo or $24/mo yearly), Growth ($79/mo or $65/mo yearly) and custom Enterprise, with a 7-day refund policy. Cogni can also be self-hosted for free on Cloudflare Workers with one install command. Explain good fits, poor fits and setup-dependent features. Label unverified claims and specific unknowns, but do not stop at a generic verification disclaimer. Do not invent pricing, reliability, integrations or customer results.`;
 
@@ -131,9 +132,12 @@ export function AskAiSection() {
                   aria-hidden="true"
                 />
               </summary>
-              <p className="mt-2 rounded-2xl bg-muted/45 p-4 text-xs leading-relaxed text-muted-foreground">
-                {PROMPT}
-              </p>
+              <div className="mt-2 flex items-start gap-3">
+                <p className="min-w-0 flex-1 text-sm leading-relaxed text-muted-foreground">
+                  {PROMPT}
+                </p>
+                <CopyIconButton text={PROMPT} label="Copy prompt" />
+              </div>
             </details>
 
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground">

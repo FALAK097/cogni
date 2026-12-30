@@ -12,6 +12,10 @@ const CONFIG_SNIPPET = `{
   }
 }`;
 
+const SURFACE_STYLE = {
+  backgroundColor: "color-mix(in oklab, var(--muted) 86%, var(--lime) 14%)",
+} as const;
+
 const POINTS = [
   {
     icon: Code,
@@ -86,12 +90,9 @@ export function AgentReadySection() {
             </div>
           </div>
 
-          <div className="rounded-[28px] bg-muted/45 p-4 sm:p-6">
-            <p className="px-1 pb-3 font-mono text-[11px] font-medium tracking-[0.08em] text-muted-foreground uppercase">
-              MCP client config
-            </p>
+          <div className="rounded-[28px] p-5 sm:p-7" style={SURFACE_STYLE}>
             <CopyCommand command={CONFIG_SNIPPET} label="Copy MCP client config" prompt={false} />
-            <p className="mt-3 px-1 text-xs leading-relaxed text-muted-foreground">
+            <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
               Create a token in Settings → MCP, replace{" "}
               <code className="font-mono text-foreground">&lt;YOUR_TOKEN&gt;</code>, and connect any
               MCP client.
