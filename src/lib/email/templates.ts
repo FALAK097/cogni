@@ -354,6 +354,117 @@ export function renderOnboardingCompleteEmail(input: {
   return { subject, html, text };
 }
 
+export function renderOnboardingBounceEmail(input: {
+  name: string;
+  workspaceName: string;
+  workspaceId: string;
+  hasOnboardingRun: boolean;
+  planActive: boolean;
+  unsubscribeUrl: string;
+}) {
+  const safeName = escapeEmailHtml(input.name.trim() || "there");
+  const safeWorkspace = escapeEmailHtml(input.workspaceName);
+  const resumeUrl = buildAppUrl(
+    input.hasOnboardingRun
+      ? `/onboarding?resume=${encodeURIComponent(input.workspaceId)}${
+          input.planActive ? "&step=publish" : ""
+        }`
+      : "/onboarding",
+  );
+
+  if (!input.hasOnboardingRun) {
+    const subject = "Turn your website into Spark";
+    const { html, text } = renderBrandedEmail({
+      subject,
+      preheader: "Your Cogni account is ready — add your website to build Spark.",
+      headline: "Your workspace is waiting",
+      bodyHtml:
+        p(`Hi ${safeName},`) +
+        p(
+          `You created your Cogni account, but <strong>${safeWorkspace}</strong> hasn't been set up yet. Paste your website URL and Cogni will crawl your pages, draft starter answers, and build Spark for review.`,
+        ),
+      bodyText: `Hi ${input.name || "there"},\n\nYou created your Cogni account, but ${input.workspaceName} hasn't been set up yet. Paste your website URL and Cogni will crawl your pages, draft starter answers, and build Spark for review.`,
+      cta: { label: "Set up your workspace", url: resumeUrl },
+      unsubscribeUrl: input.unsubscribeUrl,
+      category: "lifecycle",
+    });
+    return { subject, html, text };
+  }
+
+  if (input.planActive) {
+    const subject = `One step left: publish Spark for ${input.workspaceName}`;
+    const { html, text } = renderBrandedEmail({
+      subject,
+      preheader: "Your workspace is active — publish Spark to get the embed snippet.",
+      headline: "Spark is ready to publish",
+      bodyHtml:
+        p(`Hi ${safeName},`) +
+        p(
+          `<strong>${safeWorkspace}</strong> is active and Spark is built, but it hasn't been published yet. Publish Spark to generate your embed snippet and go live on your site.`,
+        ),
+      bodyText: `Hi ${input.name || "there"},\n\n${input.workspaceName} is active and Spark is built, but it hasn't been published yet. Publish Spark to generate your embed snippet and go live.`,
+      cta: { label: "Publish Spark", url: resumeUrl },
+      unsubscribeUrl: input.unsubscribeUrl,
+      category: "lifecycle",
+    });
+    return { subject, html, text };
+  }
+
+  const subject = `Your Spark workspace is ready — activate to publish`;
+  const { html, text } = renderBrandedEmail({
+    subject,
+    preheader: `Cogni built Spark for ${input.workspaceName}. Choose a plan to publish it.`,
+    headline: "Your Spark workspace is ready",
+    bodyHtml:
+      p(`Hi ${safeName},`) +
+      p(
+        `Cogni finished scanning your site and configuring Spark for <strong>${safeWorkspace}</strong>. It's saved and waiting for you — choose a plan to activate the workspace and publish Spark.`,
+      ),
+    bodyText: `Hi ${input.name || "there"},\n\nCogni finished scanning your site and configuring Spark for ${input.workspaceName}. It's saved and waiting for you — choose a plan to activate the workspace and publish Spark.`,
+    cta: { label: "Continue setup", url: resumeUrl },
+    unsubscribeUrl: input.unsubscribeUrl,
+    category: "lifecycle",
+  });
+  return { subject, html, text };
+}
+
+export function renderPaymentBounceEmail(input: {
+  name: string;
+  workspaceName: string;
+  workspaceId: string;
+  workspaceStatus: string;
+  planLabel?: string | null;
+  intervalLabel?: string | null;
+  unsubscribeUrl: string;
+}) {
+  const safeName = escapeEmailHtml(input.name.trim() || "there");
+  const safeWorkspace = escapeEmailHtml(input.workspaceName);
+  const isDemo = input.workspaceStatus === "DEMO";
+  const planText = input.planLabel
+    ? `${input.planLabel}${input.intervalLabel ? ` (${input.intervalLabel})` : ""}`
+    : null;
+  const subject = `Finish activating ${input.workspaceName} on Cogni`;
+  const targetUrl = isDemo
+    ? buildAppUrl(`/onboarding?resume=${encodeURIComponent(input.workspaceId)}&step=activate`)
+    : buildAppUrl("/billing");
+  const { html, text } = renderBrandedEmail({
+    subject,
+    preheader: "Your checkout wasn't completed and you haven't been charged.",
+    headline: "Your workspace is still paused",
+    bodyHtml:
+      p(`Hi ${safeName},`) +
+      p(
+        `Your${planText ? ` <strong>${escapeEmailHtml(planText)}</strong>` : ""} checkout for <strong>${safeWorkspace}</strong> wasn't completed, and you haven't been charged. Pick up where you left off to activate your workspace and publish Spark.`,
+      ),
+    bodyText: `Hi ${input.name || "there"},\n\nYour${planText ? ` ${planText}` : ""} checkout for ${input.workspaceName} wasn't completed, and you haven't been charged. Pick up where you left off to activate your workspace and publish Spark.`,
+    cta: { label: isDemo ? "Choose a plan" : "Activate workspace", url: targetUrl },
+    secondaryNote: "Every paid plan includes a 7-day refund policy.",
+    unsubscribeUrl: input.unsubscribeUrl,
+    category: "lifecycle",
+  });
+  return { subject, html, text };
+}
+
 export function renderFirstConversationEmail(input: {
   workspaceName: string;
   conversationUrl: string;
@@ -453,7 +564,7 @@ export function renderBillingEmail(
     periodEnd?: string | null;
   },
 ) {
-  const billingUrl = buildAppUrl("/settings?tab=billing");
+  const billingUrl = buildAppUrl("/billing");
   const refundUrl = buildAppUrl("/refund-policy");
   const selfHostUrl = buildAppUrl("/guides/self-hosting-cogni");
   const safeWorkspace = escapeEmailHtml(input.workspaceName);
@@ -546,18 +657,18 @@ export function renderBillingEmail(
     };
   }
 
-  const subject = `Subscription ended for ${input.workspaceName}`;
+  const subject = `Your ${input.workspaceName} subscription ended`;
   return {
     subject,
     ...renderBrandedEmail({
       subject,
-      preheader: "You can resubscribe anytime or self-host Cogni for free.",
+      preheader: "You can reactivate anytime or self-host Cogni for free.",
       headline: "Your subscription was cancelled",
       bodyHtml: p(
-        `The <strong>${escapeEmailHtml(planDisplay)}</strong> subscription for <strong>${safeWorkspace}</strong> is cancelled${formattedEnd ? ` (access ends ${escapeEmailHtml(formattedEnd)})` : ""}. You can resubscribe anytime or self-host Cogni for free under the MIT License.`,
+        `The <strong>${escapeEmailHtml(planDisplay)}</strong> subscription for <strong>${safeWorkspace}</strong> is cancelled${formattedEnd ? ` (access ends ${escapeEmailHtml(formattedEnd)})` : ""}. Your workspace stays saved — reactivate anytime, or self-host Cogni for free under the MIT License.`,
       ),
-      bodyText: `The ${planDisplay} subscription for ${input.workspaceName} is cancelled${formattedEnd ? ` (access ends ${formattedEnd})` : ""}. You can resubscribe anytime or self-host Cogni for free: ${selfHostUrl}`,
-      cta: { label: "Manage billing", url: billingUrl },
+      bodyText: `The ${planDisplay} subscription for ${input.workspaceName} is cancelled${formattedEnd ? ` (access ends ${formattedEnd})` : ""}. Your workspace stays saved — reactivate anytime: ${billingUrl} or self-host Cogni for free: ${selfHostUrl}`,
+      cta: { label: "Reactivate workspace", url: billingUrl },
       secondaryNote: `Self-hosting guide: ${selfHostUrl}`,
       category: "transactional",
     }),

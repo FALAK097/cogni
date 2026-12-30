@@ -5,6 +5,7 @@ import { extractSessionIdFromUrl, reconcileCheckoutSession } from "@/lib/billing
 import { getAuth } from "@/lib/auth/server";
 import { getDb } from "@/lib/db/client";
 import { workspaceMember, workspaceSubscription } from "@/lib/db/schema";
+import { sendPaymentBounceForWorkspace } from "@/lib/email/lifecycle";
 import { logError } from "@/lib/logging/logger";
 
 export const Route = createFileRoute("/api/billing/return")({
@@ -51,11 +52,25 @@ export const Route = createFileRoute("/api/billing/return")({
                 .where(eq(workspaceSubscription.workspaceId, workspaceId))
                 .limit(1);
               const sessionId = sub?.checkoutSessionId ?? extractSessionIdFromUrl(sub?.checkoutUrl);
+              let bounced = false;
               if (sessionId) {
-                await reconcileCheckoutSession(db, {
+                const result = await reconcileCheckoutSession(db, {
                   workspaceId,
                   intentId: sub?.checkoutIntentId ?? null,
                   sessionId,
+                });
+                bounced = result.state === "safe_to_retry" || result.state === "terminal";
+              } else if (sub?.checkoutIntentId) {
+                bounced = true;
+              }
+              if (sub && bounced) {
+                await sendPaymentBounceForWorkspace(db, workspaceId, {
+                  checkoutKey: sub.checkoutIntentId ?? sessionId,
+                }).catch((bounceError) => {
+                  logError("billing.return.payment_bounce_failed", {
+                    workspaceId,
+                    error: bounceError instanceof Error ? bounceError.message : "Unknown error",
+                  });
                 });
               }
             }

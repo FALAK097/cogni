@@ -57,6 +57,7 @@ import { Route as UseCasesElectricalRouteImport } from './routes/use-cases.elect
 import { Route as UseCasesHvacRouteImport } from './routes/use-cases.hvac'
 import { Route as UseCasesPlumbingRouteImport } from './routes/use-cases.plumbing'
 import { Route as UseCasesRoofingRouteImport } from './routes/use-cases.roofing'
+import { Route as ApiAdminLifecycleRouteImport } from './routes/api/admin/lifecycle'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiBillingReturnRouteImport } from './routes/api/billing/return'
 import { Route as ApiEmailUnsubscribeRouteImport } from './routes/api/email/unsubscribe'
@@ -313,6 +314,11 @@ const UseCasesRoofingRoute = UseCasesRoofingRouteImport.update({
   path: '/use-cases/roofing',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAdminLifecycleRoute = ApiAdminLifecycleRouteImport.update({
+  id: '/api/admin/lifecycle',
+  path: '/api/admin/lifecycle',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
@@ -432,6 +438,7 @@ export interface FileRoutesByFullPath {
   '/features/': typeof FeaturesIndexRoute
   '/guides/': typeof GuidesIndexRoute
   '/use-cases/': typeof UseCasesIndexRoute
+  '/api/admin/lifecycle': typeof ApiAdminLifecycleRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/billing/return': typeof ApiBillingReturnRoute
   '/api/email/unsubscribe': typeof ApiEmailUnsubscribeRoute
@@ -494,6 +501,7 @@ export interface FileRoutesByTo {
   '/features': typeof FeaturesIndexRoute
   '/guides': typeof GuidesIndexRoute
   '/use-cases': typeof UseCasesIndexRoute
+  '/api/admin/lifecycle': typeof ApiAdminLifecycleRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/billing/return': typeof ApiBillingReturnRoute
   '/api/email/unsubscribe': typeof ApiEmailUnsubscribeRoute
@@ -558,6 +566,7 @@ export interface FileRoutesById {
   '/features/': typeof FeaturesIndexRoute
   '/guides/': typeof GuidesIndexRoute
   '/use-cases/': typeof UseCasesIndexRoute
+  '/api/admin/lifecycle': typeof ApiAdminLifecycleRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/billing/return': typeof ApiBillingReturnRoute
   '/api/email/unsubscribe': typeof ApiEmailUnsubscribeRoute
@@ -622,6 +631,7 @@ export interface FileRouteTypes {
     | '/features/'
     | '/guides/'
     | '/use-cases/'
+    | '/api/admin/lifecycle'
     | '/api/auth/$'
     | '/api/billing/return'
     | '/api/email/unsubscribe'
@@ -684,6 +694,7 @@ export interface FileRouteTypes {
     | '/features'
     | '/guides'
     | '/use-cases'
+    | '/api/admin/lifecycle'
     | '/api/auth/$'
     | '/api/billing/return'
     | '/api/email/unsubscribe'
@@ -747,6 +758,7 @@ export interface FileRouteTypes {
     | '/features/'
     | '/guides/'
     | '/use-cases/'
+    | '/api/admin/lifecycle'
     | '/api/auth/$'
     | '/api/billing/return'
     | '/api/email/unsubscribe'
@@ -804,6 +816,7 @@ export interface RootRouteChildren {
   FeaturesIndexRoute: typeof FeaturesIndexRoute
   GuidesIndexRoute: typeof GuidesIndexRoute
   UseCasesIndexRoute: typeof UseCasesIndexRoute
+  ApiAdminLifecycleRoute: typeof ApiAdminLifecycleRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiBillingReturnRoute: typeof ApiBillingReturnRoute
   ApiEmailUnsubscribeRoute: typeof ApiEmailUnsubscribeRoute
@@ -1157,6 +1170,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UseCasesRoofingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/admin/lifecycle': {
+      id: '/api/admin/lifecycle'
+      path: '/api/admin/lifecycle'
+      fullPath: '/api/admin/lifecycle'
+      preLoaderRoute: typeof ApiAdminLifecycleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -1316,6 +1336,7 @@ const rootRouteChildren: RootRouteChildren = {
   FeaturesIndexRoute: FeaturesIndexRoute,
   GuidesIndexRoute: GuidesIndexRoute,
   UseCasesIndexRoute: UseCasesIndexRoute,
+  ApiAdminLifecycleRoute: ApiAdminLifecycleRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiBillingReturnRoute: ApiBillingReturnRoute,
   ApiEmailUnsubscribeRoute: ApiEmailUnsubscribeRoute,
