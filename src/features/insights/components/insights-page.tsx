@@ -72,23 +72,24 @@ function RangeControl({
 }
 
 function CustomRangeForm({
-  start,
-  end,
+  fromValue,
+  toValue,
+  onFromChange,
+  onToChange,
   invalid,
   onClearInvalid,
   onInvalid,
   onApply,
 }: {
-  start: string;
-  end: string;
+  fromValue: string;
+  toValue: string;
+  onFromChange: (value: string) => void;
+  onToChange: (value: string) => void;
   invalid: boolean;
   onClearInvalid: () => void;
   onInvalid: () => void;
   onApply: (from: string, to: string) => void;
 }) {
-  const [fromValue, setFromValue] = useState(start);
-  const [toValue, setToValue] = useState(end);
-
   function handleAction(values: FormData) {
     const from = String(values.get("from") ?? fromValue);
     const to = String(values.get("to") ?? toValue);
@@ -120,8 +121,8 @@ function CustomRangeForm({
             name={name}
             value={name === "from" ? fromValue : toValue}
             onChange={(event) => {
-              if (name === "from") setFromValue(event.target.value);
-              else setToValue(event.target.value);
+              if (name === "from") onFromChange(event.target.value);
+              else onToChange(event.target.value);
             }}
             className="min-h-11 w-full min-w-0 rounded-xl bg-muted px-3 text-base text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:text-sm"
           />
@@ -222,6 +223,7 @@ export function InsightsPage({
 }) {
   const [editing, setEditing] = useState(false);
   const [invalid, setInvalid] = useState(false);
+  const [draftRange, setDraftRange] = useState<{ from: string; to: string } | null>(null);
   const navigate = useNavigate();
 
   const { data, isFetching, isError, refetch } = useQuery({
@@ -285,6 +287,9 @@ export function InsightsPage({
             aria-controls="insights-custom-range"
             onClick={() => {
               setInvalid(false);
+              if (!editing) {
+                setDraftRange({ from: data.dateRange.start, to: data.dateRange.end });
+              }
               setEditing(!editing);
             }}
           >
@@ -322,9 +327,14 @@ export function InsightsPage({
 
       {editing && (
         <CustomRangeForm
-          key={data.dateRange.start + data.dateRange.end}
-          start={data.dateRange.start}
-          end={data.dateRange.end}
+          fromValue={draftRange?.from ?? data.dateRange.start}
+          toValue={draftRange?.to ?? data.dateRange.end}
+          onFromChange={(from) =>
+            setDraftRange((prev) => ({ from, to: prev?.to ?? data.dateRange.end }))
+          }
+          onToChange={(to) =>
+            setDraftRange((prev) => ({ from: prev?.from ?? data.dateRange.start, to }))
+          }
           invalid={invalid}
           onClearInvalid={() => setInvalid(false)}
           onInvalid={() => setInvalid(true)}
