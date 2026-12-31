@@ -1,7 +1,7 @@
 import { requireKnowledgeManager } from "@/features/knowledge/server/permissions.server";
 import { randomUUID } from "node:crypto";
 import { createServerFn } from "@tanstack/react-start";
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import {
@@ -28,6 +28,7 @@ import { PAID_PLAN_REQUIRED_MESSAGE } from "@/lib/billing/access";
 import { requireDashboardContext } from "@/lib/auth/dashboard-context";
 import { deleteR2Object, putR2Object } from "@/lib/cloudflare/r2";
 import type { Db } from "@/lib/db/client";
+import { chunkArray } from "@/lib/db/utils";
 import {
   document as documentTable,
   documentChunk as documentChunkTable,
@@ -923,6 +924,28 @@ export const deleteQaPair = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+async function runWithConcurrency<T, R>(
+  items: readonly T[],
+  limit: number,
+  worker: (item: T) => Promise<R>,
+): Promise<R[]> {
+  if (items.length === 0) return [];
+  const results: R[] = new Array(items.length);
+  let cursor = 0;
+
+  async function drain(): Promise<void> {
+    const index = cursor;
+    cursor += 1;
+    if (index >= items.length) return;
+    results[index] = await worker(items[index]!);
+    return drain();
+  }
+
+  const workers = Math.min(limit, items.length);
+  await Promise.all(Array.from({ length: workers }, () => drain()));
+  return results;
+}
+
 export const bulkSetQaPairsEnabled = createServerFn({ method: "POST" })
   .validator(
     z.object({
@@ -935,42 +958,52 @@ export const bulkSetQaPairsEnabled = createServerFn({ method: "POST" })
     const { db, workspace } = ctx;
     const ids = [...new Set(data.ids)];
     const nowIso = new Date().toISOString();
-    let updated = 0;
 
-    for (const id of ids) {
-      const existing = await db.query.qaPair.findFirst({
-        where: (fields, { and: andOp, eq: eqOp }) =>
-          andOp(eqOp(fields.id, id), eqOp(fields.workspaceId, workspace.id)),
-      });
-      if (!existing) continue;
+    const fetched = await Promise.all(
+      chunkArray(ids, 50).map((batch) =>
+        db
+          .select({
+            id: qaPairTable.id,
+            question: qaPairTable.question,
+            answer: qaPairTable.answer,
+          })
+          .from(qaPairTable)
+          .where(and(eq(qaPairTable.workspaceId, workspace.id), inArray(qaPairTable.id, batch))),
+      ),
+    );
+    const existingRows = fetched.flat();
 
-      await db
-        .update(qaPairTable)
-        .set({ enabled: data.enabled, updatedAt: nowIso })
-        .where(and(eq(qaPairTable.id, existing.id), eq(qaPairTable.workspaceId, workspace.id)));
+    if (existingRows.length > 0) {
+      const existingIds = existingRows.map((row) => row.id);
+      await Promise.all(
+        chunkArray(existingIds, 50).map((batch) =>
+          db
+            .update(qaPairTable)
+            .set({ enabled: data.enabled, updatedAt: nowIso })
+            .where(and(eq(qaPairTable.workspaceId, workspace.id), inArray(qaPairTable.id, batch))),
+        ),
+      );
 
-      await upsertQaPairHybridIndex(db, {
-        workspaceId: workspace.id,
-        qaPairId: existing.id,
-        question: existing.question,
-        answer: existing.answer,
-        enabled: data.enabled,
-      });
+      await runWithConcurrency(existingRows, 5, (row) =>
+        upsertQaPairHybridIndex(db, {
+          workspaceId: workspace.id,
+          qaPairId: row.id,
+          question: row.question,
+          answer: row.answer,
+          enabled: data.enabled,
+        }),
+      );
 
-      updated += 1;
-    }
-
-    if (updated > 0) {
       await emitDomainEvent({
         db,
         workspaceId: workspace.id,
         type: "knowledge.qa_changed",
-        entityId: ids[0] ?? null,
+        entityId: existingRows[0]?.id ?? null,
         payload: {},
       });
     }
 
-    return { updated, skipped: ids.length - updated };
+    return { updated: existingRows.length, skipped: ids.length - existingRows.length };
   });
 
 export const bulkDeleteQaPairs = createServerFn({ method: "POST" })
@@ -979,41 +1012,51 @@ export const bulkDeleteQaPairs = createServerFn({ method: "POST" })
     const ctx = await requireKnowledgeManager();
     const { db, workspace } = ctx;
     const ids = [...new Set(data.ids)];
-    let removed = 0;
 
-    for (const id of ids) {
-      const existing = await db.query.qaPair.findFirst({
-        where: (fields, { and: andOp, eq: eqOp }) =>
-          andOp(eqOp(fields.id, id), eqOp(fields.workspaceId, workspace.id)),
-      });
-      if (!existing) continue;
+    const fetched = await Promise.all(
+      chunkArray(ids, 50).map((batch) =>
+        db
+          .select({
+            id: qaPairTable.id,
+            question: qaPairTable.question,
+            answer: qaPairTable.answer,
+          })
+          .from(qaPairTable)
+          .where(and(eq(qaPairTable.workspaceId, workspace.id), inArray(qaPairTable.id, batch))),
+      ),
+    );
+    const existingRows = fetched.flat();
 
-      await upsertQaPairHybridIndex(db, {
-        workspaceId: workspace.id,
-        qaPairId: existing.id,
-        question: existing.question,
-        answer: existing.answer,
-        enabled: false,
-      });
+    if (existingRows.length > 0) {
+      await runWithConcurrency(existingRows, 5, (row) =>
+        upsertQaPairHybridIndex(db, {
+          workspaceId: workspace.id,
+          qaPairId: row.id,
+          question: row.question,
+          answer: row.answer,
+          enabled: false,
+        }),
+      );
 
-      await db
-        .delete(qaPairTable)
-        .where(and(eq(qaPairTable.id, existing.id), eq(qaPairTable.workspaceId, workspace.id)));
+      const existingIds = existingRows.map((row) => row.id);
+      await Promise.all(
+        chunkArray(existingIds, 50).map((batch) =>
+          db
+            .delete(qaPairTable)
+            .where(and(eq(qaPairTable.workspaceId, workspace.id), inArray(qaPairTable.id, batch))),
+        ),
+      );
 
-      removed += 1;
-    }
-
-    if (removed > 0) {
       await emitDomainEvent({
         db,
         workspaceId: workspace.id,
         type: "knowledge.qa_changed",
-        entityId: ids[0] ?? null,
+        entityId: existingRows[0]?.id ?? null,
         payload: {},
       });
     }
 
-    return { removed, skipped: ids.length - removed };
+    return { removed: existingRows.length, skipped: ids.length - existingRows.length };
   });
 
 export const testKnowledgeRetrieval = createServerFn({ method: "POST" })

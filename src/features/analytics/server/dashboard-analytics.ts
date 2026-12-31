@@ -63,6 +63,7 @@ type ConversationRow = {
   aiPaused: boolean;
   assignedMemberId: string | null;
   createdAt: Date;
+  updatedAt: Date;
   lastMessageAt: Date;
   contactId: string;
   visitorSessionId: string | null;
@@ -280,7 +281,13 @@ function aggregatePeriod(
   const dailyCounts = new Map<string, number>();
   const dailyOutcomes = new Map<
     string,
-    { sparkResolved: number; escalated: number; open: number; teamOnly: number }
+    {
+      sparkResolved: number;
+      escalated: number;
+      open: number;
+      teamOnly: number;
+      aiEligible: number;
+    }
   >();
   const heatmapCounts = new Map<string, number>();
   const sparkResolvedByConvId = new Map<string, boolean>();
@@ -317,13 +324,14 @@ function aggregatePeriod(
       escalated: 0,
       open: 0,
       teamOnly: 0,
+      aiEligible: 0,
     };
 
     const sparkResolved = hasAi && isClosed && !human;
-    sparkResolvedByConvId.set(conv.id, sparkResolved);
-
     if (hasAi) {
+      sparkResolvedByConvId.set(conv.id, sparkResolved);
       aiHandledConversations += 1;
+      dayOutcome.aiEligible += 1;
       if (sparkResolved) {
         aiResolvedConversations += 1;
         dayOutcome.sparkResolved += 1;
@@ -339,7 +347,7 @@ function aggregatePeriod(
         inProgress += 1;
         dayOutcome.open += 1;
       }
-    } else if (human) {
+    } else if (human || isClosed) {
       teamOnly += 1;
       dayOutcome.teamOnly += 1;
     } else {
@@ -363,7 +371,8 @@ function aggregatePeriod(
     if (conv.visitorSessionId) uniqueUsers.add(conv.visitorSessionId);
     if (isClosed) {
       closedConversations++;
-      const resMs = conv.lastMessageAt.getTime() - conv.createdAt.getTime();
+      const closedAtMs = Math.max(conv.updatedAt.getTime(), conv.lastMessageAt.getTime());
+      const resMs = closedAtMs - conv.createdAt.getTime();
       if (Number.isFinite(resMs) && resMs >= 0) resolutionTimesMs.push(resMs);
     }
 
@@ -608,7 +617,13 @@ function buildOutcomesSeries(
   endDate: string,
   dailyOutcomes: Map<
     string,
-    { sparkResolved: number; escalated: number; open: number; teamOnly: number }
+    {
+      sparkResolved: number;
+      escalated: number;
+      open: number;
+      teamOnly: number;
+      aiEligible: number;
+    }
   >,
 ): OutcomeTimeSeriesPoint[] {
   return eachDayOfInterval({ start: parseISO(startDate), end: parseISO(endDate) }).map((day) => {
@@ -618,12 +633,16 @@ function buildOutcomesSeries(
       escalated: 0,
       open: 0,
       teamOnly: 0,
+      aiEligible: 0,
     };
-    const aiEligible = entry.sparkResolved + entry.escalated + entry.open;
     return {
       date: key,
-      ...entry,
-      resolutionRate: aiEligible > 0 ? Math.round((entry.sparkResolved / aiEligible) * 100) : null,
+      sparkResolved: entry.sparkResolved,
+      escalated: entry.escalated,
+      open: entry.open,
+      teamOnly: entry.teamOnly,
+      resolutionRate:
+        entry.aiEligible > 0 ? Math.round((entry.sparkResolved / entry.aiEligible) * 100) : null,
     };
   });
 }
@@ -890,6 +909,7 @@ async function fetchWidgetConversations(
       aiPaused: true,
       assignedMemberId: true,
       createdAt: true,
+      updatedAt: true,
       lastMessageAt: true,
       contactId: true,
       visitorSessionId: true,
@@ -913,6 +933,7 @@ async function fetchWidgetConversations(
     aiPaused: row.aiPaused,
     assignedMemberId: row.assignedMemberId,
     createdAt: new Date(row.createdAt),
+    updatedAt: new Date(row.updatedAt),
     lastMessageAt: new Date(row.lastMessageAt),
     contactId: row.contactId,
     visitorSessionId: row.visitorSessionId,
@@ -934,6 +955,8 @@ export async function getDashboardAnalytics(
   const endBeforeIso = range.endBefore.toISOString();
   const prevStartIso = range.previousStartAt.toISOString();
   const prevEndBeforeIso = range.previousEndBefore.toISOString();
+
+  const isApprovalLinkedExpr = sql<number>`CASE WHEN substr(${integrationAction.idempotencyKey}, 1, 9) = 'approval:' THEN 1 ELSE 0 END`;
 
   const [
     currentConversations,
@@ -1014,23 +1037,39 @@ export async function getDashboardAnalytics(
         ),
       ),
     db
-      .select({ count: sql<number>`count(*)` })
+      .select({ count: sql<number>`count(distinct ${contact.id})` })
       .from(contact)
+      .innerJoin(
+        conversation,
+        and(eq(conversation.contactId, contact.id), eq(conversation.workspaceId, workspaceId)),
+      )
       .where(
         and(
           eq(contact.workspaceId, workspaceId),
+          eq(contact.source, "WIDGET"),
           gte(contact.capturedAt, startIso),
           lt(contact.capturedAt, endBeforeIso),
+          getWidgetConversationCond(conversation, workspaceId),
+          gte(conversation.createdAt, startIso),
+          lt(conversation.createdAt, endBeforeIso),
         ),
       ),
     db
-      .select({ count: sql<number>`count(*)` })
+      .select({ count: sql<number>`count(distinct ${contact.id})` })
       .from(contact)
+      .innerJoin(
+        conversation,
+        and(eq(conversation.contactId, contact.id), eq(conversation.workspaceId, workspaceId)),
+      )
       .where(
         and(
           eq(contact.workspaceId, workspaceId),
+          eq(contact.source, "WIDGET"),
           gte(contact.capturedAt, prevStartIso),
           lt(contact.capturedAt, prevEndBeforeIso),
+          getWidgetConversationCond(conversation, workspaceId),
+          gte(conversation.createdAt, prevStartIso),
+          lt(conversation.createdAt, prevEndBeforeIso),
         ),
       ),
     db
@@ -1045,7 +1084,11 @@ export async function getDashboardAnalytics(
       )
       .groupBy(approvalRequest.status),
     db
-      .select({ status: integrationAction.status, count: sql<number>`count(*)` })
+      .select({
+        status: integrationAction.status,
+        isApprovalLinked: isApprovalLinkedExpr,
+        count: sql<number>`count(*)`,
+      })
       .from(integrationAction)
       .where(
         and(
@@ -1054,7 +1097,7 @@ export async function getDashboardAnalytics(
           lt(integrationAction.createdAt, endBeforeIso),
         ),
       )
-      .groupBy(integrationAction.status),
+      .groupBy(integrationAction.status, isApprovalLinkedExpr),
     db
       .select({ status: document.status, count: sql<number>`count(*)` })
       .from(document)
@@ -1126,6 +1169,13 @@ export async function getDashboardAnalytics(
     current.totalConversations > 0 ? (currentLeads / current.totalConversations) * 100 : 0;
 
   const csatSummary = buildCsatSummary(currentCsatRows);
+  const currentCsatValid = currentCsatRows.filter(
+    (r) => Number.isInteger(r.rating) && r.rating >= 1 && r.rating <= 5,
+  );
+  const currentCsatPositiveRate =
+    currentCsatValid.length > 0
+      ? (currentCsatValid.filter((r) => r.rating >= 4).length / currentCsatValid.length) * 100
+      : 0;
   const prevCsatValid = previousCsatRows.filter(
     (r) => Number.isInteger(r.rating) && r.rating >= 1 && r.rating <= 5,
   );
@@ -1154,18 +1204,25 @@ export async function getDashboardAnalytics(
   }
   let actionFailed = 0;
   let actionTotal = 0;
+  let autoActionTotal = 0;
+  let autoExecuted = 0;
   for (const row of actionRows) {
     const c = Number(row.count);
+    const isApprovalLinked = Number(row.isApprovalLinked) === 1;
     actionTotal += c;
     if (row.status === "FAILED") actionFailed += c;
+    if (!isApprovalLinked) {
+      autoActionTotal += c;
+      if (row.status === "COMPLETED") autoExecuted += c;
+    }
   }
   const approvalTotal = approvedCount + rejectedCount + pendingCount;
   const toolActions: ToolActionsSummary = {
-    total: Math.max(actionTotal, approvalTotal),
+    total: Math.max(actionTotal, autoActionTotal + approvalTotal),
     approved: approvedCount,
     rejected: rejectedCount,
     pending: pendingCount,
-    autoExecuted: Math.max(0, actionTotal - approvalTotal),
+    autoExecuted,
     failed: actionFailed,
   };
 
@@ -1219,6 +1276,8 @@ export async function getDashboardAnalytics(
         resolved: current.aiResolvedConversations,
         formatted:
           current.aiHandledConversations > 0 ? `${Math.round(currentResolutionRate)}%` : "—",
+        previousFormatted:
+          previous.aiHandledConversations > 0 ? `${Math.round(previousResolutionRate)}%` : "—",
       },
       aiInvolvementRate: {
         ...toMetric(currentInvolvementRate, previousInvolvementRate),
@@ -1229,6 +1288,8 @@ export async function getDashboardAnalytics(
         involved: current.aiHandledConversations,
         total: current.totalConversations,
         formatted: current.totalConversations > 0 ? `${Math.round(currentInvolvementRate)}%` : "—",
+        previousFormatted:
+          previous.totalConversations > 0 ? `${Math.round(previousInvolvementRate)}%` : "—",
       },
       escalationRate: {
         ...toMetric(currentEscalationRate, previousEscalationRate),
@@ -1240,12 +1301,16 @@ export async function getDashboardAnalytics(
         eligible: current.aiHandledConversations,
         formatted:
           current.aiHandledConversations > 0 ? `${Math.round(currentEscalationRate)}%` : "—",
+        previousFormatted:
+          previous.aiHandledConversations > 0 ? `${Math.round(previousEscalationRate)}%` : "—",
       },
       avgAiResponseTime: {
         ...toMetric(current.avgAiResponseTimeMs, previous.avgAiResponseTimeMs),
         samples: current.aiResponseSamples,
         formatted:
           current.aiResponseSamples > 0 ? formatDuration(current.avgAiResponseTimeMs) : "—",
+        previousFormatted:
+          previous.aiResponseSamples > 0 ? formatDuration(previous.avgAiResponseTimeMs) : "—",
         changePercent:
           current.aiResponseSamples > 0 && previous.aiResponseSamples > 0
             ? toMetric(current.avgAiResponseTimeMs, previous.avgAiResponseTimeMs).changePercent
@@ -1259,6 +1324,8 @@ export async function getDashboardAnalytics(
           current.aiResponseSamples > 0 ? formatDuration(current.p95AiResponseTimeMs) : "—",
         formatted:
           current.aiResponseSamples > 0 ? formatDuration(current.medianAiResponseTimeMs) : "—",
+        previousFormatted:
+          previous.aiResponseSamples > 0 ? formatDuration(previous.medianAiResponseTimeMs) : "—",
         changePercent:
           current.aiResponseSamples > 0 && previous.aiResponseSamples > 0
             ? toMetric(current.medianAiResponseTimeMs, previous.medianAiResponseTimeMs)
@@ -1271,6 +1338,8 @@ export async function getDashboardAnalytics(
         p95Ms: current.p95TeamFrtMs,
         p95Formatted: current.teamFrtSamples > 0 ? formatDuration(current.p95TeamFrtMs) : "—",
         formatted: current.teamFrtSamples > 0 ? formatDuration(current.medianTeamFrtMs) : "—",
+        previousFormatted:
+          previous.teamFrtSamples > 0 ? formatDuration(previous.medianTeamFrtMs) : "—",
         changePercent:
           current.teamFrtSamples > 0 && previous.teamFrtSamples > 0
             ? toMetric(current.medianTeamFrtMs, previous.medianTeamFrtMs).changePercent
@@ -1281,6 +1350,8 @@ export async function getDashboardAnalytics(
         resolvedCount: current.resolutionSamples,
         formatted:
           current.resolutionSamples > 0 ? formatDuration(current.medianResolutionTimeMs) : "—",
+        previousFormatted:
+          previous.resolutionSamples > 0 ? formatDuration(previous.medianResolutionTimeMs) : "—",
         changePercent:
           current.resolutionSamples > 0 && previous.resolutionSamples > 0
             ? toMetric(current.medianResolutionTimeMs, previous.medianResolutionTimeMs)
@@ -1298,6 +1369,7 @@ export async function getDashboardAnalytics(
         noMatch: current.noMatchReplies,
         totalEvaluated: currentGroundedTotal,
         formatted: currentGroundedTotal > 0 ? `${Math.round(currentGroundedRate)}%` : "—",
+        previousFormatted: previousGroundedTotal > 0 ? `${Math.round(previousGroundedRate)}%` : "—",
         changePercent:
           currentGroundedTotal > 0 && previousGroundedTotal > 0
             ? toMetric(currentGroundedRate, previousGroundedRate).changePercent
@@ -1314,14 +1386,15 @@ export async function getDashboardAnalytics(
         responses: current.feedbackTotal,
       },
       csatScore: {
-        ...toMetric(csatSummary.positiveRate ?? 0, prevCsatPositiveRate),
+        ...toMetric(currentCsatPositiveRate, prevCsatPositiveRate),
         average: csatSummary.average,
         positiveRate: csatSummary.positiveRate,
         total: csatSummary.total,
         formatted: csatSummary.positiveRate !== null ? `${csatSummary.positiveRate}%` : "—",
+        previousFormatted: prevCsatValid.length > 0 ? `${Math.round(prevCsatPositiveRate)}%` : "—",
         changePercent:
-          csatSummary.total > 0 && prevCsatValid.length > 0
-            ? toMetric(csatSummary.positiveRate ?? 0, prevCsatPositiveRate).changePercent
+          currentCsatValid.length > 0 && prevCsatValid.length > 0
+            ? toMetric(currentCsatPositiveRate, prevCsatPositiveRate).changePercent
             : null,
       },
     },

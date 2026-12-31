@@ -58,23 +58,51 @@ export function readFileAsBase64(file: File): Promise<string> {
   });
 }
 
+const SHORT_DATE_FORMATTER = new Intl.DateTimeFormat(undefined, {
+  month: "short",
+  day: "numeric",
+});
+
+const DATE_TIME_FORMATTER = new Intl.DateTimeFormat(undefined, {
+  month: "short",
+  day: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+});
+
+export const BULK_MUTATION_BATCH_SIZE = 100;
+
+export function runInBatches<T, R>(
+  items: readonly T[],
+  batchSize: number,
+  worker: (batch: T[]) => Promise<R>,
+): Promise<R[]> {
+  const batches: T[][] = [];
+  for (let index = 0; index < items.length; index += batchSize) {
+    batches.push(items.slice(index, index + batchSize));
+  }
+  return batches.reduce<Promise<R[]>>(
+    (chain, batch) =>
+      chain.then(async (results) => {
+        results.push(await worker(batch));
+        return results;
+      }),
+    Promise.resolve([]),
+  );
+}
+
 export function formatShortDate(iso: string | null): string {
   if (!iso) return "—";
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "—";
-  return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(date);
+  return SHORT_DATE_FORMATTER.format(date);
 }
 
 export function formatDateTime(iso: string | null): string {
   if (!iso) return "—";
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "—";
-  return new Intl.DateTimeFormat(undefined, {
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(date);
+  return DATE_TIME_FORMATTER.format(date);
 }
 
 export function sourceStatusLabel(status: string, staleProcessing = false): string {

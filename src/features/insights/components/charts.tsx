@@ -79,6 +79,10 @@ export function OutcomesChart({ data }: { data: OutcomeTimeSeriesPoint[] }) {
                 Handed off
               </span>
               <span className="inline-flex items-center gap-1">
+                <span className="size-2 rounded-full bg-chart-3" aria-hidden="true" />
+                Team only
+              </span>
+              <span className="inline-flex items-center gap-1">
                 <span className="size-2 rounded-full bg-chart-5" aria-hidden="true" />
                 Open
               </span>
@@ -159,6 +163,13 @@ export function OutcomesChart({ data }: { data: OutcomeTimeSeriesPoint[] }) {
                   name="Handed off"
                   stackId="outcomes"
                   fill="var(--chart-2)"
+                  isAnimationActive={false}
+                />
+                <Bar
+                  dataKey="teamOnly"
+                  name="Team only"
+                  stackId="outcomes"
+                  fill="var(--chart-3)"
                   isAnimationActive={false}
                 />
                 <Bar

@@ -32,6 +32,241 @@ import {
   sourceTypeLabel,
 } from "./knowledge-utils";
 
+function SourceInspectorActions({
+  doc,
+  syncing,
+  toggling,
+  actionBusy,
+  onResync,
+  onToggleEnabled,
+  onRequestDelete,
+}: {
+  doc: KnowledgeDocumentRow;
+  syncing: boolean;
+  toggling: boolean;
+  actionBusy: boolean;
+  onResync: (documentId: string) => void;
+  onToggleEnabled: (doc: KnowledgeDocumentRow) => void;
+  onRequestDelete: (doc: KnowledgeDocumentRow) => void;
+}) {
+  const showResync = canResyncSource(doc);
+  const disabled = doc.status === "DISABLED";
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      {showResync && (
+        <Button
+          type="button"
+          variant="secondary"
+          disabled={actionBusy}
+          onClick={() => onResync(doc.id)}
+          className="min-h-11 gap-2 rounded-full px-4 text-xs font-medium sm:min-h-9"
+        >
+          <RefreshCw className={cn("size-4", syncing && "animate-spin")} aria-hidden="true" />
+          {doc.status === "FAILED" ? "Retry sync" : "Sync now"}
+        </Button>
+      )}
+      <Button
+        type="button"
+        variant="secondary"
+        disabled={actionBusy}
+        onClick={() => onToggleEnabled(doc)}
+        className="min-h-11 gap-2 rounded-full px-4 text-xs font-medium sm:min-h-9"
+      >
+        {toggling ? (
+          <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+        ) : disabled ? (
+          <Play className="size-4" aria-hidden="true" />
+        ) : (
+          <Pause className="size-4" aria-hidden="true" />
+        )}
+        {disabled ? "Enable" : "Disable"}
+      </Button>
+      <Button
+        type="button"
+        variant="ghost"
+        disabled={actionBusy}
+        onClick={() => onRequestDelete(doc)}
+        className="ml-auto min-h-11 gap-2 rounded-full px-4 text-xs font-medium text-destructive-foreground hover:bg-destructive-muted sm:min-h-9"
+      >
+        <Trash2 className="size-4" aria-hidden="true" />
+        Remove
+      </Button>
+    </div>
+  );
+}
+
+function SourceMetadataGrid({ doc }: { doc: KnowledgeDocumentRow }) {
+  const nextSyncLabel =
+    doc.syncIntervalHours !== null && doc.nextSyncAt ? formatDateTime(doc.nextSyncAt) : "Manual";
+  const revisionLabel =
+    doc.revisionNumber !== null
+      ? `v${doc.revisionNumber}${doc.revisionCount > 1 ? ` (${doc.revisionCount})` : ""}`
+      : "—";
+
+  const entries = [
+    { label: "Last sync", value: doc.lastSyncedAt ? formatDateTime(doc.lastSyncedAt) : "Never" },
+    { label: "Next sync", value: nextSyncLabel },
+    { label: "Chunks", value: String(doc.chunkCount) },
+    { label: "Revision", value: revisionLabel },
+  ];
+
+  return (
+    <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      {entries.map((entry) => (
+        <div key={entry.label} className="min-w-0 rounded-xl bg-surface-subtle p-3">
+          <dt className="text-xs text-muted-foreground">{entry.label}</dt>
+          <dd className="mt-1 text-xs font-semibold break-words text-foreground tabular-nums">
+            {entry.value}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function SourceRenameForm({
+  doc,
+  refresh,
+}: {
+  doc: KnowledgeDocumentRow;
+  refresh: () => Promise<void>;
+}) {
+  const [title, setTitle] = useState(doc.title);
+  const [saving, setSaving] = useState(false);
+
+  async function handleRename() {
+    const nextTitle = title.trim();
+    if (saving || !nextTitle || nextTitle === doc.title) return;
+    setSaving(true);
+    try {
+      await renameSource({ data: { documentId: doc.id, title: nextTitle } });
+      setTitle(nextTitle);
+      await refresh();
+      toast.success("Source renamed.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not rename this source.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <form className="flex flex-wrap gap-2" action={handleRename}>
+      <Input
+        aria-label="Source name"
+        className="h-11 min-h-11 flex-1 rounded-xl border-0 bg-muted px-3 text-base shadow-none sm:h-10 sm:min-h-10 sm:text-sm"
+        maxLength={140}
+        value={title}
+        onChange={(event) => setTitle(event.target.value)}
+      />
+      <Button
+        type="submit"
+        variant="secondary"
+        disabled={saving || !title.trim() || title.trim() === doc.title}
+        className="min-h-11 gap-2 rounded-full px-4 text-xs font-medium sm:min-h-10"
+      >
+        {saving && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
+        Rename
+      </Button>
+    </form>
+  );
+}
+
+function SourceChunksSection({
+  doc,
+  workspaceId,
+}: {
+  doc: KnowledgeDocumentRow;
+  workspaceId: string;
+}) {
+  const [offset, setOffset] = useState(0);
+
+  const query = useQuery({
+    queryKey: ["knowledge", workspaceId, doc.id, doc.updatedAt, offset],
+    queryFn: () => inspectSource({ data: { documentId: doc.id, offset } }),
+  });
+
+  function renderBody() {
+    if (query.isError) {
+      return (
+        <div className="flex items-center justify-between gap-3 rounded-xl bg-destructive-muted px-4 py-3 text-xs text-destructive-foreground">
+          <span>Could not load content.</span>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => void query.refetch()}
+            className="min-h-11 rounded-full px-3 text-xs text-destructive-foreground hover:bg-destructive/15 sm:min-h-8"
+          >
+            Retry
+          </Button>
+        </div>
+      );
+    }
+
+    if (query.isPending) {
+      return (
+        <output className="flex items-center gap-2 py-4 text-sm text-muted-foreground">
+          <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+          Loading content…
+        </output>
+      );
+    }
+
+    if (query.data.chunks.length === 0) {
+      return (
+        <p className="rounded-xl bg-surface-subtle px-4 py-3 text-sm text-muted-foreground">
+          No indexed content.
+        </p>
+      );
+    }
+
+    return (
+      <div className="space-y-2">
+        {query.data.chunks.map((chunk) => (
+          <p
+            key={chunk.id}
+            className="rounded-xl bg-surface-subtle px-4 py-3 text-sm leading-relaxed break-words whitespace-pre-wrap text-foreground"
+          >
+            {chunk.content}
+          </p>
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      <h3 className="text-xs font-semibold text-muted-foreground">Indexed content</h3>
+      {renderBody()}
+      <div className="flex items-center justify-between gap-2 pt-2">
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          disabled={!offset || query.isFetching}
+          onClick={() => setOffset(offset - 5)}
+          className="min-h-11 rounded-full px-3 text-xs font-medium sm:min-h-9"
+        >
+          <ChevronLeft className="size-4" aria-hidden="true" />
+          Previous
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          disabled={!query.data?.more || query.isFetching}
+          onClick={() => setOffset(offset + 5)}
+          className="min-h-11 rounded-full px-3 text-xs font-medium sm:min-h-9"
+        >
+          Next
+          <ChevronRight className="size-4" aria-hidden="true" />
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 export function SourceInspectorSheet({
   doc,
   workspaceId,
@@ -57,23 +292,7 @@ export function SourceInspectorSheet({
   onRequestDelete: (doc: KnowledgeDocumentRow) => void;
   refresh: () => Promise<void>;
 }) {
-  const [offset, setOffset] = useState(0);
-  const [title, setTitle] = useState(doc.title);
-  const [saving, setSaving] = useState(false);
-
-  const query = useQuery({
-    queryKey: ["knowledge", workspaceId, doc.id, doc.updatedAt, offset],
-    queryFn: () => inspectSource({ data: { documentId: doc.id, offset } }),
-  });
-
   const staleProcessing = doc.status === "PROCESSING" && isProcessingClaimStale(doc.updatedAt);
-  const showResync = canResyncSource(doc);
-  const nextSyncLabel =
-    doc.syncIntervalHours !== null && doc.nextSyncAt ? formatDateTime(doc.nextSyncAt) : "Manual";
-  const revisionLabel =
-    doc.revisionNumber !== null
-      ? `v${doc.revisionNumber}${doc.revisionCount > 1 ? ` (${doc.revisionCount})` : ""}`
-      : "—";
 
   return (
     <Sheet
@@ -109,77 +328,18 @@ export function SourceInspectorSheet({
 
         <div className="space-y-6 px-6 pb-6">
           {canManage && (
-            <div className="flex flex-wrap items-center gap-2">
-              {showResync && (
-                <Button
-                  type="button"
-                  variant="secondary"
-                  disabled={actionBusy}
-                  onClick={() => onResync(doc.id)}
-                  className="min-h-11 gap-2 rounded-full px-4 text-xs font-medium sm:min-h-9"
-                >
-                  <RefreshCw
-                    className={cn("size-4", syncing && "animate-spin")}
-                    aria-hidden="true"
-                  />
-                  {doc.status === "FAILED" ? "Retry sync" : "Sync now"}
-                </Button>
-              )}
-              <Button
-                type="button"
-                variant="secondary"
-                disabled={actionBusy}
-                onClick={() => onToggleEnabled(doc)}
-                className="min-h-11 gap-2 rounded-full px-4 text-xs font-medium sm:min-h-9"
-              >
-                {toggling ? (
-                  <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                ) : doc.status === "DISABLED" ? (
-                  <Play className="size-4" aria-hidden="true" />
-                ) : (
-                  <Pause className="size-4" aria-hidden="true" />
-                )}
-                {doc.status === "DISABLED" ? "Enable" : "Disable"}
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                disabled={actionBusy}
-                onClick={() => onRequestDelete(doc)}
-                className="ml-auto min-h-11 gap-2 rounded-full px-4 text-xs font-medium text-destructive-foreground hover:bg-destructive-muted sm:min-h-9"
-              >
-                <Trash2 className="size-4" aria-hidden="true" />
-                Remove
-              </Button>
-            </div>
+            <SourceInspectorActions
+              doc={doc}
+              syncing={syncing}
+              toggling={toggling}
+              actionBusy={actionBusy}
+              onResync={onResync}
+              onToggleEnabled={onToggleEnabled}
+              onRequestDelete={onRequestDelete}
+            />
           )}
 
-          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="min-w-0 rounded-xl bg-surface-subtle p-3">
-              <dt className="text-xs text-muted-foreground">Last sync</dt>
-              <dd className="mt-1 text-xs font-semibold break-words text-foreground tabular-nums">
-                {doc.lastSyncedAt ? formatDateTime(doc.lastSyncedAt) : "Never"}
-              </dd>
-            </div>
-            <div className="min-w-0 rounded-xl bg-surface-subtle p-3">
-              <dt className="text-xs text-muted-foreground">Next sync</dt>
-              <dd className="mt-1 text-xs font-semibold break-words text-foreground tabular-nums">
-                {nextSyncLabel}
-              </dd>
-            </div>
-            <div className="min-w-0 rounded-xl bg-surface-subtle p-3">
-              <dt className="text-xs text-muted-foreground">Chunks</dt>
-              <dd className="mt-1 text-xs font-semibold text-foreground tabular-nums">
-                {doc.chunkCount}
-              </dd>
-            </div>
-            <div className="min-w-0 rounded-xl bg-surface-subtle p-3">
-              <dt className="text-xs text-muted-foreground">Revision</dt>
-              <dd className="mt-1 text-xs font-semibold text-foreground tabular-nums">
-                {revisionLabel}
-              </dd>
-            </div>
-          </dl>
+          <SourceMetadataGrid doc={doc} />
 
           {doc.errorMessage && (
             <p
@@ -195,109 +355,9 @@ export function SourceInspectorSheet({
             </p>
           )}
 
-          {canManage && (
-            <form
-              className="flex flex-wrap gap-2"
-              onSubmit={async (event) => {
-                event.preventDefault();
-                const nextTitle = title.trim();
-                if (saving || !nextTitle || nextTitle === doc.title) return;
-                setSaving(true);
-                try {
-                  await renameSource({ data: { documentId: doc.id, title: nextTitle } });
-                  setTitle(nextTitle);
-                  await refresh();
-                  toast.success("Source renamed.");
-                } catch (error) {
-                  toast.error(
-                    error instanceof Error ? error.message : "Could not rename this source.",
-                  );
-                } finally {
-                  setSaving(false);
-                }
-              }}
-            >
-              <Input
-                aria-label="Source name"
-                className="h-11 min-h-11 flex-1 rounded-xl border-0 bg-muted px-3 text-base shadow-none sm:h-10 sm:min-h-10 sm:text-sm"
-                maxLength={140}
-                value={title}
-                onChange={(event) => setTitle(event.target.value)}
-              />
-              <Button
-                type="submit"
-                variant="secondary"
-                disabled={saving || !title.trim() || title.trim() === doc.title}
-                className="min-h-11 gap-2 rounded-full px-4 text-xs font-medium sm:min-h-10"
-              >
-                {saving && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
-                Rename
-              </Button>
-            </form>
-          )}
+          {canManage && <SourceRenameForm doc={doc} refresh={refresh} />}
 
-          <div className="space-y-3">
-            <h3 className="text-xs font-semibold text-muted-foreground">Indexed content</h3>
-            {query.isError ? (
-              <div className="flex items-center justify-between gap-3 rounded-xl bg-destructive-muted px-4 py-3 text-xs text-destructive-foreground">
-                <span>Could not load content.</span>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => void query.refetch()}
-                  className="min-h-11 rounded-full px-3 text-xs text-destructive-foreground hover:bg-destructive/15 sm:min-h-8"
-                >
-                  Retry
-                </Button>
-              </div>
-            ) : query.isPending ? (
-              <output className="flex items-center gap-2 py-4 text-sm text-muted-foreground">
-                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                Loading content…
-              </output>
-            ) : query.data.chunks.length ? (
-              <div className="space-y-2">
-                {query.data.chunks.map((chunk) => (
-                  <p
-                    key={chunk.id}
-                    className="rounded-xl bg-surface-subtle px-4 py-3 text-sm leading-relaxed break-words whitespace-pre-wrap text-foreground"
-                  >
-                    {chunk.content}
-                  </p>
-                ))}
-              </div>
-            ) : (
-              <p className="rounded-xl bg-surface-subtle px-4 py-3 text-sm text-muted-foreground">
-                No indexed content.
-              </p>
-            )}
-
-            <div className="flex items-center justify-between gap-2 pt-2">
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                disabled={!offset || query.isFetching}
-                onClick={() => setOffset(offset - 5)}
-                className="min-h-11 rounded-full px-3 text-xs font-medium sm:min-h-9"
-              >
-                <ChevronLeft className="size-4" aria-hidden="true" />
-                Previous
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                disabled={!query.data?.more || query.isFetching}
-                onClick={() => setOffset(offset + 5)}
-                className="min-h-11 rounded-full px-3 text-xs font-medium sm:min-h-9"
-              >
-                Next
-                <ChevronRight className="size-4" aria-hidden="true" />
-              </Button>
-            </div>
-          </div>
+          <SourceChunksSection doc={doc} workspaceId={workspaceId} />
         </div>
       </SheetContent>
     </Sheet>

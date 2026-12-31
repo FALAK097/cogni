@@ -36,14 +36,6 @@ import { cn } from "@/lib/utils";
 export type DataTableDensity = "comfortable" | "compact";
 export type DataTableViewMode = "table" | "grid";
 
-export type AriaSortValue = "ascending" | "descending" | "none";
-
-export function getAriaSort(sorted: false | "asc" | "desc"): AriaSortValue {
-  if (sorted === "asc") return "ascending";
-  if (sorted === "desc") return "descending";
-  return "none";
-}
-
 export function DataTableSortableHeader({
   label,
   canSort,

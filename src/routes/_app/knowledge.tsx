@@ -13,8 +13,10 @@ import { INSIGHTS_QUERY_KEY } from "@/features/insights/utils";
 import { KnowledgeComposerDialog } from "@/features/knowledge/components/knowledge-composer-dialog";
 import { KnowledgeSummaryStrip } from "@/features/knowledge/components/knowledge-summary-strip";
 import {
+  BULK_MUTATION_BATCH_SIZE,
   canResyncSource,
   parseKnowledgeTab,
+  runInBatches,
   type KnowledgeTab,
   type SourceMode,
   type StatusFilter,
@@ -152,7 +154,7 @@ function KnowledgePage() {
     await queryClient.invalidateQueries({ queryKey: ["knowledge", "list"] });
   }
 
-  function selectTab(next: KnowledgeTab) {
+  function handleTabChange(next: KnowledgeTab) {
     if (next === tab) return;
     void navigate({ to: "/knowledge", search: next === "sources" ? {} : { tab: next } });
   }
@@ -167,7 +169,7 @@ function KnowledgePage() {
     const next = tabItems[nextIndex];
     if (!next) return;
     event.preventDefault();
-    selectTab(next.value);
+    handleTabChange(next.value);
     const tabs =
       event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
     tabs?.[nextIndex]?.focus();
@@ -204,12 +206,12 @@ function KnowledgePage() {
     }
   }
 
-  async function handleSyncMany(docs: KnowledgeDocumentRow[]) {
-    if (sourceActionBusy) return;
+  async function handleSyncMany(docs: KnowledgeDocumentRow[]): Promise<boolean> {
+    if (sourceActionBusy) return false;
     const targets = docs.filter(canResyncSource);
     if (targets.length === 0) {
       toast.error("No syncable sources available.");
-      return;
+      return false;
     }
     setSourceBulkBusy("sync");
     let updated = 0;
@@ -231,11 +233,14 @@ function KnowledgePage() {
       await refresh();
       if (failed === 0) {
         toast.success(targets.length === 1 ? "Source updated." : `Synced ${updated} sources.`);
-      } else if (updated > 0) {
+        return updated > 0;
+      }
+      if (updated > 0) {
         toast.error(`Synced ${updated} of ${targets.length}. ${lastError}`);
       } else {
         toast.error(lastError);
       }
+      return false;
     } finally {
       setSyncingId(null);
       setSyncProgress(null);
@@ -268,27 +273,35 @@ function KnowledgePage() {
     }
   }
 
-  async function handleBulkSetSourcesEnabled(documentIds: string[], enabled: boolean) {
-    if (sourceActionBusy || documentIds.length === 0) return;
+  async function handleBulkSetSourcesEnabled(
+    documentIds: string[],
+    enabled: boolean,
+  ): Promise<boolean> {
+    if (sourceActionBusy || documentIds.length === 0) return false;
     setSourceBulkBusy(enabled ? "enable" : "disable");
     try {
-      const result = await bulkSetDocumentSourcesEnabled({ data: { documentIds, enabled } });
+      const results = await runInBatches(documentIds, BULK_MUTATION_BATCH_SIZE, (batch) =>
+        bulkSetDocumentSourcesEnabled({ data: { documentIds: batch, enabled } }),
+      );
+      const updated = results.reduce((sum, entry) => sum + entry.updated, 0);
+      const skipped = results.reduce((sum, entry) => sum + entry.skipped, 0);
       await refresh();
-      if (result.updated > 0) {
+      if (updated > 0) {
         const verb = enabled ? "Enabled" : "Disabled";
-        toast.success(`${verb} ${result.updated} ${result.updated === 1 ? "source" : "sources"}.`);
+        toast.success(`${verb} ${updated} ${updated === 1 ? "source" : "sources"}.`);
       }
-      if (result.skipped > 0) {
-        toast.warning(
-          `${result.skipped} ${result.skipped === 1 ? "source was" : "sources were"} skipped.`,
-        );
+      if (skipped > 0) {
+        toast.warning(`${skipped} ${skipped === 1 ? "source was" : "sources were"} skipped.`);
       }
-      if (result.updated === 0 && result.skipped === 0) {
+      if (updated === 0 && skipped === 0) {
         toast.error("Could not update selected sources.");
+        return false;
       }
+      return true;
     } catch (error) {
       await refresh();
       toast.error(error instanceof Error ? error.message : "Could not update sources.");
+      return false;
     } finally {
       setSourceBulkBusy(null);
     }
@@ -308,16 +321,17 @@ function KnowledgePage() {
   async function handleBulkDeleteSources(documentIds: string[], onDone: () => void) {
     setSourceBulkBusy("delete");
     try {
-      const result = await bulkDeleteDocumentSources({ data: { documentIds } });
+      const results = await runInBatches(documentIds, BULK_MUTATION_BATCH_SIZE, (batch) =>
+        bulkDeleteDocumentSources({ data: { documentIds: batch } }),
+      );
+      const removed = results.reduce((sum, entry) => sum + entry.removed, 0);
       if (selectedSourceId && documentIds.includes(selectedSourceId)) {
         setSelectedSourceId(null);
       }
       await refresh();
       onDone();
-      if (result.removed > 0) {
-        toast.success(
-          result.removed === 1 ? "Source removed." : `Removed ${result.removed} sources.`,
-        );
+      if (removed > 0) {
+        toast.success(removed === 1 ? "Source removed." : `Removed ${removed} sources.`);
       } else {
         toast.error("Could not remove selected sources.");
       }
@@ -351,24 +365,32 @@ function KnowledgePage() {
     }
   }
 
-  async function handleBulkSetQaEnabled(ids: string[], enabled: boolean) {
-    if (qaBulkBusy || togglingQaId !== null || ids.length === 0) return;
+  async function handleBulkSetQaEnabled(ids: string[], enabled: boolean): Promise<boolean> {
+    if (qaBulkBusy || togglingQaId !== null || ids.length === 0) return false;
     setQaBulkBusy(true);
     try {
-      const result = await bulkSetQaPairsEnabled({ data: { ids, enabled } });
+      const results = await runInBatches(ids, BULK_MUTATION_BATCH_SIZE, (batch) =>
+        bulkSetQaPairsEnabled({ data: { ids: batch, enabled } }),
+      );
+      const updated = results.reduce((sum, entry) => sum + entry.updated, 0);
+      const skipped = results.reduce((sum, entry) => sum + entry.skipped, 0);
       await refresh();
-      if (result.updated > 0) {
+      if (updated > 0) {
         const verb = enabled ? "Enabled" : "Disabled";
-        toast.success(
-          `${verb} ${result.updated} ${result.updated === 1 ? "Q&A pair" : "Q&A pairs"}.`,
-        );
+        toast.success(`${verb} ${updated} ${updated === 1 ? "Q&A pair" : "Q&A pairs"}.`);
       }
-      if (result.skipped > 0) {
-        toast.warning(`${result.skipped} skipped.`);
+      if (skipped > 0) {
+        toast.warning(`${skipped} skipped.`);
       }
+      if (updated === 0 && skipped === 0) {
+        toast.error("Could not update selected Q&A pairs.");
+        return false;
+      }
+      return true;
     } catch (error) {
       await refresh();
       toast.error(error instanceof Error ? error.message : "Could not update Q&A pairs.");
+      return false;
     } finally {
       setQaBulkBusy(false);
     }
@@ -387,13 +409,14 @@ function KnowledgePage() {
   async function handleBulkDeleteQa(ids: string[], onDone: () => void) {
     setQaBulkBusy(true);
     try {
-      const result = await bulkDeleteQaPairs({ data: { ids } });
+      const results = await runInBatches(ids, BULK_MUTATION_BATCH_SIZE, (batch) =>
+        bulkDeleteQaPairs({ data: { ids: batch } }),
+      );
+      const removed = results.reduce((sum, entry) => sum + entry.removed, 0);
       await refresh();
       onDone();
-      if (result.removed > 0) {
-        toast.success(
-          result.removed === 1 ? "Q&A deleted." : `Deleted ${result.removed} Q&A pairs.`,
-        );
+      if (removed > 0) {
+        toast.success(removed === 1 ? "Q&A deleted." : `Deleted ${removed} Q&A pairs.`);
       } else {
         toast.error("Could not delete selected Q&A pairs.");
       }
@@ -442,10 +465,10 @@ function KnowledgePage() {
         canManage={data.canManage}
         onFilterFailed={() => {
           setStatusFilter("FAILED");
-          selectTab("sources");
+          handleTabChange("sources");
         }}
         onOpenSuggestions={() => {
-          if (data.canManage) selectTab("suggestions");
+          if (data.canManage) handleTabChange("suggestions");
         }}
       />
 
@@ -468,7 +491,7 @@ function KnowledgePage() {
                 aria-selected={active}
                 tabIndex={active ? 0 : -1}
                 onKeyDown={(event) => handleTabKeyDown(event, index)}
-                onClick={() => selectTab(item.value)}
+                onClick={() => handleTabChange(item.value)}
                 className={cn(
                   TAB_CLASS,
                   active

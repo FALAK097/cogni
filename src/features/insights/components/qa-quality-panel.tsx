@@ -11,7 +11,8 @@ import {
 } from "@tanstack/react-table";
 
 import { BarChart, Sparkles } from "@/components/icons";
-import { DataTableSortableHeader, getAriaSort } from "@/components/ui/data-table";
+import { DataTableSortableHeader } from "@/components/ui/data-table";
+import { getAriaSort } from "@/components/ui/data-table-utils";
 import { EmptyState } from "@/components/ui/empty-state";
 import type { QaQualitySummary, TopicPerformanceItem } from "@/features/analytics/types";
 import { cn } from "@/lib/utils";

@@ -1,4 +1,4 @@
-import { useMemo, useState, type MouseEvent } from "react";
+import { useMemo, useState, type KeyboardEvent, type MouseEvent } from "react";
 import {
   columnFilteringFeature,
   columnVisibilityFeature,
@@ -35,30 +35,18 @@ import {
   RefreshCw,
   Search,
   Trash2,
-  X,
 } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   DataTablePagination,
-  DataTableSelectionBar,
   DataTableSortableHeader,
-  DataTableViewModeToggle,
-  DataTableViewOptions,
-  getAriaSort,
   type DataTableDensity,
   type DataTableToggleableColumn,
   type DataTableViewMode,
 } from "@/components/ui/data-table";
+import { getAriaSort } from "@/components/ui/data-table-utils";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { isProcessingClaimStale } from "@/features/knowledge/processing";
 import type { KnowledgeDocumentRow } from "@/features/knowledge/server-fn";
@@ -71,12 +59,16 @@ import {
   sourceStatusClass,
   sourceStatusLabel,
   sourceTypeLabel,
-  STATUS_FILTERS,
-  TYPE_FILTERS,
   typeMatchesFilter,
   type StatusFilter,
   type TypeFilter,
 } from "./knowledge-utils";
+import {
+  SourcesCardGrid,
+  SourcesSelectionBar,
+  SourcesTableToolbar,
+  type SourceCardGridItem,
+} from "./sources-table-views";
 
 type SourceColumnMeta = {
   label?: string;
@@ -414,13 +406,122 @@ const VIEWER_SOURCE_COLUMNS = helper.columns([
   updatedColumn,
 ]);
 
-function isTypeFilter(value: string): value is TypeFilter {
+const INTERACTIVE_DESCENDANT =
+  "button,a,input,[role='checkbox'],[role='switch'],[data-slot='checkbox'],[data-slot='switch']";
+
+function SourcesListTable({
+  table,
+  canManage,
+  syncingId,
+  togglingSourceId,
+  bulkBusy,
+  density,
+  onOpenSource,
+}: {
+  table: ReturnType<typeof useTable<typeof features, KnowledgeDocumentRow>>;
+  canManage: boolean;
+  syncingId: string | null;
+  togglingSourceId: string | null;
+  bulkBusy: "enable" | "disable" | "delete" | "sync" | null;
+  density: DataTableDensity;
+  onOpenSource: (id: string) => void;
+}) {
+  const rowPadClass = density === "compact" ? "py-2" : "py-3";
+
+  function handleRowClick(event: MouseEvent<HTMLTableRowElement>, docId: string) {
+    if ((event.target as HTMLElement | null)?.closest(INTERACTIVE_DESCENDANT)) return;
+    onOpenSource(docId);
+  }
+
+  function handleRowKeyDown(event: KeyboardEvent<HTMLTableRowElement>, docId: string) {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    if ((event.target as HTMLElement | null)?.closest(INTERACTIVE_DESCENDANT)) return;
+    event.preventDefault();
+    onOpenSource(docId);
+  }
+
   return (
-    value === "ALL" ||
-    value === "URL" ||
-    value === "SITEMAP" ||
-    value === "FILE" ||
-    value === "TEXT"
+    <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+      <table
+        className={cn("w-full text-left text-sm", canManage ? "min-w-[740px]" : "min-w-[540px]")}
+      >
+        <thead>
+          {table.getHeaderGroups().map((group) => (
+            <tr key={group.id}>
+              {group.headers.map((header) => {
+                const colMeta = header.column.columnDef.meta;
+                return (
+                  <th
+                    key={header.id}
+                    scope="col"
+                    aria-sort={
+                      header.column.getCanSort()
+                        ? getAriaSort(header.column.getIsSorted())
+                        : undefined
+                    }
+                    className={cn(
+                      "px-3 py-2 font-medium",
+                      colMeta?.align === "right" ? "text-right" : "text-left",
+                      colMeta?.headerClassName,
+                    )}
+                  >
+                    {header.isPlaceholder ? null : colMeta?.label ? (
+                      <DataTableSortableHeader
+                        label={colMeta.label}
+                        canSort={header.column.getCanSort()}
+                        sorted={header.column.getIsSorted()}
+                        onToggleSort={header.column.getToggleSortingHandler()}
+                        align={colMeta.align}
+                      />
+                    ) : (
+                      <table.FlexRender header={header} />
+                    )}
+                  </th>
+                );
+              })}
+            </tr>
+          ))}
+        </thead>
+        <tbody>
+          {table.getRowModel().rows.map((row) => {
+            const doc = row.original;
+            const rowBusy =
+              syncingId === doc.id || togglingSourceId === doc.id || bulkBusy !== null;
+            const selected = row.getIsSelected();
+            return (
+              <tr
+                key={row.id}
+                aria-busy={rowBusy || undefined}
+                onClick={(event) => handleRowClick(event, doc.id)}
+                onKeyDown={(event) => handleRowKeyDown(event, doc.id)}
+                className={cn(
+                  "cursor-pointer transition-[background-color] duration-150 ease-out",
+                  selected ? "bg-active-subtle" : "hover:bg-hover-subtle",
+                )}
+              >
+                {row.getVisibleCells().map((cell) => {
+                  const colMeta = cell.column.columnDef.meta;
+                  return (
+                    // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- cell content is rendered by the table adapter
+                    <td
+                      key={cell.id}
+                      className={cn(
+                        "px-3 align-middle first:rounded-l-xl last:rounded-r-xl",
+                        rowPadClass,
+                        colMeta?.align === "right" && "text-right",
+                        colMeta?.cellClassName,
+                      )}
+                    >
+                      <table.FlexRender cell={cell} />
+                    </td>
+                  );
+                })}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -455,9 +556,9 @@ export function SourcesTable({
   onOpenSource: (id: string) => void;
   onOpenComposer: () => void;
   onResync: (id: string) => void;
-  onSyncMany: (docs: KnowledgeDocumentRow[]) => Promise<void>;
+  onSyncMany: (docs: KnowledgeDocumentRow[]) => Promise<boolean>;
   onToggleSource: (doc: KnowledgeDocumentRow) => void;
-  onBulkSetEnabled: (ids: string[], enabled: boolean) => Promise<void>;
+  onBulkSetEnabled: (ids: string[], enabled: boolean) => Promise<boolean>;
   onRequestDelete: (doc: KnowledgeDocumentRow) => void;
   onRequestBulkDelete: (ids: string[], clearSelection: () => void) => void;
 }) {
@@ -482,8 +583,6 @@ export function SourcesTable({
     return next;
   }, [statusFilter, typeFilter]);
 
-  const columns = canManage ? MANAGER_SOURCE_COLUMNS : VIEWER_SOURCE_COLUMNS;
-
   const statusCounts = useMemo(() => {
     const counts: Record<StatusFilter, number> = {
       ALL: documents.length,
@@ -504,7 +603,7 @@ export function SourcesTable({
     return counts;
   }, [documents]);
 
-  const syncableDocuments = useMemo(() => documents.filter(canResyncSource), [documents]);
+  const syncableCount = useMemo(() => documents.filter(canResyncSource).length, [documents]);
 
   const meta: SourceTableMeta = {
     canManage,
@@ -519,7 +618,7 @@ export function SourcesTable({
 
   const table = useTable({
     features,
-    columns,
+    columns: canManage ? MANAGER_SOURCE_COLUMNS : VIEWER_SOURCE_COLUMNS,
     data,
     meta,
     getRowId: (row) => row.id,
@@ -534,21 +633,12 @@ export function SourcesTable({
         .toLowerCase()
         .includes(query);
     },
-    state: {
-      globalFilter,
-      columnFilters,
-      sorting,
-      columnVisibility,
-      rowSelection,
-      pagination,
-    },
+    state: { globalFilter, columnFilters, sorting, columnVisibility, rowSelection, pagination },
     onGlobalFilterChange: (updater) => {
       setGlobalFilter(updater);
       setPagination((prev) => ({ ...prev, pageIndex: 0 }));
     },
-    onColumnFiltersChange: () => {
-      setPagination((prev) => ({ ...prev, pageIndex: 0 }));
-    },
+    onColumnFiltersChange: () => setPagination((prev) => ({ ...prev, pageIndex: 0 })),
     onSortingChange: setSorting,
     onColumnVisibilityChange: setColumnVisibility,
     onRowSelectionChange: setRowSelection,
@@ -562,9 +652,17 @@ export function SourcesTable({
     [rowSelection],
   );
   const selectedDocs = useMemo(
-    () => documents.filter((doc) => selectedIds.includes(doc.id)),
-    [documents, selectedIds],
+    () => documents.filter((doc) => Boolean(rowSelection[doc.id])),
+    [documents, rowSelection],
   );
+  const gridItems: SourceCardGridItem[] = pageRows.map((row) => ({
+    id: row.id,
+    doc: row.original,
+    isSelected: row.getIsSelected(),
+    onToggleSelected: (checked, shiftKey) => {
+      row.getToggleSelectedHandler()({ target: { checked }, shiftKey });
+    },
+  }));
 
   const hasActiveFilter =
     globalFilter.trim().length > 0 || statusFilter !== "ALL" || typeFilter !== "ALL";
@@ -592,25 +690,9 @@ export function SourcesTable({
 
   function selectAllFiltered() {
     const next: RowSelectionState = {};
-    for (const row of filteredRows) {
-      next[row.id] = true;
-    }
+    for (const row of filteredRows) next[row.id] = true;
     setRowSelection(next);
   }
-
-  function handleRowClick(event: MouseEvent<HTMLTableRowElement>, docId: string) {
-    const target = event.target as HTMLElement | null;
-    if (
-      target?.closest(
-        "button,a,input,[role='checkbox'],[role='switch'],[data-slot='checkbox'],[data-slot='switch']",
-      )
-    ) {
-      return;
-    }
-    onOpenSource(docId);
-  }
-
-  const rowPadClass = density === "compact" ? "py-2" : "py-3";
 
   if (documents.length === 0) {
     return (
@@ -636,198 +718,47 @@ export function SourcesTable({
 
   return (
     <section className="mt-4 space-y-3" aria-label="Sources">
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="flex min-h-11 min-w-48 flex-1 basis-52 items-center rounded-xl bg-muted transition-[box-shadow] duration-150 ease-out focus-within:ring-2 focus-within:ring-ring sm:min-h-10">
-          <label
-            htmlFor="knowledge-sources-search-input"
-            className="flex min-h-11 min-w-0 flex-1 cursor-text items-center gap-2 pr-2 pl-3 sm:min-h-10"
-          >
-            <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-            <Input
-              id="knowledge-sources-search-input"
-              type="search"
-              className="h-auto min-h-11 min-w-0 flex-1 border-0 bg-transparent p-0 text-base shadow-none focus-visible:ring-0 sm:min-h-10 sm:text-sm [&::-webkit-search-cancel-button]:hidden"
-              aria-label="Search sources"
-              placeholder="Search sources"
-              value={globalFilter}
-              onChange={(event) => table.setGlobalFilter(event.target.value)}
-            />
-          </label>
-          {globalFilter && (
-            <div className="pr-1">
-              <button
-                type="button"
-                aria-label="Clear search"
-                onClick={() => table.setGlobalFilter("")}
-                className="flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color] duration-150 ease-out hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                <X className="size-4" aria-hidden="true" />
-              </button>
-            </div>
-          )}
-        </div>
-
-        <Select
-          value={typeFilter}
-          items={TYPE_FILTERS}
-          onValueChange={(next) => {
-            if (typeof next === "string" && isTypeFilter(next)) {
-              setTypeFilter(next);
-              setPagination((prev) => ({ ...prev, pageIndex: 0 }));
-            }
-          }}
-        >
-          <SelectTrigger
-            aria-label="Filter sources by type"
-            className="h-11 w-auto min-w-28 flex-1 rounded-xl border-0 bg-muted px-3 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=default]:h-11 sm:h-10 sm:w-32 sm:flex-none sm:text-xs sm:data-[size=default]:h-10"
-          >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {TYPE_FILTERS.map((option) => (
-              <SelectItem key={option.value} value={option.value} className="min-h-11 sm:min-h-9">
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-
-        {hasActiveFilter && (
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={resetFilters}
-            className="min-h-11 rounded-full px-3 text-xs font-medium sm:min-h-9"
-          >
-            Reset
-          </Button>
-        )}
-
-        {canManage && (
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <Button
-                  type="button"
-                  variant="ghost"
-                  aria-label="Sync all sources"
-                  disabled={syncableDocuments.length === 0 || actionBusy}
-                  onClick={() => void onSyncMany(documents)}
-                  className="min-h-11 gap-2 rounded-full bg-muted px-3 text-xs font-medium text-foreground hover:bg-accent sm:min-h-9"
-                >
-                  {bulkBusy === "sync" ? (
-                    <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                  ) : (
-                    <RefreshCw className="size-4" aria-hidden="true" />
-                  )}
-                  <span className="hidden sm:inline">Sync all</span>
-                </Button>
-              }
-            />
-            <TooltipContent side="bottom">Sync all sources</TooltipContent>
-          </Tooltip>
-        )}
-
-        <DataTableViewOptions
-          columns={viewMode === "table" ? toggleableColumns : []}
-          density={viewMode === "table" ? density : undefined}
-          onDensityChange={viewMode === "table" ? setDensity : undefined}
-        />
-
-        <DataTableViewModeToggle value={viewMode} onChange={setViewMode} />
-      </div>
-
-      <fieldset
-        aria-label="Filter sources by status"
-        className="m-0 flex items-center gap-1 overflow-x-auto p-0"
-      >
-        {STATUS_FILTERS.map((option) => {
-          const active = statusFilter === option.value;
-          return (
-            <Button
-              key={option.value}
-              type="button"
-              variant="ghost"
-              aria-pressed={active}
-              onClick={() => {
-                onStatusFilterChange(option.value);
-                setPagination((prev) => ({ ...prev, pageIndex: 0 }));
-              }}
-              className={cn(
-                "min-h-11 shrink-0 rounded-full px-3 text-xs font-medium sm:min-h-8",
-                active
-                  ? "bg-foreground text-background hover:bg-foreground hover:text-background"
-                  : "text-muted-foreground hover:bg-hover-subtle hover:text-foreground",
-              )}
-            >
-              <span>{option.label}</span>
-              <span
-                className={cn(
-                  "ml-1 tabular-nums",
-                  active ? "text-background/70" : "text-muted-foreground",
-                )}
-              >
-                {statusCounts[option.value]}
-              </span>
-            </Button>
-          );
-        })}
-      </fieldset>
-
-      {syncProgress && (
-        <output
-          aria-live="polite"
-          className="flex items-center gap-2 text-xs text-muted-foreground"
-        >
-          <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          {syncProgress}
-        </output>
-      )}
+      <SourcesTableToolbar
+        globalFilter={globalFilter}
+        typeFilter={typeFilter}
+        statusFilter={statusFilter}
+        statusCounts={statusCounts}
+        hasActiveFilter={hasActiveFilter}
+        canManage={canManage}
+        syncableCount={syncableCount}
+        actionBusy={actionBusy}
+        bulkBusy={bulkBusy}
+        syncProgress={syncProgress}
+        viewMode={viewMode}
+        toggleableColumns={toggleableColumns}
+        density={density}
+        onSearchChange={(value) => table.setGlobalFilter(value)}
+        onTypeFilterChange={(next) => {
+          setTypeFilter(next);
+          setPagination((prev) => ({ ...prev, pageIndex: 0 }));
+        }}
+        onStatusFilterChange={(next) => {
+          onStatusFilterChange(next);
+          setPagination((prev) => ({ ...prev, pageIndex: 0 }));
+        }}
+        onResetFilters={resetFilters}
+        onSyncAll={() => void onSyncMany(documents)}
+        onDensityChange={setDensity}
+        onViewModeChange={setViewMode}
+      />
 
       {canManage && (
-        <DataTableSelectionBar
-          selectedCount={selectedDocs.length}
+        <SourcesSelectionBar
+          selectedDocs={selectedDocs}
+          selectedIds={selectedIds}
           filteredCount={filteredRows.length}
+          actionBusy={actionBusy}
           onSelectAllFiltered={selectAllFiltered}
           onClearSelection={clearSelection}
-        >
-          <Button
-            type="button"
-            variant="ghost"
-            disabled={actionBusy || !selectedDocs.some(canResyncSource)}
-            onClick={() => void onSyncMany(selectedDocs).then(clearSelection)}
-            className="min-h-11 rounded-full px-3 text-xs font-medium sm:min-h-8"
-          >
-            Sync
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            disabled={actionBusy}
-            onClick={() => void onBulkSetEnabled(selectedIds, true).then(clearSelection)}
-            className="min-h-11 rounded-full px-3 text-xs font-medium sm:min-h-8"
-          >
-            Enable
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            disabled={actionBusy}
-            onClick={() => void onBulkSetEnabled(selectedIds, false).then(clearSelection)}
-            className="min-h-11 rounded-full px-3 text-xs font-medium sm:min-h-8"
-          >
-            Disable
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            disabled={actionBusy}
-            onClick={() => onRequestBulkDelete(selectedIds, clearSelection)}
-            className="min-h-11 rounded-full px-3 text-xs font-medium text-destructive-foreground hover:bg-destructive-muted sm:min-h-8"
-          >
-            Delete
-          </Button>
-        </DataTableSelectionBar>
+          onSyncMany={onSyncMany}
+          onBulkSetEnabled={onBulkSetEnabled}
+          onRequestBulkDelete={onRequestBulkDelete}
+        />
       )}
 
       {filteredRows.length === 0 ? (
@@ -848,177 +779,17 @@ export function SourcesTable({
           </Button>
         </EmptyState>
       ) : viewMode === "table" ? (
-        <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-          <table
-            className={cn(
-              "w-full text-left text-sm",
-              canManage ? "min-w-[740px]" : "min-w-[540px]",
-            )}
-          >
-            <thead>
-              {table.getHeaderGroups().map((group) => (
-                <tr key={group.id}>
-                  {group.headers.map((header) => {
-                    const colMeta = header.column.columnDef.meta;
-                    return (
-                      <th
-                        key={header.id}
-                        scope="col"
-                        aria-sort={
-                          header.column.getCanSort()
-                            ? getAriaSort(header.column.getIsSorted())
-                            : undefined
-                        }
-                        className={cn(
-                          "px-3 py-2 font-medium",
-                          colMeta?.align === "right" ? "text-right" : "text-left",
-                          colMeta?.headerClassName,
-                        )}
-                      >
-                        {header.isPlaceholder ? null : colMeta?.label ? (
-                          <DataTableSortableHeader
-                            label={colMeta.label}
-                            canSort={header.column.getCanSort()}
-                            sorted={header.column.getIsSorted()}
-                            onToggleSort={header.column.getToggleSortingHandler()}
-                            align={colMeta.align}
-                          />
-                        ) : (
-                          <table.FlexRender header={header} />
-                        )}
-                      </th>
-                    );
-                  })}
-                </tr>
-              ))}
-            </thead>
-            <tbody>
-              {pageRows.map((row) => {
-                const doc = row.original;
-                const rowBusy =
-                  syncingId === doc.id || togglingSourceId === doc.id || bulkBusy !== null;
-                const selected = row.getIsSelected();
-                return (
-                  <tr
-                    key={row.id}
-                    aria-busy={rowBusy || undefined}
-                    onClick={(event) => handleRowClick(event, doc.id)}
-                    className={cn(
-                      "cursor-pointer transition-[background-color] duration-150 ease-out",
-                      selected ? "bg-active-subtle" : "hover:bg-hover-subtle",
-                    )}
-                  >
-                    {row.getVisibleCells().map((cell) => {
-                      const colMeta = cell.column.columnDef.meta;
-                      return (
-                        // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- cell content is rendered by the table adapter
-                        <td
-                          key={cell.id}
-                          className={cn(
-                            "px-3 align-middle first:rounded-l-xl last:rounded-r-xl",
-                            rowPadClass,
-                            colMeta?.align === "right" && "text-right",
-                            colMeta?.cellClassName,
-                          )}
-                        >
-                          <table.FlexRender cell={cell} />
-                        </td>
-                      );
-                    })}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <SourcesListTable
+          table={table}
+          canManage={canManage}
+          syncingId={syncingId}
+          togglingSourceId={togglingSourceId}
+          bulkBusy={bulkBusy}
+          density={density}
+          onOpenSource={onOpenSource}
+        />
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {pageRows.map((row) => {
-            const doc = row.original;
-            const staleProcessing =
-              doc.status === "PROCESSING" && isProcessingClaimStale(doc.updatedAt);
-            const isUrl = doc.sourceType === "URL" || doc.sourceType === "SITEMAP";
-            const selected = row.getIsSelected();
-            return (
-              <article
-                key={row.id}
-                className={cn(
-                  "flex flex-col gap-3 rounded-2xl p-4 transition-[background-color] duration-150 ease-out",
-                  selected ? "bg-active-subtle" : "bg-surface-subtle hover:bg-muted",
-                )}
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex min-w-0 items-center gap-2">
-                    {canManage && (
-                      <Checkbox
-                        checked={selected}
-                        onCheckedChange={(checked, details) => {
-                          const shiftKey =
-                            typeof details.event === "object" &&
-                            details.event !== null &&
-                            "shiftKey" in details.event &&
-                            Boolean(details.event.shiftKey);
-                          row.getToggleSelectedHandler()({ target: { checked }, shiftKey });
-                        }}
-                        aria-label={`Select ${doc.title}`}
-                        className="size-4"
-                      />
-                    )}
-                    {isUrl ? (
-                      <Globe className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                    ) : (
-                      <FileText
-                        className="size-4 shrink-0 text-muted-foreground"
-                        aria-hidden="true"
-                      />
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => onOpenSource(doc.id)}
-                      className="min-w-0 truncate rounded-lg text-left text-sm font-medium text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                    >
-                      {doc.title}
-                    </button>
-                  </div>
-                  <span
-                    className={cn(
-                      "inline-flex h-6 shrink-0 items-center gap-1 rounded-sm px-2 text-xs font-medium",
-                      sourceStatusClass(doc.status, staleProcessing),
-                    )}
-                  >
-                    {sourceStatusLabel(doc.status, staleProcessing)}
-                  </span>
-                </div>
-
-                {doc.sourceUrl && (
-                  <p className="truncate text-xs text-muted-foreground" title={doc.sourceUrl}>
-                    {doc.sourceUrl}
-                  </p>
-                )}
-
-                {doc.errorMessage && (
-                  <p
-                    className={cn(
-                      "line-clamp-2 text-xs break-words",
-                      doc.status === "FAILED"
-                        ? "text-destructive-foreground"
-                        : "text-muted-foreground",
-                    )}
-                  >
-                    {doc.errorMessage}
-                  </p>
-                )}
-
-                <div className="mt-auto flex items-center justify-between gap-2 pt-1 text-xs text-muted-foreground tabular-nums">
-                  <span>
-                    {sourceTypeLabel(doc.sourceType)} · {doc.chunkCount} chunks
-                  </span>
-                  <span>{formatShortDate(doc.updatedAt)}</span>
-                </div>
-              </article>
-            );
-          })}
-        </div>
+        <SourcesCardGrid items={gridItems} canManage={canManage} onOpenSource={onOpenSource} />
       )}
 
       <DataTablePagination

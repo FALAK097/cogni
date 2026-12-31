@@ -6,6 +6,7 @@ export type MetricComparison = {
 
 export type FormattedMetricComparison = MetricComparison & {
   formatted: string;
+  previousFormatted?: string;
 };
 
 export type DashboardDateRange = {

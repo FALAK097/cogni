@@ -7,6 +7,10 @@ function row(values: (string | number | null | undefined)[]): string {
     .join(",");
 }
 
+function formatPrevious(formatted?: string): string {
+  return formatted && formatted !== "—" ? formatted : "";
+}
+
 export function buildInsightsCsv(data: DashboardAnalytics): string {
   const lines: string[] = [];
 
@@ -36,7 +40,7 @@ export function buildInsightsCsv(data: DashboardAnalytics): string {
       "KPI",
       "Spark resolution",
       data.kpis.aiResolutionRate.formatted,
-      data.kpis.aiResolutionRate.previousValue.toFixed(1),
+      formatPrevious(data.kpis.aiResolutionRate.previousFormatted),
       data.kpis.aiResolutionRate.changePercent?.toFixed(1) ?? "",
       `${data.kpis.aiResolutionRate.resolved} of ${data.kpis.aiResolutionRate.eligible}`,
     ]),
@@ -46,7 +50,7 @@ export function buildInsightsCsv(data: DashboardAnalytics): string {
       "KPI",
       "Escalation rate",
       data.kpis.escalationRate.formatted,
-      data.kpis.escalationRate.previousValue.toFixed(1),
+      formatPrevious(data.kpis.escalationRate.previousFormatted),
       data.kpis.escalationRate.changePercent?.toFixed(1) ?? "",
       `${data.kpis.escalationRate.escalated} of ${data.kpis.escalationRate.eligible}`,
     ]),
@@ -56,7 +60,7 @@ export function buildInsightsCsv(data: DashboardAnalytics): string {
       "KPI",
       "Involvement rate",
       data.kpis.aiInvolvementRate.formatted,
-      data.kpis.aiInvolvementRate.previousValue.toFixed(1),
+      formatPrevious(data.kpis.aiInvolvementRate.previousFormatted),
       data.kpis.aiInvolvementRate.changePercent?.toFixed(1) ?? "",
       `${data.kpis.aiInvolvementRate.involved} of ${data.kpis.aiInvolvementRate.total}`,
     ]),
@@ -66,7 +70,7 @@ export function buildInsightsCsv(data: DashboardAnalytics): string {
       "KPI",
       "Median Spark reply",
       data.kpis.medianAiResponseTime.formatted,
-      "",
+      formatPrevious(data.kpis.medianAiResponseTime.previousFormatted),
       data.kpis.medianAiResponseTime.changePercent?.toFixed(1) ?? "",
       `p95 ${data.kpis.medianAiResponseTime.p95Formatted}`,
     ]),
@@ -76,7 +80,7 @@ export function buildInsightsCsv(data: DashboardAnalytics): string {
       "KPI",
       "Team first response",
       data.kpis.teamFirstResponseTime.formatted,
-      "",
+      formatPrevious(data.kpis.teamFirstResponseTime.previousFormatted),
       data.kpis.teamFirstResponseTime.changePercent?.toFixed(1) ?? "",
       `p95 ${data.kpis.teamFirstResponseTime.p95Formatted}`,
     ]),
@@ -86,7 +90,7 @@ export function buildInsightsCsv(data: DashboardAnalytics): string {
       "KPI",
       "Median resolution time",
       data.kpis.medianResolutionTime.formatted,
-      "",
+      formatPrevious(data.kpis.medianResolutionTime.previousFormatted),
       data.kpis.medianResolutionTime.changePercent?.toFixed(1) ?? "",
       `${data.kpis.medianResolutionTime.resolvedCount} closed`,
     ]),
@@ -96,7 +100,7 @@ export function buildInsightsCsv(data: DashboardAnalytics): string {
       "KPI",
       "CSAT positive rate",
       data.kpis.csatScore.formatted,
-      "",
+      formatPrevious(data.kpis.csatScore.previousFormatted),
       data.kpis.csatScore.changePercent?.toFixed(1) ?? "",
       data.kpis.csatScore.average !== null
         ? `Avg ${data.kpis.csatScore.average.toFixed(1)}/5 (${data.kpis.csatScore.total} responses)`
@@ -118,7 +122,7 @@ export function buildInsightsCsv(data: DashboardAnalytics): string {
       "KPI",
       "Grounded answer rate",
       data.kpis.groundedAnswerRate.formatted,
-      "",
+      formatPrevious(data.kpis.groundedAnswerRate.previousFormatted),
       data.kpis.groundedAnswerRate.changePercent?.toFixed(1) ?? "",
       `${data.kpis.groundedAnswerRate.grounded} grounded / ${data.kpis.groundedAnswerRate.noMatch} no match`,
     ]),

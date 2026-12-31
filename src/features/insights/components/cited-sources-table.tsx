@@ -14,11 +14,8 @@ import {
 } from "@tanstack/react-table";
 
 import { BookOpen } from "@/components/icons";
-import {
-  DataTablePagination,
-  DataTableSortableHeader,
-  getAriaSort,
-} from "@/components/ui/data-table";
+import { DataTablePagination, DataTableSortableHeader } from "@/components/ui/data-table";
+import { getAriaSort } from "@/components/ui/data-table-utils";
 import { EmptyState } from "@/components/ui/empty-state";
 import type { CitedSourceItem } from "@/features/analytics/types";
 import { cn } from "@/lib/utils";
