@@ -249,25 +249,22 @@ export function AuditLogSection() {
       </h2>
 
       <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
-        <div className="relative min-w-0 flex-1 sm:max-w-md">
-          <Search
-            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-            aria-hidden="true"
-          />
+        <div className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-xl bg-muted px-3 transition-[box-shadow] duration-150 ease-out focus-within:ring-2 focus-within:ring-ring sm:min-h-10 sm:max-w-md">
+          <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           <Input
             type="search"
             value={searchInput}
             onChange={(event) => setSearchInput(event.target.value)}
             placeholder="Search audit log"
             aria-label="Search audit log"
-            className="h-11 min-h-11 w-full rounded-xl bg-muted pr-12 pl-8 text-base [&::-webkit-search-cancel-button]:hidden sm:text-sm"
+            className="h-auto min-h-11 min-w-0 flex-1 border-0 bg-transparent p-0 text-base shadow-none focus-visible:ring-0 [&::-webkit-search-cancel-button]:hidden sm:min-h-10 sm:text-sm"
           />
           {searchInput ? (
             <button
               type="button"
               aria-label="Clear search"
               onClick={() => setSearchInput("")}
-              className="absolute top-1/2 right-0 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-primary/[0.05] hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none motion-reduce:active:scale-100"
+              className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-hover-subtle hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none motion-reduce:active:scale-100 sm:size-8"
             >
               <X className="size-4" aria-hidden="true" />
             </button>

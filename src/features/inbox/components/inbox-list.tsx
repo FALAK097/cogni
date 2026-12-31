@@ -266,11 +266,8 @@ export function InboxList({
         </div>
 
         <div className="mt-3 flex items-center gap-2">
-          <div className="relative min-w-0 flex-1">
-            <Search
-              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-              aria-hidden="true"
-            />
+          <div className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-xl bg-background px-3 transition-[box-shadow] duration-150 ease-out focus-within:ring-2 focus-within:ring-ring md:min-h-10">
+            <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
             <Input
               ref={searchInputRef}
               type="text"
@@ -279,14 +276,14 @@ export function InboxList({
               onChange={(event) => onSearchChange(event.target.value)}
               placeholder="Search conversations"
               aria-label="Search conversations"
-              className="h-11 min-h-11 w-full rounded-xl border-0 bg-background pr-12 pl-8 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring md:h-10 md:min-h-10 md:text-sm"
+              className="h-auto min-h-11 min-w-0 flex-1 border-0 bg-transparent p-0 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-0 md:min-h-10 md:text-sm"
             />
             {search.length > 0 && (
               <InboxIconButton
                 label="Clear search"
                 side="bottom"
                 onClick={() => onSearchChange("")}
-                className="absolute top-1/2 right-0 -translate-y-1/2"
+                className="-mr-2 size-9 md:size-8"
               >
                 <X className="size-4" aria-hidden="true" />
               </InboxIconButton>
@@ -494,7 +491,7 @@ export function InboxList({
 
         <fieldset
           aria-label="Conversation filter"
-          className="no-scrollbar m-0 mt-2 flex min-w-0 items-center gap-1 overflow-x-auto"
+          className="no-scrollbar m-0 mt-3 flex min-w-0 items-center gap-1 overflow-x-auto pb-1"
         >
           {PRIMARY_FILTERS.map((tab) => {
             const active = tab.value === filter;
@@ -506,23 +503,22 @@ export function InboxList({
                 aria-pressed={active}
                 onClick={() => onFilterChange(tab.value)}
                 className={cn(
-                  "relative inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1 px-2 text-xs transition-[color] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8",
+                  "inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1 rounded-full px-3 text-xs transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:active:scale-100 md:min-h-8",
                   active
-                    ? "font-semibold text-foreground"
-                    : "font-medium text-muted-foreground hover:text-foreground",
+                    ? "bg-foreground font-semibold text-background"
+                    : "font-medium text-muted-foreground hover:bg-hover-subtle hover:text-foreground",
                 )}
               >
                 <span>{tab.label}</span>
                 {count !== undefined && (
-                  <span className="text-xs font-medium text-muted-foreground tabular-nums">
+                  <span
+                    className={cn(
+                      "text-xs font-medium tabular-nums",
+                      active ? "text-background/70" : "text-muted-foreground",
+                    )}
+                  >
                     {count}
                   </span>
-                )}
-                {active && (
-                  <span
-                    className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-primary"
-                    aria-hidden="true"
-                  />
                 )}
               </button>
             );
@@ -1096,15 +1092,9 @@ function ConversationRow({
       aria-current={active ? "true" : undefined}
       className={cn(
         "relative flex min-h-16 w-full cursor-pointer items-start gap-3 rounded-xl px-3 py-2 text-left transition-[background-color,transform] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:scale-[0.97] motion-reduce:active:scale-100",
-        active ? "bg-active-subtle" : "hover:bg-hover-subtle",
+        active ? "bg-background" : "hover:bg-hover-subtle",
       )}
     >
-      {active && (
-        <span
-          className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-primary"
-          aria-hidden="true"
-        />
-      )}
       {content}
     </button>
   );

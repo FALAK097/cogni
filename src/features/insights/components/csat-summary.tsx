@@ -60,77 +60,110 @@ export function CsatSummary({
       ) : data.total === 0 || data.average === null ? (
         <p className="mt-3 text-sm text-muted-foreground">No CSAT responses.</p>
       ) : (
-        <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-          <div>
-            <div className="flex items-baseline gap-2">
-              <span className="text-heading-2 text-foreground tabular-nums">
-                {Math.round((100 * (data.distribution[4] + data.distribution[5])) / data.total)}%
-              </span>
-              <span className="text-sm font-medium text-muted-foreground tabular-nums">
-                rated 4 or 5
-              </span>
-            </div>
-            <div className="mt-1 text-xs text-muted-foreground tabular-nums">
-              Average {data.average.toFixed(1)} / 5 · {formatCount(data.total)}{" "}
-              {data.total === 1 ? "response" : "responses"}
-            </div>
-            <ul className="mt-4 space-y-3" aria-label="Rating distribution">
-              {[5, 4, 3, 2, 1].map((rating) => {
-                const count = data.distribution[rating as 1 | 2 | 3 | 4 | 5];
-                const percent = data.total > 0 ? (count / data.total) * 100 : 0;
-                return (
-                  <li
-                    key={rating}
-                    className="flex items-center gap-3"
-                    aria-label={`${rating} of 5: ${count} ${count === 1 ? "response" : "responses"}`}
-                  >
-                    <span className="w-6 shrink-0 text-xs text-muted-foreground tabular-nums">
-                      {rating}
-                    </span>
-                    <div
-                      className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-muted"
-                      aria-hidden="true"
-                    >
-                      <div
-                        className="h-full rounded-full bg-primary"
-                        style={{
-                          width: `${Math.max(percent > 0 ? 2 : 0, Math.min(100, percent))}%`,
-                        }}
+        (() => {
+          const positiveRate = Math.round(
+            (100 * (data.distribution[4] + data.distribution[5])) / data.total,
+          );
+          const ringRadius = 32;
+          const ringCircumference = 2 * Math.PI * ringRadius;
+          const ringOffset = ringCircumference * (1 - positiveRate / 100);
+          return (
+            <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+              <div>
+                <div className="flex items-center gap-4">
+                  <div className="relative size-20 shrink-0">
+                    <svg viewBox="0 0 80 80" className="size-20 -rotate-90" aria-hidden="true">
+                      <circle
+                        cx="40"
+                        cy="40"
+                        r={ringRadius}
+                        fill="none"
+                        strokeWidth="7"
+                        className="stroke-muted"
                       />
-                    </div>
-                    <span className="w-8 shrink-0 text-right text-xs text-muted-foreground tabular-nums">
-                      {count}
+                      <circle
+                        cx="40"
+                        cy="40"
+                        r={ringRadius}
+                        fill="none"
+                        strokeWidth="7"
+                        strokeLinecap="round"
+                        strokeDasharray={ringCircumference}
+                        strokeDashoffset={ringOffset}
+                        className="stroke-primary transition-[stroke-dashoffset] duration-300 ease-out"
+                      />
+                    </svg>
+                    <span className="absolute inset-0 flex items-center justify-center text-sm font-semibold text-foreground tabular-nums">
+                      {positiveRate}%
                     </span>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-          <div className="min-w-0">
-            <h3 className="text-xs font-medium text-muted-foreground">Recent comments</h3>
-            {data.comments.length === 0 ? (
-              <p className="mt-2 text-sm text-muted-foreground">No comments yet.</p>
-            ) : (
-              <ul className="mt-2 space-y-3">
-                {data.comments.slice(0, 4).map((entry) => (
-                  <li key={entry.id} className="py-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-medium text-foreground tabular-nums">
-                        {entry.rating} / 5
-                      </span>
-                      <span className="text-xs text-muted-foreground tabular-nums">
-                        {formatRelativeDate(entry.createdAt)}
-                      </span>
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-sm font-semibold text-foreground">Rated 4 or 5</div>
+                    <div className="mt-1 text-xs text-muted-foreground tabular-nums">
+                      Average {data.average.toFixed(1)} / 5 · {formatCount(data.total)}{" "}
+                      {data.total === 1 ? "response" : "responses"}
                     </div>
-                    <p className="mt-1 text-sm break-words whitespace-pre-wrap text-muted-foreground">
-                      {entry.comment}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </div>
+                  </div>
+                </div>
+                <ul className="mt-4 space-y-3" aria-label="Rating distribution">
+                  {[5, 4, 3, 2, 1].map((rating) => {
+                    const count = data.distribution[rating as 1 | 2 | 3 | 4 | 5];
+                    const percent = data.total > 0 ? (count / data.total) * 100 : 0;
+                    return (
+                      <li
+                        key={rating}
+                        className="flex items-center gap-3"
+                        aria-label={`${rating} of 5: ${count} ${count === 1 ? "response" : "responses"}`}
+                      >
+                        <span className="w-6 shrink-0 text-xs text-muted-foreground tabular-nums">
+                          {rating}
+                        </span>
+                        <div
+                          className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-muted"
+                          aria-hidden="true"
+                        >
+                          <div
+                            className="h-full rounded-full bg-primary"
+                            style={{
+                              width: `${Math.max(percent > 0 ? 2 : 0, Math.min(100, percent))}%`,
+                            }}
+                          />
+                        </div>
+                        <span className="w-8 shrink-0 text-right text-xs text-muted-foreground tabular-nums">
+                          {count}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+              <div className="min-w-0">
+                <h3 className="text-xs font-medium text-muted-foreground">Recent comments</h3>
+                {data.comments.length === 0 ? (
+                  <p className="mt-2 text-sm text-muted-foreground">No comments yet.</p>
+                ) : (
+                  <ul className="mt-2 space-y-2">
+                    {data.comments.slice(0, 4).map((entry) => (
+                      <li key={entry.id} className="rounded-xl bg-background p-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-medium text-foreground tabular-nums">
+                            {entry.rating} / 5
+                          </span>
+                          <span className="text-xs text-muted-foreground tabular-nums">
+                            {formatRelativeDate(entry.createdAt)}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-sm break-words whitespace-pre-wrap text-muted-foreground">
+                          {entry.comment}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+          );
+        })()
       )}
     </section>
   );

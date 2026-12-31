@@ -263,6 +263,7 @@ function AppShell() {
       icon: <Inbox className="size-4" aria-hidden="true" />,
       active: pathname.startsWith("/inbox"),
       hidden: false,
+      groupStart: false,
     },
     {
       to: "/contacts" as const,
@@ -270,6 +271,7 @@ function AppShell() {
       icon: <Users className="size-4" aria-hidden="true" />,
       active: pathname.startsWith("/contacts"),
       hidden: false,
+      groupStart: false,
     },
     {
       to: "/knowledge" as const,
@@ -277,6 +279,7 @@ function AppShell() {
       icon: <BookOpen className="size-4" aria-hidden="true" />,
       active: pathname.startsWith("/knowledge"),
       hidden: false,
+      groupStart: true,
     },
     {
       to: "/agent" as const,
@@ -284,6 +287,7 @@ function AppShell() {
       icon: <CogniMascot size={16} mood="idle" trackCursor={false} className="size-4" />,
       active: pathname.startsWith("/agent"),
       hidden: false,
+      groupStart: false,
     },
     {
       to: "/integrations" as const,
@@ -291,6 +295,7 @@ function AppShell() {
       icon: <Plug className="size-4" aria-hidden="true" />,
       active: pathname.startsWith("/integrations"),
       hidden: !showIntegrations,
+      groupStart: false,
     },
     {
       to: "/insights" as const,
@@ -298,6 +303,7 @@ function AppShell() {
       icon: <BarChart3 className="size-4" aria-hidden="true" />,
       active: pathname.startsWith("/insights"),
       hidden: false,
+      groupStart: true,
     },
   ];
   const visibleNavItems = navItems.filter((item) => !item.hidden);
@@ -453,14 +459,17 @@ function AppShell() {
                       <span>Search</span>
                       <kbd
                         aria-hidden="true"
-                        className="ml-auto hidden rounded-sm bg-muted px-2 py-1 font-sans text-xs font-medium text-muted-foreground group-data-[collapsible=icon]:hidden md:inline-block"
+                        className="ml-auto hidden h-5 items-center rounded-sm bg-muted px-2 font-sans text-xs font-medium text-muted-foreground group-data-[collapsible=icon]:hidden md:inline-flex"
                       >
                         ⌘K
                       </kbd>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
-                  {visibleNavItems.map((item) => (
-                    <SidebarMenuItem key={item.to}>
+                  {visibleNavItems.map((item, index) => (
+                    <SidebarMenuItem
+                      key={item.to}
+                      className={cn(index > 0 && item.groupStart && "mt-4")}
+                    >
                       <SidebarMenuButton
                         render={<Link to={item.to} />}
                         isActive={item.active}

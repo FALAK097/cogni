@@ -273,11 +273,8 @@ function ContactsPage() {
       </div>
 
       <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
-        <div className="relative min-w-0 flex-1">
-          <Search
-            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-            aria-hidden="true"
-          />
+        <div className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-xl bg-muted px-3 transition-[box-shadow] duration-150 ease-out focus-within:ring-2 focus-within:ring-ring sm:min-h-10">
+          <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           <Input
             type="search"
             value={searchInput}
@@ -285,7 +282,7 @@ function ContactsPage() {
             placeholder="Search contacts"
             aria-label="Search contacts"
             enterKeyHint="search"
-            className="h-11 min-h-11 w-full rounded-xl bg-muted pr-3 pl-8 text-base shadow-none focus-visible:ring-2 focus-visible:ring-ring sm:h-10 sm:min-h-10 sm:text-sm"
+            className="h-auto min-h-11 min-w-0 flex-1 border-0 bg-transparent p-0 text-base shadow-none focus-visible:ring-0 sm:min-h-10 sm:text-sm"
           />
         </div>
         <Select

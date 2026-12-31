@@ -132,18 +132,20 @@ export function IntegrationsPage({
         <h1 className="font-display text-page-title text-foreground">Integrations</h1>
       ) : null}
 
-      <div className={cn("relative max-w-md", showHeading ? "mt-6" : "mt-3")}>
-        <Search
-          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-          aria-hidden="true"
-        />
+      <div
+        className={cn(
+          "flex min-h-11 max-w-md items-center gap-2 rounded-xl bg-muted px-3 transition-[box-shadow] duration-150 ease-out focus-within:ring-2 focus-within:ring-ring sm:min-h-10",
+          showHeading ? "mt-6" : "mt-3",
+        )}
+      >
+        <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         <Input
           type="search"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           placeholder="Search integrations"
           aria-label="Search integrations"
-          className="h-11 min-h-11 rounded-xl bg-muted pr-12 pl-12 text-base [&::-webkit-search-cancel-button]:hidden sm:h-10 sm:min-h-10 sm:text-sm"
+          className="h-auto min-h-11 min-w-0 flex-1 border-0 bg-transparent p-0 text-base shadow-none focus-visible:ring-0 [&::-webkit-search-cancel-button]:hidden sm:min-h-10 sm:text-sm"
         />
         {search ? (
           <Tooltip>
@@ -153,7 +155,7 @@ export function IntegrationsPage({
                   type="button"
                   aria-label="Clear search"
                   onClick={() => setSearch("")}
-                  className="absolute top-1/2 right-0 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-hover-subtle hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none motion-reduce:active:scale-100 sm:size-10"
+                  className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-hover-subtle hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none motion-reduce:active:scale-100 sm:size-8"
                 >
                   <X className="size-4" aria-hidden="true" />
                 </button>

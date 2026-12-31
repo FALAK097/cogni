@@ -281,104 +281,6 @@ export function Composer({
           </dialog>
         )}
 
-        <div className="flex items-center justify-between gap-2">
-          <fieldset
-            aria-label="Message type"
-            className="m-0 inline-flex min-w-0 items-center gap-1"
-          >
-            <button
-              type="button"
-              aria-pressed={mode === "reply"}
-              onClick={() => setMode("reply")}
-              className={cn(
-                "relative inline-flex min-h-11 cursor-pointer items-center px-2 text-xs transition-[color] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8",
-                mode === "reply"
-                  ? "font-semibold text-foreground"
-                  : "font-medium text-muted-foreground hover:text-foreground",
-              )}
-            >
-              Reply
-              {mode === "reply" && (
-                <span
-                  className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-primary"
-                  aria-hidden="true"
-                />
-              )}
-            </button>
-            <button
-              type="button"
-              aria-pressed={mode === "note"}
-              onClick={() => setMode("note")}
-              className={cn(
-                "relative inline-flex min-h-11 cursor-pointer items-center px-2 text-xs transition-[color] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8",
-                mode === "note"
-                  ? "font-semibold text-foreground"
-                  : "font-medium text-muted-foreground hover:text-foreground",
-              )}
-            >
-              Note
-              {mode === "note" && (
-                <span
-                  className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-primary"
-                  aria-hidden="true"
-                />
-              )}
-            </button>
-          </fieldset>
-
-          <div className="flex items-center gap-1">
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <button
-                    type="button"
-                    aria-label="Saved replies"
-                    aria-haspopup="dialog"
-                    aria-expanded={showSavedRepliesPanel}
-                    aria-controls={showSavedRepliesPanel ? "composer-saved-replies" : undefined}
-                    disabled={!hasSavedReplies}
-                    onClick={toggleSavedReplies}
-                    className="inline-flex h-11 w-11 cursor-pointer items-center justify-center gap-2 rounded-full text-xs font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-hover-subtle hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:active:scale-100 md:h-8 md:w-auto md:px-3"
-                  >
-                    <BookOpen className="size-4" aria-hidden="true" />
-                    <span className="hidden md:inline">Saved replies</span>
-                  </button>
-                }
-              />
-              <TooltipContent side="top">
-                {hasSavedReplies ? "Saved replies" : "No saved replies"}
-              </TooltipContent>
-            </Tooltip>
-
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <button
-                    type="button"
-                    disabled={draftMutation.isPending || sendMutation.isPending}
-                    aria-label={draftMutation.isPending ? "Drafting reply" : "Draft reply"}
-                    aria-busy={draftMutation.isPending}
-                    onClick={() => draftMutation.mutate()}
-                    className="inline-flex h-11 w-11 cursor-pointer items-center justify-center gap-2 rounded-full text-xs font-medium text-muted-foreground transition-[background-color,color,transform,opacity] duration-150 ease-out hover:bg-hover-subtle hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:active:scale-100 md:h-8 md:w-auto md:px-3"
-                  >
-                    {draftMutation.isPending ? (
-                      <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                    ) : (
-                      <Sparkles className="size-4" aria-hidden="true" />
-                    )}
-                    <span className="hidden md:inline">
-                      {draftMutation.isPending ? "Drafting…" : "Draft reply"}
-                    </span>
-                  </button>
-                }
-              />
-              <TooltipContent side="top">
-                {draftMutation.isPending ? "Drafting reply" : "Draft reply"}
-              </TooltipContent>
-            </Tooltip>
-          </div>
-        </div>
-
         {draftMutation.isError && (
           <p role="alert" className="px-1 text-xs text-destructive-foreground">
             Draft unavailable. Try again.
@@ -409,51 +311,144 @@ export function Composer({
           </div>
         )}
 
-        <div className="flex items-end gap-2">
-          <Textarea
-            ref={textareaRef}
-            rows={1}
-            value={text}
-            onChange={handleTextChange}
-            onKeyDown={handleKeyDown}
-            placeholder={mode === "reply" ? "Write a reply…" : "Write an internal note…"}
-            aria-label={mode === "reply" ? "Reply to customer" : "Internal note"}
-            aria-controls={showSavedRepliesPanel ? "composer-saved-replies" : undefined}
-            aria-activedescendant={
-              showSavedRepliesPanel && activeReplyIndex >= 0
-                ? `saved-reply-${filteredReplies[activeReplyIndex]?.id ?? ""}`
-                : undefined
-            }
-            className="chat-scrollbar max-h-40 min-h-11 flex-1 resize-none overflow-y-auto rounded-2xl border-0 bg-muted px-4 py-2 text-base leading-relaxed text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring md:text-sm"
-          />
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <button
-                  type="button"
-                  disabled={!text.trim() || sendMutation.isPending}
-                  aria-busy={sendMutation.isPending}
-                  onClick={submit}
-                  aria-label={mode === "reply" ? "Send reply" : "Add internal note"}
-                  className={cn(
-                    "flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full transition-[background-color,transform,opacity] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:active:scale-100",
-                    mode === "reply"
-                      ? "bg-primary text-primary-foreground hover:bg-primary-hover"
-                      : "bg-warning-muted text-warning-foreground hover:bg-warning-muted/80",
-                  )}
-                >
-                  {sendMutation.isPending ? (
-                    <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                  ) : (
-                    <Send className="size-4" aria-hidden="true" />
-                  )}
-                </button>
+        <div
+          className={cn(
+            "rounded-2xl p-2 transition-[background-color,box-shadow] duration-150 ease-out focus-within:ring-2 focus-within:ring-ring/30",
+            mode === "reply" ? "bg-surface-subtle" : "bg-warning-muted/60",
+          )}
+        >
+          <div className="flex items-center justify-between gap-2 px-1 pb-2">
+            <fieldset
+              aria-label="Message type"
+              className="m-0 inline-flex min-w-0 items-center gap-1 rounded-full bg-muted p-1"
+            >
+              <button
+                type="button"
+                aria-pressed={mode === "reply"}
+                onClick={() => setMode("reply")}
+                className={cn(
+                  "inline-flex min-h-9 cursor-pointer items-center rounded-full px-3 text-xs transition-[background-color,color] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-7",
+                  mode === "reply"
+                    ? "bg-background font-semibold text-foreground"
+                    : "font-medium text-muted-foreground hover:text-foreground",
+                )}
+              >
+                Reply
+              </button>
+              <button
+                type="button"
+                aria-pressed={mode === "note"}
+                onClick={() => setMode("note")}
+                className={cn(
+                  "inline-flex min-h-9 cursor-pointer items-center rounded-full px-3 text-xs transition-[background-color,color] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-7",
+                  mode === "note"
+                    ? "bg-background font-semibold text-foreground"
+                    : "font-medium text-muted-foreground hover:text-foreground",
+                )}
+              >
+                Note
+              </button>
+            </fieldset>
+
+            <div className="flex items-center gap-1">
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <button
+                      type="button"
+                      aria-label="Saved replies"
+                      aria-haspopup="dialog"
+                      aria-expanded={showSavedRepliesPanel}
+                      aria-controls={showSavedRepliesPanel ? "composer-saved-replies" : undefined}
+                      disabled={!hasSavedReplies}
+                      onClick={toggleSavedReplies}
+                      className="inline-flex h-11 w-11 cursor-pointer items-center justify-center gap-2 rounded-full text-xs font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-hover-subtle hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:active:scale-100 md:h-8 md:w-auto md:px-3"
+                    >
+                      <BookOpen className="size-4" aria-hidden="true" />
+                      <span className="hidden md:inline">Saved replies</span>
+                    </button>
+                  }
+                />
+                <TooltipContent side="top">
+                  {hasSavedReplies ? "Saved replies" : "No saved replies"}
+                </TooltipContent>
+              </Tooltip>
+
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <button
+                      type="button"
+                      disabled={draftMutation.isPending || sendMutation.isPending}
+                      aria-label={draftMutation.isPending ? "Drafting reply" : "Draft reply"}
+                      aria-busy={draftMutation.isPending}
+                      onClick={() => draftMutation.mutate()}
+                      className="inline-flex h-11 w-11 cursor-pointer items-center justify-center gap-2 rounded-full text-xs font-medium text-muted-foreground transition-[background-color,color,transform,opacity] duration-150 ease-out hover:bg-hover-subtle hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:active:scale-100 md:h-8 md:w-auto md:px-3"
+                    >
+                      {draftMutation.isPending ? (
+                        <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                      ) : (
+                        <Sparkles className="size-4" aria-hidden="true" />
+                      )}
+                      <span className="hidden md:inline">
+                        {draftMutation.isPending ? "Drafting…" : "Draft reply"}
+                      </span>
+                    </button>
+                  }
+                />
+                <TooltipContent side="top">
+                  {draftMutation.isPending ? "Drafting reply" : "Draft reply"}
+                </TooltipContent>
+              </Tooltip>
+            </div>
+          </div>
+
+          <div className="flex items-end gap-2 rounded-xl bg-background px-3 py-2">
+            <Textarea
+              ref={textareaRef}
+              rows={1}
+              value={text}
+              onChange={handleTextChange}
+              onKeyDown={handleKeyDown}
+              placeholder={mode === "reply" ? "Write a reply…" : "Write an internal note…"}
+              aria-label={mode === "reply" ? "Reply to customer" : "Internal note"}
+              aria-controls={showSavedRepliesPanel ? "composer-saved-replies" : undefined}
+              aria-activedescendant={
+                showSavedRepliesPanel && activeReplyIndex >= 0
+                  ? `saved-reply-${filteredReplies[activeReplyIndex]?.id ?? ""}`
+                  : undefined
               }
+              className="chat-scrollbar max-h-40 min-h-9 flex-1 resize-none overflow-y-auto border-0 bg-transparent p-0 text-base leading-relaxed text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-0 md:text-sm"
             />
-            <TooltipContent side="top">
-              {mode === "reply" ? "Send reply" : "Add internal note"}
-            </TooltipContent>
-          </Tooltip>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <button
+                    type="button"
+                    disabled={!text.trim() || sendMutation.isPending}
+                    aria-busy={sendMutation.isPending}
+                    onClick={submit}
+                    aria-label={mode === "reply" ? "Send reply" : "Add internal note"}
+                    className={cn(
+                      "flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full transition-[background-color,transform,opacity] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:active:scale-100",
+                      mode === "reply"
+                        ? "bg-primary text-primary-foreground hover:bg-primary-hover"
+                        : "bg-warning-muted text-warning-foreground hover:bg-warning-muted/80",
+                    )}
+                  >
+                    {sendMutation.isPending ? (
+                      <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <Send className="size-4" aria-hidden="true" />
+                    )}
+                  </button>
+                }
+              />
+              <TooltipContent side="top">
+                {mode === "reply" ? "Send reply" : "Add internal note"}
+              </TooltipContent>
+            </Tooltip>
+          </div>
         </div>
       </div>
     </div>

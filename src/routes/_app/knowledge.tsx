@@ -1466,14 +1466,11 @@ function KnowledgePage() {
             {data.documents.length > 0 && (
               <>
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className="relative min-w-48 flex-1 basis-52">
-                    <Search
-                      className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-                      aria-hidden="true"
-                    />
+                  <div className="flex min-h-11 min-w-48 flex-1 basis-52 items-center gap-2 rounded-xl bg-muted px-3 transition-[box-shadow] duration-150 ease-out focus-within:ring-2 focus-within:ring-ring sm:min-h-10">
+                    <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                     <Input
                       type="search"
-                      className="h-11 min-h-11 w-full rounded-xl bg-muted pr-12 pl-8 text-base sm:h-10 sm:min-h-10 sm:text-sm"
+                      className="h-auto min-h-11 min-w-0 flex-1 border-0 bg-transparent p-0 text-base shadow-none focus-visible:ring-0 [&::-webkit-search-cancel-button]:hidden sm:min-h-10 sm:text-sm"
                       aria-label="Search sources"
                       placeholder="Search sources"
                       value={search}
@@ -1487,7 +1484,7 @@ function KnowledgePage() {
                               type="button"
                               aria-label="Clear search"
                               onClick={() => updateSourceSearch("")}
-                              className="absolute top-1/2 right-1 flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-[background-color,color] duration-150 ease-out hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:size-8"
+                              className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-[background-color,color] duration-150 ease-out hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:size-8"
                             >
                               <X className="size-4" />
                             </button>
@@ -1847,14 +1844,11 @@ function KnowledgePage() {
           <section className="mt-4 space-y-3" aria-label="Q&A">
             {data.qaPairs.length > 0 && (
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                <div className="relative min-w-0 flex-1">
-                  <Search
-                    className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-                    aria-hidden="true"
-                  />
+                <div className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-xl bg-muted px-3 transition-[box-shadow] duration-150 ease-out focus-within:ring-2 focus-within:ring-ring sm:min-h-10">
+                  <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                   <Input
                     type="search"
-                    className="h-11 min-h-11 w-full rounded-xl bg-muted pr-12 pl-8 text-base sm:h-10 sm:min-h-10 sm:text-sm"
+                    className="h-auto min-h-11 min-w-0 flex-1 border-0 bg-transparent p-0 text-base shadow-none focus-visible:ring-0 [&::-webkit-search-cancel-button]:hidden sm:min-h-10 sm:text-sm"
                     aria-label="Search Q&A"
                     placeholder="Search Q&A"
                     value={qaSearch}
@@ -1868,7 +1862,7 @@ function KnowledgePage() {
                             type="button"
                             aria-label="Clear Q&A search"
                             onClick={() => setQaSearch("")}
-                            className="absolute top-1/2 right-1 flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-[background-color,color] duration-150 ease-out hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:size-8"
+                            className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-[background-color,color] duration-150 ease-out hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:size-8"
                           >
                             <X className="size-4" />
                           </button>

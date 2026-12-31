@@ -74,7 +74,7 @@ function MessageItem({ message, aiName }: { message: MessageJson; aiName: string
     return (
       <div className="flex justify-end">
         <div className="flex max-w-full flex-col items-end gap-1 sm:max-w-xl">
-          <div className="rounded-2xl rounded-br-sm bg-muted px-4 py-2 text-sm leading-relaxed text-foreground">
+          <div className="rounded-2xl rounded-br-sm bg-primary px-4 py-3 text-sm leading-relaxed text-primary-foreground">
             <p className="break-words whitespace-pre-wrap [overflow-wrap:anywhere]">
               {message.body}
             </p>
@@ -102,7 +102,7 @@ function MessageItem({ message, aiName }: { message: MessageJson; aiName: string
             {formatMessageTime(message.createdAt)}
           </span>
         </div>
-        <div className="rounded-2xl rounded-tl-sm bg-surface-subtle px-4 py-2 text-sm leading-relaxed text-foreground">
+        <div className="rounded-2xl rounded-tl-sm bg-surface-subtle px-4 py-3 text-sm leading-relaxed text-foreground">
           <div className="min-w-0 break-words [overflow-wrap:anywhere] [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
             <Streamdown mode="static">{message.body}</Streamdown>
           </div>
@@ -180,7 +180,7 @@ function MessageCitations({ citations }: { citations?: MessageCitation[] }) {
       {citations.map((citation, index) => (
         <details
           key={`${citation.documentId}-${index}`}
-          className="group max-w-full text-xs text-muted-foreground"
+          className="group max-w-full rounded-xl bg-surface-subtle px-3 text-xs text-muted-foreground"
         >
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 outline-none focus-visible:ring-2 focus-visible:ring-ring md:min-h-8 [&::-webkit-details-marker]:hidden">
             <FileText className="size-4 shrink-0" aria-hidden="true" />
@@ -193,7 +193,7 @@ function MessageCitations({ citations }: { citations?: MessageCitation[] }) {
             />
           </summary>
           {citation.excerpt && (
-            <p className="mt-1 mb-1 pl-6 text-xs leading-relaxed break-words whitespace-pre-wrap text-muted-foreground [overflow-wrap:anywhere]">
+            <p className="pt-1 pb-3 pl-6 text-xs leading-relaxed break-words whitespace-pre-wrap text-muted-foreground [overflow-wrap:anywhere]">
               {citation.excerpt}
             </p>
           )}

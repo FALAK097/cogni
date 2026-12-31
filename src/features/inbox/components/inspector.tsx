@@ -121,7 +121,7 @@ export function Inspector({
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="space-y-3">
+    <section className="space-y-3 rounded-2xl bg-background p-4">
       <h3 className="text-xs font-semibold text-muted-foreground">{title}</h3>
       {children}
     </section>
@@ -281,7 +281,7 @@ function DetailsTab({ detail }: { detail: InboxConversationDetail }) {
   const selectedAssignee = detail.assignedMemberId ?? "unassigned";
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       <Section title="Contact">
         <div className="flex items-center gap-3">
           <ClientAvatar
@@ -347,7 +347,7 @@ function DetailsTab({ detail }: { detail: InboxConversationDetail }) {
             <SelectTrigger
               aria-label="Assigned agent"
               className={cn(
-                "h-11 min-h-11 w-full min-w-0 rounded-xl border-0 bg-background px-3 text-sm text-foreground shadow-none transition-[background-color] duration-150 ease-out hover:bg-hover-subtle data-[size=default]:h-11 md:h-10 md:min-h-10",
+                "h-11 min-h-11 w-full min-w-0 rounded-xl border-0 bg-muted px-3 text-sm text-foreground shadow-none transition-[background-color] duration-150 ease-out hover:bg-accent data-[size=default]:h-11 md:h-10 md:min-h-10",
                 FOCUS_RING,
               )}
             >
@@ -384,7 +384,9 @@ function DetailsTab({ detail }: { detail: InboxConversationDetail }) {
                     "min-h-11 cursor-pointer rounded-full px-3 text-xs font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:active:scale-100 md:min-h-8",
                     FOCUS_RING,
                     active
-                      ? "bg-primary font-semibold text-primary-foreground hover:bg-primary-hover"
+                      ? priority === "URGENT"
+                        ? "bg-destructive-muted font-semibold text-destructive-foreground"
+                        : "bg-foreground font-semibold text-background"
                       : "text-muted-foreground hover:bg-hover-subtle hover:text-foreground",
                   )}
                 >
@@ -558,7 +560,7 @@ function SparkTab({ detail }: { detail: InboxConversationDetail }) {
   const citations = lastAi?.citations ?? [];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       <Section title="Summary">
         <dl className="grid grid-cols-2 gap-4">
           <SparkStat label="Messages" value={detail.messages.length} />

@@ -39,8 +39,10 @@ function ChangeValue({
     <span
       aria-label={`${formatted} from previous period, ${favorable ? "favorable" : "unfavorable"}`}
       className={cn(
-        "text-xs font-medium tabular-nums",
-        favorable ? "text-success-foreground" : "text-warning-foreground",
+        "inline-flex items-center rounded-full px-2 py-1 text-xs font-medium tabular-nums",
+        favorable
+          ? "bg-success-muted text-success-foreground"
+          : "bg-warning-muted text-warning-foreground",
       )}
     >
       {formatted}
@@ -82,22 +84,19 @@ export function KpiStrip({ kpis }: { kpis: DashboardAnalytics["kpis"] }) {
   ];
 
   return (
-    <section
-      aria-label="Key metrics"
-      className="grid grid-cols-2 gap-6 rounded-2xl bg-surface-subtle p-6 lg:grid-cols-4"
-    >
+    <section aria-label="Key metrics" className="grid grid-cols-2 gap-4 lg:grid-cols-4">
       {items.map((item) => (
-        <div key={item.label} className="min-w-0">
+        <div key={item.label} className="min-w-0 rounded-2xl bg-surface-subtle p-6">
           <div className="truncate text-xs font-medium text-muted-foreground">{item.label}</div>
           <div className="mt-2 flex flex-wrap items-baseline gap-2">
-            <span className="text-heading-2 text-foreground tabular-nums">{item.value}</span>
+            <span className="text-heading-1 text-foreground tabular-nums">{item.value}</span>
             {item.suffix && (
               <span className="text-sm font-medium text-muted-foreground tabular-nums">
                 {item.suffix}
               </span>
             )}
           </div>
-          <div className="mt-2 flex min-h-5 flex-wrap items-center gap-x-2 gap-y-1">
+          <div className="mt-3 flex min-h-6 flex-wrap items-center gap-2">
             <ChangeValue changePercent={item.changePercent} invert={item.invert} />
             {item.meta && (
               <span className="truncate text-xs text-muted-foreground tabular-nums">
