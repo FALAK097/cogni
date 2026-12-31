@@ -378,7 +378,9 @@ function aggregatePeriod(
     if (conv.visitorSessionId) uniqueUsers.add(conv.visitorSessionId);
     if (isClosed) {
       closedConversations++;
-      const closedAtMs = (conv.closedAt ?? conv.lastMessageAt).getTime();
+      const closedAtMs = conv.closedAt
+        ? conv.closedAt.getTime()
+        : Math.max(conv.updatedAt.getTime(), conv.lastMessageAt.getTime());
       const resMs = closedAtMs - conv.createdAt.getTime();
       if (Number.isFinite(resMs) && resMs >= 0) resolutionTimesMs.push(resMs);
     }
