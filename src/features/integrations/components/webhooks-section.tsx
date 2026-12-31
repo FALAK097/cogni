@@ -176,9 +176,9 @@ export function WebhooksSection({
           aria-controls="webhook-form"
           disabled={!isOwner || formOpen}
           onClick={() => setFormOpen(true)}
-          className="min-h-11 gap-1.5 bg-muted px-3.5 text-xs font-medium text-foreground hover:bg-primary/[0.05] sm:min-h-9"
+          className="min-h-11 gap-2 bg-muted px-4 text-xs font-medium text-foreground hover:bg-accent sm:min-h-9"
         >
-          <Plus className="size-3.5" aria-hidden="true" />
+          <Plus className="size-4" aria-hidden="true" />
           Add webhook
         </Button>
       </div>
@@ -198,10 +198,7 @@ export function WebhooksSection({
           className="mt-3 space-y-3 rounded-2xl bg-surface-subtle p-4"
         >
           <div>
-            <Label
-              htmlFor="webhook-url"
-              className="mb-1.5 text-xs font-medium text-muted-foreground"
-            >
+            <Label htmlFor="webhook-url" className="mb-2 text-xs font-medium text-muted-foreground">
               Endpoint URL
             </Label>
             <Input
@@ -213,11 +210,11 @@ export function WebhooksSection({
               disabled={createMutation.isPending}
               value={url}
               onChange={(event) => setUrl(event.target.value)}
-              className="h-11 min-h-11 w-full rounded-xl bg-muted px-3.5 text-base sm:h-10 sm:min-h-10 sm:text-sm"
+              className="h-11 min-h-11 w-full rounded-xl bg-muted px-3 text-base sm:h-10 sm:min-h-10 sm:text-sm"
             />
           </div>
           <fieldset className="m-0 min-w-0 border-0 p-0">
-            <legend className="mb-1.5 text-xs font-medium text-muted-foreground">Events</legend>
+            <legend className="mb-2 text-xs font-medium text-muted-foreground">Events</legend>
             <div className="flex w-fit flex-wrap items-center gap-1 rounded-xl bg-muted p-1">
               {WEBHOOK_EVENTS.map((event) => {
                 const selected = selectedEvents.includes(event);
@@ -230,13 +227,13 @@ export function WebhooksSection({
                     disabled={createMutation.isPending}
                     onClick={() => toggleEvent(event)}
                     className={cn(
-                      "inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-xs font-medium sm:min-h-9",
+                      "inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-xs font-medium sm:min-h-9",
                       selected
                         ? "bg-background text-foreground hover:bg-background"
-                        : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground",
+                        : "text-muted-foreground hover:bg-hover-subtle hover:text-foreground",
                     )}
                   >
-                    {selected && <Check className="size-3.5" aria-hidden="true" />}
+                    {selected && <Check className="size-4" aria-hidden="true" />}
                     {event}
                   </Button>
                 );
@@ -253,18 +250,18 @@ export function WebhooksSection({
                 setUrl("");
                 setSelectedEvents(["lead.created"]);
               }}
-              className="min-h-11 px-3 text-xs font-medium text-muted-foreground hover:bg-primary/[0.05] hover:text-foreground sm:min-h-9"
+              className="min-h-11 px-3 text-xs font-medium text-muted-foreground hover:bg-hover-subtle hover:text-foreground sm:min-h-9"
             >
               Cancel
             </Button>
             <Button
               type="submit"
               disabled={createMutation.isPending || !url.trim()}
-              className="min-h-11 gap-1.5 px-4 text-xs font-medium sm:min-h-9"
+              className="min-h-11 gap-2 px-4 text-xs font-medium sm:min-h-9"
             >
               {createMutation.isPending && (
                 <Loader2
-                  className="size-3.5 animate-spin motion-reduce:animate-none"
+                  className="size-4 animate-spin motion-reduce:animate-none"
                   aria-hidden="true"
                 />
               )}
@@ -283,9 +280,9 @@ export function WebhooksSection({
                 type="button"
                 variant="ghost"
                 onClick={() => void handleCopySecret(newSecret.secret)}
-                className="min-h-11 gap-1.5 bg-muted px-3 text-xs font-medium text-foreground hover:bg-primary/[0.05] sm:min-h-9"
+                className="min-h-11 gap-2 bg-muted px-3 text-xs font-medium text-foreground hover:bg-accent sm:min-h-9"
               >
-                <Copy className="size-3.5" aria-hidden="true" />
+                <Copy className="size-4" aria-hidden="true" />
                 Copy
               </Button>
               <Tooltip>
@@ -297,7 +294,7 @@ export function WebhooksSection({
                       size="icon"
                       aria-label="Dismiss signing secret"
                       onClick={() => setNewSecret(null)}
-                      className="size-11 text-muted-foreground hover:bg-primary/[0.05] hover:text-foreground sm:size-9"
+                      className="size-11 text-muted-foreground hover:bg-hover-subtle hover:text-foreground sm:size-9"
                     >
                       <X className="size-4" aria-hidden="true" />
                     </Button>
@@ -316,7 +313,7 @@ export function WebhooksSection({
         </div>
       )}
 
-      <div className="mt-2 space-y-0.5">
+      <div className="mt-2 space-y-1">
         {webhooks.length === 0 ? (
           <EmptyState
             mode="inline"
@@ -329,9 +326,9 @@ export function WebhooksSection({
                 type="button"
                 variant="secondary"
                 onClick={() => setFormOpen(true)}
-                className="min-h-11 gap-1.5 px-3.5 text-xs font-medium sm:min-h-9"
+                className="min-h-11 gap-2 px-4 text-xs font-medium sm:min-h-9"
               >
-                <Plus className="size-3.5" aria-hidden="true" />
+                <Plus className="size-4" aria-hidden="true" />
                 Add webhook
               </Button>
             )}
@@ -347,17 +344,17 @@ export function WebhooksSection({
             return (
               <div
                 key={webhook.id}
-                className="flex flex-col gap-2.5 rounded-2xl px-3 py-3 transition-[background-color] duration-150 ease-out hover:bg-primary/[0.05] sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-3 rounded-2xl px-3 py-3 transition-[background-color] duration-150 ease-out hover:bg-hover-subtle sm:flex-row sm:items-center sm:justify-between"
               >
-                <div className="min-w-0 flex-1 space-y-1.5">
+                <div className="min-w-0 flex-1 space-y-2">
                   <div className="truncate text-sm font-medium text-foreground" title={webhook.url}>
                     {webhook.url}
                   </div>
-                  <div className="flex flex-wrap items-center gap-1.5">
+                  <div className="flex flex-wrap items-center gap-2">
                     {webhook.events.map((event) => (
                       <span
                         key={event}
-                        className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
+                        className="inline-flex h-6 items-center rounded-sm bg-muted px-2 text-xs font-medium text-muted-foreground"
                       >
                         {event}
                       </span>
@@ -365,17 +362,17 @@ export function WebhooksSection({
                     {webhook.lastStatus !== null && webhook.lastStatus > 0 && (
                       <span
                         className={cn(
-                          "rounded-md px-2 py-0.5 text-[11px] font-medium tabular-nums",
+                          "inline-flex h-6 items-center rounded-sm px-2 text-xs font-medium tabular-nums",
                           deliveryOk
-                            ? "bg-success-muted text-[#0b6f6b]"
-                            : "bg-destructive/10 text-[#b23a33]",
+                            ? "bg-success-muted text-success-foreground"
+                            : "bg-destructive-muted text-destructive-foreground",
                         )}
                       >
                         {webhook.lastStatus}
                       </span>
                     )}
                     {webhook.lastError && (
-                      <span className="min-w-0 max-w-full truncate text-[11px] text-destructive">
+                      <span className="min-w-0 max-w-full truncate text-xs text-destructive-foreground">
                         {webhook.lastError}
                       </span>
                     )}
@@ -385,7 +382,6 @@ export function WebhooksSection({
                 <div className="flex shrink-0 items-center gap-1 self-end sm:self-auto">
                   <Switch
                     aria-label={`Enable webhook ${webhook.url}`}
-                    className="after:-inset-y-[13px]"
                     checked={webhook.enabled}
                     disabled={!isOwner || anyPending}
                     onCheckedChange={(checked) =>
@@ -397,15 +393,15 @@ export function WebhooksSection({
                     variant="ghost"
                     disabled={!isOwner || anyPending}
                     onClick={() => testMutation.mutate(webhook.id)}
-                    className="min-h-11 gap-1.5 px-2.5 text-xs font-medium text-muted-foreground hover:bg-primary/[0.05] hover:text-foreground sm:min-h-9"
+                    className="min-h-11 gap-2 px-3 text-xs font-medium text-muted-foreground hover:bg-hover-subtle hover:text-foreground sm:min-h-9"
                   >
                     {isTesting ? (
                       <Loader2
-                        className="size-3.5 animate-spin motion-reduce:animate-none"
+                        className="size-4 animate-spin motion-reduce:animate-none"
                         aria-hidden="true"
                       />
                     ) : (
-                      <Send className="size-3.5" aria-hidden="true" />
+                      <Send className="size-4" aria-hidden="true" />
                     )}
                     Test
                   </Button>
@@ -419,7 +415,7 @@ export function WebhooksSection({
                           aria-label={`Delete webhook ${webhook.url}`}
                           disabled={!isOwner || anyPending}
                           onClick={() => setConfirmDelete(webhook)}
-                          className="size-11 text-muted-foreground hover:bg-primary/[0.05] hover:text-destructive sm:size-9"
+                          className="size-11 text-muted-foreground hover:bg-hover-subtle hover:text-destructive-foreground sm:size-9"
                         >
                           {isDeleting ? (
                             <Loader2
@@ -436,7 +432,7 @@ export function WebhooksSection({
                   </Tooltip>
                   {isUpdating && (
                     <Loader2
-                      className="size-3.5 animate-spin text-muted-foreground motion-reduce:animate-none"
+                      className="size-4 animate-spin text-muted-foreground motion-reduce:animate-none"
                       aria-hidden="true"
                     />
                   )}

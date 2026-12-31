@@ -59,12 +59,12 @@ const EMPTY_FORM: MacroFormState = {
 };
 
 const FIELD_CLASS =
-  "h-11 min-h-11 w-full rounded-lg border-0 bg-muted px-3 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-70 sm:text-sm";
+  "h-11 min-h-11 w-full rounded-xl border-0 bg-muted px-3 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-70 sm:text-sm";
 const TEXTAREA_CLASS =
-  "chat-scrollbar min-h-20 w-full resize-y rounded-lg border-0 bg-muted px-3 py-2.5 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring sm:text-sm";
+  "chat-scrollbar min-h-20 w-full resize-y rounded-xl border-0 bg-muted px-3 py-2 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring sm:text-sm";
 const SELECT_TRIGGER_CLASS =
-  "h-11 w-full min-w-0 rounded-lg border-0 bg-muted px-3 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=default]:h-11 sm:text-sm";
-const LABEL_CLASS = "mb-1.5 block text-xs font-medium text-muted-foreground";
+  "h-11 w-full min-w-0 rounded-xl border-0 bg-muted px-3 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=default]:h-11 sm:text-sm";
+const LABEL_CLASS = "mb-2 block text-xs font-medium text-muted-foreground";
 const TOGGLE_CLASS =
   "min-h-11 rounded-full px-3 text-xs font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none motion-reduce:active:scale-100 sm:min-h-9";
 const ICON_BUTTON_CLASS =
@@ -232,21 +232,21 @@ export function MacroSettingsSection() {
           type="button"
           disabled={formOpen}
           onClick={startCreate}
-          className="min-h-11 px-3.5 text-xs font-medium focus-visible:ring-ring sm:min-h-9"
+          className="min-h-11 px-4 text-xs font-medium focus-visible:ring-ring sm:min-h-9"
         >
-          <Plus className="size-3.5" aria-hidden="true" />
+          <Plus className="size-4" aria-hidden="true" />
           New macro
         </Button>
       </div>
 
-      <div className="mt-3 rounded-xl bg-surface-subtle p-4 sm:p-5">
+      <div className="mt-3 rounded-2xl bg-surface-subtle p-4 sm:p-6">
         {formOpen && (
           <form
             onSubmit={handleSubmit}
             aria-busy={saveMutation.isPending || undefined}
-            className="mb-5"
+            className="mb-6"
           >
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <Label htmlFor="macro-name" className={LABEL_CLASS}>
                   Name
@@ -301,7 +301,7 @@ export function MacroSettingsSection() {
                   <SelectTrigger id="macro-priority" className={SELECT_TRIGGER_CLASS}>
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="rounded-lg bg-muted ring-0">
+                  <SelectContent>
                     {PRIORITY_OPTIONS.map((option) => (
                       <SelectItem
                         key={option.value}
@@ -334,7 +334,7 @@ export function MacroSettingsSection() {
                   <SelectTrigger id="macro-snooze" className={SELECT_TRIGGER_CLASS}>
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="rounded-lg bg-muted ring-0">
+                  <SelectContent>
                     {SNOOZE_OPTIONS.map((option) => (
                       <SelectItem
                         key={option.value}
@@ -381,7 +381,7 @@ export function MacroSettingsSection() {
               </div>
             </div>
 
-            <div className="mt-3 flex flex-wrap items-center gap-1.5">
+            <div className="mt-4 flex flex-wrap items-center gap-2">
               <Button
                 type="button"
                 variant="ghost"
@@ -426,7 +426,7 @@ export function MacroSettingsSection() {
               </Button>
             </div>
 
-            <div className="mt-4 flex items-center justify-end gap-1.5">
+            <div className="mt-4 flex items-center justify-end gap-2">
               <Button
                 type="button"
                 variant="ghost"
@@ -443,7 +443,7 @@ export function MacroSettingsSection() {
               >
                 {saveMutation.isPending && (
                   <Loader2
-                    className="size-3.5 animate-spin motion-reduce:animate-none"
+                    className="size-4 animate-spin motion-reduce:animate-none"
                     aria-hidden="true"
                   />
                 )}
@@ -478,7 +478,7 @@ export function MacroSettingsSection() {
             No macros yet.
           </p>
         ) : (
-          <div className="-mx-2 space-y-0.5">
+          <div className="-mx-2 space-y-1">
             {data?.macros.map((macro) => {
               const summary = summarizeMacroActions(macro.actions);
               const canEdit =
@@ -488,18 +488,18 @@ export function MacroSettingsSection() {
               return (
                 <div
                   key={macro.id}
-                  className="rounded-lg px-2 py-2.5 transition-[background-color] duration-150 ease-out hover:bg-accent"
+                  className="rounded-xl px-3 py-3 transition-[background-color] duration-150 ease-out hover:bg-hover-subtle"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold text-foreground">{macro.name}</p>
                       {macro.content && (
-                        <p className="mt-0.5 line-clamp-2 text-xs break-words whitespace-pre-wrap text-muted-foreground [overflow-wrap:anywhere]">
+                        <p className="mt-1 line-clamp-2 text-xs break-words whitespace-pre-wrap text-muted-foreground [overflow-wrap:anywhere]">
                           {macro.content}
                         </p>
                       )}
                       {summary.length > 0 && (
-                        <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+                        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                           {summary.join(" · ")}
                         </p>
                       )}
@@ -518,7 +518,7 @@ export function MacroSettingsSection() {
                                 onClick={() => startEdit(macro)}
                                 className={ICON_BUTTON_CLASS}
                               >
-                                <Pencil className="size-3.5" aria-hidden="true" />
+                                <Pencil className="size-4" aria-hidden="true" />
                               </Button>
                             }
                           />
@@ -533,9 +533,12 @@ export function MacroSettingsSection() {
                                 size="icon"
                                 aria-label={`Delete ${macro.name}`}
                                 onClick={() => setConfirmDeleteId(macro.id)}
-                                className={cn(ICON_BUTTON_CLASS, "hover:text-destructive")}
+                                className={cn(
+                                  ICON_BUTTON_CLASS,
+                                  "hover:text-destructive-foreground",
+                                )}
                               >
-                                <Trash2 className="size-3.5" aria-hidden="true" />
+                                <Trash2 className="size-4" aria-hidden="true" />
                               </Button>
                             }
                           />

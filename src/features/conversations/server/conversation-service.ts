@@ -495,22 +495,26 @@ export async function setConversationStatus({
       .select({
         status: conversation.status,
         messages: conversation.messages,
+        closedAt: conversation.closedAt,
       })
       .from(conversation)
       .where(and(eq(conversation.id, conversationId), eq(conversation.workspaceId, workspaceId)))
       .limit(1);
     if (!current) return null;
 
+    const nowIso = new Date().toISOString();
     const status =
       targetStatus === "CLOSED"
         ? "CLOSED"
         : sql<string>`case when ${conversation.assignedMemberId} is null then 'OPEN' else 'ASSIGNED' end`;
+    const closedAt = targetStatus === "CLOSED" ? (current.closedAt ?? nowIso) : null;
     const [updated] = await transaction
       .update(conversation)
       .set({
         status,
+        closedAt,
         snoozedUntil: null,
-        updatedAt: new Date().toISOString(),
+        updatedAt: nowIso,
       })
       .where(and(eq(conversation.id, conversationId), eq(conversation.workspaceId, workspaceId)))
       .returning({
@@ -565,15 +569,28 @@ export async function updateConversationState({
       .select({
         status: conversation.status,
         messages: conversation.messages,
+        closedAt: conversation.closedAt,
       })
       .from(conversation)
       .where(and(eq(conversation.id, conversationId), eq(conversation.workspaceId, workspaceId)))
       .limit(1);
     if (!current || (onlyOpen && current.status === "CLOSED")) return null;
 
+    const nowIso = changes.updatedAt ?? new Date().toISOString();
+    let closedAt: string | null | undefined;
+    if (changes.status === "CLOSED" && current.status !== "CLOSED") {
+      closedAt = nowIso;
+    } else if (
+      current.status === "CLOSED" &&
+      changes.status !== undefined &&
+      changes.status !== "CLOSED"
+    ) {
+      closedAt = null;
+    }
+
     const [updated] = await transaction
       .update(conversation)
-      .set(changes)
+      .set({ ...changes, ...(closedAt !== undefined ? { closedAt } : {}) })
       .where(and(...conditions))
       .returning({ id: conversation.id, status: conversation.status });
     if (updated) {

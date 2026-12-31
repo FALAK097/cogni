@@ -11,15 +11,15 @@ import { z } from "zod/v4";
 import { Phone, Send } from "@/components/icons";
 import { Input } from "@/components/ui/input";
 
-const CARD_CLASS = "rounded-2xl bg-current/[0.055] p-3.5";
+const CARD_CLASS = "rounded-2xl bg-current/5 p-4";
 const ACTION_BUTTON_CLASS =
-  "min-h-11 rounded-xl bg-current/[0.07] px-3 text-left text-sm font-medium transition-[background-color,transform] duration-150 ease-out hover:bg-current/[0.12] focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97]";
+  "min-h-11 rounded-full bg-current/10 px-4 text-left text-sm font-medium transition-[background-color,transform] duration-150 ease-out hover:bg-current/15 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97]";
 
 function TriageSelectorView({ props }: { props: { title: string; options: string[] } }) {
   const triggerAction = useTriggerAction();
   return (
     <div className={CARD_CLASS}>
-      <div className="mb-2.5 text-sm font-semibold">{props.title}</div>
+      <div className="mb-3 text-sm font-semibold">{props.title}</div>
       <div className="flex flex-col gap-2">
         {props.options.map((option: string) => (
           <button
@@ -55,13 +55,13 @@ function EmergencyBannerView({
   const hasPhone = typeof props.phone === "string" && props.phone.trim().length > 0;
   return (
     <div className={CARD_CLASS}>
-      <div className="text-sm font-semibold text-[#b64a20]">{props.title}</div>
+      <div className="text-sm font-semibold text-warning-foreground">{props.title}</div>
       <p className="mt-1 text-sm leading-relaxed">{props.guidance}</p>
       <div className="mt-3 flex flex-wrap gap-2">
         {hasPhone ? (
           <a
             href={`tel:${props.phone!.replace(/[^\d+]/g, "")}`}
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#ff8a4c] px-4 text-sm font-semibold text-[#121a36] transition-[opacity,transform] duration-150 ease-out hover:opacity-90 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97]"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-lime px-4 text-sm font-semibold text-foreground transition-[opacity,transform] duration-150 ease-out hover:opacity-90 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97]"
           >
             <Phone className="size-4" aria-hidden="true" />
             Call now
@@ -69,7 +69,7 @@ function EmergencyBannerView({
         ) : null}
         <button
           type="button"
-          className="min-h-11 rounded-xl bg-current/[0.07] px-4 text-sm font-medium transition-[background-color,transform] duration-150 ease-out hover:bg-current/[0.12] focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97]"
+          className="min-h-11 rounded-full bg-current/10 px-4 text-sm font-medium transition-[background-color,transform] duration-150 ease-out hover:bg-current/15 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97]"
           onClick={() =>
             void triggerAction(
               "This is an emergency. Please connect me with the on-call team right away.",
@@ -112,20 +112,20 @@ function ServiceAreaCheckView({ props }: { props: { prompt: string; placeholder?
       <label htmlFor={inputId} className="block text-sm font-semibold">
         {props.prompt}
       </label>
-      <div className="mt-2.5 flex items-end gap-2">
+      <div className="mt-3 flex items-end gap-2">
         <Input
           id={inputId}
           value={postalCode}
           onChange={(event) => setPostalCode(event.target.value)}
           placeholder={props.placeholder ?? "ZIP / Postal code"}
           autoComplete="postal-code"
-          className="h-11 min-h-11 w-auto flex-1 rounded-xl border-0 bg-white/85 px-3 text-base text-[#121a36] shadow-none placeholder:text-current/35 focus-visible:ring-2 focus-visible:ring-current sm:text-sm md:text-sm"
+          className="h-11 min-h-11 w-auto flex-1 rounded-xl border-0 bg-background/90 px-3 text-base text-foreground shadow-none placeholder:text-current/35 focus-visible:ring-2 focus-visible:ring-current sm:text-sm md:text-sm"
         />
         <button
           type="submit"
           disabled={!trimmed}
           aria-label="Check service area"
-          className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-current/[0.07] transition-[background-color,transform] duration-150 ease-out hover:bg-current/[0.12] focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] disabled:pointer-events-none disabled:opacity-35"
+          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-current/10 transition-[background-color,transform] duration-150 ease-out hover:bg-current/15 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] disabled:pointer-events-none disabled:opacity-35"
         >
           <Send className="size-4" aria-hidden="true" />
         </button>
@@ -156,7 +156,7 @@ function LeadQuoteCardView({
       <p className="mt-1 text-sm leading-relaxed">{props.body}</p>
       <button
         type="button"
-        className="mt-3 inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-semibold transition-[opacity,transform] duration-150 ease-out hover:opacity-90 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97]"
+        className="mt-3 inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold transition-[opacity,transform] duration-150 ease-out hover:opacity-90 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97]"
         style={{ backgroundColor: "var(--widget-primary)", color: "var(--widget-primary-ink)" }}
         onClick={() =>
           void triggerAction(props.actionLabel, undefined, {
@@ -186,7 +186,7 @@ function BookingSlotPickerView({ props }: { props: { title: string; slots: strin
   const triggerAction = useTriggerAction();
   return (
     <div className={CARD_CLASS}>
-      <div className="mb-2.5 text-sm font-semibold">{props.title}</div>
+      <div className="mb-3 text-sm font-semibold">{props.title}</div>
       <div className="grid grid-cols-2 gap-2">
         {props.slots.map((slot: string) => (
           <button
@@ -221,7 +221,7 @@ function ServiceSummaryCardView({
   return (
     <div className={CARD_CLASS}>
       <div className="text-sm font-semibold">{props.title}</div>
-      <ul className="mt-2 space-y-1.5">
+      <ul className="mt-2 space-y-2">
         {props.lines.map((line: string) => (
           <li key={line} className="text-sm leading-relaxed break-words">
             {line}
@@ -229,7 +229,7 @@ function ServiceSummaryCardView({
         ))}
       </ul>
       {props.confirmation ? (
-        <div className="mt-2.5 font-mono text-[11px] opacity-70">{props.confirmation}</div>
+        <div className="mt-3 font-mono text-xs opacity-70">{props.confirmation}</div>
       ) : null}
     </div>
   );

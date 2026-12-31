@@ -26,10 +26,10 @@ import { cn } from "@/lib/utils";
 const FIELD_CLASS =
   "h-11 min-h-11 w-full rounded-lg bg-muted px-3 text-base text-foreground placeholder:text-muted-foreground sm:h-10 sm:min-h-10 sm:text-sm";
 const TEXTAREA_CLASS =
-  "min-h-16 w-full rounded-lg bg-muted px-3 py-2.5 text-base text-foreground placeholder:text-muted-foreground sm:min-h-20 sm:text-sm";
+  "min-h-16 w-full rounded-lg bg-muted px-3 py-3 text-base text-foreground placeholder:text-muted-foreground sm:min-h-20 sm:text-sm";
 const SELECT_TRIGGER_CLASS =
   "h-11 w-full min-w-0 rounded-lg bg-muted px-3 text-base data-[size=default]:h-11 sm:h-10 sm:text-sm";
-const LABEL_CLASS = "mb-1.5 text-xs font-medium text-muted-foreground";
+const LABEL_CLASS = "mb-2 text-xs font-medium text-muted-foreground";
 
 const TRADE_OPTIONS = TRADE_VERTICALS.map((value) => ({
   value,
@@ -182,7 +182,7 @@ export function WorkspaceProfileSection({
       <form
         onSubmit={handleSubmit}
         aria-busy={mutation.isPending || undefined}
-        className="mt-3 rounded-xl bg-surface-subtle p-4 sm:p-5"
+        className="mt-3 rounded-xl bg-surface-subtle p-4 sm:p-6"
       >
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
@@ -465,11 +465,11 @@ export function WorkspaceProfileSection({
         </div>
 
         {canManage && (
-          <div className="mt-5 flex justify-end">
+          <div className="mt-6 flex justify-end">
             <Button
               type="submit"
               disabled={mutation.isPending || !isDirty}
-              className="min-h-11 gap-2 px-5 text-sm sm:min-h-10"
+              className="min-h-11 gap-2 px-6 text-sm sm:min-h-10"
             >
               {mutation.isPending && (
                 <Loader2

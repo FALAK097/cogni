@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { ArrowRight, Check, Code, Sparkles } from "@/components/icons";
+import { ArrowRight, Check, Code } from "@/components/icons";
 import { ComparisonHeader } from "@/components/marketing/comparison-page";
 import { CopyCommand } from "@/components/marketing/copy-command";
 import { JsonLd } from "@/components/marketing/json-ld";
@@ -111,28 +111,24 @@ function McpPage() {
           <div className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-[480px] opacity-45 [mask-image:radial-gradient(ellipse_at_76%_10%,black_0%,transparent_68%)]">
             <SignalDither className="absolute inset-0 size-full" />
           </div>
-          <div className="relative z-10 mx-auto max-w-[1200px] px-4 pt-10 pb-12 sm:px-6 sm:pt-14 lg:px-8 lg:pb-16">
+          <div className="container-page relative z-10 pt-12 pb-12 sm:pt-16 lg:pb-16">
             <nav
               aria-label="Breadcrumb"
               className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground"
             >
               <a
                 href="/"
-                className="inline-flex min-h-9 items-center rounded-md transition-colors duration-150 ease-out hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+                className="inline-flex min-h-11 items-center rounded-md transition-colors duration-150 ease-out hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 sm:min-h-9"
               >
                 Home
               </a>
               <span aria-hidden="true">/</span>
               <span className="text-foreground">MCP &amp; agents</span>
             </nav>
-            <p className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-foreground">
-              <Sparkles className="size-4 text-primary" aria-hidden="true" />
-              Agent-first support desk
-            </p>
-            <h1 className="mt-5 max-w-[17ch] text-[2.75rem] leading-[1] font-semibold tracking-[-0.04em] text-foreground sm:text-[3.85rem] lg:text-[4.5rem]">
+            <h1 className="mt-6 max-w-3xl font-display text-display text-foreground">
               Cogni speaks MCP.
             </h1>
-            <p className="mt-6 max-w-[46rem] text-base leading-relaxed text-muted-foreground sm:text-lg">
+            <p className="mt-6 max-w-3xl text-base leading-relaxed text-muted-foreground sm:text-lg">
               Every workspace ships a remote Model Context Protocol server. Connect Claude, Cursor,
               Codex or any MCP client to read conversations, leads, knowledge and insights — then
               reply, update records, add sources and publish Spark with a scoped token.
@@ -145,10 +141,10 @@ function McpPage() {
                 prompt={false}
               />
             </div>
-            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+            <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
               <a
                 href="#setup"
-                className="inline-flex min-h-10 items-center gap-1.5 font-semibold text-primary transition-opacity duration-150 ease-out hover:opacity-80"
+                className="inline-flex min-h-11 items-center gap-2 font-semibold text-primary transition-opacity duration-150 ease-out hover:opacity-80 sm:min-h-10"
               >
                 Setup guide
                 <ArrowRight className="size-4" aria-hidden="true" />
@@ -157,7 +153,7 @@ function McpPage() {
                 href="/llms.txt"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex min-h-10 items-center text-muted-foreground underline underline-offset-4 transition-colors duration-150 ease-out hover:text-foreground"
+                className="inline-flex min-h-11 items-center text-muted-foreground underline underline-offset-4 transition-colors duration-150 ease-out hover:text-foreground sm:min-h-10"
               >
                 llms.txt
               </a>
@@ -165,7 +161,7 @@ function McpPage() {
                 href="/llms-full.txt"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex min-h-10 items-center text-muted-foreground underline underline-offset-4 transition-colors duration-150 ease-out hover:text-foreground"
+                className="inline-flex min-h-11 items-center text-muted-foreground underline underline-offset-4 transition-colors duration-150 ease-out hover:text-foreground sm:min-h-10"
               >
                 llms-full.txt
               </a>
@@ -173,7 +169,7 @@ function McpPage() {
                 href="/agent-instructions.md"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex min-h-10 items-center text-muted-foreground underline underline-offset-4 transition-colors duration-150 ease-out hover:text-foreground"
+                className="inline-flex min-h-11 items-center text-muted-foreground underline underline-offset-4 transition-colors duration-150 ease-out hover:text-foreground sm:min-h-10"
               >
                 agent-instructions.md
               </a>
@@ -181,21 +177,19 @@ function McpPage() {
           </div>
         </section>
 
-        <section id="setup" className="scroll-mt-24 bg-background py-14 sm:py-20">
-          <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
-            <h2 className="max-w-2xl text-3xl leading-[1.08] font-semibold tracking-[-0.04em] text-foreground sm:text-4xl">
+        <section id="setup" className="scroll-mt-24 bg-background py-16 sm:py-24">
+          <div className="container-page">
+            <h2 className="max-w-2xl font-display text-heading-1 text-foreground">
               Connect an agent in a minute.
             </h2>
-            <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14">
+            <div className="mt-8 grid gap-8 lg:grid-cols-2 lg:gap-12">
               <ol className="space-y-6">
-                {STEPS.map((step, index) => (
-                  <li key={step.title} className="flex gap-4">
-                    <span className="font-mono text-sm font-medium text-primary" aria-hidden="true">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
+                {STEPS.map((step) => (
+                  <li key={step.title} className="flex items-start gap-3">
+                    <Check className="mt-1 size-4 shrink-0 text-primary" aria-hidden="true" />
                     <div>
                       <h3 className="text-base font-semibold text-foreground">{step.title}</h3>
-                      <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                         {step.body}
                       </p>
                     </div>
@@ -203,7 +197,7 @@ function McpPage() {
                 ))}
               </ol>
               <div>
-                <p className="pb-3 font-mono text-[11px] font-medium tracking-[0.08em] text-muted-foreground uppercase">
+                <p className="pb-3 font-mono text-xs font-medium tracking-wider text-muted-foreground uppercase">
                   MCP client config
                 </p>
                 <CopyCommand
@@ -211,21 +205,21 @@ function McpPage() {
                   label="Copy MCP client config"
                   prompt={false}
                 />
-                <div className="mt-4 rounded-2xl bg-muted/45 p-5">
+                <div className="mt-4 rounded-2xl bg-surface-subtle p-6">
                   <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
                     <Code className="size-4 text-primary" aria-hidden="true" />
                     Token scopes
                   </h3>
                   <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-                    <li className="flex items-start gap-2.5">
-                      <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+                    <li className="flex items-start gap-3">
+                      <Check className="mt-1 size-4 shrink-0 text-primary" aria-hidden="true" />
                       <span>
                         <strong className="font-medium text-foreground">Read</strong> — overview,
                         knowledge search, conversations, leads, insights and agent settings.
                       </span>
                     </li>
-                    <li className="flex items-start gap-2.5">
-                      <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+                    <li className="flex items-start gap-3">
+                      <Check className="mt-1 size-4 shrink-0 text-primary" aria-hidden="true" />
                       <span>
                         <strong className="font-medium text-foreground">Read &amp; write</strong> —
                         everything in read, plus replies, conversation and lead updates, knowledge
@@ -239,11 +233,11 @@ function McpPage() {
           </div>
         </section>
 
-        <section className="bg-background pb-14 sm:pb-20">
-          <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
+        <section className="bg-background pb-16 sm:pb-24">
+          <div className="container-page">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <h2 className="text-3xl leading-[1.08] font-semibold tracking-[-0.04em] text-foreground sm:text-4xl">
+                <h2 className="font-display text-heading-1 text-foreground">
                   Tools agents can call.
                 </h2>
                 <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground">
@@ -256,16 +250,16 @@ function McpPage() {
               </span>
             </div>
 
-            <div className="mt-8 grid gap-5 lg:grid-cols-2">
+            <div className="mt-8 grid gap-6 lg:grid-cols-2">
               {(["read", "write"] as const).map((scope) => (
-                <div key={scope} className="rounded-2xl bg-muted/35 p-5 sm:p-6">
+                <div key={scope} className="rounded-2xl bg-surface-subtle p-6">
                   <h3 className="text-sm font-semibold text-foreground">
                     {scope === "read" ? "Read tools" : "Write tools"}
                   </h3>
                   <ul className="mt-4 space-y-4">
                     {MCP_TOOL_CATALOG.filter((tool) => tool.scope === scope).map((tool) => (
                       <li key={tool.name}>
-                        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0">
                           <code className="font-mono text-xs font-semibold text-foreground">
                             {tool.name}
                           </code>
@@ -281,8 +275,8 @@ function McpPage() {
               ))}
             </div>
 
-            <div className="mt-8 grid gap-5 lg:grid-cols-2">
-              <div className="rounded-2xl bg-muted/35 p-5 sm:p-6">
+            <div className="mt-8 grid gap-6 lg:grid-cols-2">
+              <div className="rounded-2xl bg-surface-subtle p-6">
                 <h2 className="text-lg font-semibold tracking-[-0.02em] text-foreground">
                   Resources
                 </h2>
@@ -292,12 +286,12 @@ function McpPage() {
                       <code className="font-mono text-xs font-medium text-foreground">
                         {resource.uri}
                       </code>
-                      <p className="mt-0.5 text-muted-foreground">{resource.description}</p>
+                      <p className="mt-1 text-muted-foreground">{resource.description}</p>
                     </li>
                   ))}
                 </ul>
               </div>
-              <div className="rounded-2xl bg-muted/35 p-5 sm:p-6">
+              <div className="rounded-2xl bg-surface-subtle p-6">
                 <h2 className="text-lg font-semibold tracking-[-0.02em] text-foreground">
                   Prompt templates
                 </h2>
@@ -307,7 +301,7 @@ function McpPage() {
                       <code className="font-mono text-xs font-medium text-foreground">
                         {prompt.name}
                       </code>
-                      <p className="mt-0.5 text-muted-foreground">{prompt.description}</p>
+                      <p className="mt-1 text-muted-foreground">{prompt.description}</p>
                     </li>
                   ))}
                 </ul>

@@ -1,39 +1,34 @@
+import { Badge } from "@/components/ui/badge";
 import { formatLeadStatus, formatLeadUrgency, isUrgentLevel } from "@/features/leads/constants";
 import { cn } from "@/lib/utils";
 
-const STATUS_TONES: Record<string, string> = {
-  NEW: "bg-accent text-primary",
-  CONTACTED: "bg-muted text-foreground",
-  BOOKED: "bg-success-muted text-success",
-  WON: "bg-success-muted text-success",
-  LOST: "bg-muted text-muted-foreground",
+const STATUS_VARIANTS: Record<string, "info" | "secondary" | "success"> = {
+  NEW: "info",
+  CONTACTED: "secondary",
+  BOOKED: "success",
+  WON: "success",
+  LOST: "secondary",
 };
 
 export function LeadStatusPill({ status, className }: { status: string; className?: string }) {
   return (
-    <span
-      className={cn(
-        "inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-medium whitespace-nowrap",
-        STATUS_TONES[status] ?? "bg-muted text-foreground",
-        className,
-      )}
+    <Badge
+      variant={STATUS_VARIANTS[status] ?? "secondary"}
+      className={cn(status === "LOST" && "text-muted-foreground", className)}
     >
       {formatLeadStatus(status)}
-    </span>
+    </Badge>
   );
 }
 
 export function LeadUrgencyPill({ urgency, className }: { urgency: string; className?: string }) {
   const urgent = isUrgentLevel(urgency);
   return (
-    <span
-      className={cn(
-        "inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-medium whitespace-nowrap",
-        urgent ? "bg-tag-bg text-tag-fg" : "bg-muted text-muted-foreground",
-        className,
-      )}
+    <Badge
+      variant={urgent ? "warning" : "secondary"}
+      className={cn(!urgent && "text-muted-foreground", className)}
     >
       {formatLeadUrgency(urgency)}
-    </span>
+    </Badge>
   );
 }

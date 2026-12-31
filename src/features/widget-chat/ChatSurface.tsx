@@ -266,11 +266,11 @@ function IntakeField({
   const inputId = useId();
   const labelClass = "block text-xs font-medium text-current/65";
   const commonClass =
-    "h-11 min-h-11 w-full rounded-xl border-0 bg-white/85 px-3 text-base text-[#121a36] shadow-none placeholder:text-current/35 focus-visible:ring-2 focus-visible:ring-current sm:text-sm md:text-sm";
+    "h-11 min-h-11 w-full rounded-xl border-0 bg-background/90 px-3 text-base text-foreground shadow-none placeholder:text-current/35 focus-visible:ring-2 focus-visible:ring-current sm:text-sm md:text-sm";
 
   if (field.type === "select") {
     return (
-      <div className="min-w-0 space-y-1.5">
+      <div className="min-w-0 space-y-2">
         <span id={`${inputId}-label`} className={labelClass}>
           {field.label}
         </span>
@@ -284,11 +284,11 @@ function IntakeField({
           <SelectTrigger
             aria-labelledby={`${inputId}-label`}
             aria-required={required}
-            className="h-11 w-full min-w-0 rounded-xl border-0 bg-white/85 px-3 text-base text-[#121a36] shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-current data-placeholder:text-black/45 data-[size=default]:h-11 sm:text-sm"
+            className="h-11 w-full min-w-0 rounded-xl border-0 bg-background/90 px-3 text-base text-foreground shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-current data-placeholder:text-muted-foreground data-[size=default]:h-11 sm:text-sm"
           >
             <SelectValue placeholder="Select" />
           </SelectTrigger>
-          <SelectContent className="rounded-xl bg-white text-[#121a36] ">
+          <SelectContent className="rounded-xl bg-background text-foreground">
             {(field.options ?? []).map((option) => (
               <SelectItem key={option} value={option} className="min-h-11 sm:min-h-9">
                 {option}
@@ -302,7 +302,7 @@ function IntakeField({
 
   if (field.type === "textarea") {
     return (
-      <label htmlFor={inputId} className="block min-w-0 space-y-1.5">
+      <label htmlFor={inputId} className="block min-w-0 space-y-2">
         <span className={labelClass}>{field.label}</span>
         <Textarea
           id={inputId}
@@ -311,14 +311,14 @@ function IntakeField({
           onChange={(event) => onChange(event.target.value)}
           placeholder={field.placeholder}
           rows={2}
-          className={cn(commonClass, "min-h-20 resize-none py-2.5")}
+          className={cn(commonClass, "min-h-20 resize-none py-3")}
         />
       </label>
     );
   }
 
   return (
-    <label htmlFor={inputId} className="block min-w-0 space-y-1.5">
+    <label htmlFor={inputId} className="block min-w-0 space-y-2">
       <span className={labelClass}>{field.label}</span>
       <Input
         id={inputId}
@@ -1277,7 +1277,7 @@ export function ChatSurface({
         {config.avatarStyle === "LOGO" && config.logoUrl ? (
           <img src={config.logoUrl} alt="" className="size-9 shrink-0 rounded-xl object-cover" />
         ) : (
-          <div className="size-9 shrink-0 overflow-hidden rounded-xl bg-white/15">
+          <div className="size-9 shrink-0 overflow-hidden rounded-xl bg-background/15">
             <ClientAvatar
               seed={workspaceName || publicKey}
               imageUrl={null}
@@ -1290,16 +1290,16 @@ export function ChatSurface({
         <div className="min-w-0 flex-1">
           <div className="truncate text-sm font-semibold">{config.agentName}</div>
           {handoff ? (
-            <div className="truncate text-[11px] opacity-80">{handoff.label}</div>
+            <div className="truncate text-xs opacity-80">{handoff.label}</div>
           ) : (
-            <div className="truncate text-[11px] opacity-70">{workspaceName}</div>
+            <div className="truncate text-xs opacity-70">{workspaceName}</div>
           )}
         </div>
         {config.emergencyPhone ? (
           <a
             href={`tel:${config.emergencyPhone.replace(/[^\d+]/g, "")}`}
             aria-label={`Call ${config.emergencyPhone}`}
-            className="flex size-11 shrink-0 items-center justify-center rounded-xl transition-[background-color,transform] duration-150 ease-out hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97]"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full transition-[background-color,transform] duration-150 ease-out hover:bg-background/15 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97]"
             style={{ color: headerInk }}
           >
             <Phone className="size-4" aria-hidden="true" />
@@ -1310,7 +1310,7 @@ export function ChatSurface({
             type="button"
             onClick={handleNewChat}
             aria-label="Start a new conversation"
-            className="flex size-11 shrink-0 items-center justify-center rounded-xl transition-[background-color,transform] duration-150 ease-out hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full transition-[background-color,transform] duration-150 ease-out hover:bg-background/15 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40"
             style={{ color: headerInk }}
             disabled={streaming || booting}
           >
@@ -1322,7 +1322,7 @@ export function ChatSurface({
             type="button"
             onClick={handleClose}
             aria-label="Close chat"
-            className="flex size-11 shrink-0 items-center justify-center rounded-xl transition-[background-color,transform] duration-150 ease-out hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97]"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full transition-[background-color,transform] duration-150 ease-out hover:bg-background/15 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97]"
             style={{ color: headerInk }}
           >
             <X className="size-4" aria-hidden="true" />
@@ -1340,11 +1340,11 @@ export function ChatSurface({
         aria-live={streaming ? "off" : "polite"}
         aria-busy={streaming || booting}
         aria-label="Conversation"
-        className="chat-scrollbar min-h-0 flex-1 space-y-3 overflow-y-auto px-3.5 py-4"
+        className="chat-scrollbar min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4"
       >
         {booting ? (
           <div className="flex h-full items-center justify-center">
-            <output className="flex items-center gap-1.5">
+            <output className="flex items-center gap-2">
               <span className="sr-only">Loading chat…</span>
               <span
                 aria-hidden="true"
@@ -1361,12 +1361,12 @@ export function ChatSurface({
             </output>
           </div>
         ) : bootError ? (
-          <div role="alert" className="rounded-2xl bg-current/5 px-3.5 py-3 text-sm">
+          <div role="alert" className="rounded-2xl bg-current/5 px-4 py-3 text-sm">
             <p>{bootError}</p>
             <button
               type="button"
               onClick={() => void startSession()}
-              className="mt-2 min-h-11 rounded-xl px-3 text-sm font-semibold transition-[opacity,transform] duration-150 ease-out hover:opacity-90 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97]"
+              className="mt-2 min-h-11 rounded-full px-4 text-sm font-semibold transition-[opacity,transform] duration-150 ease-out hover:opacity-90 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97]"
               style={{ backgroundColor: config.primaryColor, color: headerInk }}
             >
               Try again
@@ -1377,7 +1377,7 @@ export function ChatSurface({
             {showWelcome ? (
               <div className="flex items-end gap-2">
                 <div
-                  className="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed"
+                  className="max-w-xs rounded-2xl px-4 py-3 text-sm leading-relaxed"
                   style={{
                     backgroundColor: config.botBubbleColor,
                     color: config.botBubbleTextColor,
@@ -1389,7 +1389,7 @@ export function ChatSurface({
             ) : null}
 
             {showStarterPrompts && !activeCard && config.openUiEnabled && starts.length > 0 ? (
-              <div className="space-y-2.5 pt-1">
+              <div className="space-y-3 pt-1">
                 <OpenUiCard
                   card={{ kind: "triage", program: triageProgram(starts) }}
                   onAction={handleCardAction}
@@ -1407,7 +1407,7 @@ export function ChatSurface({
                     type="button"
                     disabled={streaming || booting}
                     onClick={() => void sendMessage(prompt)}
-                    className="min-h-11 max-w-full rounded-xl bg-current/[0.055] px-3 py-2 text-left text-[13px] leading-snug transition-[background-color,transform] duration-150 ease-out hover:bg-current/[0.09] focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50"
+                    className="min-h-11 max-w-full rounded-full bg-current/5 px-4 py-2 text-left text-sm leading-snug transition-[background-color,transform] duration-150 ease-out hover:bg-current/10 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50"
                   >
                     {prompt}
                   </button>
@@ -1418,7 +1418,7 @@ export function ChatSurface({
             {activeCard ? <OpenUiCard card={activeCard} onAction={handleCardAction} /> : null}
 
             {handoff ? (
-              <div className="flex items-center justify-between gap-2 rounded-xl bg-current/[0.055] px-3 py-1.5 text-xs">
+              <div className="flex items-center justify-between gap-2 rounded-xl bg-current/5 px-3 py-2 text-xs">
                 <span className="min-w-0 font-medium">
                   {handoff.assigneeName
                     ? `Connected with ${handoff.assigneeName}`
@@ -1446,7 +1446,7 @@ export function ChatSurface({
               >
                 {message.role === "user" ? (
                   <div
-                    className="max-w-[86%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed break-words whitespace-pre-wrap"
+                    className="max-w-xs rounded-2xl px-4 py-3 text-sm leading-relaxed break-words whitespace-pre-wrap"
                     style={{
                       backgroundColor: config.userBubbleColor,
                       color: config.userBubbleTextColor,
@@ -1457,7 +1457,7 @@ export function ChatSurface({
                         <img
                           src={message.attachmentUrl}
                           alt={message.attachmentName ?? "Uploaded attachment"}
-                          className="mb-1.5 max-h-48 rounded-xl object-cover"
+                          className="mb-2 max-h-48 rounded-xl object-cover"
                         />
                       ) : (
                         <a
@@ -1473,16 +1473,16 @@ export function ChatSurface({
                     {message.body}
                   </div>
                 ) : (
-                  <div className="max-w-[92%] min-w-0">
+                  <div className="max-w-sm min-w-0">
                     {message.origin === "TEAM" && message.authorName ? (
-                      <div className="mb-1 px-1 text-[11px] font-medium opacity-60">
+                      <div className="mb-1 px-1 text-xs font-medium opacity-60">
                         {message.authorName}
                       </div>
                     ) : null}
                     <div
                       className={cn(
-                        "rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed break-words",
-                        message.error && "bg-current/[0.06]",
+                        "rounded-2xl px-4 py-3 text-sm leading-relaxed break-words",
+                        message.error && "bg-current/5",
                       )}
                       style={
                         message.error
@@ -1497,27 +1497,27 @@ export function ChatSurface({
                         <Streamdown className="widget-chat-md">{message.body}</Streamdown>
                       ) : message.streaming ? (
                         <output
-                          className="inline-flex items-center gap-1 py-0.5"
+                          className="inline-flex items-center gap-1 py-1"
                           aria-label="Assistant is typing"
                         >
                           <span
                             aria-hidden="true"
-                            className="size-1.5 animate-bounce rounded-full bg-current opacity-50"
+                            className="size-2 animate-bounce rounded-full bg-current opacity-50"
                           />
                           <span
                             aria-hidden="true"
-                            className="size-1.5 animate-bounce rounded-full bg-current opacity-50 [animation-delay:120ms]"
+                            className="size-2 animate-bounce rounded-full bg-current opacity-50 [animation-delay:120ms]"
                           />
                           <span
                             aria-hidden="true"
-                            className="size-1.5 animate-bounce rounded-full bg-current opacity-50 [animation-delay:240ms]"
+                            className="size-2 animate-bounce rounded-full bg-current opacity-50 [animation-delay:240ms]"
                           />
                         </output>
                       ) : null}
                     </div>
 
                     {message.citations && message.citations.length > 0 ? (
-                      <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      <div className="mt-2 flex flex-wrap gap-2">
                         {message.citations.map((citation) => {
                           const key = `${message.id}:${citation.documentId}`;
                           const expanded = expandedCitation === key;
@@ -1534,7 +1534,7 @@ export function ChatSurface({
                                 onClick={() =>
                                   setExpandedCitation((previous) => (previous === key ? null : key))
                                 }
-                                className="inline-flex min-h-11 max-w-full items-center gap-1 rounded-lg bg-current/[0.055] px-2.5 py-1 text-left text-xs font-medium transition-[background-color,transform] duration-150 ease-out hover:bg-current/[0.09] focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] sm:min-h-8"
+                                className="inline-flex min-h-11 max-w-full items-center gap-1 rounded-full bg-current/5 px-3 py-1 text-left text-xs font-medium transition-[background-color,transform] duration-150 ease-out hover:bg-current/10 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] sm:min-h-8"
                               >
                                 <span className="truncate">{citation.title}</span>
                                 <ChevronDown
@@ -1546,7 +1546,7 @@ export function ChatSurface({
                                 />
                               </button>
                               {expanded ? (
-                                <div className="mt-1 max-w-xs rounded-lg bg-current/[0.045] px-2.5 py-2 text-xs leading-relaxed opacity-85">
+                                <div className="mt-1 max-w-xs rounded-lg bg-current/5 px-3 py-2 text-xs leading-relaxed opacity-85">
                                   <p>{citation.excerpt}</p>
                                   {sourceUrl ? (
                                     <a
@@ -1571,14 +1571,14 @@ export function ChatSurface({
                     !message.streaming &&
                     !message.error &&
                     message.id ? (
-                      <div className="mt-1 flex flex-wrap items-center gap-0.5">
+                      <div className="mt-1 flex flex-wrap items-center gap-1">
                         <button
                           type="button"
                           aria-label="Helpful"
                           aria-pressed={message.feedback === "positive"}
                           onClick={() => void handleFeedback(message, "positive")}
                           className={cn(
-                            "flex size-11 items-center justify-center rounded-lg transition-[background-color,color,opacity,transform] duration-150 ease-out hover:bg-current/[0.05] focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] sm:size-8",
+                            "flex size-11 items-center justify-center rounded-full transition-[background-color,color,opacity,transform] duration-150 ease-out hover:bg-current/5 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] sm:size-8",
                             message.feedback === "positive"
                               ? "opacity-100"
                               : "opacity-55 hover:opacity-100",
@@ -1597,7 +1597,7 @@ export function ChatSurface({
                           aria-pressed={message.feedback === "negative"}
                           onClick={() => void handleFeedback(message, "negative")}
                           className={cn(
-                            "flex size-11 items-center justify-center rounded-lg transition-[background-color,color,opacity,transform] duration-150 ease-out hover:bg-current/[0.05] focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] sm:size-8",
+                            "flex size-11 items-center justify-center rounded-full transition-[background-color,color,opacity,transform] duration-150 ease-out hover:bg-current/5 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] sm:size-8",
                             message.feedback === "negative"
                               ? "opacity-100"
                               : "opacity-55 hover:opacity-100",
@@ -1611,7 +1611,7 @@ export function ChatSurface({
                           <ThumbsDown className="size-4" aria-hidden="true" />
                         </button>
                         {message.feedback === "negative" ? (
-                          <div className="flex w-full flex-wrap gap-1.5 pl-1 pt-0.5 sm:w-auto">
+                          <div className="flex w-full flex-wrap gap-2 pl-1 pt-1 sm:w-auto">
                             {NEGATIVE_REASONS.map((reason) => {
                               const selected = message.feedbackReason === reason.id;
                               return (
@@ -1623,8 +1623,8 @@ export function ChatSurface({
                                     void handleFeedback(message, "negative", reason.id)
                                   }
                                   className={cn(
-                                    "min-h-11 rounded-lg bg-current/[0.055] px-3 text-xs font-medium transition-[background-color,transform] duration-150 ease-out hover:bg-current/[0.09] focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] sm:min-h-8 sm:px-2",
-                                    selected && "bg-current/[0.09]",
+                                    "min-h-11 rounded-full bg-current/5 px-3 text-xs font-medium transition-[background-color,transform] duration-150 ease-out hover:bg-current/10 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] sm:min-h-8 sm:px-2",
+                                    selected && "bg-current/10",
                                   )}
                                   style={selected ? { color: config.primaryColor } : undefined}
                                 >
@@ -1646,11 +1646,11 @@ export function ChatSurface({
                 ref={intakeRef}
                 onSubmit={handleIntakeSubmit}
                 aria-busy={intakeSubmitting}
-                className="space-y-3 rounded-2xl bg-current/[0.045] p-3.5"
+                className="space-y-3 rounded-2xl bg-current/5 p-4"
                 noValidate
               >
                 <div className="text-sm font-semibold">Your details</div>
-                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {STANDARD_FIELDS.filter((field) => capture.fields[field.key]?.enabled).map(
                     (field) => (
                       <IntakeField
@@ -1692,7 +1692,7 @@ export function ChatSurface({
                   ))}
                 </div>
                 {intakeError ? (
-                  <p role="alert" className="text-xs font-medium text-red-700">
+                  <p role="alert" className="text-xs font-medium text-destructive-foreground">
                     {intakeError}
                   </p>
                 ) : null}
@@ -1700,7 +1700,7 @@ export function ChatSurface({
                   <button
                     type="submit"
                     disabled={intakeSubmitting}
-                    className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl px-4 text-sm font-semibold transition-[opacity,transform] duration-150 ease-out hover:opacity-90 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] disabled:pointer-events-none disabled:opacity-60"
+                    className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold transition-[opacity,transform] duration-150 ease-out hover:opacity-90 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] disabled:pointer-events-none disabled:opacity-60"
                     style={{ backgroundColor: config.primaryColor, color: headerInk }}
                   >
                     {intakeSubmitting ? (
@@ -1714,7 +1714,7 @@ export function ChatSurface({
                       type="button"
                       disabled={intakeSubmitting}
                       onClick={() => setIntakeOpen(false)}
-                      className="min-h-11 rounded-xl px-3 text-sm font-medium opacity-65 transition-[opacity,transform] duration-150 ease-out hover:opacity-100 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40"
+                      className="min-h-11 rounded-full px-3 text-sm font-medium opacity-65 transition-[opacity,transform] duration-150 ease-out hover:opacity-100 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40"
                     >
                       Skip
                     </button>
@@ -1753,8 +1753,8 @@ export function ChatSurface({
         )}
       </div>
 
-      <div className="shrink-0 px-3 pb-1 pt-1">
-        <div className="flex items-end gap-1.5 rounded-2xl bg-current/[0.055] p-1.5 transition-[box-shadow] duration-150 ease-out focus-within:ring-2 focus-within:ring-current/30">
+      <div className="shrink-0 px-3 pt-1 pb-1">
+        <div className="flex items-end gap-2 rounded-2xl bg-current/5 p-2 transition-[box-shadow] duration-150 ease-out focus-within:ring-2 focus-within:ring-current/30">
           {!preview && visitorSessionId && token ? (
             <>
               <input
@@ -1769,7 +1769,7 @@ export function ChatSurface({
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploading || streaming || booting}
                 aria-label={uploading ? "Uploading file" : "Attach a photo or PDF"}
-                className="flex size-11 shrink-0 items-center justify-center rounded-xl opacity-65 transition-[background-color,opacity,transform] duration-150 ease-out hover:bg-current/[0.06] hover:opacity-100 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] disabled:pointer-events-none disabled:opacity-30"
+                className="flex size-11 shrink-0 items-center justify-center rounded-full opacity-65 transition-[background-color,opacity,transform] duration-150 ease-out hover:bg-current/5 hover:opacity-100 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] disabled:pointer-events-none disabled:opacity-30"
               >
                 {uploading ? (
                   <Loader2 className="size-4 animate-spin" aria-hidden="true" />
@@ -1793,20 +1793,20 @@ export function ChatSurface({
             rows={1}
             aria-label="Message"
             disabled={booting || Boolean(bootError)}
-            className="chat-scrollbar max-h-32 min-h-11 w-auto min-w-0 flex-1 resize-none rounded-xl border-0 bg-transparent px-2.5 py-2.5 text-base text-inherit shadow-none placeholder:text-current/45 focus-visible:ring-0 disabled:opacity-50 sm:text-sm md:text-sm"
+            className="chat-scrollbar max-h-32 min-h-11 w-auto min-w-0 flex-1 resize-none rounded-xl border-0 bg-transparent px-3 py-3 text-base text-inherit shadow-none placeholder:text-current/45 focus-visible:ring-0 disabled:opacity-50 sm:text-sm md:text-sm"
           />
           <button
             type="button"
             onClick={() => void sendMessage(input)}
             disabled={streaming || booting || !input.trim()}
             aria-label="Send message"
-            className="flex size-11 shrink-0 items-center justify-center rounded-xl transition-[opacity,transform] duration-150 ease-out hover:opacity-90 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] disabled:pointer-events-none disabled:opacity-35"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full transition-[opacity,transform] duration-150 ease-out hover:opacity-90 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97] disabled:pointer-events-none disabled:opacity-35"
             style={{ backgroundColor: config.primaryColor, color: headerInk }}
           >
             <Send className="size-4" aria-hidden="true" />
           </button>
         </div>
-        <div className="flex min-h-11 items-center justify-between px-1 text-[11px] opacity-60">
+        <div className="flex min-h-11 items-center justify-between px-1 text-xs opacity-60">
           <span>
             {config.showBranding ? (
               <a

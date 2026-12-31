@@ -1,0 +1,2 @@
+ALTER TABLE `conversation` ADD `closedAt` text;
+UPDATE `conversation` SET `closedAt` = CASE WHEN `updatedAt` > `lastMessageAt` THEN `updatedAt` ELSE `lastMessageAt` END WHERE `status` = 'CLOSED' AND `closedAt` IS NULL;

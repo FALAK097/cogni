@@ -8,21 +8,21 @@ import { BRAND } from "@/lib/brand";
 export function NotFoundPage() {
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground">
-      <header className="mx-auto flex h-16 w-full max-w-[1100px] items-center px-4 sm:px-6 lg:px-8">
+      <header className="container-page flex h-16 w-full items-center">
         <Link
           to="/"
           aria-label={`${BRAND.name} home`}
-          className="inline-flex min-h-12 items-center gap-2.5 rounded-lg pr-2 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+          className="inline-flex min-h-12 items-center gap-3 rounded-lg pr-2 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
         >
           <CogniMascot size={44} mood="idle" />
           <span className="text-xl font-semibold tracking-tight">{BRAND.name}</span>
         </Link>
       </header>
 
-      <main className="mx-auto grid w-full max-w-[1100px] flex-1 items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16 lg:px-8">
+      <main className="container-page grid w-full flex-1 items-center gap-12 py-16 lg:grid-cols-2 lg:gap-16">
         <div>
           <p className="text-sm font-semibold text-primary">404</p>
-          <h1 className="mt-3 max-w-md text-4xl leading-[1.02] font-semibold tracking-[-0.045em] text-foreground sm:text-5xl">
+          <h1 className="mt-3 max-w-md font-display text-display text-foreground">
             This page is off the queue.
           </h1>
           <p className="mt-4 max-w-sm text-base leading-relaxed text-muted-foreground">
@@ -44,7 +44,7 @@ export function NotFoundPage() {
             </Link>
           </div>
         </div>
-        <div className="relative h-[240px] w-full sm:h-[320px]">
+        <div className="relative h-60 w-full sm:h-80">
           <EdgeSkyAscii className="absolute inset-0 size-full" />
         </div>
       </main>

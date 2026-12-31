@@ -24,7 +24,7 @@ export function FaqAccordion({
   const baseId = useId();
 
   return (
-    <div className="divide-y divide-foreground/10">
+    <div className="divide-y divide-divider">
       {items.map((faq, index) => {
         const open = openIndex === index;
         const buttonId = `${baseId}-faq-button-${index}`;
@@ -57,7 +57,7 @@ export function FaqAccordion({
               )}
             >
               <div className="overflow-hidden">
-                <p className="max-w-[36rem] pr-8 pb-5 text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
+                <p className="max-w-xl pr-8 pb-6 text-base leading-relaxed text-muted-foreground">
                   {faq.answer}
                 </p>
               </div>
@@ -71,29 +71,22 @@ export function FaqAccordion({
 
 export function FaqSection({
   id,
-  eyebrow = "Questions",
   title,
   items,
   defaultOpen = 0,
   className,
 }: {
   id?: string;
-  eyebrow?: string;
   title: string;
   items: readonly FaqItem[];
   defaultOpen?: number | null;
   className?: string;
 }) {
   return (
-    <section id={id} className={cn("scroll-mt-20 bg-background py-16 sm:py-24", className)}>
-      <div className="mx-auto grid max-w-[1200px] gap-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-20 lg:px-8">
+    <section id={id} className={cn("scroll-mt-24 bg-background py-16 sm:py-24", className)}>
+      <div className="container-page grid gap-12 lg:grid-cols-2 lg:gap-16">
         <div className="max-w-md">
-          <span className="inline-flex items-center rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
-            {eyebrow}
-          </span>
-          <h2 className="mt-5 text-3xl leading-[1.08] font-semibold tracking-[-0.04em] text-foreground sm:text-4xl">
-            {title}
-          </h2>
+          <h2 className="font-display text-heading-1 text-foreground">{title}</h2>
           <p className="mt-4 text-base leading-relaxed text-muted-foreground">
             Still curious? Email{" "}
             <a

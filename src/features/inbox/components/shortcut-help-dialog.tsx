@@ -27,13 +27,13 @@ export function ShortcutHelpDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="gap-0 p-0 sm:max-w-sm">
-        <DialogHeader className="pt-5 pr-12 pb-2 pl-5">
-          <DialogTitle className="font-display text-base font-bold tracking-tight">
+        <DialogHeader className="pt-6 pr-12 pb-2 pl-6">
+          <DialogTitle className="font-display text-base font-semibold tracking-tight">
             Keyboard shortcuts
           </DialogTitle>
           <DialogDescription className="sr-only">Inbox keyboard shortcuts</DialogDescription>
         </DialogHeader>
-        <div className="space-y-0.5 px-3 pb-4">
+        <div className="space-y-1 px-4 pb-4">
           {SHORTCUTS.map((shortcut) => (
             <div
               key={shortcut.label}

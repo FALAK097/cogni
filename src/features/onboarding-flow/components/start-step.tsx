@@ -27,10 +27,10 @@ export type StartFormValues = {
 };
 
 const fieldControlClass =
-  "h-12 min-h-12 w-full rounded-xl bg-muted px-3.5 text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/40 sm:h-11 sm:min-h-11 sm:text-sm";
+  "h-12 min-h-12 w-full rounded-xl bg-muted px-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/40 sm:h-11 sm:min-h-11 sm:text-sm";
 
 const fieldErrorClass =
-  "rounded-lg bg-destructive/10 px-3.5 py-2.5 text-sm leading-relaxed text-[#b23a33]";
+  "rounded-xl bg-destructive-muted px-4 py-3 text-sm leading-relaxed text-destructive-foreground";
 
 const maxMb = Math.round(MAX_DOCUMENT_BYTES / (1024 * 1024));
 
@@ -108,17 +108,14 @@ export function StartStep({
         <div className="min-w-0">
           <h1
             id="onboarding-start-heading"
-            className="text-lg font-semibold tracking-tight text-foreground"
+            className="font-display text-page-title text-foreground"
           >
             Set up your workspace
           </h1>
-          <p className="mt-0.5 text-sm text-muted-foreground">
-            Add your website and Spark builds itself.
-          </p>
         </div>
       </header>
 
-      <form onSubmit={handleSubmit} className="mt-7 space-y-6" aria-busy={busy}>
+      <form onSubmit={handleSubmit} className="mt-8 space-y-6" aria-busy={busy}>
         <div className="space-y-2">
           <Label htmlFor="onboarding-website" className="text-sm font-medium text-foreground">
             Business website
@@ -180,7 +177,7 @@ export function StartStep({
             >
               <SelectTrigger
                 id="onboarding-trade"
-                className="h-12 min-h-12 w-full min-w-0 rounded-xl bg-muted px-3.5 text-base text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 data-[size=default]:h-12 sm:h-11 sm:text-sm"
+                className="h-12 min-h-12 w-full min-w-0 rounded-xl bg-muted px-3 text-base text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 data-[size=default]:h-12 sm:h-11 sm:text-sm"
               >
                 <SelectValue />
               </SelectTrigger>
@@ -231,8 +228,8 @@ export function StartStep({
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
             className={cn(
-              "flex min-h-11 w-full items-center gap-3 rounded-2xl px-3.5 py-3.5 text-left outline-none transition-[background-color,transform] duration-150 ease-out active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-60 motion-reduce:transition-none motion-reduce:active:scale-100",
-              isDragging ? "bg-primary/[0.07]" : "bg-muted hover:bg-primary/[0.05]",
+              "flex min-h-11 w-full items-center gap-3 rounded-2xl px-4 py-4 text-left outline-none transition-[background-color,transform] duration-150 ease-out active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-60 motion-reduce:transition-none motion-reduce:active:scale-100",
+              isDragging ? "bg-primary/10" : "bg-surface-subtle hover:bg-hover-subtle",
             )}
           >
             {isReadingFiles ? (
@@ -252,7 +249,7 @@ export function StartStep({
               </span>
               <span
                 id="onboarding-documents-limits"
-                className="mt-0.5 block text-xs text-muted-foreground"
+                className="mt-1 block text-xs text-muted-foreground"
               >
                 PDF, DOCX or TXT · up to {MAX_DOCUMENTS} files · {maxMb} MB each
               </span>
@@ -272,11 +269,11 @@ export function StartStep({
           )}
 
           {form.uploads.length > 0 && (
-            <ul className="space-y-1.5 pt-1">
+            <ul className="space-y-2 pt-1">
               {form.uploads.map((file) => (
                 <li
                   key={file.id}
-                  className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-muted pr-1 pl-3.5 sm:min-h-10"
+                  className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-surface-subtle pr-1 pl-4 sm:min-h-10"
                 >
                   <span className="flex min-w-0 items-center gap-2">
                     <FileText className="size-4 shrink-0 text-muted-foreground" />
@@ -297,7 +294,7 @@ export function StartStep({
                           aria-label={`Remove ${file.name}`}
                           disabled={isSubmitting}
                           onClick={() => onRemoveUpload(file.id)}
-                          className="size-11 min-h-11 min-w-11 shrink-0 rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground sm:size-8 sm:min-h-8 sm:min-w-8"
+                          className="size-11 min-h-11 min-w-11 shrink-0 rounded-full text-muted-foreground hover:bg-accent hover:text-foreground sm:size-8 sm:min-h-8 sm:min-w-8"
                         >
                           <X className="size-4" />
                         </Button>
@@ -321,7 +318,7 @@ export function StartStep({
           <Button
             type="submit"
             disabled={busy}
-            className="min-h-12 w-full gap-2 rounded-xl px-6 text-sm font-semibold sm:w-auto"
+            className="min-h-12 w-full gap-2 rounded-full px-6 text-sm font-semibold sm:w-auto"
           >
             {isSubmitting ? (
               <>

@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 
-import { ArrowRight, Check, Sparkles } from "@/components/icons";
+import { ArrowRight, Check } from "@/components/icons";
 import { ComparisonHeader } from "@/components/marketing/comparison-page";
 import { FaqSection } from "@/components/marketing/faq-accordion";
 import { JsonLd } from "@/components/marketing/json-ld";
@@ -60,31 +60,27 @@ export function UseCasePage({ useCase }: { useCase: UseCasePageData }) {
           <div className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-[480px] opacity-45 [mask-image:radial-gradient(ellipse_at_76%_10%,black_0%,transparent_68%)]">
             <SignalDither className="absolute inset-0 size-full" />
           </div>
-          <div className="relative z-10 mx-auto max-w-[1200px] px-4 pt-10 pb-12 sm:px-6 sm:pt-14 lg:px-8 lg:pb-16">
+          <div className="container-page relative z-10 pt-12 pb-12 sm:pt-16 lg:pb-16">
             <nav
               aria-label="Breadcrumb"
               className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground"
             >
               <Link
                 to="/use-cases"
-                className="inline-flex min-h-9 items-center rounded-md transition-colors duration-150 ease-out hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+                className="inline-flex min-h-11 items-center rounded-md transition-colors duration-150 ease-out hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 sm:min-h-9"
               >
                 Use cases
               </Link>
               <span aria-hidden="true">/</span>
               <span className="text-foreground">{useCase.category}</span>
             </nav>
-            <p className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-foreground">
-              <Sparkles className="size-4 text-primary" aria-hidden="true" />
-              {useCase.eyebrow}
-            </p>
-            <h1 className="mt-5 max-w-[18ch] text-[2.75rem] leading-[1] font-semibold tracking-[-0.04em] text-foreground sm:text-[3.85rem] lg:text-[4.5rem]">
+            <h1 className="mt-6 max-w-3xl font-display text-display text-foreground">
               {useCase.title}
             </h1>
-            <p className="mt-6 max-w-[46rem] text-base leading-relaxed text-muted-foreground sm:text-lg">
+            <p className="mt-6 max-w-3xl text-base leading-relaxed text-muted-foreground sm:text-lg">
               {useCase.description}
             </p>
-            <p className="mt-5 max-w-[46rem] text-base leading-relaxed font-medium text-foreground sm:text-lg">
+            <p className="mt-4 max-w-3xl text-base leading-relaxed font-medium text-foreground sm:text-lg">
               {useCase.directAnswer}
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -102,22 +98,22 @@ export function UseCasePage({ useCase }: { useCase: UseCasePageData }) {
                 Explore AI customer support
               </a>
             </div>
-            <p className="mt-6 max-w-[46rem] text-xs leading-relaxed text-muted-foreground">
+            <p className="mt-6 max-w-3xl text-xs leading-relaxed text-muted-foreground">
               Last updated December 29, 2026.
             </p>
           </div>
         </section>
 
-        <section className="bg-background py-14 sm:py-20">
-          <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
-            <h2 className="max-w-2xl text-3xl leading-[1.08] font-semibold tracking-[-0.04em] text-foreground sm:text-4xl">
+        <section className="bg-background py-16 sm:py-24">
+          <div className="container-page">
+            <h2 className="max-w-2xl font-display text-heading-1 text-foreground">
               Questions your website can answer for {useCase.name.toLowerCase()}
             </h2>
             <ul className="mt-8 grid gap-3 sm:grid-cols-2">
               {useCase.customerQuestions.map((question) => (
                 <li
                   key={question}
-                  className="flex items-start gap-2.5 rounded-2xl bg-muted/35 px-4 py-3.5 text-sm leading-relaxed text-foreground sm:text-base"
+                  className="flex items-start gap-3 rounded-2xl bg-surface-subtle px-4 py-4 text-sm leading-relaxed text-foreground sm:text-base"
                 >
                   <Check className="mt-1 size-4 shrink-0 text-primary" aria-hidden="true" />
                   <span>{question}</span>
@@ -127,19 +123,19 @@ export function UseCasePage({ useCase }: { useCase: UseCasePageData }) {
           </div>
         </section>
 
-        <section className="bg-background py-14 sm:py-20">
-          <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
-            <h2 className="max-w-2xl text-3xl leading-[1.08] font-semibold tracking-[-0.04em] text-foreground sm:text-4xl">
+        <section className="bg-background py-16 sm:py-24">
+          <div className="container-page">
+            <h2 className="max-w-2xl font-display text-heading-1 text-foreground">
               Built for {useCase.category.toLowerCase()} service work
             </h2>
-            <div className="mt-8 grid gap-5 sm:grid-cols-3">
+            <div className="mt-8 grid gap-6 sm:grid-cols-3">
               {useCase.highlights.map((highlight) => (
-                <div key={highlight.title} className="rounded-2xl bg-muted/35 p-5 sm:p-6">
+                <div key={highlight.title} className="rounded-2xl bg-surface-subtle p-6">
                   <Check className="size-4 text-primary" aria-hidden="true" />
                   <h3 className="mt-3 text-base font-semibold text-foreground">
                     {highlight.title}
                   </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                     {highlight.body}
                   </p>
                 </div>
@@ -148,10 +144,10 @@ export function UseCasePage({ useCase }: { useCase: UseCasePageData }) {
           </div>
         </section>
 
-        <section className="bg-background py-14 sm:py-20">
-          <div className="mx-auto grid max-w-[1200px] gap-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16 lg:px-8">
+        <section className="bg-background py-16 sm:py-24">
+          <div className="container-page grid gap-12 lg:grid-cols-2 lg:gap-16">
             <div>
-              <h2 className="text-3xl leading-[1.08] font-semibold tracking-[-0.04em] text-foreground sm:text-4xl">
+              <h2 className="font-display text-heading-1 text-foreground">
                 How {useCase.category.toLowerCase()} teams use Cogni
               </h2>
               <p className="mt-4 max-w-md text-base leading-relaxed text-muted-foreground sm:text-lg">
@@ -159,16 +155,16 @@ export function UseCasePage({ useCase }: { useCase: UseCasePageData }) {
                 you which answers to improve.
               </p>
             </div>
-            <div className="space-y-7">
+            <div className="space-y-8">
               {useCase.workflows.map((workflow) => (
-                <div key={workflow.title} className="flex items-start gap-3.5">
+                <div key={workflow.title} className="flex items-start gap-3">
                   <span
                     className="mt-2 size-2 shrink-0 rounded-full bg-primary"
                     aria-hidden="true"
                   />
                   <div>
                     <h3 className="text-base font-semibold text-foreground">{workflow.title}</h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                       {workflow.body}
                     </p>
                   </div>
@@ -178,23 +174,21 @@ export function UseCasePage({ useCase }: { useCase: UseCasePageData }) {
           </div>
         </section>
 
-        <section className="bg-background py-14 sm:py-20">
-          <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
-            <h2 className="text-2xl leading-[1.1] font-semibold tracking-[-0.03em] text-foreground sm:text-3xl">
-              Explore Cogni features
-            </h2>
+        <section className="bg-background py-16 sm:py-24">
+          <div className="container-page">
+            <h2 className="font-display text-heading-2 text-foreground">Explore Cogni features</h2>
             <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {FEATURE_LINKS.map((feature) => (
                 <a
                   key={feature.href}
                   href={feature.href}
-                  className="group flex flex-col rounded-2xl bg-muted/35 p-5 transition-colors duration-150 ease-out hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+                  className="group flex flex-col rounded-2xl bg-surface-subtle p-6 transition-colors duration-150 ease-out hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
                 >
                   <span className="text-base font-semibold text-foreground">{feature.title}</span>
-                  <span className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                  <span className="mt-2 text-sm leading-relaxed text-muted-foreground">
                     {feature.body}
                   </span>
-                  <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
+                  <span className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-primary">
                     Learn more
                     <ArrowRight
                       className="size-3.5 transition-transform duration-150 ease-out group-hover:translate-x-0.5"
@@ -211,7 +205,7 @@ export function UseCasePage({ useCase }: { useCase: UseCasePageData }) {
           id="faq"
           title={`${useCase.category} questions, answered.`}
           items={useCase.faqs}
-          className="py-14 sm:py-20"
+          className="py-16 sm:py-24"
         />
 
         <ClosingCta />

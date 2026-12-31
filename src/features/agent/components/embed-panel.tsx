@@ -61,7 +61,7 @@ export function EmbedPanel({
 
   const linkClass = cn(
     buttonVariants({ variant: "ghost", size: "sm" }),
-    "min-h-11 gap-1.5 rounded-xl px-3 text-xs font-medium text-foreground hover:bg-muted sm:min-h-9",
+    "min-h-11 gap-2 rounded-full px-3 text-xs font-medium text-foreground hover:bg-muted sm:min-h-9",
   );
 
   const detectedAt = status.data ? formatDetectedAt(status.data.detectedAt) : "";
@@ -88,7 +88,7 @@ export function EmbedPanel({
         >
           Embed
         </h3>
-        <span className="text-[11px] font-medium text-muted-foreground tabular-nums">
+        <span className="text-xs font-medium text-muted-foreground tabular-nums">
           {currentVersion ? `Published v${currentVersion}` : "Not published"}
         </span>
       </div>
@@ -98,7 +98,7 @@ export function EmbedPanel({
           aria-live="polite"
           className={cn(
             "min-w-0 break-words text-xs",
-            status.isError ? "text-destructive" : "text-muted-foreground",
+            status.isError ? "text-destructive-foreground" : "text-muted-foreground",
           )}
         >
           {statusText}
@@ -110,14 +110,14 @@ export function EmbedPanel({
             size="sm"
             disabled={status.isFetching}
             onClick={() => void status.refetch()}
-            className="min-h-11 rounded-lg px-2.5 text-xs font-medium sm:min-h-8"
+            className="min-h-11 rounded-full px-3 text-xs font-medium sm:min-h-8"
           >
             Recheck
           </Button>
         )}
       </div>
 
-      <pre className="overflow-x-auto rounded-xl bg-muted p-3 font-mono text-[11px] leading-relaxed break-all whitespace-pre-wrap text-foreground sm:text-xs">
+      <pre className="overflow-x-auto rounded-xl bg-muted p-3 font-mono text-xs leading-relaxed break-all whitespace-pre-wrap text-foreground">
         <code>{snippet}</code>
       </pre>
 
@@ -127,9 +127,9 @@ export function EmbedPanel({
           variant="secondary"
           size="sm"
           onClick={() => void handleCopy()}
-          className="min-h-11 gap-1.5 rounded-xl px-3 text-xs font-medium sm:min-h-9"
+          className="min-h-11 gap-2 rounded-full px-3 text-xs font-medium sm:min-h-9"
         >
-          {copied ? <Check className="size-3.5 text-primary" /> : <Copy className="size-3.5" />}
+          {copied ? <Check className="size-4 text-primary" /> : <Copy className="size-4" />}
           {copied ? "Copied" : "Copy snippet"}
         </Button>
         <span className="text-xs text-muted-foreground tabular-nums">
@@ -164,7 +164,7 @@ export function EmbedPanel({
                   () => toast.error("Could not copy chat link."),
                 )
               }
-              className="min-h-11 rounded-xl px-3 text-xs font-medium text-foreground hover:bg-muted sm:min-h-9"
+              className="min-h-11 rounded-full px-3 text-xs font-medium text-foreground hover:bg-muted sm:min-h-9"
             >
               Copy chat link
             </Button>
@@ -177,7 +177,7 @@ export function EmbedPanel({
           className={linkClass}
         >
           Preview
-          <ExternalLink className="size-3.5" />
+          <ExternalLink className="size-4" />
         </a>
       </div>
     </section>

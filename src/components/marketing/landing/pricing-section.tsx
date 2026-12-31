@@ -12,12 +12,10 @@ export function PricingSection() {
 
   return (
     <section id="pricing" className="scroll-mt-24 bg-background py-16 sm:py-24">
-      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
+      <div className="container-page">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
-            <h2 className="text-3xl leading-[1.08] font-semibold tracking-[-0.04em] text-foreground sm:text-4xl lg:text-[2.75rem]">
-              Simple hosted pricing.
-            </h2>
+            <h2 className="font-display text-heading-1 text-foreground">Simple hosted pricing.</h2>
             <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
               Pick a monthly or yearly managed plan on Cloudflare&apos;s edge — or self-host the
               full MIT open-source stack for free.
@@ -53,7 +51,7 @@ export function PricingSection() {
           </fieldset>
         </div>
 
-        <div className="mt-10 grid gap-5 lg:grid-cols-3 lg:gap-6">
+        <div className="mt-12 grid gap-6 lg:grid-cols-3">
           {PLAN_CATALOG.map((plan) => {
             const isEnterprise = plan.id === "ENTERPRISE";
             const monthlyDisplay =
@@ -63,8 +61,8 @@ export function PricingSection() {
               <article
                 key={plan.id}
                 className={cn(
-                  "flex min-w-0 flex-col rounded-[28px] p-6 sm:p-7",
-                  plan.featured ? "bg-muted" : "bg-muted/40",
+                  "flex min-w-0 flex-col rounded-3xl p-6 sm:p-8",
+                  plan.featured ? "bg-muted" : "bg-surface-subtle",
                 )}
               >
                 <div className="flex items-center justify-between gap-3">
@@ -77,15 +75,15 @@ export function PricingSection() {
                 </div>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{plan.tagline}</p>
 
-                <div className="mt-6 flex items-baseline gap-1.5">
-                  <span className="text-4xl font-semibold tracking-[-0.04em] text-foreground">
+                <div className="mt-6 flex items-baseline gap-2">
+                  <span className="font-display text-heading-1 text-foreground">
                     {isEnterprise ? "Custom" : `$${monthlyDisplay}`}
                   </span>
                   {!isEnterprise ? (
                     <span className="text-sm font-medium text-muted-foreground">/mo</span>
                   ) : null}
                 </div>
-                <p className="mt-1.5 min-h-5 text-xs text-muted-foreground">
+                <p className="mt-2 min-h-5 text-xs text-muted-foreground">
                   {isEnterprise
                     ? "Tailored for agencies & multi-brand teams"
                     : interval === "annual"
@@ -93,16 +91,16 @@ export function PricingSection() {
                       : "Billed monthly · Cancel anytime"}
                 </p>
 
-                <ul className="mt-6 space-y-2.5 text-sm text-muted-foreground">
+                <ul className="mt-6 space-y-3 text-sm text-muted-foreground">
                   {plan.features.map((feature) => (
-                    <li key={feature} className="flex items-start gap-2.5">
-                      <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+                    <li key={feature} className="flex items-start gap-3">
+                      <Check className="mt-1 size-4 shrink-0 text-primary" aria-hidden="true" />
                       <span className="text-foreground/90">{feature}</span>
                     </li>
                   ))}
                 </ul>
 
-                <div className="mt-auto pt-7">
+                <div className="mt-auto pt-8">
                   {isEnterprise ? (
                     <a
                       href={`mailto:hello@morrowoodstudio.dev?subject=${encodeURIComponent(

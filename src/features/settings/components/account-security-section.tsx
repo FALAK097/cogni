@@ -14,7 +14,7 @@ import { authClient } from "@/lib/auth/client";
 
 const INPUT_CLASS =
   "h-11 min-h-11 w-full rounded-lg bg-muted px-3 text-base text-foreground placeholder:text-muted-foreground sm:text-sm";
-const LABEL_CLASS = "mb-1.5 block text-xs font-medium text-muted-foreground";
+const LABEL_CLASS = "mb-2 block text-xs font-medium text-muted-foreground";
 const PASSWORD_MIN_LENGTH = 8;
 const PASSWORD_MAX_LENGTH = 128;
 const RESEND_COOLDOWN_SECONDS = 30;
@@ -29,7 +29,7 @@ type PasswordFieldErrors = {
 function SettingsFieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
   return (
-    <p id={id} role="alert" className="mt-1.5 text-xs text-destructive">
+    <p id={id} role="alert" className="mt-2 text-xs text-destructive">
       {message}
     </p>
   );
@@ -326,7 +326,7 @@ export function AccountSecuritySection({
             {setupFormError ? (
               <div
                 role="alert"
-                className="rounded-xl bg-destructive/10 px-3 py-2.5 text-xs leading-snug text-destructive"
+                className="rounded-xl bg-destructive-muted px-3 py-3 text-xs leading-snug text-destructive-foreground"
               >
                 {setupFormError}
               </div>
@@ -458,7 +458,7 @@ export function AccountSecuritySection({
         {formError ? (
           <div
             role="alert"
-            className="rounded-xl bg-destructive/10 px-3 py-2.5 text-xs leading-snug text-destructive"
+            className="rounded-xl bg-destructive-muted px-3 py-3 text-xs leading-snug text-destructive-foreground"
           >
             {formError}
           </div>

@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 
-import { ArrowRight, Check, Sparkles } from "@/components/icons";
+import { ArrowRight, Check } from "@/components/icons";
 import { ComparisonHeader } from "@/components/marketing/comparison-page";
 import { getComparison } from "@/components/marketing/comparison-data";
 import { FaqSection } from "@/components/marketing/faq-accordion";
@@ -21,11 +21,11 @@ function FeatureLinkCard({ href, title, body }: { href: string; title: string; b
   return (
     <a
       href={href}
-      className="group flex flex-col rounded-2xl bg-muted/35 p-5 transition-colors duration-150 ease-out hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+      className="group flex flex-col rounded-2xl bg-surface-subtle p-6 transition-colors duration-150 ease-out hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
     >
       <span className="text-base font-semibold text-foreground">{title}</span>
-      <span className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{body}</span>
-      <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
+      <span className="mt-2 text-sm leading-relaxed text-muted-foreground">{body}</span>
+      <span className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-primary">
         Learn more
         <ArrowRight
           className="size-3.5 transition-transform duration-150 ease-out group-hover:translate-x-0.5"
@@ -72,31 +72,27 @@ export function FeaturePage({ feature }: { feature: FeaturePageData }) {
           <div className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-[480px] opacity-45 [mask-image:radial-gradient(ellipse_at_76%_10%,black_0%,transparent_68%)]">
             <SignalDither className="absolute inset-0 size-full" />
           </div>
-          <div className="relative z-10 mx-auto max-w-[1200px] px-4 pt-10 pb-12 sm:px-6 sm:pt-14 lg:px-8 lg:pb-16">
+          <div className="container-page relative z-10 pt-12 pb-12 sm:pt-16 lg:pb-16">
             <nav
               aria-label="Breadcrumb"
               className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground"
             >
               <Link
                 to="/features"
-                className="inline-flex min-h-9 items-center rounded-md transition-colors duration-150 ease-out hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+                className="inline-flex min-h-11 items-center rounded-md transition-colors duration-150 ease-out hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 sm:min-h-9"
               >
                 Features
               </Link>
               <span aria-hidden="true">/</span>
               <span className="text-foreground">{feature.name}</span>
             </nav>
-            <p className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-foreground">
-              <Sparkles className="size-4 text-primary" aria-hidden="true" />
-              {feature.eyebrow}
-            </p>
-            <h1 className="mt-5 max-w-[18ch] text-[2.75rem] leading-[1] font-semibold tracking-[-0.04em] text-foreground sm:text-[3.85rem] lg:text-[4.5rem]">
+            <h1 className="mt-6 max-w-3xl font-display text-display text-foreground">
               {feature.title}
             </h1>
-            <p className="mt-6 max-w-[46rem] text-base leading-relaxed text-muted-foreground sm:text-lg">
+            <p className="mt-6 max-w-3xl text-base leading-relaxed text-muted-foreground sm:text-lg">
               {feature.description}
             </p>
-            <p className="mt-5 max-w-[46rem] text-base leading-relaxed font-medium text-foreground sm:text-lg">
+            <p className="mt-4 max-w-3xl text-base leading-relaxed font-medium text-foreground sm:text-lg">
               {feature.directAnswer}
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -114,25 +110,25 @@ export function FeaturePage({ feature }: { feature: FeaturePageData }) {
                 Read the FAQ
               </a>
             </div>
-            <p className="mt-6 max-w-[46rem] text-xs leading-relaxed text-muted-foreground">
+            <p className="mt-6 max-w-3xl text-xs leading-relaxed text-muted-foreground">
               Last updated December 29, 2026.
             </p>
           </div>
         </section>
 
-        <section className="bg-background py-14 sm:py-20">
-          <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
-            <h2 className="max-w-2xl text-3xl leading-[1.08] font-semibold tracking-[-0.04em] text-foreground sm:text-4xl">
+        <section className="bg-background py-16 sm:py-24">
+          <div className="container-page">
+            <h2 className="max-w-2xl font-display text-heading-1 text-foreground">
               What {feature.name} does
             </h2>
-            <div className="mt-8 grid gap-5 sm:grid-cols-3">
+            <div className="mt-8 grid gap-6 sm:grid-cols-3">
               {feature.highlights.map((highlight) => (
-                <div key={highlight.title} className="rounded-2xl bg-muted/35 p-5 sm:p-6">
+                <div key={highlight.title} className="rounded-2xl bg-surface-subtle p-6">
                   <Check className="size-4 text-primary" aria-hidden="true" />
                   <h3 className="mt-3 text-base font-semibold text-foreground">
                     {highlight.title}
                   </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                     {highlight.body}
                   </p>
                 </div>
@@ -141,12 +137,10 @@ export function FeaturePage({ feature }: { feature: FeaturePageData }) {
           </div>
         </section>
 
-        <section className="bg-background py-14 sm:py-20">
-          <div className="mx-auto grid max-w-[1200px] gap-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16 lg:px-8">
+        <section className="bg-background py-16 sm:py-24">
+          <div className="container-page grid gap-12 lg:grid-cols-2 lg:gap-16">
             <div>
-              <h2 className="text-3xl leading-[1.08] font-semibold tracking-[-0.04em] text-foreground sm:text-4xl">
-                How it works
-              </h2>
+              <h2 className="font-display text-heading-1 text-foreground">How it works</h2>
               <p className="mt-4 max-w-md text-base leading-relaxed text-muted-foreground sm:text-lg">
                 A short setup path from your website to a working AI support desk your team can
                 manage.
@@ -156,19 +150,17 @@ export function FeaturePage({ feature }: { feature: FeaturePageData }) {
               {feature.steps.map((step) => (
                 <div key={step.title}>
                   <h3 className="text-base font-semibold text-foreground">{step.title}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                    {step.body}
-                  </p>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{step.body}</p>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        <section className="bg-background py-14 sm:py-20">
-          <div className="mx-auto grid max-w-[1200px] gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8">
+        <section className="bg-background py-16 sm:py-24">
+          <div className="container-page grid gap-12 lg:grid-cols-2 lg:gap-16">
             <div>
-              <h2 className="text-2xl leading-[1.1] font-semibold tracking-[-0.03em] text-foreground sm:text-3xl">
+              <h2 className="font-display text-heading-2 text-foreground">
                 Built for local trades
               </h2>
               <p className="mt-3 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
@@ -180,7 +172,7 @@ export function FeaturePage({ feature }: { feature: FeaturePageData }) {
                   <a
                     key={slug}
                     href={`/use-cases/${slug}`}
-                    className="inline-flex min-h-11 items-center justify-between gap-3 rounded-xl bg-muted/35 px-4 py-3 text-sm font-medium text-foreground transition-colors duration-150 ease-out hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+                    className="inline-flex min-h-11 items-center justify-between gap-3 rounded-xl bg-surface-subtle px-4 py-3 text-sm font-medium text-foreground transition-colors duration-150 ease-out hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
                   >
                     {TRADE_NAMES[slug] ?? slug}
                     <ArrowRight className="size-4 text-muted-foreground" aria-hidden="true" />
@@ -189,16 +181,14 @@ export function FeaturePage({ feature }: { feature: FeaturePageData }) {
               </div>
               <a
                 href="/use-cases"
-                className="mt-4 inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-primary underline-offset-4 hover:underline"
+                className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:underline sm:min-h-9"
               >
                 All use cases
                 <ArrowRight className="size-4" aria-hidden="true" />
               </a>
             </div>
             <div>
-              <h2 className="text-2xl leading-[1.1] font-semibold tracking-[-0.03em] text-foreground sm:text-3xl">
-                Compare Cogni
-              </h2>
+              <h2 className="font-display text-heading-2 text-foreground">Compare Cogni</h2>
               <p className="mt-3 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
                 Evaluating another support platform? Compare Cogni with common alternatives for
                 local businesses.
@@ -208,7 +198,7 @@ export function FeaturePage({ feature }: { feature: FeaturePageData }) {
                   <a
                     key={competitor.slug}
                     href={`/compare/${competitor.slug}`}
-                    className="inline-flex min-h-11 items-center justify-between gap-3 rounded-xl bg-muted/35 px-4 py-3 text-sm font-medium text-foreground transition-colors duration-150 ease-out hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+                    className="inline-flex min-h-11 items-center justify-between gap-3 rounded-xl bg-surface-subtle px-4 py-3 text-sm font-medium text-foreground transition-colors duration-150 ease-out hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
                   >
                     Cogni vs {competitor.name}
                     <ArrowRight className="size-4 text-muted-foreground" aria-hidden="true" />
@@ -217,7 +207,7 @@ export function FeaturePage({ feature }: { feature: FeaturePageData }) {
               </div>
               <a
                 href="/compare"
-                className="mt-4 inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-primary underline-offset-4 hover:underline"
+                className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:underline sm:min-h-9"
               >
                 All comparisons
                 <ArrowRight className="size-4" aria-hidden="true" />
@@ -230,15 +220,13 @@ export function FeaturePage({ feature }: { feature: FeaturePageData }) {
           id="faq"
           title={`${feature.name} questions, answered.`}
           items={feature.faqs}
-          className="py-14 sm:py-20"
+          className="py-16 sm:py-24"
         />
 
         {relatedFeatures.length > 0 && (
-          <section className="bg-background py-14 sm:py-20">
-            <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
-              <h2 className="text-2xl leading-[1.1] font-semibold tracking-[-0.03em] text-foreground sm:text-3xl">
-                Related features
-              </h2>
+          <section className="bg-background py-16 sm:py-24">
+            <div className="container-page">
+              <h2 className="font-display text-heading-2 text-foreground">Related features</h2>
               <div className="mt-6 grid gap-4 sm:grid-cols-3">
                 {relatedFeatures.map((related) => (
                   <FeatureLinkCard

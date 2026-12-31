@@ -15,6 +15,7 @@ import {
   UserCheck,
   Zap,
 } from "@/components/icons";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -61,16 +62,9 @@ type ConversationAction =
   | "snooze"
   | "unsnooze";
 
-const MENU_ITEM_CLASS = "min-h-11 cursor-pointer rounded-xl md:min-h-9";
+const MENU_ITEM_CLASS = "min-h-11 cursor-pointer md:min-h-9";
 
-const MENU_CONTENT_CLASS =
-  "w-64 rounded-2xl border-0 bg-popover p-1.5 text-popover-foreground shadow-[0_12px_32px_rgba(18,26,54,0.12)]";
-
-const SUBMENU_CONTENT_CLASS =
-  "w-60 rounded-2xl border-0 bg-popover p-1.5 text-popover-foreground shadow-[0_12px_32px_rgba(18,26,54,0.12)]";
-
-const SUB_TRIGGER_CLASS =
-  "min-h-11 cursor-pointer rounded-xl px-3 py-2 text-sm font-medium md:min-h-9";
+const SUB_TRIGGER_CLASS = "min-h-11 cursor-pointer px-3 py-2 text-sm font-medium md:min-h-9";
 
 function formatSnoozePreview(preset: SnoozePreset, timezone: string) {
   const iso = getSnoozeUntil(preset, timezone);
@@ -167,6 +161,9 @@ export function ConversationThread({
 
   const isClosed = detail.status === "CLOSED";
   const isSnoozed = isFutureIso(detail.snoozedUntil);
+  const snoozeLabel = isSnoozed
+    ? formatSnoozeUntil(detail.snoozedUntil, detail.workspace.timezone)
+    : null;
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -182,8 +179,8 @@ export function ConversationThread({
 
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col">
-      <header className="shrink-0 bg-background px-3 py-2.5 md:px-6 md:py-3">
-        <div className="flex items-center gap-2.5">
+      <header className="@container shrink-0 bg-background px-3 py-2 md:px-6 md:py-3">
+        <div className="flex items-center gap-3">
           <InboxIconButton
             label="Back to inbox"
             side="bottom"
@@ -197,25 +194,29 @@ export function ConversationThread({
             seed={detail.contact.id || detail.contact.name}
             imageUrl={detail.contact.avatarUrl}
             alt={detail.contact.name}
-            size={34}
+            size={36}
             variant="profiles"
             shape="circle"
           />
 
           <div className="min-w-0 flex-1">
             <div className="flex min-w-0 items-center gap-2">
-              <h2 className="truncate font-display text-[15px] font-semibold tracking-tight text-foreground">
+              <h2 className="truncate font-display text-base font-semibold tracking-tight text-foreground">
                 {detail.contact.name}
               </h2>
-              <Pill
-                tone={isClosed ? "muted" : detail.status === "ESCALATED" ? "tag" : "accent"}
-                className="shrink-0"
-              >
-                {formatEnumLabel(detail.status)}
-              </Pill>
+              {(isClosed || detail.status === "ESCALATED") && (
+                <Pill tone={isClosed ? "muted" : "tag"} className="shrink-0">
+                  {formatEnumLabel(detail.status)}
+                </Pill>
+              )}
               {isSnoozed && (
-                <Pill tone="tag" className="hidden shrink-0 sm:inline-flex">
-                  Snoozed
+                <Pill tone="tag" className="hidden shrink-0 @md:inline-flex">
+                  {snoozeLabel ? `Snoozed until ${snoozeLabel}` : "Snoozed"}
+                </Pill>
+              )}
+              {!isClosed && detail.aiPaused && (
+                <Pill tone="muted" className="hidden shrink-0 sm:inline-flex">
+                  Spark paused
                 </Pill>
               )}
             </div>
@@ -224,40 +225,69 @@ export function ConversationThread({
             </p>
           </div>
 
-          <div className="flex shrink-0 items-center gap-0.5">
+          <div className="flex shrink-0 items-center gap-1">
             {!isClosed && (
-              <InboxIconButton
-                label={detail.aiPaused ? "Resume Spark" : "Take over conversation"}
-                side="bottom"
-                disabled={actionMutation.isPending}
-                onClick={() =>
-                  actionMutation.mutate({ action: detail.aiPaused ? "resume_ai" : "take_over" })
-                }
-                className={cn(
-                  detail.aiPaused &&
-                    "bg-primary/[0.08] text-primary hover:bg-primary/[0.12] hover:text-primary",
-                )}
-              >
-                {detail.aiPaused ? (
-                  <Bot className="size-4" aria-hidden="true" />
-                ) : (
-                  <UserCheck className="size-4" aria-hidden="true" />
-                )}
-              </InboxIconButton>
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Button
+                      type="button"
+                      variant={detail.aiPaused ? "secondary" : "ghost"}
+                      size="sm"
+                      disabled={actionMutation.isPending}
+                      aria-label={detail.aiPaused ? "Resume Spark" : "Take over conversation"}
+                      onClick={() =>
+                        actionMutation.mutate({
+                          action: detail.aiPaused ? "resume_ai" : "take_over",
+                        })
+                      }
+                      className={cn(
+                        "size-11 px-0 md:size-9 @lg:w-auto @lg:px-3",
+                        detail.aiPaused && "bg-active-subtle text-primary hover:bg-info-muted",
+                      )}
+                    >
+                      {detail.aiPaused ? (
+                        <Bot className="size-4" aria-hidden="true" />
+                      ) : (
+                        <UserCheck className="size-4" aria-hidden="true" />
+                      )}
+                      <span className="hidden @lg:inline">
+                        {detail.aiPaused ? "Resume Spark" : "Take over"}
+                      </span>
+                    </Button>
+                  }
+                />
+                <TooltipContent side="bottom" className="@lg:hidden">
+                  {detail.aiPaused ? "Resume Spark" : "Take over conversation"}
+                </TooltipContent>
+              </Tooltip>
             )}
 
-            <InboxIconButton
-              label={isClosed ? "Reopen conversation" : "Close conversation"}
-              side="bottom"
-              disabled={actionMutation.isPending}
-              onClick={() => actionMutation.mutate({ action: isClosed ? "reopen" : "close" })}
-            >
-              {isClosed ? (
-                <RotateCcw className="size-4" aria-hidden="true" />
-              ) : (
-                <CheckCircle className="size-4" aria-hidden="true" />
-              )}
-            </InboxIconButton>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    disabled={actionMutation.isPending}
+                    aria-label={isClosed ? "Reopen conversation" : "Close conversation"}
+                    onClick={() => actionMutation.mutate({ action: isClosed ? "reopen" : "close" })}
+                    className="size-11 px-0 md:size-9 @lg:w-auto @lg:px-3"
+                  >
+                    {isClosed ? (
+                      <RotateCcw className="size-4" aria-hidden="true" />
+                    ) : (
+                      <CheckCircle className="size-4" aria-hidden="true" />
+                    )}
+                    <span className="hidden @lg:inline">{isClosed ? "Reopen" : "Close"}</span>
+                  </Button>
+                }
+              />
+              <TooltipContent side="bottom" className="@lg:hidden">
+                {isClosed ? "Reopen conversation" : "Close conversation"}
+              </TooltipContent>
+            </Tooltip>
 
             <InboxIconButton
               label={detailsOpen ? "Hide details" : "Show details"}
@@ -267,7 +297,7 @@ export function ConversationThread({
               onClick={onDetailsClick}
               className={cn(
                 detailsOpen &&
-                  "bg-primary/[0.08] text-primary hover:bg-primary/[0.12] hover:text-primary",
+                  "bg-active-subtle text-primary hover:bg-info-muted hover:text-primary",
               )}
             >
               <Sliders className="size-4" aria-hidden="true" />
@@ -282,7 +312,7 @@ export function ConversationThread({
                         <button
                           type="button"
                           aria-label="More actions"
-                          className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-primary/[0.06] hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:active:scale-100 md:size-8"
+                          className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 ease-out hover:bg-hover-subtle hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:active:scale-100 md:size-9"
                         >
                           <MoreHorizontal className="size-4" aria-hidden="true" />
                         </button>
@@ -292,7 +322,7 @@ export function ConversationThread({
                 />
                 <TooltipContent side="bottom">More actions</TooltipContent>
               </Tooltip>
-              <DropdownMenuContent align="end" className={MENU_CONTENT_CLASS}>
+              <DropdownMenuContent align="end" className="w-64">
                 <DropdownMenuSub>
                   <DropdownMenuSubTrigger
                     disabled={actionMutation.isPending}
@@ -300,14 +330,14 @@ export function ConversationThread({
                   >
                     <UserCheck className="size-4" aria-hidden="true" />
                     Assign
-                    <span className="ml-auto max-w-24 truncate text-[11px] font-normal text-muted-foreground">
+                    <span className="ml-auto max-w-24 truncate text-xs font-normal text-muted-foreground">
                       {detail.assignedMemberId
                         ? (detail.members.find((member) => member.id === detail.assignedMemberId)
                             ?.name ?? "Assigned")
                         : "Unassigned"}
                     </span>
                   </DropdownMenuSubTrigger>
-                  <DropdownMenuSubContent className={SUBMENU_CONTENT_CLASS}>
+                  <DropdownMenuSubContent className="w-60">
                     <DropdownMenuItem
                       disabled={actionMutation.isPending}
                       className={MENU_ITEM_CLASS}
@@ -315,7 +345,7 @@ export function ConversationThread({
                     >
                       <span className="min-w-0 flex-1 truncate">Unassigned</span>
                       {detail.assignedMemberId === null ? (
-                        <Check className="ml-auto size-3.5 text-primary" aria-hidden="true" />
+                        <Check className="ml-auto size-4 text-primary" aria-hidden="true" />
                       ) : null}
                     </DropdownMenuItem>
                     {detail.members.map((member) => (
@@ -329,9 +359,9 @@ export function ConversationThread({
                       >
                         <span className="min-w-0 flex-1 truncate">{member.name}</span>
                         {detail.assignedMemberId === member.id ? (
-                          <Check className="ml-auto size-3.5 text-primary" aria-hidden="true" />
+                          <Check className="ml-auto size-4 text-primary" aria-hidden="true" />
                         ) : (
-                          <span className="text-[11px] font-normal text-muted-foreground">
+                          <span className="text-xs font-normal text-muted-foreground">
                             {formatEnumLabel(member.role)}
                           </span>
                         )}
@@ -348,12 +378,12 @@ export function ConversationThread({
                     <Clock className="size-4" aria-hidden="true" />
                     Snooze
                     {isSnoozed ? (
-                      <span className="ml-auto text-[11px] font-normal text-muted-foreground">
+                      <span className="ml-auto text-xs font-normal text-muted-foreground">
                         Snoozed
                       </span>
                     ) : null}
                   </DropdownMenuSubTrigger>
-                  <DropdownMenuSubContent className="w-64 rounded-2xl border-0 bg-popover p-1.5 text-popover-foreground shadow-[0_12px_32px_rgba(18,26,54,0.12)]">
+                  <DropdownMenuSubContent className="w-64">
                     {isSnoozed && (
                       <>
                         <DropdownMenuItem
@@ -363,7 +393,7 @@ export function ConversationThread({
                         >
                           Unsnooze
                         </DropdownMenuItem>
-                        <DropdownMenuSeparator className="bg-muted" />
+                        <DropdownMenuSeparator />
                       </>
                     )}
                     {SNOOZE_PRESET_OPTIONS.map((option) => (
@@ -376,7 +406,7 @@ export function ConversationThread({
                         }
                       >
                         <span className="min-w-0 flex-1 truncate">{option.label}</span>
-                        <span className="ml-auto text-[11px] font-normal text-muted-foreground tabular-nums">
+                        <span className="ml-auto text-xs font-normal text-muted-foreground tabular-nums">
                           {formatSnoozePreview(option.value, detail.workspace.timezone)}
                         </span>
                       </DropdownMenuItem>
@@ -392,12 +422,12 @@ export function ConversationThread({
                     <Zap className="size-4" aria-hidden="true" />
                     Macros
                     {detail.macros.length > 0 ? (
-                      <span className="ml-auto text-[11px] font-normal text-muted-foreground tabular-nums">
+                      <span className="ml-auto text-xs font-normal text-muted-foreground tabular-nums">
                         {detail.macros.length}
                       </span>
                     ) : null}
                   </DropdownMenuSubTrigger>
-                  <DropdownMenuSubContent className={SUBMENU_CONTENT_CLASS}>
+                  <DropdownMenuSubContent className="w-60">
                     {detail.macros.length === 0 ? (
                       <DropdownMenuItem disabled className={MENU_ITEM_CLASS}>
                         No macros
@@ -412,12 +442,12 @@ export function ConversationThread({
                           <DropdownMenuItem
                             key={macro.id}
                             disabled={macroMutation.isPending}
-                            className="min-h-11 cursor-pointer items-start rounded-xl md:min-h-10"
+                            className="min-h-11 cursor-pointer items-start md:min-h-10"
                             onClick={() => macroMutation.mutate(macro.id)}
                           >
                             <span className="flex min-w-0 flex-1 flex-col text-left">
                               <span className="truncate text-sm font-medium">{macro.name}</span>
-                              <span className="truncate text-[11px] font-normal text-muted-foreground">
+                              <span className="truncate text-xs font-normal text-muted-foreground">
                                 {preview}
                               </span>
                             </span>
@@ -452,7 +482,7 @@ export function ConversationThread({
         <SheetContent
           side="right"
           showCloseButton={false}
-          className="w-[320px] max-w-[92vw] border-0 bg-surface-subtle p-0 shadow-none sm:max-w-[340px]"
+          className="w-80 max-w-[92vw] border-0 bg-surface-subtle p-0 sm:max-w-sm"
         >
           <SheetHeader className="sr-only">
             <SheetTitle>Conversation details</SheetTitle>

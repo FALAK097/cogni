@@ -84,17 +84,19 @@ function SectionNav({
           aria-current={active ? "true" : undefined}
           onClick={() => onSelect(section.key)}
           className={cn(
-            "flex min-h-11 items-center gap-2 rounded-xl text-sm font-medium transition-[background-color,color,transform] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100",
+            "flex min-h-11 items-center gap-2 rounded-xl text-sm transition-[background-color,color,transform] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100",
             vertical ? "w-full px-3 text-left" : "min-h-11 px-3",
-            !vertical && "rounded-lg",
             active
               ? vertical
-                ? "bg-muted text-foreground"
-                : "bg-background text-foreground"
-              : cn("text-muted-foreground hover:text-foreground", vertical && "hover:bg-muted/60"),
+                ? "bg-active-subtle font-semibold text-foreground"
+                : "bg-background font-semibold text-foreground"
+              : cn(
+                  "font-medium text-muted-foreground hover:text-foreground",
+                  vertical && "hover:bg-hover-subtle",
+                ),
           )}
         >
-          <Icon className="size-4 shrink-0" />
+          <Icon className={cn("size-4 shrink-0", active && "text-primary")} />
           <span className={vertical ? "min-w-0 flex-1 truncate" : undefined}>{section.label}</span>
         </button>
       </li>
@@ -103,7 +105,7 @@ function SectionNav({
 
   if (!vertical) {
     return (
-      <nav aria-label="Spark sections" className={cn("mb-5 lg:hidden", className)}>
+      <nav aria-label="Spark sections" className={cn("mb-6 lg:hidden", className)}>
         <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
           <ul className="flex w-max gap-1 rounded-xl bg-muted p-1">{buttons}</ul>
         </div>
@@ -113,7 +115,7 @@ function SectionNav({
 
   return (
     <nav aria-label="Spark sections" className={cn("min-w-0", className)}>
-      <ul className="sticky top-[88px] space-y-1">{buttons}</ul>
+      <ul className="sticky top-24 space-y-1">{buttons}</ul>
     </nav>
   );
 }
@@ -304,9 +306,9 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
   const busy = saveMutation.isPending || isPublishing;
 
   return (
-    <div className="w-full px-4 pb-10 sm:px-6 lg:px-8">
-      <header className="sticky top-0 z-30 -mx-4 bg-background px-4 pt-5 pb-3 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+    <div className="w-full px-4 pb-12 sm:px-6 lg:px-8">
+      <header className="sticky top-0 z-30 -mx-4 bg-background px-4 pt-6 pb-3 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-3">
             <ClientAvatar
               seed={workspace.slug}
@@ -317,52 +319,50 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
             />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="font-display text-lg font-semibold tracking-tight text-foreground">
-                  Spark
-                </h1>
+                <h1 className="font-display text-page-title text-foreground">Spark</h1>
                 <span
                   className={cn(
-                    "rounded-full px-2.5 py-0.5 text-[11px] font-medium",
+                    "inline-flex h-6 items-center rounded-sm px-2 text-xs font-medium",
                     workspace.status === "LIVE"
-                      ? "bg-success-muted text-[#0b6f6b]"
+                      ? "bg-success-muted text-success-foreground"
                       : workspace.status === "PAUSED"
                         ? "bg-muted text-muted-foreground"
-                        : "bg-accent text-foreground",
+                        : "bg-info-muted text-info-foreground",
                   )}
                 >
                   {statusLabel}
                 </span>
               </div>
-              <div className="mt-0.5 truncate text-xs text-muted-foreground">{workspace.name}</div>
+              <div className="mt-1 truncate text-xs text-muted-foreground">{workspace.name}</div>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 sm:justify-end">
-            <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-3 sm:justify-end">
+            <div className="flex flex-wrap items-center gap-2">
               {publication.current && (
-                <span className="inline-flex min-h-7 items-center rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-medium text-foreground tabular-nums">
+                <span className="inline-flex h-6 items-center rounded-sm bg-muted px-2 text-xs font-medium text-foreground tabular-nums">
                   Published v{publication.current.version}
                 </span>
               )}
               {publication.hasUnpublishedChanges && (
-                <span className="inline-flex min-h-7 items-center rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+                <span className="inline-flex h-6 items-center rounded-sm bg-muted px-2 text-xs font-medium text-muted-foreground">
                   Unpublished changes
                 </span>
               )}
               {dirty && (
-                <span className="inline-flex min-h-7 items-center rounded-full bg-tag-bg px-2.5 py-0.5 text-[11px] font-medium text-tag-fg">
+                <span className="inline-flex h-6 items-center rounded-sm bg-warning-muted px-2 text-xs font-medium text-warning-foreground">
                   Unsaved changes
                 </span>
               )}
               {!canManage && (
-                <span className="inline-flex min-h-7 items-center rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+                <span className="inline-flex h-6 items-center rounded-sm bg-muted px-2 text-xs font-medium text-muted-foreground">
                   Read only
                 </span>
               )}
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <div className="flex min-h-11 items-center gap-2 rounded-full bg-muted px-3.5 sm:min-h-9">
+              <div className="flex min-h-11 items-center gap-2 rounded-full bg-muted px-4 sm:min-h-9">
                 <span className="text-xs font-medium text-muted-foreground">Enabled</span>
                 <Switch
                   checked={data.widget.isEnabled}
@@ -433,7 +433,7 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
         </fieldset>
       </div>
 
-      <div className="mt-5 grid gap-6 lg:grid-cols-[208px_minmax(0,1fr)] xl:grid-cols-[208px_minmax(0,1fr)_minmax(360px,400px)] xl:gap-8">
+      <div className="mt-6 grid gap-6 lg:grid-cols-[208px_minmax(0,1fr)] xl:grid-cols-[208px_minmax(0,1fr)_minmax(360px,400px)] xl:gap-8">
         <SectionNav
           orientation="vertical"
           activeSection={activeSection}
@@ -453,7 +453,7 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
               event.preventDefault();
               handleSave();
             }}
-            className="min-w-0 max-w-[680px]"
+            className="min-w-0 max-w-2xl"
           >
             {activeSection === "general" && <IdentitySection {...sectionProps} />}
             {activeSection === "appearance" && <AppearanceSection {...sectionProps} />}
@@ -461,11 +461,7 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
             {activeSection === "intake" && <VisitorIntakeSection {...sectionProps} />}
             {activeSection === "install" && (
               <section aria-labelledby="agent-install-heading" className="space-y-8">
-                <SectionHeader
-                  id="agent-install-heading"
-                  title="Install & deploy"
-                  description="Authorize domains and embed the widget."
-                />
+                <SectionHeader id="agent-install-heading" title="Install & deploy" />
                 <DomainsSection
                   form={form}
                   canManage={canManage}
@@ -492,7 +488,7 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
             smallView === "settings" ? "hidden xl:block" : "block",
           )}
         >
-          <div className="mx-auto w-full max-w-[520px] xl:sticky xl:top-[88px] xl:mx-0 xl:max-w-none">
+          <div className="mx-auto w-full max-w-lg xl:sticky xl:top-24 xl:mx-0 xl:max-w-none">
             <PlaygroundPanel
               publicKey={data.publicKey}
               widget={form}
@@ -514,10 +510,10 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
       >
         <DialogContent
           showCloseButton={false}
-          className="max-h-[90dvh] gap-5 overflow-y-auto sm:max-w-xl"
+          className="max-h-[90dvh] gap-6 overflow-y-auto sm:max-w-xl"
         >
           <div className="flex items-start justify-between gap-3 pr-0">
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <DialogTitle>Publish widget</DialogTitle>
               <DialogDescription>Publish to update the live widget.</DialogDescription>
             </div>
@@ -584,7 +580,7 @@ export function AgentStudioPage({ initialData }: { initialData: AgentStudioData 
                     !domainDraft.trim())
                 }
                 onClick={() => void handlePublish()}
-                className="min-h-11 rounded-full px-5 text-sm sm:min-h-9"
+                className="min-h-11 rounded-full px-6 text-sm sm:min-h-9"
               >
                 {isPublishing && (
                   <Loader2 className="size-4 animate-spin motion-reduce:animate-none" />

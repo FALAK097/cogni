@@ -928,7 +928,7 @@ export function OnboardingWizard({
       <header className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
         <Link
           to="/"
-          className="inline-flex min-h-12 items-center gap-2.5 rounded-xl text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+          className="inline-flex min-h-12 items-center gap-3 rounded-xl text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
         >
           <CogniMascot size={38} mood="idle" />
           <span className="text-lg font-semibold tracking-tight">{BRAND.name}</span>
@@ -936,8 +936,8 @@ export function OnboardingWizard({
         <span className="text-xs font-medium text-muted-foreground">Workspace setup</span>
       </header>
 
-      <main className="mx-auto w-full max-w-5xl px-4 pb-16 pt-3 sm:px-6 sm:pt-5">
-        <div className="mb-7 max-w-3xl">
+      <main className="mx-auto w-full max-w-5xl px-4 pt-4 pb-16 sm:px-6 sm:pt-6">
+        <div className="mb-8 max-w-3xl">
           <OnboardingStepper currentStep={step} />
         </div>
         <div

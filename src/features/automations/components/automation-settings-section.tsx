@@ -170,7 +170,7 @@ const CONDITION_PLACEHOLDERS: Partial<Record<AutomationConditionField, string>> 
   contact_source: "Lead source",
 };
 
-const FIELD_LABEL_CLASS = "mb-1.5 block text-xs font-medium text-muted-foreground";
+const FIELD_LABEL_CLASS = "mb-2 block text-xs font-medium text-muted-foreground";
 const CONTROL_BASE_CLASS =
   "min-h-11 w-full min-w-0 rounded-lg px-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10 sm:text-sm";
 const TEXTAREA_BASE_CLASS =
@@ -829,7 +829,7 @@ export function AutomationSettingsSection() {
             type="button"
             size="sm"
             onClick={openNewEditor}
-            className="min-h-11 px-3.5 sm:min-h-9"
+            className="min-h-11 px-4 sm:min-h-9"
           >
             <Plus className="size-4" aria-hidden="true" />
             New rule
@@ -841,7 +841,7 @@ export function AutomationSettingsSection() {
         <form
           onSubmit={handleSubmit}
           aria-busy={saveMutation.isPending || undefined}
-          className="mt-3 rounded-xl bg-surface-subtle p-4 sm:p-5"
+          className="mt-3 rounded-xl bg-surface-subtle p-4 sm:p-6"
         >
           <h3 className="font-display text-base font-semibold tracking-tight text-foreground">
             {editor.id ? "Edit rule" : "New rule"}
@@ -1010,7 +1010,7 @@ export function AutomationSettingsSection() {
             </div>
           </fieldset>
 
-          <div className="mt-5 flex flex-wrap items-center justify-end gap-2">
+          <div className="mt-6 flex flex-wrap items-center justify-end gap-2">
             {formError ? (
               <p role="alert" className="mr-auto text-xs text-destructive">
                 {formError}
@@ -1042,7 +1042,7 @@ export function AutomationSettingsSection() {
         </form>
       ) : null}
 
-      <div className="mt-3 rounded-xl bg-surface-subtle p-4 sm:p-5">
+      <div className="mt-3 rounded-xl bg-surface-subtle p-4 sm:p-6">
         {query.isLoading ? (
           <output className="flex items-center justify-center py-6 text-muted-foreground">
             <Loader2
@@ -1066,28 +1066,28 @@ export function AutomationSettingsSection() {
         ) : rules.length === 0 ? (
           <div className="py-2 text-sm text-muted-foreground">No automations yet.</div>
         ) : (
-          <div className="-mx-2 space-y-0.5">
+          <div className="-mx-2 space-y-1">
             {rules.map((rule) => (
               <div
                 key={rule.id}
-                className="flex items-center justify-between gap-3 rounded-lg px-2 py-2.5 transition-[background-color] duration-150 ease-out hover:bg-muted"
+                className="flex items-center justify-between gap-3 rounded-lg px-2 py-3 transition-[background-color] duration-150 ease-out hover:bg-muted"
               >
                 <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0">
                     <span className="truncate text-sm font-medium text-foreground">
                       {rule.name}
                     </span>
-                    <span className="text-[11px] font-medium text-muted-foreground">
+                    <span className="text-xs font-medium text-muted-foreground">
                       {TRIGGER_LABELS[rule.trigger]}
                     </span>
                   </div>
-                  <div className="mt-0.5 text-xs text-muted-foreground">
+                  <div className="mt-1 text-xs text-muted-foreground">
                     {rule.conditions.length}{" "}
                     {rule.conditions.length === 1 ? "condition" : "conditions"} ·{" "}
                     {rule.actions.length} {rule.actions.length === 1 ? "action" : "actions"}
                   </div>
                 </div>
-                <div className="flex shrink-0 items-center gap-0.5">
+                <div className="flex shrink-0 items-center gap-1">
                   {canManage ? (
                     <>
                       <Tooltip>

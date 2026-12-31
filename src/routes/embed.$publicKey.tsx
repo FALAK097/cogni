@@ -55,7 +55,7 @@ const REASON_COPY: Record<string, string> = {
 
 function EmbedShell({ children }: { children: ReactNode }) {
   return (
-    <div className="flex h-dvh w-full flex-col items-center justify-center bg-white px-6 text-center text-[#121a36]">
+    <div className="flex h-dvh w-full flex-col items-center justify-center bg-background px-6 text-center text-foreground">
       {children}
     </div>
   );
@@ -64,16 +64,19 @@ function EmbedShell({ children }: { children: ReactNode }) {
 function EmbedPending() {
   return (
     <EmbedShell>
-      <output className="flex items-center gap-1.5">
+      <output className="flex items-center gap-2">
         <span className="sr-only">Loading chat…</span>
-        <span aria-hidden="true" className="size-2 animate-pulse rounded-full bg-black/25" />
         <span
           aria-hidden="true"
-          className="size-2 animate-pulse rounded-full bg-black/25 [animation-delay:120ms]"
+          className="size-2 animate-pulse rounded-full bg-muted-foreground/30"
         />
         <span
           aria-hidden="true"
-          className="size-2 animate-pulse rounded-full bg-black/25 [animation-delay:240ms]"
+          className="size-2 animate-pulse rounded-full bg-muted-foreground/30 [animation-delay:120ms]"
+        />
+        <span
+          aria-hidden="true"
+          className="size-2 animate-pulse rounded-full bg-muted-foreground/30 [animation-delay:240ms]"
         />
       </output>
     </EmbedShell>
@@ -91,7 +94,7 @@ function EmbedError() {
       <button
         type="button"
         onClick={() => void router.invalidate()}
-        className="mt-3 inline-flex min-h-11 items-center justify-center rounded-xl bg-black/[0.055] px-4 text-sm font-medium transition-[background-color,transform] duration-150 ease-out hover:bg-black/[0.09] focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97]"
+        className="mt-3 inline-flex min-h-11 items-center justify-center rounded-full bg-muted px-4 text-sm font-medium transition-[background-color,transform] duration-150 ease-out hover:bg-accent focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none active:scale-[0.97]"
       >
         Try again
       </button>
@@ -117,8 +120,8 @@ function EmbedPage() {
 
   return (
     <div
-      className="h-dvh w-full overflow-hidden bg-white"
-      style={{ backgroundColor: result.config.backgroundColor || "#ffffff" }}
+      className="h-dvh w-full overflow-hidden bg-background"
+      style={{ backgroundColor: result.config.backgroundColor || undefined }}
     >
       <ChatSurface
         publicKey={publicKey}

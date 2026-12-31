@@ -6,7 +6,7 @@ import type { TopQuestion } from "@/features/analytics/types";
 
 export function TopQuestions({ items }: { items: TopQuestion[] }) {
   return (
-    <section aria-labelledby="top-questions-heading" className="rounded-xl bg-surface-subtle p-5">
+    <section aria-labelledby="top-questions-heading" className="rounded-2xl bg-surface-subtle p-6">
       <h2 id="top-questions-heading" className="text-sm font-semibold text-foreground">
         Top questions
       </h2>
@@ -18,13 +18,13 @@ export function TopQuestions({ items }: { items: TopQuestion[] }) {
           className="min-h-0 pt-4 pb-1"
         />
       ) : (
-        <ul className="mt-2 -mx-2">
+        <ul className="mt-3 -mx-2">
           {items.map((item) => (
             <li key={`${item.conversationId}-${item.question}`}>
               <Link
                 to="/inbox"
                 search={{ c: item.conversationId }}
-                className="flex min-h-11 items-center justify-between gap-3 rounded-lg px-2 py-2.5 transition-[background-color,color] duration-150 ease-out hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                className="flex min-h-11 items-center justify-between gap-3 rounded-xl px-2 py-2 transition-[background-color,color] duration-150 ease-out hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
                 <span className="line-clamp-2 min-w-0 flex-1 text-sm text-foreground">
                   {item.question}

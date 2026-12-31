@@ -44,13 +44,13 @@ const urgencyFilterOptions = [
 ];
 
 const FILTER_TAB_CLASS =
-  "min-h-11 shrink-0 rounded-full px-2.5 text-sm font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50 sm:min-h-7 sm:text-xs";
+  "min-h-11 shrink-0 rounded-full px-3 text-sm font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50 sm:min-h-8 sm:text-xs";
 
 const ACTIVE_FILTER_TAB_CLASS =
   "bg-primary font-semibold text-primary-foreground hover:bg-primary-hover hover:text-primary-foreground";
 
 const INACTIVE_FILTER_TAB_CLASS =
-  "text-muted-foreground hover:bg-primary/[0.04] hover:text-foreground";
+  "text-muted-foreground hover:bg-hover-subtle hover:text-foreground";
 
 const features = tableFeatures({});
 const columnHelper = createColumnHelper<typeof features, LeadRow>();
@@ -58,24 +58,24 @@ const EMPTY_LEADS: LeadRow[] = [];
 
 const COLUMN_HEAD_CLASS: Record<string, string> = {
   contact: "px-3 py-2 font-medium",
-  phone: "w-[136px] px-3 py-2 font-medium",
-  serviceType: "w-[196px] px-3 py-2 font-medium",
-  leadStatus: "w-[112px] px-3 py-2 font-medium",
-  source: "w-[100px] px-3 py-2 font-medium",
-  updatedAt: "w-[108px] px-3 py-2 text-right font-medium",
+  phone: "w-36 px-3 py-2 font-medium",
+  serviceType: "w-48 px-3 py-2 font-medium",
+  leadStatus: "w-28 px-3 py-2 font-medium",
+  source: "w-24 px-3 py-2 font-medium",
+  updatedAt: "w-28 px-3 py-2 text-right font-medium",
 };
 
 const COLUMN_CELL_CLASS: Record<string, string> = {
-  contact: "max-w-[280px] px-3 py-2",
+  contact: "max-w-72 px-3 py-2",
   phone: "px-3 py-2",
-  serviceType: "max-w-[196px] px-3 py-2",
+  serviceType: "max-w-48 px-3 py-2",
   leadStatus: "px-3 py-2",
   source: "px-3 py-2",
   updatedAt: "px-3 py-2 text-right",
 };
 
 const TABLE_CELL_CLASS =
-  "transition-[background-color] duration-150 ease-out group-hover:bg-primary/[0.04] group-focus-within:bg-primary/[0.04] first:rounded-l-lg last:rounded-r-lg";
+  "transition-[background-color] duration-150 ease-out group-hover:bg-hover-subtle group-focus-within:bg-hover-subtle first:rounded-l-xl last:rounded-r-xl";
 
 function ContactsPage() {
   const initialData = Route.useLoaderData();
@@ -135,13 +135,13 @@ function ContactsPage() {
               <button
                 type="button"
                 onClick={handleOpen}
-                className="flex min-h-10 max-w-full min-w-0 items-center gap-2.5 rounded-lg text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                className="flex min-h-10 max-w-full min-w-0 items-center gap-3 rounded-xl text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
                 <ClientAvatar
                   seed={lead.email || lead.id}
                   imageUrl={lead.avatarUrl}
                   alt={lead.name}
-                  size={30}
+                  size={32}
                   variant="profiles"
                   shape="circle"
                 />
@@ -170,7 +170,7 @@ function ContactsPage() {
         columnHelper.accessor("serviceType", {
           header: "Service",
           cell: ({ row }) => (
-            <div className="flex min-w-0 items-center gap-1.5">
+            <div className="flex min-w-0 items-center gap-2">
               <span className="min-w-0 truncate text-foreground">
                 {row.original.serviceType || "—"}
               </span>
@@ -233,25 +233,23 @@ function ContactsPage() {
   }
 
   return (
-    <div className="w-full px-4 py-4 sm:px-6 sm:py-5">
+    <div className="w-full px-4 py-6 sm:px-6 lg:px-8">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
-          <h1 className="font-display text-lg font-semibold tracking-tight text-foreground">
-            Contacts
-          </h1>
+          <h1 className="font-display text-page-title text-foreground">Contacts</h1>
           {isFetching && (
             <>
-              <Loader2 className="size-3.5 animate-spin text-muted-foreground" aria-hidden="true" />
+              <Loader2 className="size-4 animate-spin text-muted-foreground" aria-hidden="true" />
               <span className="sr-only">Refreshing contacts</span>
             </>
           )}
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2">
           <Button
             type="button"
             variant="secondary"
             onClick={() => setImportOpen(true)}
-            className="min-h-11 gap-1.5 px-3 text-sm focus-visible:ring-ring sm:min-h-9 sm:px-3.5 sm:text-xs"
+            className="min-h-11 gap-2 px-4 text-sm focus-visible:ring-ring sm:min-h-9 sm:text-xs"
           >
             <Upload className="size-4" aria-hidden="true" />
             Import contacts
@@ -262,7 +260,7 @@ function ContactsPage() {
             disabled={exporting}
             aria-busy={exporting}
             onClick={() => void handleExport()}
-            className="min-h-11 gap-1.5 px-3 text-sm focus-visible:ring-ring sm:min-h-9 sm:px-3.5 sm:text-xs"
+            className="min-h-11 gap-2 px-4 text-sm focus-visible:ring-ring sm:min-h-9 sm:text-xs"
           >
             {exporting ? (
               <Loader2 className="size-4 animate-spin" />
@@ -274,22 +272,23 @@ function ContactsPage() {
         </div>
       </div>
 
-      <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
-        <div className="relative min-w-0 flex-1">
-          <Search
-            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-            aria-hidden="true"
-          />
+      <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
+        <label
+          htmlFor="contacts-search-input"
+          className="flex min-h-11 min-w-0 flex-1 cursor-text items-center gap-2 rounded-xl bg-muted px-3 transition-[box-shadow] duration-150 ease-out focus-within:ring-2 focus-within:ring-ring sm:min-h-10"
+        >
+          <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           <Input
+            id="contacts-search-input"
             type="search"
             value={searchInput}
             onChange={(event) => setSearchInput(event.target.value)}
             placeholder="Search contacts"
             aria-label="Search contacts"
             enterKeyHint="search"
-            className="h-11 min-h-11 w-full rounded-xl bg-muted pr-3 pl-9 text-base shadow-none focus-visible:ring-2 focus-visible:ring-ring sm:h-10 sm:min-h-10 sm:text-sm"
+            className="h-auto min-h-11 min-w-0 flex-1 border-0 bg-transparent p-0 text-base shadow-none focus-visible:ring-0 sm:min-h-10 sm:text-sm"
           />
-        </div>
+        </label>
         <Select
           value={urgencyFilter}
           items={urgencyFilterOptions}
@@ -303,7 +302,7 @@ function ContactsPage() {
           >
             <SelectValue />
           </SelectTrigger>
-          <SelectContent className="rounded-xl">
+          <SelectContent>
             {urgencyFilterOptions.map((option) => (
               <SelectItem key={option.value} value={option.value}>
                 {option.label}
@@ -315,7 +314,7 @@ function ContactsPage() {
 
       <fieldset
         aria-label="Filter by status"
-        className="m-0 mt-2 flex min-w-0 items-center gap-0.5 overflow-x-auto border-0 p-0 sm:inline-flex"
+        className="m-0 mt-3 flex min-w-0 items-center gap-1 overflow-x-auto border-0 p-0 sm:inline-flex"
       >
         <Button
           type="button"

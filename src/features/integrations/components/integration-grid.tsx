@@ -105,7 +105,7 @@ export function IntegrationGrid({
   onSelect: (pack: IntegrationPackRow) => void;
 }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {packs.map((pack) => {
         const icon = integrationIcon(pack.slug);
         const provider = integrationProvider(pack.slug);
@@ -122,10 +122,7 @@ export function IntegrationGrid({
               : `Connect ${pack.name}`;
         const disabled = !configured || !isOwner || connecting;
         return (
-          <article
-            key={pack.slug}
-            className="flex min-h-[190px] flex-col rounded-2xl bg-surface-subtle p-5"
-          >
+          <article key={pack.slug} className="flex flex-col rounded-2xl bg-surface-subtle p-6">
             <div className="flex items-start justify-between gap-3">
               <span className="flex size-8 shrink-0 items-center justify-center">
                 {icon.kind === "image" ? (
@@ -141,31 +138,29 @@ export function IntegrationGrid({
                 )}
               </span>
               {connected && (
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-success">
-                  <span className="size-1.5 rounded-full bg-success" aria-hidden="true" />
+                <span className="inline-flex items-center gap-2 text-xs font-semibold text-success-foreground">
+                  <span className="size-2 rounded-full bg-success" aria-hidden="true" />
                   Connected
                 </span>
               )}
               {connecting && (
-                <span className="text-[11px] font-semibold text-muted-foreground">Connecting</span>
+                <span className="text-xs font-semibold text-muted-foreground">Connecting</span>
               )}
               {failed && (
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-destructive">
-                  <span className="size-1.5 rounded-full bg-destructive" aria-hidden="true" />
+                <span className="inline-flex items-center gap-2 text-xs font-semibold text-destructive-foreground">
+                  <span className="size-2 rounded-full bg-destructive" aria-hidden="true" />
                   Error
                 </span>
               )}
             </div>
             <div className="mt-4 flex-1">
-              <h3 className="text-sm font-semibold tracking-[-0.01em] text-foreground">
-                {pack.name}
-              </h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+              <h3 className="text-sm font-semibold tracking-tight text-foreground">{pack.name}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                 {integrationDescription(pack.slug, pack.name)}
               </p>
               <p className="mt-2 text-xs text-muted-foreground">{actionSummary(packTools)}</p>
             </div>
-            <div className="mt-5">
+            <div className="mt-6">
               <Button
                 type="button"
                 variant={connected ? "secondary" : "default"}
@@ -173,7 +168,7 @@ export function IntegrationGrid({
                 title={!isOwner ? "Only workspace owners can manage integrations." : undefined}
                 disabled={disabled}
                 onClick={() => onSelect(pack)}
-                className="min-h-11 rounded-lg px-3.5 text-xs font-semibold sm:min-h-9"
+                className="min-h-11 px-4 text-xs font-semibold sm:min-h-9"
               >
                 {connected ? "Manage" : connecting ? "Connecting…" : failed ? "Review" : "Connect"}
               </Button>

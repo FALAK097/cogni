@@ -20,7 +20,7 @@ export function SourcesBreakdown({
 }) {
   const id = useId();
   return (
-    <section aria-labelledby={id} className="rounded-xl bg-surface-subtle p-5">
+    <section aria-labelledby={id} className="rounded-2xl bg-surface-subtle p-6">
       <h2 id={id} className="text-sm font-semibold text-foreground">
         {title}
       </h2>
@@ -32,7 +32,7 @@ export function SourcesBreakdown({
           className="min-h-0 pt-4 pb-1"
         />
       ) : (
-        <div className="mt-4 space-y-3.5">
+        <div className="mt-4 space-y-4">
           {items.map((item, index) => (
             <div key={item.label}>
               <div className="flex items-baseline justify-between gap-3">
@@ -42,7 +42,7 @@ export function SourcesBreakdown({
                 </span>
               </div>
               <div
-                className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-muted"
+                className="mt-2 h-2 w-full overflow-hidden rounded-full bg-muted"
                 aria-hidden="true"
               >
                 <div

@@ -40,8 +40,7 @@ const FOOTER_LINK_CLASS =
   "inline-flex min-h-11 cursor-pointer items-center rounded-lg px-2 text-xs font-medium text-muted-foreground transition-[color] duration-150 ease-out hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40";
 
 const FIELD_CLASS = "h-12 min-h-12 rounded-xl bg-muted px-3 text-base";
-const HEADING_CLASS =
-  "font-display text-[2rem] leading-[1.05] font-semibold tracking-[-0.04em] text-foreground sm:text-[2.35rem]";
+const HEADING_CLASS = "font-display text-heading-1 text-foreground";
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PASSWORD_MAX_LENGTH = 128;
 const PASSWORD_MIN_LENGTH = 8;
@@ -76,7 +75,7 @@ function useResendCooldown() {
 function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
   return (
-    <p id={id} role="alert" className="mt-1.5 text-xs text-destructive">
+    <p id={id} role="alert" className="mt-2 text-xs text-destructive">
       {message}
     </p>
   );
@@ -87,7 +86,7 @@ function FormError({ message }: { message: string | null }) {
   return (
     <div
       role="alert"
-      className="rounded-xl bg-destructive/10 px-3.5 py-2.5 text-sm leading-snug text-destructive"
+      className="rounded-xl bg-destructive-muted px-4 py-3 text-sm leading-snug text-destructive-foreground"
     >
       {message}
     </div>
@@ -97,7 +96,7 @@ function FormError({ message }: { message: string | null }) {
 function FormNotice({ message }: { message: string | null }) {
   if (!message) return null;
   return (
-    <output className="block rounded-xl bg-success-muted px-3.5 py-2.5 text-sm text-success">
+    <output className="block rounded-xl bg-success-muted px-4 py-3 text-sm text-success-foreground">
       {message}
     </output>
   );
@@ -125,7 +124,7 @@ function AuthAside() {
       <div className="pointer-events-none absolute inset-0 -z-0 [mask-image:radial-gradient(ellipse_at_center,black_42%,transparent_92%)]">
         <AmbientFlow className="absolute inset-0 size-full" />
       </div>
-      <div className="relative z-10 w-full max-w-[640px]">
+      <div className="relative z-10 w-full max-w-2xl">
         <img
           src="/assets/product/inbox.png"
           alt="Cogni shared inbox showing conversations, contact details and Spark timeline"
@@ -593,7 +592,7 @@ export function AuthScreen({
           disabled={isAnyBusy}
           aria-busy={busy === "google"}
           onClick={() => void handleGoogleSignIn()}
-          className="mt-6 min-h-12 w-full cursor-pointer gap-2.5 rounded-xl bg-muted text-sm font-semibold text-foreground hover:bg-accent"
+          className="mt-6 min-h-12 w-full cursor-pointer gap-3 rounded-full bg-muted text-sm font-semibold text-foreground hover:bg-accent"
         >
           {busy === "google" ? (
             <>
@@ -611,17 +610,17 @@ export function AuthScreen({
                 aria-hidden="true"
                 width={18}
                 height={18}
-                className="size-[18px] shrink-0"
+                className="size-4 shrink-0"
               />
               Continue with Google
             </>
           )}
         </Button>
         {flags.emailPasswordEnabled ? (
-          <div className="my-5 flex items-center gap-3 text-xs font-medium text-muted-foreground">
-            <span className="h-px flex-1 bg-muted" />
+          <div className="my-6 flex items-center gap-3 text-xs font-medium text-muted-foreground">
+            <span className="h-px flex-1 bg-divider" />
             or
-            <span className="h-px flex-1 bg-muted" />
+            <span className="h-px flex-1 bg-divider" />
           </div>
         ) : null}
       </>
@@ -654,7 +653,7 @@ export function AuthScreen({
                 setEmail(event.target.value);
                 if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: undefined }));
               }}
-              className={cn(FIELD_CLASS, "mt-1.5")}
+              className={cn(FIELD_CLASS, "mt-2")}
             />
             <FieldError id="signin-email-error" message={fieldErrors.email} />
           </div>
@@ -667,7 +666,7 @@ export function AuthScreen({
                 type="button"
                 disabled={isAnyBusy}
                 onClick={startForgot}
-                className="-my-2 inline-flex min-h-11 cursor-pointer items-center rounded-lg px-1.5 text-xs font-medium text-primary transition-[color,background-color] duration-150 ease-out hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50"
+                className="-my-2 inline-flex min-h-11 cursor-pointer items-center rounded-lg px-2 text-xs font-medium text-primary transition-[color,background-color] duration-150 ease-out hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50"
               >
                 Forgot password?
               </button>
@@ -686,7 +685,7 @@ export function AuthScreen({
                   setFieldErrors((prev) => ({ ...prev, password: undefined }));
                 }
               }}
-              wrapperClassName="mt-1.5"
+              wrapperClassName="mt-2"
               inputClassName={FIELD_CLASS}
             />
             <FieldError id="signin-password-error" message={fieldErrors.password} />
@@ -696,7 +695,7 @@ export function AuthScreen({
             size="lg"
             disabled={isAnyBusy}
             aria-busy={busy === "submit"}
-            className="min-h-12 w-full cursor-pointer rounded-xl text-sm font-semibold"
+            className="min-h-12 w-full cursor-pointer rounded-full text-sm font-semibold"
           >
             {busy === "submit" ? (
               <>
@@ -739,7 +738,7 @@ export function AuthScreen({
                 setName(event.target.value);
                 if (fieldErrors.name) setFieldErrors((prev) => ({ ...prev, name: undefined }));
               }}
-              className={cn(FIELD_CLASS, "mt-1.5")}
+              className={cn(FIELD_CLASS, "mt-2")}
             />
             <FieldError id="signup-name-error" message={fieldErrors.name} />
           </div>
@@ -763,7 +762,7 @@ export function AuthScreen({
                 setEmail(event.target.value);
                 if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: undefined }));
               }}
-              className={cn(FIELD_CLASS, "mt-1.5")}
+              className={cn(FIELD_CLASS, "mt-2")}
             />
             <FieldError id="signup-email-error" message={fieldErrors.email} />
           </div>
@@ -786,7 +785,7 @@ export function AuthScreen({
                   setFieldErrors((prev) => ({ ...prev, password: undefined }));
                 }
               }}
-              wrapperClassName="mt-1.5"
+              wrapperClassName="mt-2"
               inputClassName={FIELD_CLASS}
             />
             <FieldError id="signup-password-error" message={fieldErrors.password} />
@@ -796,7 +795,7 @@ export function AuthScreen({
             size="lg"
             disabled={isAnyBusy}
             aria-busy={busy === "submit"}
-            className="min-h-12 w-full cursor-pointer rounded-xl text-sm font-semibold"
+            className="min-h-12 w-full cursor-pointer rounded-full text-sm font-semibold"
           >
             {busy === "submit" ? (
               <>
@@ -841,7 +840,7 @@ export function AuthScreen({
           Enter the 6-digit code we sent to{" "}
           <span className="font-medium break-all text-foreground">{normalizeEmail(email)}</span>.
         </p>
-        <form onSubmit={handleVerifyOtp} noValidate className="mt-7 space-y-4">
+        <form onSubmit={handleVerifyOtp} noValidate className="mt-8 space-y-4">
           <FormError message={formError} />
           <div>
             <OtpInput
@@ -862,7 +861,7 @@ export function AuthScreen({
             size="lg"
             disabled={isAnyBusy}
             aria-busy={busy === "submit"}
-            className="min-h-12 w-full cursor-pointer rounded-xl text-sm font-semibold"
+            className="min-h-12 w-full cursor-pointer rounded-full text-sm font-semibold"
           >
             {busy === "submit" ? (
               <>
@@ -882,7 +881,7 @@ export function AuthScreen({
             type="button"
             disabled={isAnyBusy}
             onClick={handleChangeEmailFromVerify}
-            className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg px-1.5 text-sm font-medium text-muted-foreground transition-[background-color,color] duration-150 ease-out hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50"
+            className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-2 text-sm font-medium text-muted-foreground transition-[background-color,color] duration-150 ease-out hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50"
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
             Change email
@@ -891,7 +890,7 @@ export function AuthScreen({
             type="button"
             disabled={isAnyBusy || cooldown.remaining > 0}
             onClick={() => void handleResendVerification()}
-            className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg px-1.5 text-sm font-medium text-primary transition-[color,background-color] duration-150 ease-out hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:text-muted-foreground disabled:opacity-70"
+            className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-2 text-sm font-medium text-primary transition-[color,background-color] duration-150 ease-out hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:text-muted-foreground disabled:opacity-70"
           >
             {busy === "resend" ? (
               <>
@@ -919,7 +918,7 @@ export function AuthScreen({
           type="button"
           disabled={isAnyBusy}
           onClick={backToSignIn}
-          className="-ml-2 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-muted-foreground transition-[background-color,color] duration-150 ease-out hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50"
+          className="-ml-2 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-2 text-sm font-medium text-muted-foreground transition-[background-color,color] duration-150 ease-out hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50"
         >
           <ArrowLeft className="size-4" aria-hidden="true" />
           Back to sign in
@@ -928,7 +927,7 @@ export function AuthScreen({
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
           Enter your account email and we&apos;ll send a 6-digit reset code.
         </p>
-        <form onSubmit={handleForgotRequest} noValidate className="mt-7 space-y-4">
+        <form onSubmit={handleForgotRequest} noValidate className="mt-8 space-y-4">
           <FormError message={formError} />
           <div>
             <Label htmlFor="forgot-email" className="text-sm font-medium">
@@ -950,7 +949,7 @@ export function AuthScreen({
                 setEmail(event.target.value);
                 if (fieldErrors.email) setFieldErrors({});
               }}
-              className={cn(FIELD_CLASS, "mt-1.5")}
+              className={cn(FIELD_CLASS, "mt-2")}
             />
             <FieldError id="forgot-email-error" message={fieldErrors.email} />
           </div>
@@ -959,7 +958,7 @@ export function AuthScreen({
             size="lg"
             disabled={isAnyBusy}
             aria-busy={busy === "submit"}
-            className="min-h-12 w-full cursor-pointer rounded-xl text-sm font-semibold"
+            className="min-h-12 w-full cursor-pointer rounded-full text-sm font-semibold"
           >
             {busy === "submit" ? (
               <>
@@ -985,7 +984,7 @@ export function AuthScreen({
           type="button"
           disabled={isAnyBusy}
           onClick={handleChangeEmailFromReset}
-          className="-ml-2 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-muted-foreground transition-[background-color,color] duration-150 ease-out hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50"
+          className="-ml-2 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-2 text-sm font-medium text-muted-foreground transition-[background-color,color] duration-150 ease-out hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50"
         >
           <ArrowLeft className="size-4" aria-hidden="true" />
           Use a different email
@@ -996,7 +995,7 @@ export function AuthScreen({
           <span className="font-medium break-all text-foreground">{normalizeEmail(email)}</span> and
           set a new password.
         </p>
-        <form onSubmit={handleResetPassword} noValidate className="mt-7 space-y-4">
+        <form onSubmit={handleResetPassword} noValidate className="mt-8 space-y-4">
           <FormError message={formError} />
           <div>
             <OtpInput
@@ -1031,7 +1030,7 @@ export function AuthScreen({
                   setFieldErrors((prev) => ({ ...prev, newPassword: undefined }));
                 }
               }}
-              wrapperClassName="mt-1.5"
+              wrapperClassName="mt-2"
               inputClassName={FIELD_CLASS}
             />
             <FieldError id="reset-password-error" message={fieldErrors.newPassword} />
@@ -1057,7 +1056,7 @@ export function AuthScreen({
                   setFieldErrors((prev) => ({ ...prev, confirmPassword: undefined }));
                 }
               }}
-              wrapperClassName="mt-1.5"
+              wrapperClassName="mt-2"
               inputClassName={FIELD_CLASS}
             />
             <FieldError id="reset-password-confirm-error" message={fieldErrors.confirmPassword} />
@@ -1067,7 +1066,7 @@ export function AuthScreen({
             size="lg"
             disabled={isAnyBusy}
             aria-busy={busy === "submit"}
-            className="min-h-12 w-full cursor-pointer rounded-xl text-sm font-semibold"
+            className="min-h-12 w-full cursor-pointer rounded-full text-sm font-semibold"
           >
             {busy === "submit" ? (
               <>
@@ -1087,7 +1086,7 @@ export function AuthScreen({
             type="button"
             disabled={isAnyBusy || cooldown.remaining > 0}
             onClick={() => void handleResendReset()}
-            className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg px-1.5 text-sm font-medium text-primary transition-[color,background-color] duration-150 ease-out hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:text-muted-foreground disabled:opacity-70"
+            className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-2 text-sm font-medium text-primary transition-[color,background-color] duration-150 ease-out hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:text-muted-foreground disabled:opacity-70"
           >
             {busy === "resend" ? (
               <>
@@ -1110,26 +1109,23 @@ export function AuthScreen({
 
   return (
     <div className="grid min-h-dvh bg-background text-foreground lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
-      <div className="flex min-h-dvh min-w-0 flex-col px-5 py-5 sm:px-10 sm:py-7 lg:px-14">
-        <div className="mx-auto flex w-full max-w-[400px] flex-1 flex-col">
+      <div className="flex min-h-dvh min-w-0 flex-col px-6 py-6 sm:px-8 sm:py-8 lg:px-12">
+        <div className="mx-auto flex w-full max-w-sm flex-1 flex-col">
           <header className="flex items-center justify-between">
             <Link
               to="/"
               aria-label={`${BRAND.name} home`}
-              className="inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg pr-2 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+              className="inline-flex min-h-11 cursor-pointer items-center gap-3 rounded-lg pr-2 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
             >
               <CogniMascot size={44} mood="idle" />
               <span className="text-xl font-semibold tracking-tight">{BRAND.name}</span>
             </Link>
           </header>
 
-          <main className="flex min-w-0 flex-1 flex-col justify-center py-10">
+          <main className="flex min-w-0 flex-1 flex-col justify-center py-12">
             {screen === "signin" && (
               <div>
                 <h1 className={HEADING_CLASS}>Welcome back</h1>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                  Sign in to your Cogni workspace.
-                </p>
                 {renderModeSwitch()}
                 {renderGoogleSection()}
                 {flags.emailPasswordEnabled ? renderSignInForm() : null}
@@ -1139,9 +1135,6 @@ export function AuthScreen({
             {screen === "signup" && (
               <div>
                 <h1 className={HEADING_CLASS}>Create your account</h1>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                  Verify your email to start using Cogni.
-                </p>
                 {renderModeSwitch()}
                 {renderGoogleSection()}
                 {flags.emailPasswordEnabled ? renderSignUpForm() : null}

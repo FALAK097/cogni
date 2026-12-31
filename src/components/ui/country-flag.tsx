@@ -15,7 +15,7 @@ export const CountryFlag = ({ countryCode, className = "", size = "md" }: Countr
 
   return (
     <div
-      className={`inline-block overflow-hidden rounded-sm border border-border/50 align-middle ${sizeClasses[size]} ${className}`}
+      className={`inline-block overflow-hidden rounded-xs align-middle ${sizeClasses[size]} ${className}`}
     >
       <img
         src={`https://flagcdn.com/w80/${countryCode.toLowerCase()}.png`}

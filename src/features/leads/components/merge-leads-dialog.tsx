@@ -83,7 +83,7 @@ export function MergeLeadsDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="gap-4 rounded-xl bg-popover p-5 sm:max-w-md"
+        className="gap-4 rounded-xl bg-popover p-6 sm:max-w-md"
       >
         <DialogHeader className="flex-row items-center justify-between gap-3 space-y-0">
           <div className="min-w-0">
@@ -114,12 +114,13 @@ export function MergeLeadsDialog({
         </DialogHeader>
 
         <div className="space-y-3">
-          <div className="relative">
-            <Search
-              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-              aria-hidden="true"
-            />
+          <label
+            htmlFor="merge-leads-search-input"
+            className="flex min-h-11 cursor-text items-center gap-2 rounded-xl bg-muted px-3 transition-[box-shadow] duration-150 ease-out focus-within:ring-2 focus-within:ring-ring sm:min-h-10"
+          >
+            <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
             <Input
+              id="merge-leads-search-input"
               type="search"
               value={search}
               onChange={(event) => {
@@ -128,11 +129,11 @@ export function MergeLeadsDialog({
               }}
               placeholder="Search contacts"
               aria-label="Search contacts to merge"
-              className="h-11 min-h-11 w-full rounded-xl bg-muted pr-3 pl-9 text-base shadow-none focus-visible:ring-2 focus-visible:ring-ring sm:h-10 sm:min-h-10 sm:text-sm"
+              className="h-auto min-h-11 min-w-0 flex-1 border-0 bg-transparent p-0 text-base shadow-none focus-visible:ring-0 sm:min-h-10 sm:text-sm"
             />
-          </div>
+          </label>
 
-          <div className="max-h-56 space-y-0.5 overflow-y-auto">
+          <div className="max-h-56 space-y-1 overflow-y-auto">
             {isError && candidates.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-6 text-center">
                 <p className="text-sm font-medium text-foreground">Could not load contacts.</p>
@@ -202,7 +203,7 @@ export function MergeLeadsDialog({
             />
           </div>
 
-          <div className="rounded-lg bg-muted px-3 py-2.5 text-xs">
+          <div className="rounded-lg bg-muted px-3 py-3 text-xs">
             <div className="flex justify-between gap-3">
               <span className="text-muted-foreground">Source</span>
               <span className="truncate font-medium text-foreground">{source?.name ?? "—"}</span>
@@ -228,7 +229,7 @@ export function MergeLeadsDialog({
               disabled={!selected || mutation.isPending}
               aria-busy={mutation.isPending}
               onClick={() => mutation.mutate()}
-              className="min-h-11 gap-2 px-5 text-sm focus-visible:ring-ring sm:min-h-10"
+              className="min-h-11 gap-2 px-6 text-sm focus-visible:ring-ring sm:min-h-10"
             >
               {mutation.isPending && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
               Merge

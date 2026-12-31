@@ -31,7 +31,7 @@ const FIELD_CLASS =
   "h-11 min-h-11 w-full rounded-lg bg-muted px-3 text-base text-foreground placeholder:text-muted-foreground sm:h-10 sm:min-h-10 sm:text-sm";
 const SELECT_TRIGGER_CLASS =
   "h-11 w-full min-w-0 rounded-lg border-0 bg-muted px-3 text-base shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring data-[size=default]:h-11 sm:h-10 sm:text-sm";
-const LABEL_CLASS = "mb-1.5 block text-xs font-medium text-muted-foreground";
+const LABEL_CLASS = "mb-2 block text-xs font-medium text-muted-foreground";
 const SECONDARY_BUTTON_CLASS =
   "min-h-11 gap-2 bg-muted px-4 text-sm text-foreground hover:bg-accent sm:min-h-10";
 const ICON_BUTTON_CLASS =
@@ -81,13 +81,13 @@ async function copyText(value: string, label: string) {
 function TokenStatusBadge({ token }: { token: McpTokenRow }) {
   if (token.active) {
     return (
-      <span className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-medium text-foreground">
+      <span className="rounded-full bg-success-muted px-2 py-1 text-xs font-medium text-success-foreground">
         Active
       </span>
     );
   }
   return (
-    <span className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+    <span className="rounded-full bg-muted px-2 py-1 text-xs font-medium text-muted-foreground">
       {token.revokedAt ? "Revoked" : "Expired"}
     </span>
   );
@@ -160,7 +160,7 @@ export function McpSettingsSection() {
         >
           API keys
         </h2>
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
           <Link
             to="/mcp"
             className="inline-flex min-h-11 items-center rounded-lg px-3 text-xs font-medium text-muted-foreground transition-[background-color,color] duration-150 ease-out hover:bg-primary/[0.05] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:min-h-9"
@@ -216,7 +216,7 @@ export function McpSettingsSection() {
           <div>
             <h3 className="text-sm font-semibold text-foreground">Connection</h3>
             <div className="mt-2 flex items-center gap-2">
-              <code className="min-h-11 flex-1 truncate rounded-lg bg-muted px-3 py-2.5 font-mono text-xs text-foreground">
+              <code className="min-h-11 flex-1 truncate rounded-lg bg-muted px-3 py-3 font-mono text-xs text-foreground">
                 {endpointUrl}
               </code>
               <Tooltip>
@@ -257,13 +257,13 @@ export function McpSettingsSection() {
           </div>
 
           {createdToken && createdConfig ? (
-            <div className="rounded-xl bg-surface-subtle p-4 sm:p-5">
+            <div className="rounded-xl bg-surface-subtle p-4 sm:p-6">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h3 className="text-sm font-semibold text-foreground">
                     API key created · {createdToken.record.name}
                   </h3>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
+                  <p className="mt-1 text-xs text-muted-foreground">
                     Copy this key now. It won&apos;t be shown again.
                   </p>
                 </div>
@@ -336,7 +336,7 @@ export function McpSettingsSection() {
           ) : null}
 
           {formOpen ? (
-            <form onSubmit={handleCreateSubmit} className="rounded-xl bg-surface-subtle p-4 sm:p-5">
+            <form onSubmit={handleCreateSubmit} className="rounded-xl bg-surface-subtle p-4 sm:p-6">
               <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_180px]">
                 <div>
                   <Label htmlFor="mcp-token-name" className={LABEL_CLASS}>
@@ -429,11 +429,11 @@ export function McpSettingsSection() {
                           {token.name}
                         </span>
                         <TokenStatusBadge token={token} />
-                        <span className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                        <span className="rounded-full bg-muted px-2 py-1 text-xs font-medium text-muted-foreground">
                           {scopeLabel(token.scopes)}
                         </span>
                       </div>
-                      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
+                      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                         <code className="font-mono">{token.tokenPrefix}…</code>
                         <span>Created {formatShortDate(token.createdAt)}</span>
                         <span>
@@ -448,7 +448,7 @@ export function McpSettingsSection() {
                         type="button"
                         variant="secondary"
                         onClick={() => setTokenToRevoke(token)}
-                        className="min-h-11 shrink-0 gap-1.5 self-start bg-muted px-3 text-xs text-muted-foreground hover:bg-accent hover:text-destructive sm:min-h-9 sm:self-auto"
+                        className="min-h-11 shrink-0 gap-2 self-start bg-muted px-3 text-xs text-muted-foreground hover:bg-accent hover:text-destructive sm:min-h-9 sm:self-auto"
                       >
                         <Trash2 className="size-4" aria-hidden="true" />
                         Revoke

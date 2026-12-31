@@ -56,14 +56,16 @@ function NoticeBanner({
     <div
       role={warning ? "alert" : "status"}
       className={cn(
-        "flex items-start gap-2.5 rounded-2xl p-3.5 text-sm sm:p-4",
-        warning ? "bg-destructive/10 text-destructive" : "bg-primary/[0.05] text-foreground",
+        "flex items-start gap-3 rounded-2xl p-4 text-sm",
+        warning
+          ? "bg-destructive-muted text-destructive-foreground"
+          : "bg-info-muted text-info-foreground",
       )}
     >
       {warning ? (
-        <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+        <AlertTriangle className="mt-1 size-4 shrink-0" aria-hidden="true" />
       ) : (
-        <Info className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+        <Info className="mt-1 size-4 shrink-0 text-primary" aria-hidden="true" />
       )}
       <div className="min-w-0">{children}</div>
     </div>
@@ -76,7 +78,7 @@ function ActiveAction({ label, onActiveAction }: { label: string; onActiveAction
       <Button
         type="button"
         onClick={onActiveAction}
-        className="min-h-11 rounded-xl px-5 text-sm font-semibold"
+        className="min-h-11 rounded-full px-6 text-sm font-semibold"
       >
         {label}
         <ArrowRight className="size-4" aria-hidden="true" />
@@ -88,7 +90,7 @@ function ActiveAction({ label, onActiveAction }: { label: string; onActiveAction
     <Link
       to="/inbox"
       className={buttonVariants({
-        className: "min-h-11 rounded-xl px-5 text-sm font-semibold",
+        className: "min-h-11 rounded-full px-6 text-sm font-semibold",
       })}
     >
       {label}
@@ -104,7 +106,7 @@ function SyncStatusButton({ isPending, onSync }: { isPending: boolean; onSync: (
       variant="secondary"
       disabled={isPending}
       onClick={onSync}
-      className="min-h-11 gap-2 rounded-xl bg-muted px-4 text-sm font-medium text-foreground hover:bg-accent"
+      className="min-h-11 gap-2 rounded-full bg-muted px-4 text-sm font-medium text-foreground hover:bg-accent"
     >
       <RefreshCw
         className={cn("size-4", isPending && "animate-spin motion-reduce:animate-none")}
@@ -266,13 +268,13 @@ export function BillingPaywall({
         <h1 id="billing-paywall-heading" className="sr-only">
           Billing
         </h1>
-        <div className="rounded-2xl bg-muted/40 p-6 text-sm text-muted-foreground">
+        <div className="rounded-2xl bg-surface-subtle p-6 text-sm text-muted-foreground">
           <p>Could not load billing status.</p>
           <Button
             type="button"
             variant="secondary"
             onClick={() => void billingQuery.refetch()}
-            className="mt-3 min-h-11 rounded-xl bg-background px-4 text-sm font-medium text-foreground hover:bg-accent"
+            className="mt-3 min-h-11 rounded-full bg-background px-4 text-sm font-medium text-foreground hover:bg-accent"
           >
             Try again
           </Button>
@@ -298,23 +300,23 @@ export function BillingPaywall({
       {notice ? <NoticeBanner>{notice}</NoticeBanner> : null}
 
       {data.selfHosted ? (
-        <div className="rounded-2xl bg-muted/40 p-6 sm:p-8">
-          <div className="flex flex-wrap items-center gap-2.5">
+        <div className="rounded-2xl bg-surface-subtle p-6 sm:p-8">
+          <div className="flex flex-wrap items-center gap-3">
             <CogniMascot size={24} mood="happy" trackCursor={false} />
             <p className="text-xs font-medium text-primary sm:text-sm">Self-hosted</p>
           </div>
-          <h2 className="mt-3 text-lg font-semibold tracking-tight text-foreground sm:text-xl">
+          <h2 className="mt-3 font-display text-page-title text-foreground">
             {workspaceName} is unlocked
           </h2>
-          <p className="mt-1.5 text-sm text-muted-foreground">
+          <p className="mt-2 text-sm text-muted-foreground">
             Self-hosted mode. No subscription required.
           </p>
-          <div className="mt-5">
+          <div className="mt-6">
             <ActiveAction label={activeActionLabel} onActiveAction={onActiveAction} />
           </div>
         </div>
       ) : data.effectivePlan !== "NONE" ? (
-        <div className="flex flex-col gap-4 rounded-2xl bg-muted/40 p-6 sm:p-8">
+        <div className="flex flex-col gap-4 rounded-2xl bg-surface-subtle p-6 sm:p-8">
           {subscription && REVIEW_STATUSES.has(subscription.status) ? (
             <StatusWarning
               status={subscription.status}
@@ -368,7 +370,7 @@ export function BillingPaywall({
                   variant="secondary"
                   disabled={portalMutation.isPending}
                   onClick={() => portalMutation.mutate()}
-                  className="min-h-11 gap-2 rounded-xl bg-background px-4 text-sm font-medium text-foreground hover:bg-accent"
+                  className="min-h-11 gap-2 rounded-full bg-background px-4 text-sm font-medium text-foreground hover:bg-accent"
                 >
                   {portalMutation.isPending ? (
                     <Loader2
@@ -385,20 +387,20 @@ export function BillingPaywall({
           </div>
 
           <div className="grid gap-2 sm:grid-cols-3">
-            <div className="rounded-xl bg-background px-3.5 py-3">
+            <div className="rounded-xl bg-background px-4 py-3">
               <p className="text-xs font-medium text-muted-foreground">Conversations this month</p>
               <p className="mt-1 text-sm font-semibold tabular-nums text-foreground">
                 {data.usage.monthlyConversations.toLocaleString()} /{" "}
                 {formatLimit(data.limits?.monthlyConversations)}
               </p>
             </div>
-            <div className="rounded-xl bg-background px-3.5 py-3">
+            <div className="rounded-xl bg-background px-4 py-3">
               <p className="text-xs font-medium text-muted-foreground">Team members</p>
               <p className="mt-1 text-sm font-semibold tabular-nums text-foreground">
                 {data.usage.members.toLocaleString()} / {formatLimit(data.limits?.members)}
               </p>
             </div>
-            <div className="rounded-xl bg-background px-3.5 py-3">
+            <div className="rounded-xl bg-background px-4 py-3">
               <p className="text-xs font-medium text-muted-foreground">Knowledge sources</p>
               <p className="mt-1 text-sm font-semibold tabular-nums text-foreground">
                 {data.usage.knowledgeSources.toLocaleString()} /{" "}
@@ -414,28 +416,22 @@ export function BillingPaywall({
       ) : (
         <>
           <div className="flex flex-col gap-3">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-3">
               <CogniMascot size={26} />
-              <p className="text-xs font-medium tracking-wide text-primary uppercase sm:text-sm">
-                Activate Cogni
-              </p>
+              <h2 className="font-display text-heading-2 break-words text-foreground">
+                Activate {workspaceName}
+              </h2>
             </div>
-            <h2 className="text-lg font-semibold tracking-tight break-words text-foreground sm:text-xl">
-              Activate {workspaceName}
-            </h2>
             {stats ? (
               <div className="flex flex-wrap gap-2">
-                <span className="rounded-full bg-muted/60 px-3 py-1.5 text-xs font-medium tabular-nums text-muted-foreground">
+                <span className="rounded-full bg-surface-subtle px-3 py-2 text-xs font-medium tabular-nums text-muted-foreground">
                   {stats.sources.toLocaleString()} {stats.sources === 1 ? "source" : "sources"}
                 </span>
-                <span className="rounded-full bg-muted/60 px-3 py-1.5 text-xs font-medium tabular-nums text-muted-foreground">
+                <span className="rounded-full bg-surface-subtle px-3 py-2 text-xs font-medium tabular-nums text-muted-foreground">
                   {stats.qaPairs.toLocaleString()} Q&A {stats.qaPairs === 1 ? "pair" : "pairs"}
                 </span>
               </div>
             ) : null}
-            <p className="text-sm text-muted-foreground">
-              Choose a plan to keep {workspaceName} live.
-            </p>
           </div>
 
           {subscription && REVIEW_STATUSES.has(subscription.status) ? (
@@ -527,8 +523,8 @@ export function BillingPaywall({
                 <div
                   key={plan.id}
                   className={cn(
-                    "flex flex-col rounded-2xl p-5",
-                    isFeatured ? "bg-muted" : "bg-muted/40",
+                    "flex flex-col rounded-2xl p-6",
+                    isFeatured ? "bg-muted" : "bg-surface-subtle",
                   )}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -539,10 +535,8 @@ export function BillingPaywall({
                       <span className="text-xs font-semibold text-primary">Popular</span>
                     ) : null}
                   </div>
-                  <div className="mt-2.5 flex items-baseline gap-1">
-                    <span className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
-                      {price}
-                    </span>
+                  <div className="mt-3 flex items-baseline gap-1">
+                    <span className="font-display text-page-title text-foreground">{price}</span>
                     {plan.id !== "ENTERPRISE" ? (
                       <span className="text-sm text-muted-foreground">/mo</span>
                     ) : null}
@@ -558,15 +552,12 @@ export function BillingPaywall({
                   <ul className="mt-4 space-y-2 text-xs text-muted-foreground">
                     {plan.features.map((feature) => (
                       <li key={feature} className="flex items-start gap-2">
-                        <Check
-                          className="mt-0.5 size-3.5 shrink-0 text-primary"
-                          aria-hidden="true"
-                        />
+                        <Check className="mt-1 size-3.5 shrink-0 text-primary" aria-hidden="true" />
                         <span>{feature}</span>
                       </li>
                     ))}
                   </ul>
-                  <div className="mt-auto pt-5">
+                  <div className="mt-auto pt-6">
                     {plan.id === "ENTERPRISE" ? (
                       <a
                         href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
@@ -575,7 +566,7 @@ export function BillingPaywall({
                         className={buttonVariants({
                           variant: "secondary",
                           className:
-                            "min-h-11 w-full rounded-xl bg-background px-4 text-sm font-medium text-foreground hover:bg-accent",
+                            "min-h-11 w-full rounded-full bg-background px-4 text-sm font-medium text-foreground hover:bg-accent",
                         })}
                       >
                         {plan.ctaLabel}
@@ -595,7 +586,7 @@ export function BillingPaywall({
                           });
                         }}
                         className={cn(
-                          "min-h-11 w-full gap-1.5 rounded-xl px-4 text-sm font-semibold",
+                          "min-h-11 w-full gap-2 rounded-full px-4 text-sm font-semibold",
                           isFeatured
                             ? "bg-primary text-primary-foreground hover:bg-primary-hover"
                             : "bg-background text-foreground hover:bg-accent",

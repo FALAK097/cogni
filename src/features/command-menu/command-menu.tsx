@@ -284,7 +284,7 @@ export function CommandMenu({ showIntegrations }: { showIntegrations: boolean })
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="top-[14%] flex max-h-[min(520px,80dvh)] max-w-[calc(100%-1.5rem)] translate-y-0 flex-col gap-0 overflow-hidden rounded-2xl bg-popover p-0 sm:max-w-[560px]"
+        className="top-[14%] flex max-h-[min(520px,80dvh)] max-w-[calc(100%-2rem)] translate-y-0 flex-col gap-0 overflow-hidden rounded-2xl bg-popover p-0 sm:max-w-xl"
       >
         <DialogHeader className="sr-only">
           <DialogTitle>Command menu</DialogTitle>
@@ -314,7 +314,7 @@ export function CommandMenu({ showIntegrations }: { showIntegrations: boolean })
         <section
           id="command-menu-list"
           aria-label="Commands"
-          className="chat-scrollbar min-h-0 flex-1 overflow-y-auto p-1.5"
+          className="chat-scrollbar min-h-0 flex-1 overflow-y-auto p-2"
         >
           {filtered.length === 0 ? (
             <div className="px-3 py-8 text-center text-xs text-muted-foreground">No commands</div>
@@ -323,11 +323,11 @@ export function CommandMenu({ showIntegrations }: { showIntegrations: boolean })
               const groupItems = filtered.filter((item) => item.group === group);
               if (groupItems.length === 0) return null;
               return (
-                <div key={group} className="mb-1 last:mb-0">
-                  <div className="px-2.5 pt-2 pb-1 text-[11px] font-medium text-muted-foreground">
+                <div key={group} className="mb-2 last:mb-0">
+                  <div className="px-3 pt-2 pb-1 text-xs font-medium text-muted-foreground">
                     {group}
                   </div>
-                  <div className="space-y-0.5">
+                  <div className="space-y-1">
                     {groupItems.map((item) => {
                       const index = filtered.indexOf(item);
                       const active = index === safeActiveIndex;
@@ -343,10 +343,10 @@ export function CommandMenu({ showIntegrations }: { showIntegrations: boolean })
                           onMouseDown={(event) => event.preventDefault()}
                           onClick={() => runItem(item)}
                           className={cn(
-                            "flex min-h-11 w-full items-center gap-2.5 rounded-xl px-2.5 text-left text-sm font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                            "flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-left text-sm font-medium transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                             active
                               ? "bg-accent text-foreground"
-                              : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                              : "text-muted-foreground hover:bg-hover-subtle hover:text-foreground",
                           )}
                         >
                           <Icon className="size-4 shrink-0" aria-hidden="true" />

@@ -131,7 +131,7 @@ export function OtpInput({
   return (
     <fieldset className={cn("m-0 min-w-0 border-0 p-0", className)}>
       <legend className="sr-only">{label}</legend>
-      <div className="grid grid-cols-6 gap-1.5 sm:gap-2">
+      <div className="grid grid-cols-6 gap-2">
         {digits.map((digit, index) => (
           <Input
             key={index}

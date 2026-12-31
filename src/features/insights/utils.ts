@@ -2,7 +2,22 @@ import { format, parseISO } from "date-fns";
 
 import { resolveAnalyticsDateRange } from "@/features/analytics/date-range";
 
+export type InsightsRange = 7 | 30 | 90;
+export type InsightsTab = "overview" | "performance" | "quality" | "knowledge";
+
 export type InsightsFilter = { range?: InsightsRange; from?: string; to?: string };
+export type InsightsSearch = InsightsFilter & { tab?: InsightsTab };
+
+export const INSIGHTS_RANGES: readonly InsightsRange[] = [7, 30, 90];
+export const DEFAULT_INSIGHTS_RANGE: InsightsRange = 30;
+export const INSIGHTS_QUERY_KEY = ["insights"] as const;
+
+export const INSIGHTS_TABS: readonly { value: InsightsTab; label: string }[] = [
+  { value: "overview", label: "Overview" },
+  { value: "performance", label: "Performance" },
+  { value: "quality", label: "Quality & Topics" },
+  { value: "knowledge", label: "Knowledge & Gaps" },
+];
 
 export function validCustomDates(from: string, to: string) {
   try {
@@ -13,15 +28,14 @@ export function validCustomDates(from: string, to: string) {
   }
 }
 
-export type InsightsRange = 7 | 30 | 90;
-
-export const INSIGHTS_RANGES: readonly InsightsRange[] = [7, 30, 90];
-export const DEFAULT_INSIGHTS_RANGE: InsightsRange = 30;
-export const INSIGHTS_QUERY_KEY = ["insights"] as const;
-
 export function parseInsightsRange(value: unknown): InsightsRange {
   const parsed = Number(value);
   return parsed === 7 || parsed === 30 || parsed === 90 ? parsed : DEFAULT_INSIGHTS_RANGE;
+}
+
+export function parseInsightsTab(value: unknown): InsightsTab {
+  if (value === "performance" || value === "quality" || value === "knowledge") return value;
+  return "overview";
 }
 
 export function formatChangePercent(value: number): string {
@@ -34,6 +48,19 @@ export function formatChangePercent(value: number): string {
 
 export function formatCount(value: number): string {
   return new Intl.NumberFormat().format(value);
+}
+
+export function formatDurationMs(ms: number): string {
+  if (!Number.isFinite(ms) || ms <= 0) return "0s";
+  if (ms < 1000) return `${Math.round(ms)}ms`;
+  const seconds = ms / 1000;
+  if (seconds < 60) return `${seconds.toFixed(1)}s`;
+  const minutes = Math.floor(seconds / 60);
+  const remainingSeconds = Math.round(seconds % 60);
+  if (minutes < 60) return `${minutes}m ${remainingSeconds}s`;
+  const hours = Math.floor(minutes / 60);
+  const remainingMinutes = minutes % 60;
+  return `${hours}h ${remainingMinutes}m`;
 }
 
 export function formatDayLabel(date: string): string {
