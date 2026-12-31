@@ -86,9 +86,12 @@ function CustomRangeForm({
   onInvalid: () => void;
   onApply: (from: string, to: string) => void;
 }) {
+  const [fromValue, setFromValue] = useState(start);
+  const [toValue, setToValue] = useState(end);
+
   function handleAction(values: FormData) {
-    const from = String(values.get("from") ?? "");
-    const to = String(values.get("to") ?? "");
+    const from = String(values.get("from") ?? fromValue);
+    const to = String(values.get("to") ?? toValue);
     if (!validCustomDates(from, to)) {
       onInvalid();
       return;
@@ -115,7 +118,11 @@ function CustomRangeForm({
             required
             type="date"
             name={name}
-            defaultValue={name === "from" ? start : end}
+            value={name === "from" ? fromValue : toValue}
+            onChange={(event) => {
+              if (name === "from") setFromValue(event.target.value);
+              else setToValue(event.target.value);
+            }}
             className="min-h-11 w-full min-w-0 rounded-xl bg-muted px-3 text-base text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:text-sm"
           />
         </label>

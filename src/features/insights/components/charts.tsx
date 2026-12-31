@@ -54,7 +54,11 @@ export function OutcomesChart({ data }: { data: OutcomeTimeSeriesPoint[] }) {
   const [mode, setMode] = useState<OutcomesMode>("volume");
   const hasVolume = data.some(
     (point) =>
-      point.sparkResolved > 0 || point.escalated > 0 || point.open > 0 || point.teamOnly > 0,
+      point.sparkResolved > 0 ||
+      point.escalated > 0 ||
+      point.open > 0 ||
+      point.teamOnly > 0 ||
+      point.noReply > 0,
   );
   const hasRates = data.some((point) => point.resolutionRate !== null);
 
@@ -81,6 +85,10 @@ export function OutcomesChart({ data }: { data: OutcomeTimeSeriesPoint[] }) {
               <span className="inline-flex items-center gap-1">
                 <span className="size-2 rounded-full bg-chart-3" aria-hidden="true" />
                 Team only
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="size-2 rounded-full bg-chart-4" aria-hidden="true" />
+                No public reply
               </span>
               <span className="inline-flex items-center gap-1">
                 <span className="size-2 rounded-full bg-chart-5" aria-hidden="true" />
@@ -170,6 +178,13 @@ export function OutcomesChart({ data }: { data: OutcomeTimeSeriesPoint[] }) {
                   name="Team only"
                   stackId="outcomes"
                   fill="var(--chart-3)"
+                  isAnimationActive={false}
+                />
+                <Bar
+                  dataKey="noReply"
+                  name="No public reply"
+                  stackId="outcomes"
+                  fill="var(--chart-4)"
                   isAnimationActive={false}
                 />
                 <Bar

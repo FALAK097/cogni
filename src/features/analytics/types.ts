@@ -26,6 +26,7 @@ export type OutcomeTimeSeriesPoint = {
   escalated: number;
   open: number;
   teamOnly: number;
+  noReply: number;
   resolutionRate: number | null;
 };
 
@@ -41,6 +42,7 @@ export type ResolutionFunnel = {
   handedOff: number;
   inProgress: number;
   teamOnly: number;
+  noReply: number;
   total: number;
 };
 

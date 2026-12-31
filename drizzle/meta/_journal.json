@@ -36,6 +36,13 @@
       "when": 1798613756971,
       "tag": "0004_billing_and_platform_emails",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1798703923071,
+      "tag": "0005_conversation_closed_at",
+      "breakpoints": true
     }
   ]
 }

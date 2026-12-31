@@ -214,6 +214,7 @@ export const conversation = sqliteTable(
     createdAt: numeric().default(isoNowDefault).notNull(),
     updatedAt: numeric().notNull(),
     lastMessageAt: numeric().default(isoNowDefault).notNull(),
+    closedAt: timestampString(),
     messages: text().default("[]").notNull(),
     labels: text().default("[]").notNull(),
     workspaceId: text()

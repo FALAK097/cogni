@@ -50,6 +50,12 @@ export function ResolutionFunnelPanel({
       count: funnel.teamOnly,
       color: "var(--chart-3)",
     },
+    {
+      key: "noReply",
+      label: "No public reply",
+      count: funnel.noReply,
+      color: "var(--muted-foreground)",
+    },
   ];
 
   return (

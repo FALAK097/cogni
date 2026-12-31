@@ -65,6 +65,7 @@ type ConversationRow = {
   createdAt: Date;
   updatedAt: Date;
   lastMessageAt: Date;
+  closedAt: Date | null;
   contactId: string;
   visitorSessionId: string | null;
   messages: string;
@@ -257,6 +258,7 @@ function aggregatePeriod(
   let handedOff = 0;
   let inProgress = 0;
   let teamOnly = 0;
+  let noReply = 0;
   let messagesSent = 0;
   let messagesReceived = 0;
   let engagedConversations = 0;
@@ -286,6 +288,7 @@ function aggregatePeriod(
       escalated: number;
       open: number;
       teamOnly: number;
+      noReply: number;
       aiEligible: number;
     }
   >();
@@ -324,6 +327,7 @@ function aggregatePeriod(
       escalated: 0,
       open: 0,
       teamOnly: 0,
+      noReply: 0,
       aiEligible: 0,
     };
 
@@ -347,9 +351,12 @@ function aggregatePeriod(
         inProgress += 1;
         dayOutcome.open += 1;
       }
-    } else if (human || isClosed) {
+    } else if (human) {
       teamOnly += 1;
       dayOutcome.teamOnly += 1;
+    } else if (isClosed) {
+      noReply += 1;
+      dayOutcome.noReply += 1;
     } else {
       inProgress += 1;
       dayOutcome.open += 1;
@@ -371,7 +378,7 @@ function aggregatePeriod(
     if (conv.visitorSessionId) uniqueUsers.add(conv.visitorSessionId);
     if (isClosed) {
       closedConversations++;
-      const closedAtMs = Math.max(conv.updatedAt.getTime(), conv.lastMessageAt.getTime());
+      const closedAtMs = (conv.closedAt ?? conv.lastMessageAt).getTime();
       const resMs = closedAtMs - conv.createdAt.getTime();
       if (Number.isFinite(resMs) && resMs >= 0) resolutionTimesMs.push(resMs);
     }
@@ -526,6 +533,7 @@ function aggregatePeriod(
     handedOff,
     inProgress,
     teamOnly,
+    noReply,
     total: totalConversations,
   };
 
@@ -622,6 +630,7 @@ function buildOutcomesSeries(
       escalated: number;
       open: number;
       teamOnly: number;
+      noReply: number;
       aiEligible: number;
     }
   >,
@@ -633,6 +642,7 @@ function buildOutcomesSeries(
       escalated: 0,
       open: 0,
       teamOnly: 0,
+      noReply: 0,
       aiEligible: 0,
     };
     return {
@@ -641,6 +651,7 @@ function buildOutcomesSeries(
       escalated: entry.escalated,
       open: entry.open,
       teamOnly: entry.teamOnly,
+      noReply: entry.noReply,
       resolutionRate:
         entry.aiEligible > 0 ? Math.round((entry.sparkResolved / entry.aiEligible) * 100) : null,
     };
@@ -911,6 +922,7 @@ async function fetchWidgetConversations(
       createdAt: true,
       updatedAt: true,
       lastMessageAt: true,
+      closedAt: true,
       contactId: true,
       visitorSessionId: true,
       messages: true,
@@ -935,6 +947,7 @@ async function fetchWidgetConversations(
     createdAt: new Date(row.createdAt),
     updatedAt: new Date(row.updatedAt),
     lastMessageAt: new Date(row.lastMessageAt),
+    closedAt: row.closedAt ? new Date(row.closedAt) : null,
     contactId: row.contactId,
     visitorSessionId: row.visitorSessionId,
     messages: row.messages,
@@ -967,6 +980,7 @@ export async function getDashboardAnalytics(
     qaEvalRows,
     currentLeadsRows,
     previousLeadsRows,
+    currentConvertedLeadsRows,
     approvalRows,
     actionRows,
     docStatusRows,
@@ -1039,19 +1053,23 @@ export async function getDashboardAnalytics(
     db
       .select({ count: sql<number>`count(distinct ${contact.id})` })
       .from(contact)
-      .innerJoin(
-        conversation,
-        and(eq(conversation.contactId, contact.id), eq(conversation.workspaceId, workspaceId)),
-      )
       .where(
         and(
           eq(contact.workspaceId, workspaceId),
           eq(contact.source, "WIDGET"),
           gte(contact.capturedAt, startIso),
           lt(contact.capturedAt, endBeforeIso),
-          getWidgetConversationCond(conversation, workspaceId),
-          gte(conversation.createdAt, startIso),
-          lt(conversation.createdAt, endBeforeIso),
+        ),
+      ),
+    db
+      .select({ count: sql<number>`count(distinct ${contact.id})` })
+      .from(contact)
+      .where(
+        and(
+          eq(contact.workspaceId, workspaceId),
+          eq(contact.source, "WIDGET"),
+          gte(contact.capturedAt, prevStartIso),
+          lt(contact.capturedAt, prevEndBeforeIso),
         ),
       ),
     db
@@ -1065,11 +1083,11 @@ export async function getDashboardAnalytics(
         and(
           eq(contact.workspaceId, workspaceId),
           eq(contact.source, "WIDGET"),
-          gte(contact.capturedAt, prevStartIso),
-          lt(contact.capturedAt, prevEndBeforeIso),
+          gte(contact.capturedAt, startIso),
+          lt(contact.capturedAt, endBeforeIso),
           getWidgetConversationCond(conversation, workspaceId),
-          gte(conversation.createdAt, prevStartIso),
-          lt(conversation.createdAt, prevEndBeforeIso),
+          gte(conversation.createdAt, startIso),
+          lt(conversation.createdAt, endBeforeIso),
         ),
       ),
     db
@@ -1165,8 +1183,11 @@ export async function getDashboardAnalytics(
 
   const currentLeads = Number(currentLeadsRows[0]?.count ?? 0);
   const previousLeads = Number(previousLeadsRows[0]?.count ?? 0);
+  const currentConvertedLeads = Number(currentConvertedLeadsRows[0]?.count ?? 0);
   const leadConversionRate =
-    current.totalConversations > 0 ? (currentLeads / current.totalConversations) * 100 : 0;
+    current.totalConversations > 0
+      ? Math.min(100, (currentConvertedLeads / current.totalConversations) * 100)
+      : 0;
 
   const csatSummary = buildCsatSummary(currentCsatRows);
   const currentCsatValid = currentCsatRows.filter(
