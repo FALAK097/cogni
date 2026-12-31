@@ -114,9 +114,13 @@ export function MergeLeadsDialog({
         </DialogHeader>
 
         <div className="space-y-3">
-          <div className="flex min-h-11 items-center gap-2 rounded-xl bg-muted px-3 transition-[box-shadow] duration-150 ease-out focus-within:ring-2 focus-within:ring-ring sm:min-h-10">
+          <label
+            htmlFor="merge-leads-search-input"
+            className="flex min-h-11 cursor-text items-center gap-2 rounded-xl bg-muted px-3 transition-[box-shadow] duration-150 ease-out focus-within:ring-2 focus-within:ring-ring sm:min-h-10"
+          >
             <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
             <Input
+              id="merge-leads-search-input"
               type="search"
               value={search}
               onChange={(event) => {
@@ -127,7 +131,7 @@ export function MergeLeadsDialog({
               aria-label="Search contacts to merge"
               className="h-auto min-h-11 min-w-0 flex-1 border-0 bg-transparent p-0 text-base shadow-none focus-visible:ring-0 sm:min-h-10 sm:text-sm"
             />
-          </div>
+          </label>
 
           <div className="max-h-56 space-y-1 overflow-y-auto">
             {isError && candidates.length === 0 ? (

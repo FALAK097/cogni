@@ -273,9 +273,13 @@ function ContactsPage() {
       </div>
 
       <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
-        <div className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-xl bg-muted px-3 transition-[box-shadow] duration-150 ease-out focus-within:ring-2 focus-within:ring-ring sm:min-h-10">
+        <label
+          htmlFor="contacts-search-input"
+          className="flex min-h-11 min-w-0 flex-1 cursor-text items-center gap-2 rounded-xl bg-muted px-3 transition-[box-shadow] duration-150 ease-out focus-within:ring-2 focus-within:ring-ring sm:min-h-10"
+        >
           <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           <Input
+            id="contacts-search-input"
             type="search"
             value={searchInput}
             onChange={(event) => setSearchInput(event.target.value)}
@@ -284,7 +288,7 @@ function ContactsPage() {
             enterKeyHint="search"
             className="h-auto min-h-11 min-w-0 flex-1 border-0 bg-transparent p-0 text-base shadow-none focus-visible:ring-0 sm:min-h-10 sm:text-sm"
           />
-        </div>
+        </label>
         <Select
           value={urgencyFilter}
           items={urgencyFilterOptions}

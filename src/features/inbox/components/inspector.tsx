@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { ClientAvatar } from "@/components/brand/client-avatar";
 import {
   ChevronDown,
+  Clock,
   ExternalLink,
   FileText,
   Loader2,
@@ -29,8 +30,10 @@ import { cn } from "@/lib/utils";
 import {
   formatEnumLabel,
   formatLocalTime,
+  formatSnoozeUntil,
   getUrgencyTone,
   humanizeFieldKey,
+  isFutureIso,
   safeHttpUrl,
   TRADE_LABELS,
 } from "../format";
@@ -331,6 +334,22 @@ function DetailsTab({ detail }: { detail: InboxConversationDetail }) {
       </Section>
 
       <Section title="Conversation">
+        {isFutureIso(detail.snoozedUntil) &&
+          (() => {
+            const snoozedUntilLabel = formatSnoozeUntil(
+              detail.snoozedUntil,
+              detail.workspace.timezone,
+            );
+            return (
+              <div className="flex items-center gap-2 rounded-xl bg-warning-muted px-3 py-2 text-xs font-medium text-warning-foreground">
+                <Clock className="size-4 shrink-0" aria-hidden="true" />
+                <span className="min-w-0 truncate">
+                  {snoozedUntilLabel ? `Snoozed until ${snoozedUntilLabel}` : "Snoozed"}
+                </span>
+              </div>
+            );
+          })()}
+
         <div className="space-y-2">
           <FieldLabel>Assigned agent</FieldLabel>
           <Select

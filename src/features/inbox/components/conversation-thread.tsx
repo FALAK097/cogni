@@ -161,6 +161,9 @@ export function ConversationThread({
 
   const isClosed = detail.status === "CLOSED";
   const isSnoozed = isFutureIso(detail.snoozedUntil);
+  const snoozeLabel = isSnoozed
+    ? formatSnoozeUntil(detail.snoozedUntil, detail.workspace.timezone)
+    : null;
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -176,7 +179,7 @@ export function ConversationThread({
 
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col">
-      <header className="shrink-0 bg-background px-3 py-2 md:px-6 md:py-3">
+      <header className="@container shrink-0 bg-background px-3 py-2 md:px-6 md:py-3">
         <div className="flex items-center gap-3">
           <InboxIconButton
             label="Back to inbox"
@@ -207,8 +210,8 @@ export function ConversationThread({
                 </Pill>
               )}
               {isSnoozed && (
-                <Pill tone="tag" className="hidden shrink-0 sm:inline-flex">
-                  Snoozed
+                <Pill tone="tag" className="hidden shrink-0 @md:inline-flex">
+                  {snoozeLabel ? `Snoozed until ${snoozeLabel}` : "Snoozed"}
                 </Pill>
               )}
               {!isClosed && detail.aiPaused && (
@@ -239,7 +242,7 @@ export function ConversationThread({
                         })
                       }
                       className={cn(
-                        "min-h-11 px-3 md:min-h-9",
+                        "size-11 px-0 md:size-9 @lg:w-auto @lg:px-3",
                         detail.aiPaused && "bg-active-subtle text-primary hover:bg-info-muted",
                       )}
                     >
@@ -248,13 +251,13 @@ export function ConversationThread({
                       ) : (
                         <UserCheck className="size-4" aria-hidden="true" />
                       )}
-                      <span className="hidden sm:inline">
+                      <span className="hidden @lg:inline">
                         {detail.aiPaused ? "Resume Spark" : "Take over"}
                       </span>
                     </Button>
                   }
                 />
-                <TooltipContent side="bottom" className="sm:hidden">
+                <TooltipContent side="bottom" className="@lg:hidden">
                   {detail.aiPaused ? "Resume Spark" : "Take over conversation"}
                 </TooltipContent>
               </Tooltip>
@@ -270,18 +273,18 @@ export function ConversationThread({
                     disabled={actionMutation.isPending}
                     aria-label={isClosed ? "Reopen conversation" : "Close conversation"}
                     onClick={() => actionMutation.mutate({ action: isClosed ? "reopen" : "close" })}
-                    className="min-h-11 px-3 md:min-h-9"
+                    className="size-11 px-0 md:size-9 @lg:w-auto @lg:px-3"
                   >
                     {isClosed ? (
                       <RotateCcw className="size-4" aria-hidden="true" />
                     ) : (
                       <CheckCircle className="size-4" aria-hidden="true" />
                     )}
-                    <span className="hidden sm:inline">{isClosed ? "Reopen" : "Close"}</span>
+                    <span className="hidden @lg:inline">{isClosed ? "Reopen" : "Close"}</span>
                   </Button>
                 }
               />
-              <TooltipContent side="bottom" className="sm:hidden">
+              <TooltipContent side="bottom" className="@lg:hidden">
                 {isClosed ? "Reopen conversation" : "Close conversation"}
               </TooltipContent>
             </Tooltip>

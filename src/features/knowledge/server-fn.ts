@@ -923,6 +923,99 @@ export const deleteQaPair = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+export const bulkSetQaPairsEnabled = createServerFn({ method: "POST" })
+  .validator(
+    z.object({
+      ids: z.array(sourceId).min(1).max(100),
+      enabled: z.boolean(),
+    }),
+  )
+  .handler(async ({ data }) => {
+    const ctx = await requireKnowledgeManager();
+    const { db, workspace } = ctx;
+    const ids = [...new Set(data.ids)];
+    const nowIso = new Date().toISOString();
+    let updated = 0;
+
+    for (const id of ids) {
+      const existing = await db.query.qaPair.findFirst({
+        where: (fields, { and: andOp, eq: eqOp }) =>
+          andOp(eqOp(fields.id, id), eqOp(fields.workspaceId, workspace.id)),
+      });
+      if (!existing) continue;
+
+      await db
+        .update(qaPairTable)
+        .set({ enabled: data.enabled, updatedAt: nowIso })
+        .where(and(eq(qaPairTable.id, existing.id), eq(qaPairTable.workspaceId, workspace.id)));
+
+      await upsertQaPairHybridIndex(db, {
+        workspaceId: workspace.id,
+        qaPairId: existing.id,
+        question: existing.question,
+        answer: existing.answer,
+        enabled: data.enabled,
+      });
+
+      updated += 1;
+    }
+
+    if (updated > 0) {
+      await emitDomainEvent({
+        db,
+        workspaceId: workspace.id,
+        type: "knowledge.qa_changed",
+        entityId: ids[0] ?? null,
+        payload: {},
+      });
+    }
+
+    return { updated, skipped: ids.length - updated };
+  });
+
+export const bulkDeleteQaPairs = createServerFn({ method: "POST" })
+  .validator(z.object({ ids: z.array(sourceId).min(1).max(100) }))
+  .handler(async ({ data }) => {
+    const ctx = await requireKnowledgeManager();
+    const { db, workspace } = ctx;
+    const ids = [...new Set(data.ids)];
+    let removed = 0;
+
+    for (const id of ids) {
+      const existing = await db.query.qaPair.findFirst({
+        where: (fields, { and: andOp, eq: eqOp }) =>
+          andOp(eqOp(fields.id, id), eqOp(fields.workspaceId, workspace.id)),
+      });
+      if (!existing) continue;
+
+      await upsertQaPairHybridIndex(db, {
+        workspaceId: workspace.id,
+        qaPairId: existing.id,
+        question: existing.question,
+        answer: existing.answer,
+        enabled: false,
+      });
+
+      await db
+        .delete(qaPairTable)
+        .where(and(eq(qaPairTable.id, existing.id), eq(qaPairTable.workspaceId, workspace.id)));
+
+      removed += 1;
+    }
+
+    if (removed > 0) {
+      await emitDomainEvent({
+        db,
+        workspaceId: workspace.id,
+        type: "knowledge.qa_changed",
+        entityId: ids[0] ?? null,
+        payload: {},
+      });
+    }
+
+    return { removed, skipped: ids.length - removed };
+  });
+
 export const testKnowledgeRetrieval = createServerFn({ method: "POST" })
   .validator(
     z.object({

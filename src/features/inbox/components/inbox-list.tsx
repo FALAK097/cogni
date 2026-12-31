@@ -266,27 +266,35 @@ export function InboxList({
         </div>
 
         <div className="mt-3 flex items-center gap-2">
-          <div className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-xl bg-background px-3 transition-[box-shadow] duration-150 ease-out focus-within:ring-2 focus-within:ring-ring md:min-h-10">
-            <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-            <Input
-              ref={searchInputRef}
-              type="text"
-              inputMode="search"
-              value={search}
-              onChange={(event) => onSearchChange(event.target.value)}
-              placeholder="Search conversations"
-              aria-label="Search conversations"
-              className="h-auto min-h-11 min-w-0 flex-1 border-0 bg-transparent p-0 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-0 md:min-h-10 md:text-sm"
-            />
+          <div className="flex min-h-11 min-w-0 flex-1 items-center rounded-xl bg-background transition-[box-shadow] duration-150 ease-out focus-within:ring-2 focus-within:ring-ring md:min-h-10">
+            <label
+              htmlFor="inbox-search-input"
+              className="flex min-h-11 min-w-0 flex-1 cursor-text items-center gap-2 pr-2 pl-3 md:min-h-10"
+            >
+              <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              <Input
+                id="inbox-search-input"
+                ref={searchInputRef}
+                type="text"
+                inputMode="search"
+                value={search}
+                onChange={(event) => onSearchChange(event.target.value)}
+                placeholder="Search conversations"
+                aria-label="Search conversations"
+                className="h-auto min-h-11 min-w-0 flex-1 border-0 bg-transparent p-0 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-0 md:min-h-10 md:text-sm"
+              />
+            </label>
             {search.length > 0 && (
-              <InboxIconButton
-                label="Clear search"
-                side="bottom"
-                onClick={() => onSearchChange("")}
-                className="-mr-2 size-9 md:size-8"
-              >
-                <X className="size-4" aria-hidden="true" />
-              </InboxIconButton>
+              <div className="pr-1">
+                <InboxIconButton
+                  label="Clear search"
+                  side="bottom"
+                  onClick={() => onSearchChange("")}
+                  className="size-9 md:size-8"
+                >
+                  <X className="size-4" aria-hidden="true" />
+                </InboxIconButton>
+              </div>
             )}
           </div>
           <Popover open={filtersOpen} onOpenChange={setFiltersOpen}>
