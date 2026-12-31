@@ -683,6 +683,29 @@ const FOOTER_COLUMNS = [
     ],
   },
   {
+    title: "Community",
+    links: [
+      {
+        label: "Feedback",
+        href: "https://cogni.userjot.com/feedback",
+        external: true,
+        rel: "noopener",
+      },
+      {
+        label: "Roadmap",
+        href: "https://cogni.userjot.com/roadmap",
+        external: true,
+        rel: "noopener",
+      },
+      {
+        label: "Changelog",
+        href: "https://cogni.userjot.com/updates",
+        external: true,
+        rel: "noopener",
+      },
+    ],
+  },
+  {
     title: "Compare",
     links: [
       { label: "Cogni vs Chatwoot", href: "/compare/chatwoot" },
@@ -719,7 +742,7 @@ export function LandingFooter() {
   return (
     <footer className="bg-background">
       <div className="container-page pt-12 pb-12 sm:pt-16">
-        <div className="grid gap-12 pb-12 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.65fr)_minmax(0,0.65fr)_minmax(0,0.65fr)_minmax(0,1.05fr)] lg:gap-8">
+        <div className="grid gap-12 pb-12 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.65fr)_minmax(0,0.65fr)_minmax(0,0.65fr)_minmax(0,0.65fr)_minmax(0,1.05fr)] lg:gap-8">
           <div className="max-w-sm">
             <MarketingLogo />
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
@@ -761,9 +784,11 @@ export function LandingFooter() {
                         target={"external" in link && link.external ? "_blank" : undefined}
                         rel={
                           "external" in link && link.external
-                            ? isCompany
-                              ? "noopener"
-                              : "noreferrer"
+                            ? "rel" in link && link.rel
+                              ? link.rel
+                              : isCompany
+                                ? "noopener"
+                                : "noreferrer"
                             : undefined
                         }
                         className={cn(

@@ -70,6 +70,12 @@ Prompt templates: `triage_inbox`, `draft_grounded_reply`, `close_knowledge_gaps`
 
 Agents should orient with `workspace_overview`, inspect relevant data with read tools, confirm customer-facing or destructive changes with the user, then call write tools. `publish_agent` can fail if saved agent tests require a passing run first.
 
+## Community
+
+- [Feedback board](https://cogni.userjot.com/feedback)
+- [Roadmap](https://cogni.userjot.com/roadmap)
+- [Changelog](https://cogni.userjot.com/updates)
+
 ## Contact
 
 Email: hello@morrowoodstudio.dev

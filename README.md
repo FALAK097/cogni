@@ -20,6 +20,12 @@ Cogni compiles into a single native **Cloudflare Worker** built with **TanStack 
 - `/inbox`, `/contacts`, `/agent`, `/knowledge`, `/integrations`, `/insights`, `/settings` (including **Billing** tab with Dodo Payments checkout & Customer Portal)
 - `/embed/$publicKey` — Isolated widget chat frame loaded by `public/loader.js`
 
+## Community & Feedback
+
+- Feedback board: https://cogni.userjot.com/feedback
+- Roadmap: https://cogni.userjot.com/roadmap
+- Changelog: https://cogni.userjot.com/updates
+
 ## Platform Emails (Cloudflare Email Sending)
 
 All transactional and lifecycle emails send through the `EMAIL` binding (`AUTH_EMAIL_FROM`, default `Cogni <no-reply@cogni.morrowoodstudio.dev>`):

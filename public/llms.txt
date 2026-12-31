@@ -73,6 +73,12 @@ Local service businesses such as plumbing, HVAC, roofing and electrical companie
 - [Refund Policy](https://cogni.morrowoodstudio.dev/refund-policy): 7-day money-back guarantee on all paid cloud charges.
 - Open source under the MIT License — self-host for free on Cloudflare Workers with one command (`curl -fsSL https://cogni.morrowoodstudio.dev/install.sh | bash`) and `SELF_HOSTED=true`.
 
+## Community
+
+- [Feedback board](https://cogni.userjot.com/feedback)
+- [Roadmap](https://cogni.userjot.com/roadmap)
+- [Changelog](https://cogni.userjot.com/updates)
+
 ## Company and contact
 
 - Email: hello@morrowoodstudio.dev

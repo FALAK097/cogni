@@ -83,6 +83,9 @@ Typical agent workflow: call `workspace_overview`, inspect relevant records with
 - Pricing markdown: https://cogni.morrowoodstudio.dev/pricing.md
 - llms.txt: https://cogni.morrowoodstudio.dev/llms.txt
 - llms-full.txt: https://cogni.morrowoodstudio.dev/llms-full.txt
+- Feedback board: https://cogni.userjot.com/feedback
+- Roadmap: https://cogni.userjot.com/roadmap
+- Changelog: https://cogni.userjot.com/updates
 - Comparisons: https://cogni.morrowoodstudio.dev/compare
 - Use cases: https://cogni.morrowoodstudio.dev/use-cases
 - Guides: https://cogni.morrowoodstudio.dev/guides
