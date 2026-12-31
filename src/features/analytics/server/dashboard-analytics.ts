@@ -63,7 +63,6 @@ type ConversationRow = {
   aiPaused: boolean;
   assignedMemberId: string | null;
   createdAt: Date;
-  updatedAt: Date;
   lastMessageAt: Date;
   closedAt: Date | null;
   contactId: string;
@@ -378,9 +377,7 @@ function aggregatePeriod(
     if (conv.visitorSessionId) uniqueUsers.add(conv.visitorSessionId);
     if (isClosed) {
       closedConversations++;
-      const closedAtMs = conv.closedAt
-        ? conv.closedAt.getTime()
-        : Math.max(conv.updatedAt.getTime(), conv.lastMessageAt.getTime());
+      const closedAtMs = (conv.closedAt ?? conv.lastMessageAt).getTime();
       const resMs = closedAtMs - conv.createdAt.getTime();
       if (Number.isFinite(resMs) && resMs >= 0) resolutionTimesMs.push(resMs);
     }
@@ -922,7 +919,6 @@ async function fetchWidgetConversations(
       aiPaused: true,
       assignedMemberId: true,
       createdAt: true,
-      updatedAt: true,
       lastMessageAt: true,
       closedAt: true,
       contactId: true,
@@ -947,7 +943,6 @@ async function fetchWidgetConversations(
     aiPaused: row.aiPaused,
     assignedMemberId: row.assignedMemberId,
     createdAt: new Date(row.createdAt),
-    updatedAt: new Date(row.updatedAt),
     lastMessageAt: new Date(row.lastMessageAt),
     closedAt: row.closedAt ? new Date(row.closedAt) : null,
     contactId: row.contactId,
