@@ -19,7 +19,7 @@ export const USE_CASE_PAGES: UseCasePageData[] = [
     slug: "plumbing",
     name: "Plumbing companies",
     category: "Plumbing",
-    metaTitle: "AI Customer Support for Plumbers — Cogni",
+    metaTitle: "AI Customer Support for Plumbers - Cogni",
     metaDescription:
       "Cogni helps plumbing companies answer service area, hours and emergency questions with a website-trained AI assistant, capture leads and hand off to the team.",
     eyebrow: "AI customer support for plumbers",
@@ -39,7 +39,7 @@ export const USE_CASE_PAGES: UseCasePageData[] = [
     highlights: [
       {
         title: "Answer service-area questions instantly",
-        body: "Spark uses your service-area pages and saved Q&A to tell visitors whether you cover their city or ZIP code — without making them call first.",
+        body: "Spark uses your service-area pages and saved Q&A to tell visitors whether you cover their city or ZIP code - without making them call first.",
       },
       {
         title: "Capture urgent job details",
@@ -86,7 +86,7 @@ export const USE_CASE_PAGES: UseCasePageData[] = [
     slug: "hvac",
     name: "HVAC companies",
     category: "HVAC",
-    metaTitle: "AI Customer Support for HVAC Companies — Cogni",
+    metaTitle: "AI Customer Support for HVAC Companies - Cogni",
     metaDescription:
       "Turn your HVAC website into an AI assistant that answers heating, cooling, maintenance and service-area questions, captures leads and hands urgent calls to your team.",
     eyebrow: "AI customer support for HVAC companies",
@@ -96,7 +96,7 @@ export const USE_CASE_PAGES: UseCasePageData[] = [
     directAnswer:
       "Cogni helps HVAC companies answer common heating and cooling questions on their website, capture service requests and maintenance-plan leads, and escalate no-heat or no-cool emergencies to a shared inbox.",
     customerQuestions: [
-      "My AC is not cooling — can someone come out today?",
+      "My AC is not cooling - can someone come out today?",
       "Do you offer furnace tune-ups or maintenance plans?",
       "What size system do I need for my home?",
       "Do you offer financing or rebates?",
@@ -153,7 +153,7 @@ export const USE_CASE_PAGES: UseCasePageData[] = [
     slug: "roofing",
     name: "Roofing companies",
     category: "Roofing",
-    metaTitle: "AI Customer Support for Roofing Companies — Cogni",
+    metaTitle: "AI Customer Support for Roofing Companies - Cogni",
     metaDescription:
       "Give roofing companies a website AI assistant for storm damage, inspection and estimate questions. Spark answers from your content, captures leads and hands off to your team.",
     eyebrow: "AI customer support for roofers",
@@ -220,7 +220,7 @@ export const USE_CASE_PAGES: UseCasePageData[] = [
     slug: "electrical",
     name: "Electrical contractors",
     category: "Electrical",
-    metaTitle: "AI Customer Support for Electrical Contractors — Cogni",
+    metaTitle: "AI Customer Support for Electrical Contractors - Cogni",
     metaDescription:
       "Cogni helps electrical contractors answer panel, EV charger, outage and estimate questions on their website, capture leads and route urgent electrical issues to the team.",
     eyebrow: "AI customer support for electricians",

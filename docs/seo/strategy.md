@@ -6,10 +6,10 @@ Updated: December 29, 2026
 
 Research on local-business AI support queries shows that ranking and AI-cited pages usually do one of four jobs:
 
-1. **Buyer's guides and comparisons** — pages such as "best AI chatbots for small business websites", "Tidio alternatives", "Chatwoot alternatives", "Intercom alternatives" and trade-specific chatbot comparisons.
-2. **Alternative / versus pages** — high-intent queries where buyers already know a platform name and are comparing fit, setup, AI behavior, handoff and pricing model.
-3. **Specific job-to-be-done feature pages** — website chat widget, AI customer support, shared inbox with AI, knowledge base, analytics and integrations.
-4. **Trade or use-case pages** — plumbing, HVAC, roofing and electrical businesses searching for AI answering/chat tools that understand service-area, emergency and booking questions.
+1. **Buyer's guides and comparisons** - pages such as "best AI chatbots for small business websites", "Tidio alternatives", "Chatwoot alternatives", "Intercom alternatives" and trade-specific chatbot comparisons.
+2. **Alternative / versus pages** - high-intent queries where buyers already know a platform name and are comparing fit, setup, AI behavior, handoff and pricing model.
+3. **Specific job-to-be-done feature pages** - website chat widget, AI customer support, shared inbox with AI, knowledge base, analytics and integrations.
+4. **Trade or use-case pages** - plumbing, HVAC, roofing and electrical businesses searching for AI answering/chat tools that understand service-area, emergency and booking questions.
 
 Competitor pages that rank well share extractable structure: direct answers near the top, comparison tables, clear headings matching query language, FAQs, updated dates and internal links to related alternatives and features.
 

@@ -191,7 +191,7 @@ function Hero() {
 
   return (
     <section className="relative isolate overflow-hidden bg-background">
-      <div className="pointer-events-none absolute inset-0 z-0 opacity-60">
+      <div className="pointer-events-none absolute inset-0 z-0 hidden opacity-60 lg:block">
         <SignalDither className="absolute inset-0 size-full" />
       </div>
 

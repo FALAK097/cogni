@@ -1,4 +1,4 @@
-# Cogni SEO audit — before and after
+# Cogni SEO audit - before and after
 
 Audit date: December 29, 2026
 Site: https://cogni.morrowoodstudio.dev

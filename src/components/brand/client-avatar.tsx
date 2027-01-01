@@ -4,7 +4,7 @@ import { ProfilesAvatar } from "@winkfold/avatars/profiles";
 
 import { cn } from "@/lib/utils";
 
-// Cobalt, apricot, lavender, ink, teal — taken from the Winkfold avatar family.
+// Cobalt, apricot, lavender, ink, teal - taken from the Winkfold avatar family.
 const COGNI_AVATAR_COLORS = [
   "#2F4BFF",
   "#FF8A4C",

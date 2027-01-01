@@ -206,11 +206,11 @@ export function MergeLeadsDialog({
           <div className="rounded-lg bg-muted px-3 py-3 text-xs">
             <div className="flex justify-between gap-3">
               <span className="text-muted-foreground">Source</span>
-              <span className="truncate font-medium text-foreground">{source?.name ?? "—"}</span>
+              <span className="truncate font-medium text-foreground">{source?.name ?? "-"}</span>
             </div>
             <div className="mt-1 flex justify-between gap-3">
               <span className="text-muted-foreground">Target</span>
-              <span className="truncate font-medium text-foreground">{target?.name ?? "—"}</span>
+              <span className="truncate font-medium text-foreground">{target?.name ?? "-"}</span>
             </div>
           </div>
 

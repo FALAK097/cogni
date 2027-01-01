@@ -163,7 +163,7 @@ function ContactsPage() {
           header: "Phone",
           cell: ({ row }) => (
             <span className="text-xs whitespace-nowrap text-muted-foreground tabular-nums">
-              {row.original.phone || "—"}
+              {row.original.phone || "-"}
             </span>
           ),
         }),
@@ -172,7 +172,7 @@ function ContactsPage() {
           cell: ({ row }) => (
             <div className="flex min-w-0 items-center gap-2">
               <span className="min-w-0 truncate text-foreground">
-                {row.original.serviceType || "—"}
+                {row.original.serviceType || "-"}
               </span>
               <LeadUrgencyPill urgency={row.original.urgency} className="shrink-0" />
             </div>

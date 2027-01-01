@@ -21,13 +21,13 @@ export const FEATURE_PAGES: FeaturePageData[] = [
     slug: "ai-customer-support",
     name: "AI Customer Support",
     category: "AI support assistant",
-    metaTitle: "AI Customer Support for Local Businesses — Cogni",
+    metaTitle: "AI Customer Support for Local Businesses - Cogni",
     metaDescription:
       "Cogni gives local businesses AI customer support that answers from their own website, cites sources, captures leads, books jobs and hands off to a team inbox.",
     eyebrow: "AI customer support",
     title: "AI customer support for local businesses",
     description:
-      "Cogni turns your website into Spark, a trained AI support assistant that answers common customer questions using your own services, hours and policies — then hands the conversation to your team when a person should step in.",
+      "Cogni turns your website into Spark, a trained AI support assistant that answers common customer questions using your own services, hours and policies - then hands the conversation to your team when a person should step in.",
     directAnswer:
       "Cogni is an AI customer support desk built for local businesses. Spark answers visitor questions from your website, documents and saved Q&A, captures lead details, offers booking prompts and escalates to your shared inbox when needed.",
     highlights: [
@@ -59,7 +59,7 @@ export const FEATURE_PAGES: FeaturePageData[] = [
       },
       {
         title: "Improve from real questions",
-        body: "Unanswered questions surface as knowledge gaps. Fix the source once and the next reply is better — no prompt engineering required.",
+        body: "Unanswered questions surface as knowledge gaps. Fix the source once and the next reply is better - no prompt engineering required.",
       },
     ],
     useCaseSlugs: ["plumbing", "hvac", "roofing", "electrical"],
@@ -87,7 +87,7 @@ export const FEATURE_PAGES: FeaturePageData[] = [
     slug: "ai-chat-widget",
     name: "AI Chat Widget",
     category: "Website chat widget",
-    metaTitle: "AI Chat Widget for Local Business Websites — Cogni",
+    metaTitle: "AI Chat Widget for Local Business Websites - Cogni",
     metaDescription:
       "Add an AI chat widget to your local business website. Cogni's Spark answers from your own content, captures leads, offers booking prompts and matches your brand.",
     eyebrow: "AI chat widget",
@@ -103,7 +103,7 @@ export const FEATURE_PAGES: FeaturePageData[] = [
       },
       {
         title: "Answers before you reply",
-        body: "Spark handles common service, hours, area and pricing questions instantly using your published knowledge — without scripting chat flows.",
+        body: "Spark handles common service, hours, area and pricing questions instantly using your published knowledge - without scripting chat flows.",
       },
       {
         title: "One script tag",
@@ -153,7 +153,7 @@ export const FEATURE_PAGES: FeaturePageData[] = [
     slug: "shared-inbox",
     name: "Shared Inbox",
     category: "AI + human support inbox",
-    metaTitle: "Shared Inbox with AI and Human Handoff — Cogni",
+    metaTitle: "Shared Inbox with AI and Human Handoff - Cogni",
     metaDescription:
       "Cogni combines Spark's AI answers and a calm shared inbox for local teams. Pause AI, take over, assign, snooze, label and automate with macros in one thread.",
     eyebrow: "Shared inbox",
@@ -219,7 +219,7 @@ export const FEATURE_PAGES: FeaturePageData[] = [
     slug: "knowledge-base",
     name: "AI Knowledge Base",
     category: "Knowledge management",
-    metaTitle: "AI Knowledge Base for Customer Support — Cogni",
+    metaTitle: "AI Knowledge Base for Customer Support - Cogni",
     metaDescription:
       "Build a website-trained AI knowledge base with Cogni. Crawl pages, upload documents, save exact Q&A pairs, cite sources and turn unanswered questions into fixes.",
     eyebrow: "Knowledge base",
@@ -285,7 +285,7 @@ export const FEATURE_PAGES: FeaturePageData[] = [
     slug: "analytics",
     name: "Support Analytics",
     category: "Support analytics and CSAT",
-    metaTitle: "AI Support Analytics & Customer Feedback — Cogni",
+    metaTitle: "AI Support Analytics & Customer Feedback - Cogni",
     metaDescription:
       "See Spark resolution rate, response time, conversation volume, CSAT feedback, unanswered questions and source trends in Cogni's support analytics dashboard.",
     eyebrow: "Analytics",
@@ -351,13 +351,13 @@ export const FEATURE_PAGES: FeaturePageData[] = [
     slug: "integrations",
     name: "Integrations",
     category: "Composio integrations and webhooks",
-    metaTitle: "AI Support Integrations: Slack, HubSpot & More — Cogni",
+    metaTitle: "AI Support Integrations: Slack, HubSpot & More - Cogni",
     metaDescription:
       "Connect Cogni to Gmail, Google Calendar, Slack, HubSpot, Discord, WhatsApp, Notion and more. Control which actions Spark can run automatically or with approval.",
     eyebrow: "Integrations",
     title: "Integrations that connect Spark to your workflow",
     description:
-      "Turn on Composio integrations, connect accounts and control which actions Spark can run automatically or with approval — so customer conversations stay connected to the tools your team already uses.",
+      "Turn on Composio integrations, connect accounts and control which actions Spark can run automatically or with approval - so customer conversations stay connected to the tools your team already uses.",
     directAnswer:
       "Cogni connects to apps like Gmail, Google Calendar, Slack, HubSpot, Discord, WhatsApp, Notion, Airtable and Google Sheets through Composio, with tool policies, approval requests and webhooks.",
     highlights: [
@@ -417,13 +417,13 @@ export const FEATURE_PAGES: FeaturePageData[] = [
     slug: "mcp",
     name: "MCP & Agent Access",
     category: "Remote MCP server",
-    metaTitle: "Remote MCP Server for AI Agents — Cogni",
+    metaTitle: "Remote MCP Server for AI Agents - Cogni",
     metaDescription:
       "Connect Claude, Cursor, Codex or any MCP client to Cogni. Manage conversations, leads, knowledge, insights and Spark with scoped read or read & write tokens.",
     eyebrow: "MCP and agents",
     title: "Your support desk, available to every AI agent",
     description:
-      "Cogni ships a remote Model Context Protocol server for every workspace. Give the AI tools your team already uses scoped access to conversations, leads, knowledge, insights and Spark settings — without leaving the chat.",
+      "Cogni ships a remote Model Context Protocol server for every workspace. Give the AI tools your team already uses scoped access to conversations, leads, knowledge, insights and Spark settings - without leaving the chat.",
     directAnswer:
       "Cogni includes a remote MCP server at /api/mcp. Create a read-only or read-and-write token in Settings → MCP, connect any MCP client, and use workspace-scoped tools to inspect and update conversations, leads, knowledge, insights and agent settings.",
     highlights: [

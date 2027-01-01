@@ -1,4 +1,4 @@
-# Cogni — full context for AI assistants and search engines
+# Cogni - full context for AI assistants and search engines
 
 Cogni is an open-source (MIT) AI support desk for local businesses. It turns a public website into Spark, a website-trained AI support assistant, and combines that assistant with a shared inbox, knowledge base, website chat widget, lead capture, booking prompts, support analytics and integrations.
 
@@ -8,7 +8,7 @@ Cogni is an open-source (MIT) AI support desk for local businesses. It turns a p
 - Category: AI customer support / AI support desk / website chat widget for local businesses
 - Primary users: local service businesses such as plumbing, HVAC, roofing and electrical companies
 - Core AI assistant name: Spark
-- Hosting & access: Managed Cloud billed via Dodo Payments (Starter, Growth, Enterprise — no free hosted tier, 7-day refund policy) OR free self-hosting under the MIT License (`SELF_HOSTED=true`)
+- Hosting & access: Managed Cloud billed via Dodo Payments (Starter, Growth, Enterprise - no free hosted tier, 7-day refund policy) OR free self-hosting under the MIT License (`SELF_HOSTED=true`)
 - Built by: Morrowood Studio (https://morrowoodstudio.dev/)
 - Source code: https://github.com/FALAK097/cogni
 - License: MIT, Copyright 2026 Cogni / Morrowood Studio
@@ -20,10 +20,10 @@ Cogni is an open-source (MIT) AI support desk for local businesses. It turns a p
 
 ## Pricing
 
-- **Starter**: $29/mo monthly or $24/mo billed yearly ($288/year, save 17%) — 1 workspace, 1,000 conversations/mo, 3 team members, 50 knowledge sources.
-- **Growth**: $79/mo monthly or $65/mo billed yearly ($780/year, save 18%) — 5 workspaces, 5,000 conversations/mo, unlimited team members, unlimited knowledge sources, branding removal, MCP access.
-- **Enterprise**: Custom pricing — contact hello@morrowoodstudio.dev.
-- **Self-Hosted (MIT)**: $0 license fee — deploy to your own Cloudflare account with one command: `curl -fsSL https://cogni.morrowoodstudio.dev/install.sh | bash`. Guide: https://cogni.morrowoodstudio.dev/guides/self-hosting-cogni.
+- **Starter**: $29/mo monthly or $24/mo billed yearly ($288/year, save 17%) - 1 workspace, 1,000 conversations/mo, 3 team members, 50 knowledge sources.
+- **Growth**: $79/mo monthly or $65/mo billed yearly ($780/year, save 18%) - 5 workspaces, 5,000 conversations/mo, unlimited team members, unlimited knowledge sources, branding removal, MCP access.
+- **Enterprise**: Custom pricing - contact hello@morrowoodstudio.dev.
+- **Self-Hosted (MIT)**: $0 license fee - deploy to your own Cloudflare account with one command: `curl -fsSL https://cogni.morrowoodstudio.dev/install.sh | bash`. Guide: https://cogni.morrowoodstudio.dev/guides/self-hosting-cogni.
 - **Managed MCP access**: included on Growth and Enterprise managed plans and in self-hosted deployments. See https://cogni.morrowoodstudio.dev/mcp.
 - **Refund Policy**: 7-day money-back guarantee from any payment date via Dodo Payments (https://cogni.morrowoodstudio.dev/refund-policy).
 

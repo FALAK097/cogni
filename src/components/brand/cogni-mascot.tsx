@@ -12,7 +12,7 @@ const PORCELAIN = "#FFFFFF";
 const MAX_PUPIL_OFFSET = 2.2;
 
 /**
- * Spark — the Cogni mark. Tracks the cursor with the pupils, keeps a calm blink
+ * Spark - the Cogni mark. Tracks the cursor with the pupils, keeps a calm blink
  * and never animates when reduced motion is requested.
  */
 export function CogniMascot({

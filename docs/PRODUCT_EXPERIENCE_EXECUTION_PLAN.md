@@ -52,7 +52,7 @@ autonomous action or inbound support channel.
 
 ## Delivery phases
 
-### Phase 0 — accepted baseline and demo workspace
+### Phase 0 - accepted baseline and demo workspace
 
 Create one deterministic local demo workspace with realistic knowledge, saved tests, agent
 configuration, a published version, conversations, handoff states, and Insights activity. Use the
@@ -71,7 +71,7 @@ Deliverables:
 Exit gate: a teammate completes the source-to-human journey without interpreting infrastructure
 errors, and every public screenshot can be reproduced from the demo workspace.
 
-### Phase 1 — public product proof
+### Phase 1 - public product proof
 
 Adapt Waitlyze's strongest public-site patterns without copying its brand or waitlist-specific
 content.
@@ -89,7 +89,7 @@ Deliverables:
 Exit gate: every claim maps to current code and accepted behavior; desktop and narrow mobile have
 no overflow, unreadable product screenshots, hidden primary actions, or excessive title wrapping.
 
-### Phase 2 — activation and shared product shell
+### Phase 2 - activation and shared product shell
 
 Deliverables:
 
@@ -103,7 +103,7 @@ Deliverables:
 Exit gate: a new workspace always has an obvious next action, and Agent and Insights cannot
 disagree about readiness.
 
-### Phase 3 — Agent workspace refinement
+### Phase 3 - Agent workspace refinement
 
 Keep Build, Test, and Deploy while splitting their implementation into bounded modules.
 
@@ -114,7 +114,7 @@ Keep Build, Test, and Deploy while splitting their implementation into bounded m
 Exit gate: draft, saved, tested, published, installed, stale, and failed states are distinct; mobile
 retains every critical action; component boundaries support focused review and responsive changes.
 
-### Phase 4 — knowledge ingestion and retrieval quality
+### Phase 4 - knowledge ingestion and retrieval quality
 
 Target pipeline:
 
@@ -145,7 +145,7 @@ Exit gate: source freshness and failures are observable, citations resolve to th
 revision, irrelevant questions produce no evidence, and measured retrieval quality improves on the
 accepted dataset without weakening workspace isolation.
 
-### Phase 5 — Composio catalog and safe actions
+### Phase 5 - Composio catalog and safe actions
 
 Expose Composio's broad toolkit catalog while retaining Cogni's typed, allowlisted execution
 boundary.
@@ -166,7 +166,7 @@ Deliverables:
 Exit gate: Cogni may advertise the size of the available Composio catalog while accurately showing
 which toolkits are merely connectable versus safe for agent actions or ready for inbound support.
 
-### Phase 6 — Inbox and Insights daily workflow
+### Phase 6 - Inbox and Insights daily workflow
 
 Deliverables:
 
@@ -180,7 +180,7 @@ Deliverables:
 Exit gate: a small team can handle a full support day without spreadsheet workarounds and trace a
 weak answer through an accepted improvement without leaving the core workflow.
 
-### Phase 7 — release and customer acceptance
+### Phase 7 - release and customer acceptance
 
 For every user-visible slice, record:
 

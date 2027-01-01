@@ -119,7 +119,7 @@ Acceptance: one customer cannot access another customer's private context, stale
 
 ## How to carry the product forward
 
-### Stage A — make the existing promise work
+### Stage A - make the existing promise work
 
 Complete the roadmap's foundation and core-loop release gates. Record current evidence for source ingestion, successful grounded answers, no-answer handling, installed widget, handoff under active generation, teammate reply, feedback and workspace isolation.
 
@@ -127,7 +127,7 @@ Prepare a compact, realistic example workspace with known content and expected o
 
 Exit gate: a new team can complete the support loop, recover a failure and understand ownership without a developer explaining each screen. Provider availability and production acceptance are explicit requirements, not assumed from local checks.
 
-### Stage B — validate everyday value with a small cohort
+### Stage B - validate everyday value with a small cohort
 
 Recruit a small initial cohort, for example three to five SaaS design partners with usable documentation and recurring support questions. This is a proposed discovery plan, not an existing customer count. Select a similar problem profile so feedback is comparable.
 
@@ -135,13 +135,13 @@ Observe onboarding and a real support day. Ask where the AI helps, when humans i
 
 Exit gate: multiple teams repeatedly use the workflow, can identify a concrete benefit and expose a manageable list of recurring blockers. Revise the audience hypothesis if demand is primarily for another workflow.
 
-### Stage C — close the reviewed improvement loop
+### Stage C - close the reviewed improvement loop
 
 Prioritize conversation-to-test, source health and the small improvement queue. Link operational evidence to Agent work without adding a new application destination. Add change-impact review once source revisions and evaluation context can be recorded reliably.
 
 Exit gate: a teammate can turn a weak answer into a reviewed change, prove the fix on relevant cases and release it with traceability. Demonstrate whether repeat failures actually decrease; do not infer that from edits alone.
 
-### Stage D — expand where customers encounter friction
+### Stage D - expand where customers encounter friction
 
 Use observed demand to choose the first additional channel and support operation. The existing roadmap suggests email first; validate that with the cohort. Add routing, business hours and SLAs when teams need them. Expand actions individually with confirmed provider results and clear approvals.
 

@@ -43,7 +43,7 @@ export function seoHead({
       { property: "og:image:height", content: "630" },
       {
         property: "og:image:alt",
-        content: `${SITE_NAME} — AI support for local businesses`,
+        content: `${SITE_NAME} - AI support for local businesses`,
       },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: title },
@@ -51,7 +51,7 @@ export function seoHead({
       { name: "twitter:image", content: image },
       {
         name: "twitter:image:alt",
-        content: `${SITE_NAME} — AI support for local businesses`,
+        content: `${SITE_NAME} - AI support for local businesses`,
       },
     ],
     links: [{ rel: "canonical", href: url }],

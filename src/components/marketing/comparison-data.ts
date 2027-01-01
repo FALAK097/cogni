@@ -47,7 +47,7 @@ export const COMPARISON_COMPETITORS: ComparisonCompetitor[] = [
     slug: "chatwoot",
     name: "Chatwoot",
     category: "Open-source customer engagement platform",
-    metaTitle: "Chatwoot Alternative for Local Businesses — Cogni",
+    metaTitle: "Chatwoot Alternative for Local Businesses - Cogni",
     metaDescription:
       "Looking for a Chatwoot alternative? Compare Cogni's website-trained AI support desk, shared inbox and knowledge base for local businesses.",
     eyebrow: "Cogni vs Chatwoot",
@@ -135,7 +135,7 @@ export const COMPARISON_COMPETITORS: ComparisonCompetitor[] = [
       {
         question: "Can Cogni replace Chatwoot?",
         answer:
-          "For many local businesses, yes — Cogni covers the website assistant, shared inbox, knowledge base and handoff flow, and it is also MIT open source and self-hostable. If you need deep omnichannel routing across social channels, Chatwoot may fit better.",
+          "For many local businesses, yes - Cogni covers the website assistant, shared inbox, knowledge base and handoff flow, and it is also MIT open source and self-hostable. If you need deep omnichannel routing across social channels, Chatwoot may fit better.",
       },
       {
         question: "Does Cogni include a human handoff?",
@@ -153,7 +153,7 @@ export const COMPARISON_COMPETITORS: ComparisonCompetitor[] = [
     slug: "intercom",
     name: "Intercom",
     category: "AI-first customer service platform",
-    metaTitle: "Intercom Alternative for Local Businesses — Cogni",
+    metaTitle: "Intercom Alternative for Local Businesses - Cogni",
     metaDescription:
       "Looking for an Intercom alternative? Compare Cogni's website-trained AI support desk, shared inbox and knowledge base for local businesses.",
     eyebrow: "Cogni vs Intercom",
@@ -256,13 +256,13 @@ export const COMPARISON_COMPETITORS: ComparisonCompetitor[] = [
     slug: "zendesk",
     name: "Zendesk",
     category: "Enterprise customer service suite",
-    metaTitle: "Zendesk Alternative for Local Businesses — Cogni",
+    metaTitle: "Zendesk Alternative for Local Businesses - Cogni",
     metaDescription:
       "Looking for a Zendesk alternative? Compare Cogni's website-trained AI support desk, shared inbox and knowledge base for local businesses.",
     eyebrow: "Cogni vs Zendesk",
     title: "Cogni vs Zendesk for local businesses",
     description:
-      "Zendesk is an enterprise-grade customer service suite for large support organizations. Cogni is a focused AI support desk for local businesses — Spark answers from your website content and hands conversations to your team in one shared inbox.",
+      "Zendesk is an enterprise-grade customer service suite for large support organizations. Cogni is a focused AI support desk for local businesses - Spark answers from your website content and hands conversations to your team in one shared inbox.",
     summary:
       "Choose Cogni when a local team needs a website-trained AI assistant and a calm shared inbox without enterprise administration. Choose Zendesk when you need advanced ticketing, SLAs and a large support operation.",
     rows: [
@@ -358,13 +358,13 @@ export const COMPARISON_COMPETITORS: ComparisonCompetitor[] = [
     slug: "tidio",
     name: "Tidio",
     category: "SMB live chat and AI support",
-    metaTitle: "Tidio Alternative for Local Businesses — Cogni",
+    metaTitle: "Tidio Alternative for Local Businesses - Cogni",
     metaDescription:
       "Looking for a Tidio alternative? Compare Cogni's website-trained AI support desk, shared inbox and knowledge base for local businesses.",
     eyebrow: "Cogni vs Tidio",
     title: "Cogni vs Tidio for local businesses",
     description:
-      "Tidio combines live chat, helpdesk and AI support tools for small and mid-sized businesses. Cogni is a focused AI support desk that turns your website into Spark, a shared inbox and a knowledge base — built around answering questions and booking jobs for local businesses.",
+      "Tidio combines live chat, helpdesk and AI support tools for small and mid-sized businesses. Cogni is a focused AI support desk that turns your website into Spark, a shared inbox and a knowledge base - built around answering questions and booking jobs for local businesses.",
     summary:
       "Choose Cogni when you want a website-trained AI assistant, lead capture and a shared inbox built for local service work. Choose Tidio when you mainly need live chat with an AI add-on for a small shop.",
     rows: [
@@ -459,7 +459,7 @@ export const COMPARISON_COMPETITORS: ComparisonCompetitor[] = [
     slug: "freshdesk",
     name: "Freshdesk",
     category: "Cloud helpdesk and ticketing",
-    metaTitle: "Freshdesk Alternative for Local Businesses — Cogni",
+    metaTitle: "Freshdesk Alternative for Local Businesses - Cogni",
     metaDescription:
       "Looking for a Freshdesk alternative? Compare Cogni's website-trained AI support desk, shared inbox and knowledge base for local businesses.",
     eyebrow: "Cogni vs Freshdesk",
@@ -559,7 +559,7 @@ export const COMPARISON_COMPETITORS: ComparisonCompetitor[] = [
     slug: "crisp",
     name: "Crisp",
     category: "All-in-one customer messaging platform",
-    metaTitle: "Crisp Alternative for Local Businesses — Cogni",
+    metaTitle: "Crisp Alternative for Local Businesses - Cogni",
     metaDescription:
       "Looking for a Crisp alternative? Compare Cogni's website-trained AI support desk, shared inbox and knowledge base for local businesses.",
     eyebrow: "Cogni vs Crisp",
@@ -642,7 +642,7 @@ export const COMPARISON_COMPETITORS: ComparisonCompetitor[] = [
       {
         question: "Is Cogni just live chat?",
         answer:
-          "No. Cogni includes the website widget, Spark's grounded AI answers, a shared inbox, knowledge management, lead capture and analytics — all built around a trained assistant.",
+          "No. Cogni includes the website widget, Spark's grounded AI answers, a shared inbox, knowledge management, lead capture and analytics - all built around a trained assistant.",
       },
       {
         question: "How is Spark different from a chat bot?",
@@ -660,7 +660,7 @@ export const COMPARISON_COMPETITORS: ComparisonCompetitor[] = [
     slug: "hubspot",
     name: "HubSpot Service Hub",
     category: "CRM-connected customer service",
-    metaTitle: "HubSpot Service Hub Alternative — Cogni",
+    metaTitle: "HubSpot Service Hub Alternative - Cogni",
     metaDescription:
       "Looking for a HubSpot Service Hub alternative? Compare Cogni's website-trained AI support desk, shared inbox and knowledge base.",
     eyebrow: "Cogni vs HubSpot Service Hub",
@@ -762,7 +762,7 @@ export const COMPARISON_COMPETITORS: ComparisonCompetitor[] = [
     slug: "helpscout",
     name: "Help Scout",
     category: "Shared inbox and help desk",
-    metaTitle: "Help Scout Alternative for Local Businesses — Cogni",
+    metaTitle: "Help Scout Alternative for Local Businesses - Cogni",
     metaDescription:
       "Looking for a Help Scout alternative? Compare Cogni's website-trained AI support desk, shared inbox and knowledge base for local businesses.",
     eyebrow: "Cogni vs Help Scout",
@@ -862,7 +862,7 @@ export const COMPARISON_COMPETITORS: ComparisonCompetitor[] = [
     slug: "front",
     name: "Front",
     category: "Shared inbox and customer operations",
-    metaTitle: "Front Alternative for Local Businesses — Cogni",
+    metaTitle: "Front Alternative for Local Businesses - Cogni",
     metaDescription:
       "Looking for a Front alternative? Compare Cogni's website-trained AI support desk, shared inbox and knowledge base for local businesses.",
     eyebrow: "Cogni vs Front",

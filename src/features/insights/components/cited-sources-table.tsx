@@ -74,7 +74,7 @@ const columns = helper.columns([
     header: "Helpful",
     cell: ({ row }) => {
       const rate = helpfulRate(row.original);
-      if (rate === null) return <span className="text-xs text-muted-foreground">—</span>;
+      if (rate === null) return <span className="text-xs text-muted-foreground">-</span>;
       return (
         <span
           className={cn(

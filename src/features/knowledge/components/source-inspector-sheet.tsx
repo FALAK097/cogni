@@ -101,7 +101,7 @@ function SourceMetadataGrid({ doc }: { doc: KnowledgeDocumentRow }) {
   const revisionLabel =
     doc.revisionNumber !== null
       ? `v${doc.revisionNumber}${doc.revisionCount > 1 ? ` (${doc.revisionCount})` : ""}`
-      : "—";
+      : "-";
 
   const entries = [
     { label: "Last sync", value: doc.lastSyncedAt ? formatDateTime(doc.lastSyncedAt) : "Never" },

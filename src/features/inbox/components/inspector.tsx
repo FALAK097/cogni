@@ -503,7 +503,7 @@ function DetailsTab({ detail }: { detail: InboxConversationDetail }) {
       {visitorSession && (
         <Section title="Visitor">
           <div className="space-y-2">
-            <InfoRow label="Hostname">{visitorSession.hostname || "—"}</InfoRow>
+            <InfoRow label="Hostname">{visitorSession.hostname || "-"}</InfoRow>
             {pageUrl && (
               <InfoRow label="Page">
                 <a

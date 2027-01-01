@@ -21,7 +21,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: `${BRAND.name} — AI Support Desk for Local Businesses` },
+      { title: `${BRAND.name} - AI Support Desk for Local Businesses` },
       { name: "description", content: BRAND.description },
       { name: "theme-color", content: "#2f4bff" },
     ],

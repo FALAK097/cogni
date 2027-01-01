@@ -8,7 +8,7 @@ import { seoHead } from "@/lib/seo";
 export const Route = createFileRoute("/refund-policy")({
   head: () =>
     seoHead({
-      title: "Refund Policy — Cogni",
+      title: "Refund Policy - Cogni",
       description:
         "7-day money-back guarantee on all Cogni cloud subscriptions processed through Dodo Payments.",
       path: "/refund-policy",

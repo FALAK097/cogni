@@ -78,7 +78,7 @@ const PROMPTS = [
 export const Route = createFileRoute("/mcp")({
   head: () =>
     seoHead({
-      title: "MCP & Agent Access — Cogni Remote MCP Server",
+      title: "MCP & Agent Access - Cogni Remote MCP Server",
       description:
         "Connect Claude, Cursor, Codex or any MCP client to Cogni. Use scoped read or read & write tokens for conversations, leads, knowledge, insights and Spark settings.",
       path: "/mcp",
@@ -98,7 +98,7 @@ function McpPage() {
       <JsonLd
         data={webPageSchema({
           type: "WebPage",
-          name: "MCP & Agent Access — Cogni",
+          name: "MCP & Agent Access - Cogni",
           description:
             "Cogni's remote MCP server and plain-text agent docs. Connect AI clients with scoped tokens.",
           path: "/mcp",
@@ -130,7 +130,7 @@ function McpPage() {
             </h1>
             <p className="mt-6 max-w-3xl text-base leading-relaxed text-muted-foreground sm:text-lg">
               Every workspace ships a remote Model Context Protocol server. Connect Claude, Cursor,
-              Codex or any MCP client to read conversations, leads, knowledge and insights — then
+              Codex or any MCP client to read conversations, leads, knowledge and insights - then
               reply, update records, add sources and publish Spark with a scoped token.
             </p>
             <div className="mt-8 grid gap-3 sm:grid-cols-2">
@@ -214,14 +214,14 @@ function McpPage() {
                     <li className="flex items-start gap-3">
                       <Check className="mt-1 size-4 shrink-0 text-primary" aria-hidden="true" />
                       <span>
-                        <strong className="font-medium text-foreground">Read</strong> — overview,
+                        <strong className="font-medium text-foreground">Read</strong> - overview,
                         knowledge search, conversations, leads, insights and agent settings.
                       </span>
                     </li>
                     <li className="flex items-start gap-3">
                       <Check className="mt-1 size-4 shrink-0 text-primary" aria-hidden="true" />
                       <span>
-                        <strong className="font-medium text-foreground">Read &amp; write</strong> —
+                        <strong className="font-medium text-foreground">Read &amp; write</strong> -
                         everything in read, plus replies, conversation and lead updates, knowledge
                         changes and Spark publishing.
                       </span>

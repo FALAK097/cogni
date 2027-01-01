@@ -17,7 +17,7 @@ export function PricingSection() {
           <div className="max-w-2xl">
             <h2 className="font-display text-heading-1 text-foreground">Simple hosted pricing.</h2>
             <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
-              Pick a monthly or yearly managed plan on Cloudflare&apos;s edge — or self-host the
+              Pick a monthly or yearly managed plan on Cloudflare&apos;s edge - or self-host the
               full MIT open-source stack for free.
             </p>
           </div>
@@ -51,7 +51,7 @@ export function PricingSection() {
           </fieldset>
         </div>
 
-        <div className="mt-12 grid gap-6 lg:grid-cols-3">
+        <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-3">
           {PLAN_CATALOG.map((plan) => {
             const isEnterprise = plan.id === "ENTERPRISE";
             const monthlyDisplay =

@@ -71,7 +71,7 @@ export function MarketingHeader({ variant = "landing" }: { variant?: "landing" |
           href="/mcp"
           className="container-page flex min-h-10 items-center justify-center py-2 text-center text-sm leading-snug transition-opacity duration-150 ease-out hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-foreground/80"
         >
-          <span>New: Cogni now speaks MCP — your AI agent can run your support desk.</span>
+          <span>New: Cogni now speaks MCP - your AI agent can run your support desk.</span>
           <span className="ml-3 hidden items-center gap-1 font-medium underline decoration-primary-foreground/60 underline-offset-4 transition-[text-decoration-color] duration-150 ease-out hover:decoration-primary-foreground sm:inline-flex">
             See how it works
             <ArrowRight className="size-3.5" aria-hidden="true" />

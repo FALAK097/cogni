@@ -75,7 +75,7 @@ export function KnowledgeSummaryStrip({
         <div className="text-xs font-medium text-muted-foreground">Open gaps</div>
         <div className="mt-2 flex items-baseline gap-2 tabular-nums">
           <span className="text-heading-2 text-foreground">
-            {openGapCount !== undefined ? formatCount(openGapCount) : "—"}
+            {openGapCount !== undefined ? formatCount(openGapCount) : "-"}
           </span>
           {canManage && openGapCount !== undefined && openGapCount > 0 && (
             <span className="text-xs font-medium text-warning-foreground">Review</span>

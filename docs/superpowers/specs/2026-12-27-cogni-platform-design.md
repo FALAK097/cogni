@@ -1,4 +1,4 @@
-# Cogni v2 — Master Product & Technical Design Spec
+# Cogni v2 - Master Product & Technical Design Spec
 
 **Date**: 2026-12-27  
 **Status**: Approved  
@@ -8,7 +8,7 @@
 
 ## 1. Intent & Product Thesis
 
-Cogni is a private, agency-operated AI customer support and lead-capture platform built for local home-service businesses (**roofers, HVAC, plumbing, electrical, and general trades**). The agency pitches prospects by pasting their website URL, auto-generating a brand-matched, knowledge-grounded AI agent in under 60 seconds, and sharing a zero-login **`/demo/$slug`** live preview link. Once a client signs on, the agency manages their workspace, live embeddable widget, leads, bookings, and integrations inside Cogni—optionally inviting the client's team into their single scoped workspace.
+Cogni is a private, agency-operated AI customer support and lead-capture platform built for local home-service businesses (**roofers, HVAC, plumbing, electrical, and general trades**). The agency pitches prospects by pasting their website URL, auto-generating a brand-matched, knowledge-grounded AI agent in under 60 seconds, and sharing a zero-login **`/demo/$slug`** live preview link. Once a client signs on, the agency manages their workspace, live embeddable widget, leads, bookings, and integrations inside Cogni-optionally inviting the client's team into their single scoped workspace.
 
 - **No public self-serve sign-ups**
 - **No payment gateway, no Stripe, no free tier**
@@ -19,9 +19,9 @@ Cogni is a private, agency-operated AI customer support and lead-capture platfor
 ## 2. Brand Identity & Design System
 
 - **Brand Name**: **Cogni** (all copy centralized in `src/lib/brand.ts`).
-- **Mascot**: Bespoke animated SVG **Cogni Spark** (`src/components/brand/cogni-mascot.tsx`) — an apricot four-point thought spark with cobalt eyes and a tiny orbiting satellite, with cursor-tracking eyes, subtle blinking, and `idle | thinking | happy` states (respects `prefers-reduced-motion`).
+- **Mascot**: Bespoke animated SVG **Cogni Spark** (`src/components/brand/cogni-mascot.tsx`) - an apricot four-point thought spark with cobalt eyes and a tiny orbiting satellite, with cursor-tracking eyes, subtle blinking, and `idle | thinking | happy` states (respects `prefers-reduced-motion`).
 - **Avatars**: `@winkfold/avatars` (`src/components/brand/client-avatar.tsx`) for deterministic, interactive client/agent/visitor SVG avatars with a cool brand-harmonized fallback palette and optional uploaded logo `<img>` fallback.
-- **Visual Direction**: Original Cogni identity — midnight ink, cobalt signal, apricot warmth, and cool porcelain surfaces. No competitor palette or layout is reused.
+- **Visual Direction**: Original Cogni identity - midnight ink, cobalt signal, apricot warmth, and cool porcelain surfaces. No competitor palette or layout is reused.
   - **Dashboard & Live Inbox**: Cool Porcelain left rail `#EEF1F8`, soft surface `#F6F8FD`, pure `#FFFFFF` panes, Cobalt `#2F4BFF` primary actions, Midnight Ink `#141A2E` text, cool muted `#5D6684`, apricot-tinted tags `#FFE9DF` / `#B64A20`.
   - **Public Landing & Auth**: Porcelain `#F7F8FC` page canvas, white editorial surfaces, midnight `#121A36` feature band, cobalt `#2F4BFF` CTAs, apricot `#FF8A4C` accent, and a bespoke flat illustration/visual system.
   - **Typography**: `Bricolage Grotesque` (display/headings), `Hanken Grotesk` (dense UI/body), `PaperMono` (local variable mono).
@@ -43,7 +43,7 @@ Cogni is a private, agency-operated AI customer support and lead-capture platfor
 
 ### Full Migration to TanStack Start + Native Cloudflare Workers
 
-Migrating off Next.js 16 + OpenNext to **TanStack Start + Vite 8 + `@cloudflare/vite-plugin` + Drizzle ORM + Cloudflare D1** removes OpenNext cache DOs, `NEXT_INC_CACHE_R2_BUCKET`, `WORKER_SELF_REFERENCE`, and legacy build complexity—producing a single thin Worker with direct `cloudflare:workers` bindings and true local `workerd` dev parity.
+Migrating off Next.js 16 + OpenNext to **TanStack Start + Vite 8 + `@cloudflare/vite-plugin` + Drizzle ORM + Cloudflare D1** removes OpenNext cache DOs, `NEXT_INC_CACHE_R2_BUCKET`, `WORKER_SELF_REFERENCE`, and legacy build complexity-producing a single thin Worker with direct `cloudflare:workers` bindings and true local `workerd` dev parity.
 
 ### Cloudflare Bindings (`$5` Workers Paid Plan)
 

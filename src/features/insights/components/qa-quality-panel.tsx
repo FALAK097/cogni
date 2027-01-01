@@ -72,7 +72,7 @@ const topicColumns = topicHelper.columns([
     header: "Spark resolution",
     cell: ({ row }) => {
       const rate = row.original.sparkResolutionRate;
-      if (rate === null) return <span className="text-xs text-muted-foreground">—</span>;
+      if (rate === null) return <span className="text-xs text-muted-foreground">-</span>;
       return (
         <span
           className={cn(
@@ -97,7 +97,7 @@ const topicColumns = topicHelper.columns([
       <span className="text-xs font-medium text-foreground tabular-nums">
         {row.original.avgHelpfulness !== null
           ? `${row.original.avgHelpfulness.toFixed(1)} / 5`
-          : "—"}
+          : "-"}
       </span>
     ),
     meta: { label: "Helpfulness", align: "right", className: "w-28" },
@@ -148,7 +148,7 @@ export function QaQualityCard({ quality }: { quality: QaQualitySummary }) {
               <div className="text-xs text-muted-foreground">Helpfulness</div>
               <div className="mt-1 flex items-baseline gap-1 tabular-nums">
                 <span className="text-heading-2 text-foreground">
-                  {quality.avgHelpfulness !== null ? quality.avgHelpfulness.toFixed(1) : "—"}
+                  {quality.avgHelpfulness !== null ? quality.avgHelpfulness.toFixed(1) : "-"}
                 </span>
                 {quality.avgHelpfulness !== null && (
                   <span className="text-xs text-muted-foreground">/ 5</span>
@@ -159,7 +159,7 @@ export function QaQualityCard({ quality }: { quality: QaQualitySummary }) {
               <div className="text-xs text-muted-foreground">Grounding</div>
               <div className="mt-1 flex items-baseline gap-1 tabular-nums">
                 <span className="text-heading-2 text-foreground">
-                  {quality.avgGrounding !== null ? quality.avgGrounding.toFixed(1) : "—"}
+                  {quality.avgGrounding !== null ? quality.avgGrounding.toFixed(1) : "-"}
                 </span>
                 {quality.avgGrounding !== null && (
                   <span className="text-xs text-muted-foreground">/ 5</span>
@@ -177,7 +177,7 @@ export function QaQualityCard({ quality }: { quality: QaQualitySummary }) {
                       : "text-foreground",
                   )}
                 >
-                  {quality.lowScoreRate !== null ? `${quality.lowScoreRate}%` : "—"}
+                  {quality.lowScoreRate !== null ? `${quality.lowScoreRate}%` : "-"}
                 </span>
               </div>
             </div>

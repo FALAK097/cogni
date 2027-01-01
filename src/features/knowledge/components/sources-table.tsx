@@ -260,7 +260,7 @@ const revisionColumn = helper.accessor((row) => row.revisionNumber ?? 0, {
   header: "Revision",
   cell: ({ row }) => (
     <span className="text-xs text-muted-foreground tabular-nums">
-      {row.original.revisionNumber !== null ? `v${row.original.revisionNumber}` : "—"}
+      {row.original.revisionNumber !== null ? `v${row.original.revisionNumber}` : "-"}
     </span>
   ),
   meta: { label: "Revision", align: "right", headerClassName: "w-24", cellClassName: "w-24" },

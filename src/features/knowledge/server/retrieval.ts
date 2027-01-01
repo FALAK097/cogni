@@ -174,7 +174,7 @@ export function rewriteRetrievalQuery(
     .reverse()
     .find((entry) => entry.role === "user" && entry.content.trim().length > 0);
   if (!lastUserTurn) return cleanedLatest;
-  return `${lastUserTurn.content.trim().slice(0, 120)} — ${cleanedLatest}`;
+  return `${lastUserTurn.content.trim().slice(0, 120)} - ${cleanedLatest}`;
 }
 
 async function hydrateDocumentChunksByIds(

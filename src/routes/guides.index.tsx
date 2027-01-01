@@ -6,7 +6,7 @@ import { seoHead } from "@/lib/seo";
 export const Route = createFileRoute("/guides/")({
   head: () =>
     seoHead({
-      title: "AI Customer Support Guides for Local Businesses — Cogni",
+      title: "AI Customer Support Guides for Local Businesses - Cogni",
       description:
         "Practical guides for local businesses choosing and launching an AI chatbot and AI customer support desk.",
       path: "/guides",
