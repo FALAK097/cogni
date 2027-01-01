@@ -1,6 +1,6 @@
 # Self-Hosting Cogni (MIT Open Source)
 
-Cogni is open source under the **MIT License** and compiles into a single native **Cloudflare Worker**. Setting `SELF_HOSTED="true"` disables Dodo Payments billing checks and unlocks every workspace feature on your own Cloudflare account with zero license fees — including the website widget and remote MCP server.
+Cogni is open source under the **MIT License** and compiles into a single native **Cloudflare Worker**. Setting `SELF_HOSTED="true"` disables Dodo Payments billing checks and unlocks every workspace feature on your own Cloudflare account with zero license fees - including the website widget and remote MCP server.
 
 Full web guide: https://cogni.morrowoodstudio.dev/guides/self-hosting-cogni
 

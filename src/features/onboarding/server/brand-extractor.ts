@@ -182,7 +182,7 @@ function extractTitle(html: string): string | null {
   if (!match?.[1]) return null;
   const cleaned = match[1].replace(/\s+/g, " ").trim();
   if (!cleaned) return null;
-  const firstSegment = cleaned.split(/\s*[|–—•·-]\s*/)[0]?.trim();
+  const firstSegment = cleaned.split(/\s*[|–•·-]\s*/)[0]?.trim();
   return firstSegment && firstSegment.length >= 2 ? firstSegment : cleaned.slice(0, 80);
 }
 

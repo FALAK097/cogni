@@ -71,7 +71,7 @@ Local service businesses such as plumbing, HVAC, roofing and electrical companie
 
 - [Pricing](https://cogni.morrowoodstudio.dev/pricing.md): Starter ($29/mo or $24/mo yearly), Growth ($79/mo or $65/mo yearly), Enterprise (custom), no free hosted tier, billed via Dodo Payments with a 7-day refund policy.
 - [Refund Policy](https://cogni.morrowoodstudio.dev/refund-policy): 7-day money-back guarantee on all paid cloud charges.
-- Open source under the MIT License — self-host for free on Cloudflare Workers with one command (`curl -fsSL https://cogni.morrowoodstudio.dev/install.sh | bash`) and `SELF_HOSTED=true`.
+- Open source under the MIT License - self-host for free on Cloudflare Workers with one command (`curl -fsSL https://cogni.morrowoodstudio.dev/install.sh | bash`) and `SELF_HOSTED=true`.
 
 ## Community
 

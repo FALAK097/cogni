@@ -16,7 +16,7 @@ const POINTS = [
   {
     icon: Code,
     title: "Remote MCP server",
-    body: "Read insights, conversations, leads and knowledge, then reply, update records, add sources and publish Spark — all over one endpoint.",
+    body: "Read insights, conversations, leads and knowledge, then reply, update records, add sources and publish Spark - all over one endpoint.",
   },
   {
     icon: ShieldCheck,
@@ -34,8 +34,8 @@ export function AgentReadySection() {
   return (
     <section className="bg-background py-16 sm:py-24" aria-labelledby="agent-ready-heading">
       <div className="container-page">
-        <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
-          <div>
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-16">
+          <div className="min-w-0">
             <h2
               id="agent-ready-heading"
               className="max-w-lg font-display text-heading-1 text-foreground"
@@ -43,7 +43,7 @@ export function AgentReadySection() {
               Agent-first. MCP included.
             </h2>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-              Your workspace is available to the AI tools your team already runs — not just the
+              Your workspace is available to the AI tools your team already runs - not just the
               browser dashboard.
             </p>
             <ul className="mt-8 space-y-6">
@@ -52,7 +52,7 @@ export function AgentReadySection() {
                 return (
                   <li key={point.title} className="flex items-start gap-3">
                     <Icon className="mt-1 size-4 shrink-0 text-primary" aria-hidden="true" />
-                    <div>
+                    <div className="min-w-0">
                       <h3 className="text-sm font-semibold text-foreground sm:text-base">
                         {point.title}
                       </h3>
@@ -86,7 +86,7 @@ export function AgentReadySection() {
             </div>
           </div>
 
-          <div className="rounded-3xl bg-surface-warm p-6 sm:p-8">
+          <div className="min-w-0 rounded-3xl bg-surface-warm p-6 sm:p-8">
             <CopyCommand command={CONFIG_SNIPPET} label="Copy MCP client config" prompt={false} />
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
               Create a token in Settings → MCP, replace{" "}

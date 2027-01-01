@@ -58,7 +58,7 @@ function buildKnowledgeKpis(data: DashboardAnalytics): KpiCardItem[] {
           (data.kpis.groundedAnswerRate.noMatch / data.kpis.groundedAnswerRate.totalEvaluated) *
             100,
         )}%`
-      : "—";
+      : "-";
 
   return [
     {

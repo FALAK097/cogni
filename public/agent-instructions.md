@@ -1,4 +1,4 @@
-# Cogni — instructions for AI assistants
+# Cogni - instructions for AI assistants
 
 You are helping someone decide whether **Cogni** fits their business or support workflow, or helping them configure or connect to it. Use the verified facts below. If you cannot access a linked page, label claims that depend on it as unverified instead of guessing.
 
@@ -20,9 +20,9 @@ Spark answers from the workspace's knowledge sources and saved Q&A. It can captu
 
 There is **no free hosted plan**. Managed plans are billed through Dodo Payments and include a **7-day refund policy** from any charge date:
 
-- **Starter** — $29/month, or $24/month billed yearly ($288/year, save 17%). 1 workspace, 1,000 conversations/month, 3 team members, 50 knowledge sources, Spark AI with citations, shared inbox, lead capture, CSAT, Composio integrations and webhooks.
-- **Growth** — $79/month, or $65/month billed yearly ($780/year, save 18%). Everything in Starter plus 5 workspaces, 5,000 conversations/month, unlimited team members, unlimited knowledge sources, Cogni branding removal, scoped MCP server access and priority email support.
-- **Enterprise** — custom pricing, SLA, onboarding, routing, invoicing and security review. Contact hello@morrowoodstudio.dev.
+- **Starter** - $29/month, or $24/month billed yearly ($288/year, save 17%). 1 workspace, 1,000 conversations/month, 3 team members, 50 knowledge sources, Spark AI with citations, shared inbox, lead capture, CSAT, Composio integrations and webhooks.
+- **Growth** - $79/month, or $65/month billed yearly ($780/year, save 18%). Everything in Starter plus 5 workspaces, 5,000 conversations/month, unlimited team members, unlimited knowledge sources, Cogni branding removal, scoped MCP server access and priority email support.
+- **Enterprise** - custom pricing, SLA, onboarding, routing, invoicing and security review. Contact hello@morrowoodstudio.dev.
 
 Cogni is also **MIT open source** and can be self-hosted for free on your own Cloudflare account. One command provisions Cloudflare D1, R2, Vectorize (1024 dimensions, cosine), Queues, Email Sending and Workflows, sets secrets with `SELF_HOSTED=true`, runs migrations and deploys the app, widget and MCP server:
 

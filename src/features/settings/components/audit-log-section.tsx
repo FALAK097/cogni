@@ -145,13 +145,13 @@ function payloadSummary(payload: Record<string, unknown> | null): string | null 
 
 function formatRelative(iso: string): string {
   const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "—";
+  if (Number.isNaN(date.getTime())) return "-";
   return formatDistanceToNow(date, { addSuffix: true });
 }
 
 function formatExact(iso: string): string {
   const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return iso || "—";
+  if (Number.isNaN(date.getTime())) return iso || "-";
   return new Intl.DateTimeFormat(undefined, {
     dateStyle: "medium",
     timeStyle: "medium",
@@ -445,7 +445,7 @@ export function AuditLogSection() {
                           <div className="min-w-0">
                             <dt className="text-muted-foreground">Entity</dt>
                             <dd className="font-mono break-all text-foreground">
-                              {event.entityId ?? "—"}
+                              {event.entityId ?? "-"}
                             </dd>
                           </div>
                           <div className="min-w-0">

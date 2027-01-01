@@ -11,7 +11,7 @@ export function GuideIndexPage() {
       <JsonLd
         data={webPageSchema({
           type: "CollectionPage",
-          name: "AI Customer Support Guides for Local Businesses — Cogni",
+          name: "AI Customer Support Guides for Local Businesses - Cogni",
           description:
             "Practical guides for local businesses choosing and launching an AI chatbot and AI customer support desk.",
           path: "/guides",

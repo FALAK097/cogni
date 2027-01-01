@@ -11,7 +11,7 @@ function htmlPage(title: string, message: string, status: number): Response {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>${title} — Cogni</title>
+    <title>${title} - Cogni</title>
   </head>
   <body style="margin:0;min-height:100dvh;display:flex;align-items:center;justify-content:center;background:#ffffff;color:#121a36;font-family:'Plus Jakarta Sans',Inter,system-ui,sans-serif;padding:24px;">
     <main style="max-width:440px;text-align:center;">

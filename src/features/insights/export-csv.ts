@@ -8,7 +8,7 @@ function row(values: (string | number | null | undefined)[]): string {
 }
 
 function formatPrevious(formatted?: string): string {
-  return formatted && formatted !== "—" ? formatted : "";
+  return formatted && formatted !== "-" ? formatted : "";
 }
 
 export function buildInsightsCsv(data: DashboardAnalytics): string {

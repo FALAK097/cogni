@@ -15,7 +15,7 @@ export function CopyCommand({
   className?: string;
 }) {
   return (
-    <div className={cn("flex items-start gap-2", className)}>
+    <div className={cn("flex min-w-0 max-w-full items-start gap-2", className)}>
       <code className="min-w-0 flex-1 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap text-foreground">
         {prompt ? (
           <span className="mr-2 inline-block text-muted-foreground select-none" aria-hidden="true">

@@ -11,7 +11,7 @@ export function UseCaseIndexPage() {
       <JsonLd
         data={webPageSchema({
           type: "CollectionPage",
-          name: "AI Customer Support Use Cases for Local Trades — Cogni",
+          name: "AI Customer Support Use Cases for Local Trades - Cogni",
           description:
             "See how plumbing, HVAC, roofing and electrical companies use Cogni to answer website questions, capture leads and hand off urgent jobs.",
           path: "/use-cases",
@@ -42,7 +42,7 @@ export function UseCaseIndexPage() {
             AI support for local service teams.
           </h1>
           <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            Local businesses answer the same questions every day — service areas, hours, pricing
+            Local businesses answer the same questions every day - service areas, hours, pricing
             policies, emergencies and booking. See how Cogni adapts to plumbing, HVAC, roofing and
             electrical companies.
           </p>

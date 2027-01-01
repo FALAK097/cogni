@@ -15,14 +15,14 @@ const NODES = [
 export function SelfHostCard() {
   return (
     <div className="mt-8 rounded-3xl bg-surface-warm p-6 sm:p-8 lg:p-12">
-      <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
-        <div>
+      <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-12">
+        <div className="min-w-0">
           <h3 className="max-w-lg font-display text-heading-2 text-foreground">
             Want Cogni for free? Self-host it on Cloudflare.
           </h3>
           <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
             Cogni is 100% open source under the MIT License. Run the full app, widget and remote MCP
-            server on your own Cloudflare account with every feature unlocked — free forever.
+            server on your own Cloudflare account with every feature unlocked - free forever.
           </p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
             <a
@@ -47,7 +47,7 @@ export function SelfHostCard() {
           </div>
         </div>
 
-        <div aria-label="Self-hosting architecture overview" className="grid gap-6">
+        <div aria-label="Self-hosting architecture overview" className="grid min-w-0 gap-6">
           <div className="grid grid-cols-2 gap-6">
             {NODES.map((node) => {
               const Icon = node.icon;

@@ -11,7 +11,7 @@ export function FeatureIndexPage() {
       <JsonLd
         data={webPageSchema({
           type: "CollectionPage",
-          name: "Cogni Features — AI Support Desk for Local Businesses",
+          name: "Cogni Features - AI Support Desk for Local Businesses",
           description:
             "Explore Cogni's AI customer support, website chat widget, shared inbox, knowledge base, support analytics, integrations and remote MCP server.",
           path: "/features",

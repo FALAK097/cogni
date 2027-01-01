@@ -30,7 +30,7 @@ const LEAD_SOURCE_LABELS: Record<string, string> = {
 
 export function humanizeToken(value: string): string {
   const normalized = value.trim();
-  if (!normalized) return "—";
+  if (!normalized) return "-";
   const words = normalized.toLowerCase().replace(/[_-]+/g, " ").split(/\s+/).filter(Boolean);
   return words.map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
 }
@@ -69,10 +69,10 @@ const RELATIVE_UNITS: Array<[Intl.RelativeTimeFormatUnit, number]> = [
 ];
 
 export function formatRelativeTime(iso: string | null | undefined): string {
-  if (!iso) return "—";
+  if (!iso) return "-";
   const date = new Date(iso);
   const time = date.getTime();
-  if (Number.isNaN(time)) return "—";
+  if (Number.isNaN(time)) return "-";
   const seconds = Math.round((time - Date.now()) / 1000);
   const absolute = Math.abs(seconds);
   if (absolute < 60) return "Just now";
@@ -86,9 +86,9 @@ export function formatRelativeTime(iso: string | null | undefined): string {
 }
 
 export function formatDateTime(iso: string | null | undefined): string {
-  if (!iso) return "—";
+  if (!iso) return "-";
   const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "—";
+  if (Number.isNaN(date.getTime())) return "-";
   return new Intl.DateTimeFormat(undefined, {
     month: "short",
     day: "numeric",

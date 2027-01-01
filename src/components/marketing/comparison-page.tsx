@@ -90,7 +90,7 @@ function ComparisonHero({ competitor }: { competitor: ComparisonCompetitor }) {
           </div>
           <p className="mt-6 max-w-3xl text-xs leading-relaxed text-muted-foreground">
             Last updated {COMPARISON_LAST_UPDATED}. Competitor details are based on public product
-            information and may change — verify current features and pricing with each vendor.
+            information and may change - verify current features and pricing with each vendor.
           </p>
         </div>
       </div>
@@ -361,7 +361,7 @@ export function ComparisonIndexPage() {
       <JsonLd
         data={webPageSchema({
           type: "CollectionPage",
-          name: "Compare Cogni — AI support desk alternatives",
+          name: "Compare Cogni - AI support desk alternatives",
           description:
             "Compare Cogni with Chatwoot, Intercom, Zendesk, Tidio, Freshdesk, Crisp, HubSpot Service Hub, Help Scout and Front for local-business AI support.",
           path: "/compare",

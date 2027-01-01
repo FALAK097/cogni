@@ -35,7 +35,7 @@ export const GUIDE_PAGES: GuidePageData[] = [
       "How to choose and launch an AI chatbot for your local business website: what it should answer, how to train it on your content, lead capture, handoff and setup.",
     title: "AI chatbot for local businesses: how to choose and launch one",
     description:
-      "A practical guide for local service business owners and office managers comparing AI chatbots, chat widgets and AI support desks — and what to set up first.",
+      "A practical guide for local service business owners and office managers comparing AI chatbots, chat widgets and AI support desks - and what to set up first.",
     directAnswer:
       "An AI chatbot for a local business should answer common customer questions from your own website and documents, capture lead details, hand off to a person when needed and make it easy to fix wrong or missing answers. Start with your website content, review the assistant before publishing and keep a human path visible.",
     readMinutes: 8,
@@ -158,7 +158,7 @@ export const GUIDE_PAGES: GuidePageData[] = [
     description:
       "How local service businesses use AI customer support to answer common questions, capture leads, book jobs and give their team a calmer shared inbox.",
     directAnswer:
-      "AI customer support for local businesses combines a website-trained AI assistant with a human shared inbox. The assistant answers routine questions from your own content, captures lead details and hands off when a person should step in — while your team keeps full context in one thread.",
+      "AI customer support for local businesses combines a website-trained AI assistant with a human shared inbox. The assistant answers routine questions from your own content, captures lead details and hands off when a person should step in - while your team keeps full context in one thread.",
     readMinutes: 9,
     sections: [
       {
@@ -261,7 +261,7 @@ export const GUIDE_PAGES: GuidePageData[] = [
   {
     slug: "self-hosting-cogni",
     category: "Self-hosting guide",
-    metaTitle: "Self-Host Cogni on Cloudflare Workers — One Command",
+    metaTitle: "Self-Host Cogni on Cloudflare Workers - One Command",
     metaDescription:
       "Deploy open-source Cogni (MIT License) for free on your own Cloudflare account with one command. Provisions Workers, D1, R2, Vectorize, Queues, Email Sending and the remote MCP server.",
     title: "How to self-host Cogni on Cloudflare Workers for free",
@@ -365,7 +365,7 @@ npx cf email-sending subdomains create -z yourdomain.com --name mail.yourdomain.
       {
         question: "How do I update a self-hosted instance?",
         answer:
-          "Run git pull --ff-only, pnpm install, npx wrangler d1 migrations apply cogni-db --remote, and pnpm deploy in your Cogni directory — or rerun the one-command installer from the parent directory.",
+          "Run git pull --ff-only, pnpm install, npx wrangler d1 migrations apply cogni-db --remote, and pnpm deploy in your Cogni directory - or rerun the one-command installer from the parent directory.",
       },
       {
         question: "Does self-hosted Cogni include the MCP server and scheduled emails?",

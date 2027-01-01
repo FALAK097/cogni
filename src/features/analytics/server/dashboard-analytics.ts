@@ -1293,9 +1293,9 @@ export async function getDashboardAnalytics(
         eligible: current.aiHandledConversations,
         resolved: current.aiResolvedConversations,
         formatted:
-          current.aiHandledConversations > 0 ? `${Math.round(currentResolutionRate)}%` : "—",
+          current.aiHandledConversations > 0 ? `${Math.round(currentResolutionRate)}%` : "-",
         previousFormatted:
-          previous.aiHandledConversations > 0 ? `${Math.round(previousResolutionRate)}%` : "—",
+          previous.aiHandledConversations > 0 ? `${Math.round(previousResolutionRate)}%` : "-",
       },
       aiInvolvementRate: {
         ...toMetric(currentInvolvementRate, previousInvolvementRate),
@@ -1305,9 +1305,9 @@ export async function getDashboardAnalytics(
             : null,
         involved: current.aiHandledConversations,
         total: current.totalConversations,
-        formatted: current.totalConversations > 0 ? `${Math.round(currentInvolvementRate)}%` : "—",
+        formatted: current.totalConversations > 0 ? `${Math.round(currentInvolvementRate)}%` : "-",
         previousFormatted:
-          previous.totalConversations > 0 ? `${Math.round(previousInvolvementRate)}%` : "—",
+          previous.totalConversations > 0 ? `${Math.round(previousInvolvementRate)}%` : "-",
       },
       escalationRate: {
         ...toMetric(currentEscalationRate, previousEscalationRate),
@@ -1318,17 +1318,17 @@ export async function getDashboardAnalytics(
         escalated: current.aiEscalatedConversations,
         eligible: current.aiHandledConversations,
         formatted:
-          current.aiHandledConversations > 0 ? `${Math.round(currentEscalationRate)}%` : "—",
+          current.aiHandledConversations > 0 ? `${Math.round(currentEscalationRate)}%` : "-",
         previousFormatted:
-          previous.aiHandledConversations > 0 ? `${Math.round(previousEscalationRate)}%` : "—",
+          previous.aiHandledConversations > 0 ? `${Math.round(previousEscalationRate)}%` : "-",
       },
       avgAiResponseTime: {
         ...toMetric(current.avgAiResponseTimeMs, previous.avgAiResponseTimeMs),
         samples: current.aiResponseSamples,
         formatted:
-          current.aiResponseSamples > 0 ? formatDuration(current.avgAiResponseTimeMs) : "—",
+          current.aiResponseSamples > 0 ? formatDuration(current.avgAiResponseTimeMs) : "-",
         previousFormatted:
-          previous.aiResponseSamples > 0 ? formatDuration(previous.avgAiResponseTimeMs) : "—",
+          previous.aiResponseSamples > 0 ? formatDuration(previous.avgAiResponseTimeMs) : "-",
         changePercent:
           current.aiResponseSamples > 0 && previous.aiResponseSamples > 0
             ? toMetric(current.avgAiResponseTimeMs, previous.avgAiResponseTimeMs).changePercent
@@ -1339,11 +1339,11 @@ export async function getDashboardAnalytics(
         samples: current.aiResponseSamples,
         p95Ms: current.p95AiResponseTimeMs,
         p95Formatted:
-          current.aiResponseSamples > 0 ? formatDuration(current.p95AiResponseTimeMs) : "—",
+          current.aiResponseSamples > 0 ? formatDuration(current.p95AiResponseTimeMs) : "-",
         formatted:
-          current.aiResponseSamples > 0 ? formatDuration(current.medianAiResponseTimeMs) : "—",
+          current.aiResponseSamples > 0 ? formatDuration(current.medianAiResponseTimeMs) : "-",
         previousFormatted:
-          previous.aiResponseSamples > 0 ? formatDuration(previous.medianAiResponseTimeMs) : "—",
+          previous.aiResponseSamples > 0 ? formatDuration(previous.medianAiResponseTimeMs) : "-",
         changePercent:
           current.aiResponseSamples > 0 && previous.aiResponseSamples > 0
             ? toMetric(current.medianAiResponseTimeMs, previous.medianAiResponseTimeMs)
@@ -1354,10 +1354,10 @@ export async function getDashboardAnalytics(
         ...toMetric(current.medianTeamFrtMs, previous.medianTeamFrtMs),
         samples: current.teamFrtSamples,
         p95Ms: current.p95TeamFrtMs,
-        p95Formatted: current.teamFrtSamples > 0 ? formatDuration(current.p95TeamFrtMs) : "—",
-        formatted: current.teamFrtSamples > 0 ? formatDuration(current.medianTeamFrtMs) : "—",
+        p95Formatted: current.teamFrtSamples > 0 ? formatDuration(current.p95TeamFrtMs) : "-",
+        formatted: current.teamFrtSamples > 0 ? formatDuration(current.medianTeamFrtMs) : "-",
         previousFormatted:
-          previous.teamFrtSamples > 0 ? formatDuration(previous.medianTeamFrtMs) : "—",
+          previous.teamFrtSamples > 0 ? formatDuration(previous.medianTeamFrtMs) : "-",
         changePercent:
           current.teamFrtSamples > 0 && previous.teamFrtSamples > 0
             ? toMetric(current.medianTeamFrtMs, previous.medianTeamFrtMs).changePercent
@@ -1367,9 +1367,9 @@ export async function getDashboardAnalytics(
         ...toMetric(current.medianResolutionTimeMs, previous.medianResolutionTimeMs),
         resolvedCount: current.resolutionSamples,
         formatted:
-          current.resolutionSamples > 0 ? formatDuration(current.medianResolutionTimeMs) : "—",
+          current.resolutionSamples > 0 ? formatDuration(current.medianResolutionTimeMs) : "-",
         previousFormatted:
-          previous.resolutionSamples > 0 ? formatDuration(previous.medianResolutionTimeMs) : "—",
+          previous.resolutionSamples > 0 ? formatDuration(previous.medianResolutionTimeMs) : "-",
         changePercent:
           current.resolutionSamples > 0 && previous.resolutionSamples > 0
             ? toMetric(current.medianResolutionTimeMs, previous.medianResolutionTimeMs)
@@ -1379,15 +1379,15 @@ export async function getDashboardAnalytics(
       leadsCaptured: {
         ...toMetric(currentLeads, previousLeads),
         conversionRate: leadConversionRate,
-        formattedRate: current.totalConversations > 0 ? `${Math.round(leadConversionRate)}%` : "—",
+        formattedRate: current.totalConversations > 0 ? `${Math.round(leadConversionRate)}%` : "-",
       },
       groundedAnswerRate: {
         ...toMetric(currentGroundedRate, previousGroundedRate),
         grounded: current.groundedReplies,
         noMatch: current.noMatchReplies,
         totalEvaluated: currentGroundedTotal,
-        formatted: currentGroundedTotal > 0 ? `${Math.round(currentGroundedRate)}%` : "—",
-        previousFormatted: previousGroundedTotal > 0 ? `${Math.round(previousGroundedRate)}%` : "—",
+        formatted: currentGroundedTotal > 0 ? `${Math.round(currentGroundedRate)}%` : "-",
+        previousFormatted: previousGroundedTotal > 0 ? `${Math.round(previousGroundedRate)}%` : "-",
         changePercent:
           currentGroundedTotal > 0 && previousGroundedTotal > 0
             ? toMetric(currentGroundedRate, previousGroundedRate).changePercent
@@ -1395,7 +1395,7 @@ export async function getDashboardAnalytics(
       },
       satisfactionScore: {
         ...toMetric(current.satisfactionScore, previous.satisfactionScore),
-        formatted: current.feedbackTotal > 0 ? formatDecimal(current.satisfactionScore, 1) : "—",
+        formatted: current.feedbackTotal > 0 ? formatDecimal(current.satisfactionScore, 1) : "-",
         changePercent:
           current.feedbackTotal > 0 && previous.feedbackTotal > 0
             ? toMetric(current.satisfactionScore, previous.satisfactionScore).changePercent
@@ -1408,8 +1408,8 @@ export async function getDashboardAnalytics(
         average: csatSummary.average,
         positiveRate: csatSummary.positiveRate,
         total: csatSummary.total,
-        formatted: csatSummary.positiveRate !== null ? `${csatSummary.positiveRate}%` : "—",
-        previousFormatted: prevCsatValid.length > 0 ? `${Math.round(prevCsatPositiveRate)}%` : "—",
+        formatted: csatSummary.positiveRate !== null ? `${csatSummary.positiveRate}%` : "-",
+        previousFormatted: prevCsatValid.length > 0 ? `${Math.round(prevCsatPositiveRate)}%` : "-",
         changePercent:
           currentCsatValid.length > 0 && prevCsatValid.length > 0
             ? toMetric(currentCsatPositiveRate, prevCsatPositiveRate).changePercent

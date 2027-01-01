@@ -22,7 +22,7 @@ Sources reviewed in the current checkout:
 
 These are repository observations, not a fresh production acceptance audit. The roadmap and assessment contain entries from several implementation passes. Their summaries and detailed evidence can differ in freshness; resolve a feature's exact status against current code and a focused runtime check before publishing a claim.
 
-The visual reference is [UserJot](https://userjot.com/), inspected in the browser on 7 October 2026. Its extracted Paper file is [UserJot — Landing Page & Design System](https://app.paper.design/file/01M4AJ6ADFAXTH2340PGPRADFV/p-1-0). Paper's quota stopped the reference recreation after the first six sections and 42 tokens. The extraction is a reference, not a finished Cogni design.
+The visual reference is [UserJot](https://userjot.com/), inspected in the browser on 7 October 2026. Its extracted Paper file is [UserJot - Landing Page & Design System](https://app.paper.design/file/01M4AJ6ADFAXTH2340PGPRADFV/p-1-0). Paper's quota stopped the reference recreation after the first six sections and 42 tokens. The extraction is a reference, not a finished Cogni design.
 
 ## Narrative and conversion goal
 
@@ -70,7 +70,7 @@ The current Cogni page uses a landscape hero, white display text, multiple color
 
 Use a shorter composition than the reference. The sequence below is a narrative target, not a requirement to preserve every UserJot block.
 
-### 1. Header and hero — understand the product immediately
+### 1. Header and hero - understand the product immediately
 
 **Working headline:** “AI support that knows your product. A team inbox when people are needed.”
 
@@ -84,7 +84,7 @@ Default to the AI-answer state. The visitor sees a question, a concise answer an
 
 Use a discreet, readable “Demo workspace · illustrative conversation” caption. Any example counts are sample data, not customer outcomes. Do not autoplay the tabs at launch: manual switching is easier to inspect and cheaper to implement well.
 
-### 2. Widget — support belongs in the customer's product
+### 2. Widget - support belongs in the customer's product
 
 **Working heading:** “Right where your customers need you.”
 
@@ -94,7 +94,7 @@ Show the Cogni launcher, branded welcome state, conversation starters and a shor
 
 On mobile, show the widget at a readable width and place the surrounding fictional application second. Do not squeeze a desktop browser down until its text is illegible.
 
-### 3. Agent — establish why the answer can be trusted
+### 3. Agent - establish why the answer can be trusted
 
 **Working heading:** “Your knowledge. Your support agent.”
 
@@ -104,7 +104,7 @@ The visual should connect three understandable things: a ready source, configure
 
 Copy should explain that the business supplies its content and behavior, then tests what the agent says. Add a compact no-answer example: insufficient information leads to a clear fallback or configured handoff. Retrieval controls do not justify a promise that every answer is correct.
 
-### 4. Setup — make the work predictable
+### 4. Setup - make the work predictable
 
 **Working heading:** “Build it. Test it. Make it yours. Go live.”
 
@@ -119,7 +119,7 @@ Use the existing lifecycle labels exactly: Build, Test, Customize, Deploy. Prese
 
 Make source readiness and testing visible without turning the page into an implementation manual. Avoid a fixed setup-time claim: source processing and provider configuration affect time to first useful answer.
 
-### 5. Inbox and conversation lifecycle — prove the handoff
+### 5. Inbox and conversation lifecycle - prove the handoff
 
 **Working heading:** “AI and people, in the same conversation.”
 
@@ -131,7 +131,7 @@ Distinguish “AI paused,” “Assigned to Maya” and “Closed.” A closed s
 
 At narrow widths, show the selected transcript and a small list/context switch rather than four compressed panes. Keep the important ownership state visible.
 
-### 6. Everyday support — useful detail without a feature wall
+### 6. Everyday support - useful detail without a feature wall
 
 **Working heading:** “The details that keep support moving.”
 
@@ -144,7 +144,7 @@ Adapt the reference's varied feature-card sizes to four concrete support tasks:
 
 Use authentic snippets with one meaningful detail per card. Favor a larger inbox/notes card and smaller saved-reply/snooze examples rather than four equal cards. Attachments can replace a card once populated rendering is verified. Do not introduce live translation, voice dictation, email forwarding or collision detection merely because the reference illustrates them.
 
-### 7. Integrations — explain the effect of a connection
+### 7. Integrations - explain the effect of a connection
 
 **Working heading:** “Connect the tools behind your support.”
 
@@ -156,7 +156,7 @@ For an approved action demo, use Request → Approval → Result. A scheduled ev
 
 WhatsApp, Teams and Google Chat should not appear as interchangeable ready-to-use support channels until their tenant-bound inbound/reply/handoff journeys are verified. Avoid an external-agent MCP section: that is UserJot's proposition, not an established Cogni launch capability.
 
-### 8. Insights — understand what happened
+### 8. Insights - understand what happened
 
 **Working heading:** “See the conversations. Find the next improvement.”
 
@@ -166,7 +166,7 @@ Use sample data only when visibly labeled. Keep metric definitions accessible. C
 
 Pair the visual with a short operational narrative: review low-rated conversations, inspect their evidence and adjust sources or instructions before testing again. This describes the team's process. A durable improvement queue, automatic optimization and model-quality scoring remain separate capabilities requiring implementation and acceptance.
 
-### 9. Controls and trust — remove concrete buyer uncertainty
+### 9. Controls and trust - remove concrete buyer uncertainty
 
 **Working heading:** “Clear controls before you go live.”
 
@@ -174,7 +174,7 @@ Use a restrained editorial strip rather than a compliance-badge wall. Candidate 
 
 Each point should link to a real explanation or setting where appropriate. Explain AI-provider processing in the data-handling FAQ. Do not substitute implementation names such as Neon or Cloudflare for a data-security promise. Retention, deletion, data residency, SSO and certifications need their own evidence before marketing inclusion.
 
-### 10. FAQ, final action and footer — give a clear next step
+### 10. FAQ, final action and footer - give a clear next step
 
 Use UserJot's left heading/right question layout. Prioritize: how knowledge is added, what testing shows, what happens on handoff, how the widget is installed, which tools can connect, how data is handled and what the commercial offer includes once defined.
 

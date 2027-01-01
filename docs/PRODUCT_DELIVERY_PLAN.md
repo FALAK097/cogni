@@ -40,7 +40,7 @@ The repository's existing roadmap already records the core support loop and many
 
 Phases are sequenced by dependency. Each phase can contain several narrow PRs; a PR should deliver a complete user-visible slice and merge only after its prerequisite branch is available. Prefer the current design work where it passes review and acceptance. All UI changes must preserve the existing product model and work at mobile widths. A dependent follow-up starts at the exact accepted prerequisite head and sets that prerequisite branch as its GitHub base, so its diff stays narrow. If the prerequisite merges first, rebase or retarget the follow-up to `main`. Independent work targets `main` after confirming its dependencies are there.
 
-### Phase 0 — Foundation and design acceptance
+### Phase 0 - Foundation and design acceptance
 
 **Purpose:** establish an honest release baseline on top of PR #48 and reconcile the current in-progress UI work.
 
@@ -52,7 +52,7 @@ Phases are sequenced by dependency. Each phase can contain several narrow PRs; a
 
 **Exit:** no duplicate platform work; each claim has current evidence; the accepted core journey has an owner and reproducible checks. OAuth/provider setup that needs account-owner action stays explicit.
 
-### Phase 1 — Mobile-first support experience
+### Phase 1 - Mobile-first support experience
 
 **PR slices:** (1) visitor widget narrow-screen and keyboard behavior; (2) operator Inbox triage, conversation detail, and reply at phone widths; (3) responsive Agent setup and source management only where the audit finds real friction. Keep changes in existing routes and shared primitives.
 
@@ -60,7 +60,7 @@ Phases are sequenced by dependency. Each phase can contain several narrow PRs; a
 
 **Dependency:** Phase 0 baseline and a reviewable UI change set. Do not duplicate uncommitted work before its contents and tests are reconciled.
 
-### Phase 2 — Reviewed AI improvement loop
+### Phase 2 - Reviewed AI improvement loop
 
 **PR slices:** (1) define stable, privacy-bounded source revisions (content hash/version, lifecycle, deletion behavior, and legacy/unsupported-source handling); (2) attach reproducible evaluation context (agent/config version, source revisions, model/settings, suite identity) to new test runs; (3) link an explicit failure signal to an owner-reviewed improvement item; (4) compare affected saved cases before publish and preserve rollback semantics. Keep generated edits as drafts. Isolate provider side effects from test runs.
 
@@ -70,7 +70,7 @@ Phases are sequenced by dependency. Each phase can contain several narrow PRs; a
 
 **Merge blocker:** Cloudflare may accept a provider item upload before the source revision transaction commits. A process crash in that window can leave an item under a revision-specific key that was never persisted, so neither the cleanup outbox nor immediate compensation can discover it. Keep the source lifecycle change draft-only until Cloudflare provides verified idempotent overwrite/discovery semantics for the chosen item key, or a durable intent/reconciliation design closes this crash window. Do not claim atomic provider erasure.
 
-### Phase 3 — Dependable team operations
+### Phase 3 - Dependable team operations
 
 Select work with design partners. Candidate PRs are (1) business hours and time-zone-correct SLA measurement; (2) capacity-aware routing and collision handling; (3) operational reporting with clear denominators and export. Existing tickets, assignment, saved views, snooze, labels, and notes should be extended before adding parallel concepts.
 
@@ -78,7 +78,7 @@ Select work with design partners. Candidate PRs are (1) business hours and time-
 
 **Dependency:** Phase 0 usage evidence and repeated partner demand. Do not ship a large helpdesk suite based only on competitors' feature lists.
 
-### Phase 4 — Supported self-hosting on a Linux VPS
+### Phase 4 - Supported self-hosting on a Linux VPS
 
 **PR slices:** (1) provider/runtime dependency inventory and supported configuration contract; (2) Docker image and Compose stack with PostgreSQL, health/readiness, migrations, and persistent storage; (3) replace or explicitly document Cloudflare-only search/job/storage dependencies and provide a supported alternative where feasible; (4) operator setup, backups/restore, upgrades/rollback, TLS, secrets, troubleshooting, and a reproducible clean-install verification.
 
@@ -88,7 +88,7 @@ The current application targets the Vercel Node.js runtime and uses PostgreSQL/N
 
 **Dependency:** provider abstraction/configuration contract and an accepted core workflow. VPS is first because Node APIs, PostgreSQL, PDF parsing, and the existing worker architecture align more directly with a conventional container host.
 
-### Phase 5 — Cloudflare deployment compatibility
+### Phase 5 - Cloudflare deployment compatibility
 
 **PR slices:** (1) compatibility inventory and deployable proof-of-concept; (2) only if viable, isolate Node-only fetch/PDF/storage/search/job functions behind runtime-safe adapters; (3) publish a supported deployment recipe after end-to-end acceptance. Evaluate Cloudflare's current official Next.js guidance and runtime limits at implementation time; do not choose a beta adapter based solely on a successful compile.
 
@@ -96,7 +96,7 @@ The current application targets the Vercel Node.js runtime and uses PostgreSQL/N
 
 **Dependency:** Phase 4's provider boundary and a runtime spike. The current source includes Node APIs (`node:dns/promises`, `node:http`/`https`, `node:module`, `node:fs/promises`); treat portability as unproven.
 
-### Phase 6 — Channel and ecosystem expansion
+### Phase 6 - Channel and ecosystem expansion
 
 Choose one customer-requested channel at a time, likely email only if design-partner evidence confirms it. Each channel gets separate PRs for tenant-bound connection/setup, inbound verification, outbound response/delivery states, retries/reconciliation, handoff, and operator-visible health. Keep API keys/signed webhooks and public help-center publishing as separately scoped releases.
 
@@ -104,7 +104,7 @@ Choose one customer-requested channel at a time, likely email only if design-par
 
 **Dependency:** Phase 0, operational recovery, and demonstrated channel demand. Chatwoot/Crisp channel breadth is a reference, not the sequence.
 
-### Phase 7 — Commercialization and broader suite
+### Phase 7 - Commercialization and broader suite
 
 Usage budgets, pricing, billing, multilingual evaluation, proactive guidance, voice, and broad enterprise controls are separate investments. Start usage limits only after durable provider reconciliation and define measured versus estimated cost. Begin billing after customer willingness-to-pay and support economics are understood. Hold voice/campaigns/marketplace until evidence supports them.
 

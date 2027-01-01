@@ -8,17 +8,17 @@ Cogni compiles into a single native **Cloudflare Worker** built with **TanStack 
 
 ## Product Surfaces
 
-- `/` — Landing page covering Spark, Inbox, Knowledge Base, Widget, Insights, Integrations, Pricing (no free hosted tier + MIT self-host card), agent-first MCP section, Ask AI section, FAQ, and Closing CTA
-- `/mcp` — Remote MCP server guide, endpoint, client config, tools, resources and prompts
-- `/features/mcp` — MCP and agent access feature page
-- `/guides/self-hosting-cogni` — One-command Cloudflare Workers self-hosting guide
-- `/llms.txt`, `/llms-full.txt`, `/agent-instructions.md`, `/pricing.md` — Plain-text context for AI assistants and search engines
-- `/api/mcp` — Workspace-scoped remote MCP server (stateless JSON-RPC over HTTP POST, bearer tokens)
-- `/refund-policy`, `/privacy-policy`, `/terms` — 7-day refund policy via Dodo Payments, privacy, and terms
-- `/sign-in` — Email/password with 6-digit OTP verification & reset plus Google OAuth
-- `/onboarding` — Guided website crawl → live build progress → review → publish & embed snippet
+- `/` - Landing page covering Spark, Inbox, Knowledge Base, Widget, Insights, Integrations, Pricing (no free hosted tier + MIT self-host card), agent-first MCP section, Ask AI section, FAQ, and Closing CTA
+- `/mcp` - Remote MCP server guide, endpoint, client config, tools, resources and prompts
+- `/features/mcp` - MCP and agent access feature page
+- `/guides/self-hosting-cogni` - One-command Cloudflare Workers self-hosting guide
+- `/llms.txt`, `/llms-full.txt`, `/agent-instructions.md`, `/pricing.md` - Plain-text context for AI assistants and search engines
+- `/api/mcp` - Workspace-scoped remote MCP server (stateless JSON-RPC over HTTP POST, bearer tokens)
+- `/refund-policy`, `/privacy-policy`, `/terms` - 7-day refund policy via Dodo Payments, privacy, and terms
+- `/sign-in` - Email/password with 6-digit OTP verification & reset plus Google OAuth
+- `/onboarding` - Guided website crawl → live build progress → review → publish & embed snippet
 - `/inbox`, `/contacts`, `/agent`, `/knowledge`, `/integrations`, `/insights`, `/settings` (including **Billing** tab with Dodo Payments checkout & Customer Portal)
-- `/embed/$publicKey` — Isolated widget chat frame loaded by `public/loader.js`
+- `/embed/$publicKey` - Isolated widget chat frame loaded by `public/loader.js`
 
 ## Community & Feedback
 
@@ -78,4 +78,4 @@ SKIP_ENV_VALIDATION=1 pnpm build
 pnpm deploy   # cf deploy
 ```
 
-License: **MIT** — see [LICENSE](./LICENSE).
+License: **MIT** - see [LICENSE](./LICENSE).

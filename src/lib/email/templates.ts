@@ -346,7 +346,7 @@ export function renderOnboardingBounceEmail(input: {
     const subject = `Publish Spark for ${input.workspaceName}`;
     const { html, text } = renderBrandedEmail({
       subject,
-      preheader: "Your workspace is active — publish Spark to go live.",
+      preheader: "Your workspace is active - publish Spark to go live.",
       headline: "One step left",
       bodyHtml:
         p(`Hi ${safeName},`) +

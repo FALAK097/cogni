@@ -16,7 +16,7 @@ export const Route = createFileRoute("/sign-in")({
   loader: () => getPublicAuthFlags(),
   head: () =>
     seoHead({
-      title: "Sign in — Cogni",
+      title: "Sign in - Cogni",
       description:
         "Sign in to your Cogni workspace to manage Spark, conversations, knowledge and integrations.",
       path: "/sign-in",

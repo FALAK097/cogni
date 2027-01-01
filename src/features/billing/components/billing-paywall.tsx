@@ -451,7 +451,7 @@ export function BillingPaywall({
           {!data.dodoConfigured ? (
             <NoticeBanner>
               <p>
-                Checkout isn’t available in this deployment — you won’t be charged. Email{" "}
+                Checkout isn’t available in this deployment - you won’t be charged. Email{" "}
                 <a
                   href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
                     `Activate ${workspaceName}`,
@@ -561,7 +561,7 @@ export function BillingPaywall({
                     {plan.id === "ENTERPRISE" ? (
                       <a
                         href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
-                          `Enterprise inquiry — ${workspaceName}`,
+                          `Enterprise inquiry - ${workspaceName}`,
                         )}`}
                         className={buttonVariants({
                           variant: "secondary",

@@ -7,7 +7,7 @@ import { GITHUB_URL, seoHead } from "@/lib/seo";
 export const Route = createFileRoute("/terms")({
   head: () =>
     seoHead({
-      title: "Terms of Service — Cogni",
+      title: "Terms of Service - Cogni",
       description:
         "Terms for using Cogni managed cloud plans, Spark, embedded widgets and MIT self-hosting.",
       path: "/terms",

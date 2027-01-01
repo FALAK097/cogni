@@ -229,7 +229,7 @@ export function OutcomesChart({ data }: { data: OutcomeTimeSeriesPoint[] }) {
                 itemStyle={TOOLTIP_ITEM_STYLE}
                 labelFormatter={(label: unknown) => formatDayLabel(String(label))}
                 formatter={(value: unknown) => [
-                  value === null || value === undefined ? "—" : `${String(value)}%`,
+                  value === null || value === undefined ? "-" : `${String(value)}%`,
                   "Resolution rate",
                 ]}
               />
@@ -292,7 +292,7 @@ export function ResponseTimeChart({ data }: { data: ResponseTimePoint[] }) {
                 itemStyle={TOOLTIP_ITEM_STYLE}
                 labelFormatter={(label: unknown) => formatDayLabel(String(label))}
                 formatter={(value: unknown) => [
-                  value === null || value === undefined ? "—" : formatDurationMs(Number(value)),
+                  value === null || value === undefined ? "-" : formatDurationMs(Number(value)),
                   "Median reply",
                 ]}
               />
@@ -437,7 +437,7 @@ export function SatisfactionChart({
                 itemStyle={TOOLTIP_ITEM_STYLE}
                 labelFormatter={(label: unknown) => formatDayLabel(String(label))}
                 formatter={(value: unknown) => [
-                  value === null || value === undefined ? "—" : Number(value).toFixed(1),
+                  value === null || value === undefined ? "-" : Number(value).toFixed(1),
                   "Score",
                 ]}
               />
