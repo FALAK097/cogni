@@ -1,9 +1,4 @@
-import {
-  DeleteObjectCommand,
-  GetObjectCommand,
-  PutObjectCommand,
-  S3Client,
-} from "@aws-sdk/client-s3";
+import type { S3Client } from "@aws-sdk/client-s3";
 
 import { readWorkerEnv } from "@/lib/cloudflare/bindings";
 import { env } from "@/lib/env/server";
@@ -26,9 +21,24 @@ function resolveR2Bucket(): R2BucketBinding | undefined {
   return readWorkerEnv()?.UPLOADS as R2BucketBinding | undefined;
 }
 
-function createS3R2Client(): S3Client | null {
+// The S3 SDK is only needed for self-host/S3 fallback when the native R2
+// binding is absent; keep it out of the module graph for normal Worker traffic.
+let s3SdkPromise: Promise<typeof import("@aws-sdk/client-s3")> | undefined;
+
+function loadS3Sdk() {
+  if (!s3SdkPromise) {
+    s3SdkPromise = import("@aws-sdk/client-s3").catch((error) => {
+      s3SdkPromise = undefined;
+      throw error;
+    });
+  }
+  return s3SdkPromise;
+}
+
+async function createS3R2Client(): Promise<S3Client | null> {
   if (!isS3R2Configured()) return null;
 
+  const { S3Client } = await loadS3Sdk();
   return new S3Client({
     region: "auto",
     endpoint: `https://${env.CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com`,
@@ -67,9 +77,10 @@ export async function putR2Object({
     return;
   }
 
-  const r2 = createS3R2Client();
+  const r2 = await createS3R2Client();
   if (!r2 || !env.R2_BUCKET_NAME) throw new Error("R2 is not configured.");
 
+  const { PutObjectCommand } = await loadS3Sdk();
   await r2.send(
     new PutObjectCommand({
       Bucket: env.R2_BUCKET_NAME,
@@ -88,9 +99,10 @@ export async function getR2Object(key: string) {
     return Buffer.from(await object.arrayBuffer());
   }
 
-  const r2 = createS3R2Client();
+  const r2 = await createS3R2Client();
   if (!r2 || !env.R2_BUCKET_NAME) throw new Error("R2 is not configured.");
 
+  const { GetObjectCommand } = await loadS3Sdk();
   const object = await r2.send(new GetObjectCommand({ Bucket: env.R2_BUCKET_NAME, Key: key }));
   if (!object.Body) throw new Error("R2 object was not found.");
   return Buffer.from(await object.Body.transformToByteArray());
@@ -103,7 +115,8 @@ export async function deleteR2Object(key: string) {
     return;
   }
 
-  const r2 = createS3R2Client();
+  const r2 = await createS3R2Client();
   if (!r2 || !env.R2_BUCKET_NAME) throw new Error("R2 is not configured.");
+  const { DeleteObjectCommand } = await loadS3Sdk();
   await r2.send(new DeleteObjectCommand({ Bucket: env.R2_BUCKET_NAME, Key: key }));
 }

@@ -21,7 +21,6 @@ import {
   stripHtml,
 } from "@/features/knowledge/server/chunk";
 import { syncDocumentHybridIndex } from "@/features/knowledge/server/hybrid-index";
-import { extractPdfText } from "@/features/knowledge/server/extract-pdf";
 import { crawlSitemapText } from "@/features/knowledge/server/crawl";
 import {
   deleteCloudflareSearchItem,
@@ -98,6 +97,7 @@ export async function extractDocumentContent({
   if (sourceType === "PDF") {
     let extracted: string;
     try {
+      const { extractPdfText } = await import("@/features/knowledge/server/extract-pdf");
       extracted = await extractPdfText(bytes);
     } catch (error) {
       const message = error instanceof Error ? error.message : "";

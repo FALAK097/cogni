@@ -1,9 +1,9 @@
-import { Composio } from "@composio/core";
 import { randomUUID } from "node:crypto";
 import { addDays, addMinutes, format, isAfter, isBefore, parseISO, startOfDay } from "date-fns";
 import { fromZonedTime, toZonedTime } from "date-fns-tz";
 import type { Db } from "@/lib/db/client";
 import { env } from "@/lib/env/server";
+import { loadComposioSdk } from "./composio-connections";
 import { getIntegrationTool, toComposioArguments } from "./tool-registry";
 
 export type CalendarAvailabilitySlot = {
@@ -194,6 +194,7 @@ class ComposioCalendarAdapter implements CalendarAdapter {
     if (!env.COMPOSIO_API_KEY) throw new Error("Google Calendar is not configured.");
     const tool = getIntegrationTool(actionType);
     if (!tool?.composioToolSlug) throw new Error("Google Calendar action is unavailable.");
+    const { Composio } = await loadComposioSdk();
     const result = await new Composio({ apiKey: env.COMPOSIO_API_KEY }).tools.execute(
       tool.composioToolSlug,
       {

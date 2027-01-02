@@ -73,7 +73,7 @@ export const Route = createFileRoute("/api/integrations/callback")({
           }
 
           try {
-            const composio = createComposioClient();
+            const composio = await createComposioClient();
             const account = await composio.connectedAccounts.get(record.connectedAccountId, {
               signal: AbortSignal.timeout(10_000),
             });

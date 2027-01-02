@@ -1,4 +1,3 @@
-import { Composio } from "@composio/core";
 import { and, eq } from "drizzle-orm";
 
 import {
@@ -7,7 +6,10 @@ import {
   type MessageJson,
 } from "@/features/conversations/server/conversation-service";
 import { changeContactTag } from "@/features/contacts/server/contact-tags";
-import { getIntegrationProviderCandidates } from "@/features/integrations/server/composio-connections";
+import {
+  getIntegrationProviderCandidates,
+  loadComposioSdk,
+} from "@/features/integrations/server/composio-connections";
 import {
   getIntegrationTool,
   parseToolInput,
@@ -193,6 +195,7 @@ async function executeComposioTool({
   if (!connection?.connectedAccountId || connection.status !== "CONNECTED") {
     throw new ActionNotSentError(`${provider} is not connected.`);
   }
+  const { Composio } = await loadComposioSdk();
   const composio = new Composio({ apiKey: env.COMPOSIO_API_KEY });
   const args = toComposioArguments(actionType, input) as Record<string, unknown>;
   if (actionType === "email.send") {

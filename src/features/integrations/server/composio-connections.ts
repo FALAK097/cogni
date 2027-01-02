@@ -1,4 +1,4 @@
-import { Composio } from "@composio/core";
+import type { Composio } from "@composio/core";
 import { z } from "zod";
 
 import { env } from "@/lib/env/server";
@@ -117,10 +117,24 @@ export function getIntegrationProviderCandidates(provider: string): string[] {
   return legacy === provider ? [provider] : [provider, legacy];
 }
 
-export function createComposioClient() {
+let composioSdkPromise: Promise<typeof import("@composio/core")> | undefined;
+
+// Defer the Composio SDK until a workspace actually uses an integration action.
+export function loadComposioSdk() {
+  if (!composioSdkPromise) {
+    composioSdkPromise = import("@composio/core").catch((error) => {
+      composioSdkPromise = undefined;
+      throw error;
+    });
+  }
+  return composioSdkPromise;
+}
+
+export async function createComposioClient() {
   if (!env.COMPOSIO_API_KEY) {
     throw new Error("Composio is not configured. Add COMPOSIO_API_KEY to the server environment.");
   }
+  const { Composio } = await loadComposioSdk();
   return new Composio({ apiKey: env.COMPOSIO_API_KEY });
 }
 

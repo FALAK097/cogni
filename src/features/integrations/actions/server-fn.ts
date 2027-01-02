@@ -96,10 +96,10 @@ function isConnectedAccountNotFound(error: unknown) {
   );
 }
 
-function safeCreateComposioClient() {
+async function safeCreateComposioClient() {
   if (!env.COMPOSIO_API_KEY) return null;
   try {
-    return createComposioClient();
+    return await createComposioClient();
   } catch {
     return null;
   }
@@ -209,7 +209,7 @@ export const listIntegrations = createServerFn({ method: "GET" }).handler(async 
   ]);
 
   const rowByProvider = new Map(rows.map((row) => [row.provider, row]));
-  const composio = configured ? safeCreateComposioClient() : null;
+  const composio = configured ? await safeCreateComposioClient() : null;
 
   const packs: IntegrationPackRow[] = await Promise.all(
     CURATED_PACKS.map(async (pack) => {
@@ -342,7 +342,7 @@ export const startIntegrationConnect = createServerFn({ method: "POST" })
 
     const resolved = resolveToolkitSlug(data.toolkit);
     const pack = getCuratedPack(resolved.slug);
-    const composio = createComposioClient();
+    const composio = await createComposioClient();
 
     const existing = await db.query.integration.findFirst({
       where: (fields, { and: andOp, eq: eqOp, inArray: inArrayOp }) =>
@@ -526,7 +526,7 @@ export const disconnectIntegration = createServerFn({ method: "POST" })
     if (!existing) return { ok: true, alreadyDisconnected: true };
 
     if (existing.connectedAccountId) {
-      const composio = safeCreateComposioClient();
+      const composio = await safeCreateComposioClient();
       if (composio) {
         try {
           await composio.connectedAccounts.delete(existing.connectedAccountId, {
@@ -583,7 +583,7 @@ export const testIntegrationConnection = createServerFn({ method: "POST" })
       throw new Error("Connect this app first.");
     }
 
-    const composio = createComposioClient();
+    const composio = await createComposioClient();
     const checkedAt = new Date().toISOString();
     let status = "ERROR";
     let lastError: string | null = null;

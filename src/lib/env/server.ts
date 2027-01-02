@@ -64,8 +64,9 @@ const skipValidationDefaults: Partial<Record<keyof ServerEnv, string>> = {
   RESEND_REPLY_TO: "galafalak09@gmail.com",
 };
 
-function readRawRuntimeEnv(): Record<string, string | undefined> {
-  const workerEnv = readWorkerEnv() as Record<string, unknown> | undefined;
+function readRawRuntimeEnv(
+  workerEnv: Record<string, unknown> | undefined,
+): Record<string, string | undefined> {
   const merged: Record<string, string | undefined> = {};
 
   if (workerEnv) {
@@ -87,8 +88,7 @@ function readRawRuntimeEnv(): Record<string, string | undefined> {
   return merged;
 }
 
-function resolveValidatedEnv(): ServerEnv {
-  const raw = readRawRuntimeEnv();
+function validateEnv(raw: Record<string, string | undefined>): ServerEnv {
   if (
     raw.SKIP_ENV_VALIDATION ||
     (typeof process !== "undefined" && process.env?.SKIP_ENV_VALIDATION)
@@ -108,6 +108,28 @@ function resolveValidatedEnv(): ServerEnv {
     throw new Error("Invalid environment variables");
   }
   return parsed.data;
+}
+
+// Keyed by the Worker env object (stable per isolate), so the schema is parsed
+// once instead of on every `env.X` read. Different env objects (tests, other
+// isolates) get their own entry; without a Worker env we validate uncached so
+// process.env changes are never stale.
+const validatedEnvCache = new WeakMap<object, ServerEnv>();
+
+function resolveValidatedEnv(): ServerEnv {
+  const workerEnv = readWorkerEnv();
+  if (!workerEnv) {
+    return validateEnv(readRawRuntimeEnv(undefined));
+  }
+
+  const cached = validatedEnvCache.get(workerEnv);
+  if (cached) {
+    return cached;
+  }
+
+  const validated = validateEnv(readRawRuntimeEnv(workerEnv as Record<string, unknown>));
+  validatedEnvCache.set(workerEnv, validated);
+  return validated;
 }
 
 export const env: ServerEnv = new Proxy({} as ServerEnv, {

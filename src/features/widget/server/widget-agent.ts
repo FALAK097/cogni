@@ -3,7 +3,6 @@ import { stepCountIs, streamText } from "ai";
 import type { WidgetModelProvider } from "@/features/widget/domain";
 import { WIDGET_AGENT_RUN_TIMEOUT_MS } from "@/features/widget/agent-timeouts";
 import { retrieveKnowledgeContext } from "@/features/knowledge/server/retrieval";
-import { createWidgetAgentTools } from "@/features/integrations/server/widget-agent-tools";
 import { buildCacheFriendlySystemPrompt, getWidgetModel } from "@/lib/ai/providers";
 import type { Db } from "@/lib/db/client";
 import { createWidgetCompletion } from "./widget-utils";
@@ -109,12 +108,15 @@ export async function streamWidgetAgent({
   });
 
   const agentTools = config.allowActions
-    ? await createWidgetAgentTools({
-        db: config.db,
-        workspaceId: config.workspaceId,
-        conversationId: config.conversationId,
-        agentRunId: config.agentRunId,
-      })
+    ? await import("@/features/integrations/server/widget-agent-tools").then(
+        ({ createWidgetAgentTools }) =>
+          createWidgetAgentTools({
+            db: config.db,
+            workspaceId: config.workspaceId,
+            conversationId: config.conversationId,
+            agentRunId: config.agentRunId,
+          }),
+      )
     : {};
 
   const result = streamText({

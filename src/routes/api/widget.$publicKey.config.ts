@@ -57,6 +57,36 @@ async function recordInstallationSignal({
   }
 }
 
+const WIDGET_CONFIG_CACHE_CONTROL = "public, max-age=60, s-maxage=300";
+
+function getEdgeCache(): Cache | null {
+  try {
+    const storage = (
+      globalThis as typeof globalThis & { caches?: CacheStorage & { default?: Cache } }
+    ).caches;
+    return storage?.default ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function buildWidgetConfigCacheKey(url: URL, hostname: string) {
+  const cacheUrl = new URL(url);
+  cacheUrl.searchParams.set("hostname", hostname);
+  return new Request(cacheUrl.toString(), { method: "GET" });
+}
+
+function withWidgetCors(response: Response, origin: string) {
+  const headers = new Headers(response.headers);
+  headers.set("Access-Control-Allow-Origin", origin);
+  headers.set("Vary", "Origin");
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 export const Route = createFileRoute("/api/widget/$publicKey/config")({
   server: {
     handlers: {
@@ -94,6 +124,45 @@ export const Route = createFileRoute("/api/widget/$publicKey/config")({
         const hostname = normalizeHostnameForMatch(
           url.searchParams.get("hostname") || resolveRequestHostname(request),
         );
+        const origin = getRequestOrigin(request);
+        const cache = preview ? null : getEdgeCache();
+        const cacheKey = cache && hostname ? buildWidgetConfigCacheKey(url, hostname) : null;
+
+        if (cache && cacheKey) {
+          let cached: Response | undefined;
+          try {
+            cached = await cache.match(cacheKey);
+          } catch {
+            cached = undefined;
+          }
+          if (cached) {
+            const sameOrigin = origin !== null && origin === new URL(request.url).origin;
+            let originHostname: string | null = null;
+            if (origin) {
+              try {
+                originHostname = normalizeHostnameForMatch(new URL(origin).hostname);
+              } catch {
+                originHostname = null;
+              }
+            }
+            const matchesCaller = originHostname !== null && originHostname === hostname;
+            if (!origin || (!sameOrigin && !matchesCaller)) {
+              return Response.json({ error: "This domain is not authorized." }, { status: 403 });
+            }
+            const headers = new Headers(cached.headers);
+            headers.set("Cache-Control", WIDGET_CONFIG_CACHE_CONTROL);
+            if (matchesCaller) {
+              headers.set("Access-Control-Allow-Origin", origin);
+              headers.set("Vary", "Origin");
+            }
+            return new Response(cached.body, {
+              status: cached.status,
+              statusText: cached.statusText,
+              headers,
+            });
+          }
+        }
+
         const db = getDb();
         const access = preview
           ? await assertPreviewWidgetAccess(db, params.publicKey, request)
@@ -118,15 +187,29 @@ export const Route = createFileRoute("/api/widget/$publicKey/config")({
             workspaceName: access.widget.workspace.name,
             defaultCountryCode: access.config.defaultCountryCode,
           },
-          { headers: { "Cache-Control": "no-store" } },
+          {
+            headers: {
+              "Cache-Control": preview ? "no-store" : WIDGET_CONFIG_CACHE_CONTROL,
+            },
+          },
         );
 
-        const origin = getRequestOrigin(request);
+        if (
+          !preview &&
+          cache &&
+          cacheKey &&
+          response.status === 200 &&
+          !response.headers.has("Set-Cookie")
+        ) {
+          try {
+            await cache.put(cacheKey, response.clone());
+          } catch {
+            // Edge cache is best-effort; the Cache-Control header still applies.
+          }
+        }
+
         if (origin && validateEmbedOrigin(origin, access.allowedDomains)) {
-          const headers = new Headers(response.headers);
-          headers.set("Access-Control-Allow-Origin", origin);
-          headers.set("Vary", "Origin");
-          return new Response(response.body, { status: response.status, headers });
+          return withWidgetCors(response, origin);
         }
         return response;
       },

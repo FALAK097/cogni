@@ -27,6 +27,8 @@ export type McpAuthContext = {
   actorName: string;
 };
 
+const MCP_TOKEN_LAST_USED_THROTTLE_MS = 60_000;
+
 export function hashMcpToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
 }
@@ -83,12 +85,17 @@ export async function authenticateMcpToken(
   if (!row) return null;
   if (row.token.expiresAt && Date.parse(row.token.expiresAt) <= Date.now()) return null;
 
-  const nowIso = new Date().toISOString();
-  await db
-    .update(mcpTokenTable)
-    .set({ lastUsedAt: nowIso })
-    .where(eq(mcpTokenTable.id, row.token.id))
-    .catch(() => undefined);
+  const nowMs = Date.now();
+  const lastUsedAtMs = row.token.lastUsedAt ? Date.parse(row.token.lastUsedAt) : Number.NaN;
+  const lastUsedAtIsRecent =
+    Number.isFinite(lastUsedAtMs) && nowMs - lastUsedAtMs < MCP_TOKEN_LAST_USED_THROTTLE_MS;
+  if (!lastUsedAtIsRecent) {
+    await db
+      .update(mcpTokenTable)
+      .set({ lastUsedAt: new Date(nowMs).toISOString() })
+      .where(eq(mcpTokenTable.id, row.token.id))
+      .catch(() => undefined);
+  }
 
   const scopes = parseMcpScopes(row.token.scopes);
   const actorName = `${row.createdByName} via MCP`.slice(0, 120);

@@ -86,6 +86,10 @@ function buildToolDescriptor(tool: McpToolDefinition) {
   };
 }
 
+// Tool schemas are static; convert Zod to JSON Schema once per isolate instead
+// of on every tools/list request.
+const TOOL_DESCRIPTORS = MCP_TOOLS.map(buildToolDescriptor);
+
 const RESOURCES = [
   {
     uri: "cogni://workspace/overview",
@@ -414,7 +418,7 @@ export async function handleMcpJsonRpcMessage(
       case "ping":
         return resultResponse(id, {});
       case "tools/list":
-        return resultResponse(id, { tools: MCP_TOOLS.map(buildToolDescriptor) });
+        return resultResponse(id, { tools: TOOL_DESCRIPTORS });
       case "tools/call":
         return resultResponse(id, await handleToolsCall(ctx, params));
       case "resources/list":

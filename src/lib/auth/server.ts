@@ -8,6 +8,7 @@ import { getDb } from "@/lib/db/client";
 import * as schema from "@/lib/db/schema";
 import { sendAuthEmail } from "@/lib/email/send-auth-email";
 import { sendPasswordChangedEmail, sendWelcomeEmailIfNeeded } from "@/lib/email/lifecycle";
+import { readWorkerEnv } from "@/lib/cloudflare/bindings";
 import { env } from "@/lib/env/server";
 
 export function isEmailPasswordAuthEnabled(): boolean {
@@ -74,6 +75,12 @@ function createAuth() {
     },
     socialProviders,
     trustedOrigins,
+    session: {
+      cookieCache: {
+        enabled: true,
+        maxAge: 300,
+      },
+    },
     advanced: {
       useSecureCookies: isProd,
       cookiePrefix: "ba",
@@ -121,6 +128,26 @@ function createAuth() {
   });
 }
 
-export function getAuth() {
-  return createAuth();
+type AuthInstance = ReturnType<typeof createAuth>;
+
+// Better Auth instance construction is expensive (adapter over the full schema,
+// plugin setup, hook closures). The Worker env object is stable for an isolate,
+// so cache the instance per env object and rebuild if the auth base URL changes.
+const authCache = new WeakMap<object, { baseURL: string; auth: AuthInstance }>();
+
+export function getAuth(): AuthInstance {
+  const workerEnv = readWorkerEnv();
+  if (!workerEnv) {
+    return createAuth();
+  }
+
+  const baseURL = env.BETTER_AUTH_URL || "https://cogni.morrowoodstudio.dev";
+  const cached = authCache.get(workerEnv);
+  if (cached && cached.baseURL === baseURL) {
+    return cached.auth;
+  }
+
+  const auth = createAuth();
+  authCache.set(workerEnv, { baseURL, auth });
+  return auth;
 }

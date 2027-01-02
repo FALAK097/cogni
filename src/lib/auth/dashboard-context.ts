@@ -16,11 +16,30 @@ export async function listUserWorkspaces(userId: string) {
   });
 }
 
-export async function requireAuth() {
-  const headers = getRequestHeaders();
-  const session = await getAuth().api.getSession({
+async function fetchSession(headers: Headers) {
+  return getAuth().api.getSession({
     headers,
   });
+}
+
+type SessionResult = Awaited<ReturnType<typeof fetchSession>>;
+
+// The Request headers object is stable for the lifetime of one request in
+// TanStack Start, including SSR server-function calls made from beforeLoad and
+// route loaders. Keying by it shares one session lookup per request.
+const sessionRequestCache = new WeakMap<Headers, Promise<SessionResult>>();
+
+export async function requireAuth() {
+  const headers = getRequestHeaders();
+  let pending = sessionRequestCache.get(headers);
+  if (!pending) {
+    pending = fetchSession(headers).catch((error) => {
+      sessionRequestCache.delete(headers);
+      throw error;
+    });
+    sessionRequestCache.set(headers, pending);
+  }
+  const session = await pending;
 
   if (!session) {
     throw redirect({ to: "/sign-in" });
@@ -29,7 +48,7 @@ export async function requireAuth() {
   return session;
 }
 
-export async function requireDashboardContext(options: { allowInactive?: boolean } = {}) {
+async function resolveDashboardContext() {
   const session = await requireAuth();
   const db = getDb();
 
@@ -48,9 +67,6 @@ export async function requireDashboardContext(options: { allowInactive?: boolean
   }
 
   const entitlement = await getWorkspaceEntitlement(db, membership.workspaceId);
-  if (!options.allowInactive && !entitlement.active) {
-    throw new Error(PAID_PLAN_REQUIRED_MESSAGE);
-  }
 
   return {
     db,
@@ -61,4 +77,27 @@ export async function requireDashboardContext(options: { allowInactive?: boolean
     session,
     workspace: membership.workspace,
   };
+}
+
+type DashboardContext = Awaited<ReturnType<typeof resolveDashboardContext>>;
+
+const dashboardContextRequestCache = new WeakMap<Headers, Promise<DashboardContext>>();
+
+export async function requireDashboardContext(options: { allowInactive?: boolean } = {}) {
+  const headers = getRequestHeaders();
+  let pending = dashboardContextRequestCache.get(headers);
+  if (!pending) {
+    pending = resolveDashboardContext().catch((error) => {
+      dashboardContextRequestCache.delete(headers);
+      throw error;
+    });
+    dashboardContextRequestCache.set(headers, pending);
+  }
+  const ctx = await pending;
+
+  if (!options.allowInactive && !ctx.entitlement.active) {
+    throw new Error(PAID_PLAN_REQUIRED_MESSAGE);
+  }
+
+  return ctx;
 }
